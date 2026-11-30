@@ -1,0 +1,71 @@
+name: Chantier S3b — Terre, détail fin (Blue Marble 500 m)
+
+# Les sites de la NASA ne sont pas joignables du bac à sable : ce workflow télécharge le
+# composite de juin 2004 de Blue Marble NG à 15″ (8 tuiles de 21 600 px), découpe les tuiles
+# de 5° à 1/90° de la vue rapprochée et les fenêtres de référence du contrôle C26, et les
+# dépose sur la branche.
+
+on:
+  push:
+    branches: [chantier/terre-mecanique]
+    paths:
+      - 'app/public/labo/terre/prepa/fin.py'
+      - '.github/workflows/chantier-terre-fin.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chantier-terre-fin
+  cancel-in-progress: true
+
+jobs:
+  fin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chantier/terre-mecanique
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Paquets
+        run: pip install numpy pillow
+      - name: Cache des sources
+        uses: actions/cache@v4
+        with:
+          path: /tmp/bmng
+          key: terre-bmng-500m-juin-v1
+      - name: Téléchargement (8 tuiles de 21 600 px)
+        run: |
+          mkdir -p /tmp/bmng; cd /tmp/bmng
+          for t in A1 A2 B1 B2 C1 C2 D1 D2; do
+            f=world.200406.3x21600x21600.$t.jpg
+            [ -s $f ] && [ $(stat -c %s $f) -gt 5000000 ] && { echo "en cache $f"; continue; }
+            for base in https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/june \
+                        https://eoimages.gsfc.nasa.gov/images/imagerecords/74000/74117 \
+                        https://neo.gsfc.nasa.gov/archive/bluemarble/bmng/world_500m; do
+              echo "essai $base/$f"
+              curl -fsSL --retry 3 --max-time 900 -o $f "$base/$f" && [ $(stat -c %s $f) -gt 5000000 ] && break
+              rm -f $f
+            done
+            ls -la $f || echo "ÉCHEC $f"
+          done
+          ls -la /tmp/bmng
+      - name: Découpe
+        run: |
+          python3 app/public/labo/terre/prepa/fin.py /tmp/bmng app/public/labo/terre 2>&1 | tee app/public/labo/terre/prepa/journal-fin.txt
+          exit ${PIPESTATUS[0]}
+      - name: Dépôt sur la branche
+        if: always()
+        run: |
+          git config user.name "Claude (workflow chantier-terre-fin)"
+          git config user.email noreply@anthropic.com
+          git add -A app/public/labo/terre/donnees/fin app/public/labo/terre/controles/fin-ref app/public/labo/terre/prepa/journal-fin.txt 2>/dev/null || true
+          git commit -m "Terre, détail fin : tuiles Blue Marble 500 m découpées par le workflow (run ${GITHUB_RUN_ID})" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin chantier/terre-mecanique && git push origin HEAD:chantier/terre-mecanique && break
+            sleep 5
+          done
