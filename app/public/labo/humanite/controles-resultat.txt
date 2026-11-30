@@ -3,11 +3,11 @@ PASSE  C2  85/85 sites et refuges conformes
 PASSE  C3  seul sapiens après 30 000 ans
 PASSE  C4  K = 2000 humains par point ; 7000000:10 1000000:150 120000:118 20000:500 5000:22495 200:540951
 PASSE  C5  r(log) = 0.992 sur 11279 mailles de 1° (seuil 0,8) ; densité de points seule : r = 0.740
-PASSE  C6  1→-135.0° 37→-92.7° 10000→-27.0° 3.2e+06→40.6° 1e+09→108.0° 1e+10→135.0° 0→-146.0° -5000→-35.2°
+PASSE  C6  1→-135.0° 37→-92.7° 10000→-27.0° 3.2e+06→40.6° 1e+09→108.0° 1e+10→135.0° 0→-146.0° -5000→-35.1°
 PASSE  C8  textes, légende, fenêtres, image
 PASSE  C9  200 points ; inchangés après 5 ans : 81% (≥ 70 %), après 60 ans : 0% (≤ 30 %)
 PASSE  C10  Béringie et Sonde émergées à 20 000 ans, submergées aujourd'hui
-PASSE  C11  JS médian 1.7 ms par image ; 7.30 Mo avant la première image
+PASSE  C11  JS médian 1.2 ms par image ; 7.30 Mo avant la première image
 PASSE  C12  mêmes 191 points avec / sans fond : crête -5.9%, éclat absolu +0.0% ; éclat 156 / 156 / sans fond 167, aire 6 / 6 / 6 px
 PASSE  C13  sapiens 50000 ans : R = 1.00, près des sites × 2.4 (200 points) ; erectus 1000000 ans : R = 0.94, près des sites × 3.4 (150 points) ; neandertal 60000 ans : R = 1.45, près des sites × 3.0 (26 points) (R ≥ 0,5 ; × ≥ 1,5)
 PASSE  C14  9/16 instants de contact (≥ 6) ; mailles de 5° partagées : 60:1 58:1 56:0 54:2 52:5 50:6 48:5 46:5 44:4 42:4 40:0 38:0 36:0 34:0 32:0 30:0
@@ -18,8 +18,8 @@ PASSE  C18  -9000 : 100.0% ; -5000 : 100.0% ; -2500 : 100.0% ; -500 : 100.0% ; 1
 PASSE  C19  -9000 : 100.0% ; -5000 : 100.0% ; -2500 : 100.0% ; -500 : 100.0% ; 100 : 100.0% ; 800 : 100.0% ; 1279 : 100.0% ; 1500 : 100.0% ; 1900 : 100.0% ; 2024 : 100.0%
 PASSE  C20  aucun chevauchement aux 10 dates, fondus
 PASSE  C21  98.2% de la surface des pays à leur entité ; 4/131 grands pays partagés ou sans entité
-PASSE  C22  749 an/s avant −3000, 38 an/s après (× 20 plus lent) ; bouton conforme
-PASSE  C23  69 noms affichés, tous en français
+PASSE  C22  755 an/s avant −3000, 38 an/s après (× 20 plus lent) ; bouton conforme
+PASSE  C23  91 noms affichés, tous en français
 PASSE  C24  aujourd'hui ΔE 5 avec Black Marble ; 1950 : 100.0% à la couleur de l'entité
 PASSE  C25  ≤ 12 noms, loin des bords, entiers, les 3 plus visibles à l'écran nommés
 PASSE  C26  1000000 ans : + 9.7/255 au plus, 12% du cadre teinté ; 46000 ans : + 31.0/255 au plus, 15% du cadre teinté ; 1923 ans : + 15.3/255 au plus, 5% du cadre teinté ; superposition sapiens/Néandertaliens : part néandertalienne 46% (10481 px)
@@ -28,6 +28,8 @@ PASSE  C28  -2500 : ΔE médian 0 ; 100 : ΔE médian 0 ; 1500 : ΔE médian 0
 PASSE  C29  1000000 ans erectus : ΔE 8.0 ; 100000 ans neandertal : ΔE 9.5 ; 100000 ans denisova : ΔE 9.0 ; 100000 ans sapiens : ΔE 8.3 ; 46000 ans neandertal : ΔE 13.9 ; 46000 ans sapiens : ΔE 8.9
 PASSE  C30  zoomé sur Royaume-Uni, France, Italie, Japon, Allemagne, Espagne, Russie, Chine, États-Unis, Inde, Brésil : chacun porte son nom courant ; vue de l'Europe : Royaume-Uni, France, Allemagne, Italie, Espagne
 PASSE  C31  noms replacés 0.00 s après le geste, « Japon » nommé ; zoom × 2,5 : le point sous le doigt bouge de 14 px
-PASSE  C32  34 étiquettes, chacune sur son objet
+PASSE  C32  40 étiquettes, chacune sur son objet
+PASSE  C33  50 entités de référence au bon nom ; aucun libellé brut ni anglais avant 1800
+PASSE  C34  −2500 : Égypte, Sumer, Indus nommés ; sous la légende zoomée : 9.7/255
 PASSE  C7  aucune erreur
-32/32 contrôles passés
+34/34 contrôles passés
