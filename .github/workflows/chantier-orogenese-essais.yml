@@ -24,7 +24,7 @@ jobs:
       matrix:
         v: ${{ fromJson(needs.variantes.outputs.liste) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -60,7 +60,11 @@ jobs:
       - name: Mesures déposées sur la branche
         run: |
           python3 -c "import json,glob; json.dump([json.load(open(f)) for f in sorted(glob.glob('essais/*/mesures.json'))], open('app/public/labo/orogenese/sim/essais_resultats.json','w'), ensure_ascii=False, indent=1)"
+          # coupes calculées du balayage, déposées aussi (les artefacts ne sont pas joignables depuis le bac à sable)
+          D=app/public/labo/orogenese/sim/essais_coupes; rm -rf $D; mkdir -p $D
+          for f in essais/*/*.npz; do case "$f" in *reprise*) ;; *) cp "$f" $D/ ;; esac; done
+          for f in essais/*/journal.txt; do n=$(basename $(dirname "$f")); cp "$f" "$D/${n#essai-}.journal"; done
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/public/labo/orogenese/sim/essais_resultats.json
+          git add -A app/public/labo/orogenese/sim/essais_resultats.json app/public/labo/orogenese/sim/essais_coupes
           git commit -m "Orogenèse : mesures du balayage (workflow) [skip ci]" || exit 0
           git pull --rebase origin chantier/orogenese && git push origin HEAD:chantier/orogenese

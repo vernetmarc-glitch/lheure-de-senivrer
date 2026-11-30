@@ -1,7 +1,7 @@
 {
  "coupe": "Grenoble–Turin",
  "variantes": {
-  "K35_Argentera": {
+  "OK25_Argentera": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -13,10 +13,11 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
+   "Kf": 2.5e-06,
+   "surface_ouverte": true,
    "coupe": "Argentera–Ligurie"
   },
-  "K35_Grenoble": {
+  "OK25_Grenoble": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -28,10 +29,11 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
+   "Kf": 2.5e-06,
+   "surface_ouverte": true,
    "coupe": "Grenoble–Turin"
   },
-  "K35_Valais": {
+  "OK25_Valais": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -43,10 +45,11 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
+   "Kf": 2.5e-06,
+   "surface_ouverte": true,
    "coupe": "Valais–Ossola"
   },
-  "K35_Grisons": {
+  "OK25_Grisons": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -58,10 +61,11 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
+   "Kf": 2.5e-06,
+   "surface_ouverte": true,
    "coupe": "Grisons"
   },
-  "K50_Argentera": {
+  "OK35_Argentera": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -73,10 +77,11 @@
     25,
     10
    ],
-   "Kf": 5e-06,
+   "Kf": 3.5e-06,
+   "surface_ouverte": true,
    "coupe": "Argentera–Ligurie"
   },
-  "K50_Grenoble": {
+  "OK35_Grenoble": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -88,10 +93,11 @@
     25,
     10
    ],
-   "Kf": 5e-06,
+   "Kf": 3.5e-06,
+   "surface_ouverte": true,
    "coupe": "Grenoble–Turin"
   },
-  "K50_Valais": {
+  "OK35_Valais": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -103,10 +109,27 @@
     25,
     10
    ],
-   "Kf": 5e-06,
+   "Kf": 3.5e-06,
+   "surface_ouverte": true,
    "coupe": "Valais–Ossola"
   },
-  "K50_Grisons": {
+  "OK35_Grisons": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 3.5e-06,
+   "surface_ouverte": true,
+   "coupe": "Grisons"
+  },
+  "OK50_Argentera": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -119,8 +142,57 @@
     10
    ],
    "Kf": 5e-06,
+   "surface_ouverte": true,
+   "coupe": "Argentera–Ligurie"
+  },
+  "OK50_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 5e-06,
+   "surface_ouverte": true,
+   "coupe": "Grenoble–Turin"
+  },
+  "OK50_Valais": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 5e-06,
+   "surface_ouverte": true,
+   "coupe": "Valais–Ossola"
+  },
+  "OK50_Grisons": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 5e-06,
+   "surface_ouverte": true,
    "coupe": "Grisons"
   }
  },
- "note": "balayage 3 : Kf 3,5e-6 et 5e-6, quatre coupes"
+ "note": "balayage 4 : haut ouvert (σyy = 0), Kf 2,5 / 3,5 / 5e-6, quatre coupes"
 }

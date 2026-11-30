@@ -381,6 +381,17 @@ class Modele:
         ajoute(k, kpm[i, j + 1], -Kc / dx)
         # --- vy
         bord = (ii == 0) | (ii >= Ny - 1) | (jj == 0) | (jj == Nx)
+        ouvert = self.cfg.get("surface_ouverte", True)
+        if ouvert:
+            # haut du modèle ouvert (σyy = 0, comme open_top_bound de LaMEM) : l'air collant entre et sort.
+            # Boîte fermée, l'air est incompressible et piégé : refermer un océan de 4 km de fond oblige
+            # alors le reste de la surface à descendre d'autant (l'avant-pays européen à −7 km).
+            to = (ii == 0) & (jj > 0) & (jj < Nx)
+            bord &= ~to
+            et = etap[1, jj[to]]
+            ajoute(kvy[to], kvy[to], -2 * et / dy ** 2)
+            ajoute(kvy[to], kvy[to] + 3, 2 * et / dy ** 2)
+            ajoute(kvy[to], kpm[to] + 3, -Kc / dy)
         ajoute(kvy[bord], kvy[bord], 1.0)
         gl = (jj == 0) & (ii > 0) & (ii < Ny - 1)
         ajoute(kvy[gl], kvy[gl] + 3 * (Ny + 1), 1.0)            # bords latéraux : vy nul à la paroi
@@ -408,7 +419,9 @@ class Modele:
             pc = m & poincon_y
             ajoute(kvy[pc], kvy[pc], -Cp)
         # --- continuité
-        bord = (ii == 0) | (jj == 0) | (ii == Ny) | (jj == Nx) | ((ii == 1) & (jj == 1))
+        bord = (ii == 0) | (jj == 0) | (ii == Ny) | (jj == Nx)
+        if not ouvert:                         # boîte fermée : pression définie à une constante près
+            bord |= (ii == 1) & (jj == 1)
         ajoute(kpm[bord], kpm[bord], 1.0)
         m = ~bord
         i, j, k = ii[m], jj[m], kpm[m]

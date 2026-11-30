@@ -1,5 +1,5 @@
 {
- "source": "Paléogéographie à 84 Ma : hypothèses de chantier d'après Le Breton et al. 2021 (Solid Earth 12, 885) et Schmid et al. 2004 ; largeurs à confronter à van Hinsbergen et al. 2020. Passage 2 : océan liguro-piémontais élargi de 100 km sur chaque coupe (fermeture vers 40 Ma avec la convergence de Le Breton et al. 2021 et l'extension de la plaque inférieure que le modèle produit ; largeurs de 400 à 480 km, dans la fourchette de van Hinsbergen et al. 2020).",
+ "source": "Paléogéographie à 84 Ma : hypothèses de chantier d'après Le Breton et al. 2021 (Solid Earth 12, 885) et Schmid et al. 2004 ; largeurs à confronter à van Hinsbergen et al. 2020. Passage 2 : océan liguro-piémontais élargi de 100 km sur chaque coupe (fermeture vers 40 Ma avec la convergence de Le Breton et al. 2021 et l'extension de la plaque inférieure que le modèle produit ; largeurs de 400 à 480 km, dans la fourchette de van Hinsbergen et al. 2020). Passage 3 (30/11) : croûte inférieure en granulite mafique (Wilks & Carter 1990), frottement adouci de 30° à 15° (croûte) et 25° à 10° (sédiments), rupture du panneau à 32 Ma (von Blanckenburg & Davies 1995), érodé redéposé dans les bassins marins, haut du modèle ouvert (l'air collant entre et sort).",
  "coupes": [
   {
    "nom": "Argentera–Ligurie",
@@ -11,7 +11,20 @@
    "point_arc": [
     6.75,
     44.35
-   ]
+   ],
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 3.5e-06,
+   "surface_ouverte": true
   },
   {
    "nom": "Grenoble–Turin",
@@ -23,7 +36,20 @@
    "point_arc": [
     6.62,
     45.25
-   ]
+   ],
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 3.5e-06,
+   "surface_ouverte": true
   },
   {
    "nom": "Valais–Ossola",
@@ -35,7 +61,20 @@
    "point_arc": [
     8.0,
     46.25
-   ]
+   ],
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 3.5e-06,
+   "surface_ouverte": true
   },
   {
    "nom": "Grisons",
@@ -47,7 +86,20 @@
    "point_arc": [
     9.6,
     46.75
-   ]
+   ],
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 3.5e-06,
+   "surface_ouverte": true
   }
  ],
  "arc": [
