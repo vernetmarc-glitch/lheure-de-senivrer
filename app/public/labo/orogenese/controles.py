@@ -359,6 +359,31 @@ def controles_page(base, paquet):
         dt = page.inner_text("#date")
         ok("P8 date affichée en Ma = temps de la page", "47" in dt and "Ma" in dt, dt)
         controles_usage(page, meta, O)
+
+        # P10 hypothèses signalées comme telles sur la page : bouton « hypothèses » qui ouvre la liste complète
+        # du paquet (meta.modele.hypotheses), lisible dans l'écran du téléphone
+        hyp = meta["modele"]["hypotheses"]
+        bh = page.locator("#bhyp")
+        if bh.count():
+            bh.click(); page.wait_for_timeout(400)
+        h_ = page.evaluate("""() => { const e = document.getElementById('hypotheses'); if (!e) return null;
+            const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+            return { txt: e.innerText, vis: cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.5,
+                     dans: r.top >= 0 && r.left >= 0 && r.right <= innerWidth + 1 && r.top < innerHeight - 100,
+                     defile: cs.overflowY === 'auto' || cs.overflowY === 'scroll' || e.scrollHeight <= e.clientHeight + 1 }; }""")
+        manque = [x[:40] for x in hyp if not h_ or " ".join(x[:80].split()) not in " ".join(h_["txt"].split())]
+        ok("P10 hypothèses du modèle signalées sur la page : bouton « hypothèses », liste complète du paquet, lisible à l'écran",
+           bh.count() == 1 and h_ is not None and h_["vis"] and h_["dans"] and h_["defile"] and not manque and "hypoth" in h_["txt"].lower(),
+           "pas de bouton ni de liste" if not h_ else f"{len(hyp) - len(manque)}/{len(hyp)} hypothèses lisibles ; visible {h_['vis']}, dans l'écran {h_['dans']}")
+        if bh.count():
+            bh.click(); page.wait_for_timeout(300)
+
+        # R8 légende de la coupe entièrement lisible : aucune entrée sous la barre de commandes
+        r8 = page.evaluate("""() => { const b = document.getElementById('bas').getBoundingClientRect().top;
+            return [...document.querySelectorAll('#legende span')].map(e => [e.textContent, e.getBoundingClientRect().bottom <= b]); }""")
+        caches = [n for n, v in r8 if not v]
+        ok("R8 légende de la coupe entièrement visible au-dessus des commandes", len(r8) >= 5 and not caches,
+           f"cachées : {caches or 'aucune'}")
         ok("P9 aucune erreur dans la console", not erreurs, "; ".join(erreurs)[:200])
         nav.close()
 

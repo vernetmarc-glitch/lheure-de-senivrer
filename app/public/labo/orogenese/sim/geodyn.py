@@ -181,7 +181,10 @@ class Modele:
         self.mx, self.my = X, Y
         self.lit, self.dom, self.T, self.eps, self.ecl = self.proprietes(X, Y)
         # poinçon adriatique : intérieur rigide de l'Adria, à vitesse horizontale imposée
-        self.rig = (self.dom == ADR) & np.isin(self.lit, (SED, CS, CI, ML)) & (X > (self.x6 + 150) * KM)
+        # « adria_rigide_km » : distance à la marge où commence l'Adria rigide (150 km par défaut). Plus près de la
+        # marge, l'Adria se comporte en indenteur (corps d'Ivrée ; Schmid & Kissling 2000) : la chaîne se bâtit
+        # sur la plaque plongeante et le versant adriatique reste étroit, comme dans les Alpes occidentales.
+        self.rig = (self.dom == ADR) & np.isin(self.lit, (SED, CS, CI, ML)) & (X > (self.x6 + self.cfg.get("adria_rigide_km", 150)) * KM)
         # zone de faiblesse : serpentinites plongeant à 30° sous l'Adria, depuis la marge adriatique
         xs = self.x5 * KM - 10 * KM
         ys = self.surf0(xs / KM) * KM

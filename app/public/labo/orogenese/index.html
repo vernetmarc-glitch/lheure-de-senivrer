@@ -27,9 +27,19 @@ html, body { height: 100%; margin: 0; background: var(--nuit); color: var(--text
 #panneau { display: none; margin: 10px 12px 0; }
 #panneau.vu { display: block; }
 #coupe { display: block; width: 100%; image-rendering: pixelated; border-top: 1px solid #333a; }
-#legende { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 11px; color: var(--doux); }
+#legende { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 4px; font-size: 10px; color: var(--doux); }
 #legende span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: -1px; background: var(--c); }
-#echelle { font-size: 11px; color: var(--doux); margin-top: 4px; }
+#echelle { font-size: 10px; color: var(--doux); margin-top: 3px; }
+#bhyp { min-width: 36px; padding: 0 !important; font-family: Georgia, serif !important; font-style: italic; font-size: 17px !important; }
+#hypotheses { position: fixed; left: 12px; right: 12px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); max-height: 62vh;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box; padding: 14px 16px 10px; border-radius: 14px;
+  background: #0b0e17f2; border: 1px solid #ffffff22; box-shadow: 0 8px 40px #000c; font-size: 13px; line-height: 1.45;
+  color: var(--texte); display: none; z-index: 5; }
+#hypotheses.vu { display: block; }
+#hypotheses h2 { font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; letter-spacing: 0.05em; margin: 0 0 8px; color: var(--accent); }
+#hypotheses p { margin: 0 0 8px; color: var(--doux); }
+#hypotheses ul { margin: 0; padding-left: 18px; }
+#hypotheses li { margin-bottom: 7px; }
 #bas { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
   display: flex; align-items: center; gap: 12px; background: linear-gradient(transparent, #04050aee 30%); }
 #bas button { background: #ffffff14; color: var(--texte); border: 1px solid #ffffff30; border-radius: 18px; height: 36px;
@@ -58,7 +68,9 @@ html, body { height: 100%; margin: 0; background: var(--nuit); color: var(--text
   <button id="blire" aria-label="lire">▶</button>
   <input id="barre" type="range" min="-84" max="0" step="0.01" value="-84" aria-label="temps">
   <button id="bcoupe" class="actif">coupe</button>
+  <button id="bhyp" aria-label="hypothèses du modèle" title="hypothèses du modèle">i</button>
 </div>
+<div id="hypotheses" role="dialog" aria-label="hypothèses du modèle"></div>
 <script type="module" src="orogenese.js"></script>
 </body>
 </html>

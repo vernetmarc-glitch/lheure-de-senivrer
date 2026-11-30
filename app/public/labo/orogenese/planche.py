@@ -1,14 +1,15 @@
 """Planche du chantier S7b : chantiers/planches/orogenese-<n>.png.
 
-La page servie (390 × 844) à six instants, puis la coupe Grenoble–Turin à trois instants.
-Usage : python3 app/public/labo/orogenese/planche.py chantiers/planches/orogenese-1.png
+La page servie (390 × 844) : les Alpes entières à 35 Ma (l'océan se ferme) et à 15 Ma, le cadre qui se
+resserre (5 Ma) et la vue d'aujourd'hui sur Grenoble (relief réel de S7) ; puis la coupe Grenoble–Turin.
+Usage : python3 app/public/labo/orogenese/planche.py chantiers/planches/orogenese-2.png
 """
 import io, sys
 from PIL import Image, ImageDraw, ImageFont
 import controles as C
 
-INSTANTS = [-84, -60, -42, -30, -15, 0]
-COUPES = [-60, -35, -15]
+INSTANTS = [-60, -35, -15, -5, 0]
+COUPES = [-35, -15, 0]
 
 
 def police(t):
@@ -27,11 +28,20 @@ def main(sortie):
         pg = nav.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
         pg.goto(base + "?essai")
         pg.wait_for_function("window.OROGENESE && window.OROGENESE.pret", timeout=120000)
+        try:
+            pg.wait_for_function("window.OROGENESE.raccord().charge", timeout=60000)
+        except Exception:
+            pass
         for t in INSTANTS:
             pg.evaluate(f"window.OROGENESE.aller({t})")
             pg.wait_for_timeout(700)
             vues.append(Image.open(io.BytesIO(pg.screenshot())).convert("RGB").resize((390, 844), Image.LANCZOS))
-        pg.click("#bcoupe")
+        if not pg.evaluate("window.OROGENESE.coupeInfo().visible"):
+            pg.click("#bcoupe")
+        try:
+            pg.wait_for_function("window.OROGENESE.raccord().charge", timeout=60000)
+        except Exception:
+            pass
         for t in COUPES:
             pg.evaluate(f"window.OROGENESE.aller({t})")
             pg.wait_for_timeout(400)
@@ -40,7 +50,7 @@ def main(sortie):
         nav.close()
     srv.shutdown()
     hc = max(c.height for c in coupes)
-    W, H = 6 * 400 + 20, 30 + 844 + 40 + hc + 40
+    W, H = max(len(INSTANTS) * 400, len(COUPES) * 800) + 20, 30 + 844 + 40 + hc + 40
     P = Image.new("RGB", (W, H), (4, 5, 10))
     d = ImageDraw.Draw(P)
     d.text((14, 6), "S7b — orogenèse géodynamique : page servie (390 × 844) et coupe Grenoble–Turin", fill=(230, 230, 220), font=police(18))
@@ -48,7 +58,7 @@ def main(sortie):
         P.paste(v, (10 + 400 * k, 30))
     for k, (c, t) in enumerate(zip(coupes, COUPES)):
         x = 10 + 800 * k
-        d.text((x, 30 + 844 + 12), f"coupe à {-t} Ma", fill=(200, 200, 190), font=police(16))
+        d.text((x, 30 + 844 + 12), f"coupe Grenoble–Turin à {-t} Ma" if t else "coupe Grenoble–Turin aujourd'hui", fill=(200, 200, 190), font=police(16))
         P.paste(c, (x, 30 + 844 + 36))
     P.save(sortie)
     print("planche :", sortie, P.size)

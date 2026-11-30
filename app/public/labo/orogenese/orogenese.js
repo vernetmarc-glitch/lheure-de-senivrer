@@ -43,6 +43,11 @@ async function charger() {
   couleursFrag = []; for (const f of meta.fragments) couleursFrag[f.id] = hex(f.couleur);
   couleursLit = []; for (const l of meta.lithologies) couleursLit[l.id] = hex(l.couleur);
   $("legende").innerHTML = meta.lithologies.map(l => `<span style="--c:${l.couleur}">${l.nom}</span>`).join("");
+  // hypothèses du modèle, signalées comme telles (liste complète du paquet publié)
+  const md = meta.modele, esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+  $("hypotheses").innerHTML = `<h2>Hypothèses du modèle</h2><p>${esc(md.code)}. Convergence imposée : ${esc(md.convergence)}. Grille de ${md.pas_km} km.</p>`
+    + `<ul>${md.hypotheses.map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
+  $("bhyp").addEventListener("click", () => { const e = $("hypotheses"); e.classList.toggle("vu"); $("bhyp").classList.toggle("actif", e.classList.contains("vu")); });
 }
 
 // ------------------------------------------------------------------ carte
