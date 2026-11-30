@@ -25,6 +25,10 @@ Ajoutés le 23/11/2026 (directives de Marc, docs/references-visuelles-refonte.md
       (échelle log, à 1° près après amortissement), butée à l'arrêt, cadran ≤ 150 px sur
       390 px de large (taille maximale du composant commun app/public/commun/compteur.js),
       ne masque ni l'étoile ni le cœur du nuage.
+
+Ajouté le 30/11/2026 (revue d'usage sur téléphone, MAITRE.md) :
+  P11 chaque texte (titre, récit, sources, échelle, âge) lisible sur le fond réel de la page à
+      cinq instants : contraste WCAG ≥ 4,5 sur 90 % des pixels de sa boîte.
 """
 import functools
 import http.server
@@ -469,6 +473,50 @@ def controles_page():
         except Exception as e:  # noqa: BLE001
             note("S1-P10", "N28", False, f"exception : {e}")
 
+        # P11 — lisibilité de chaque texte (revue d'usage du 30/11 : la note des sources et
+        # l'échelle se perdaient dans le nuage de points à la naissance). Pour chaque texte, à
+        # cinq instants : fond réel de la page sous sa boîte (capture composée, textes rendus
+        # transparents), couleur du texte composée sur ce fond, contraste WCAG pixel à pixel ;
+        # 90 % des pixels de la boîte doivent offrir un contraste ≥ 4,5 (WCAG AA, texte courant).
+        try:
+            from PIL import Image
+            import io
+            sel = ["h1", "#recit", "#source", "#barreTxt", "#temps", "#age"]
+            css = ",".join(sel) + "{color:transparent !important;text-shadow:none !important}"
+            def lum_rel(c):
+                c = np.asarray(c, float) / 255.0
+                c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+                return 0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2]
+            tn = meta["t_naissance"]
+            t_d = page.evaluate("window.__soleil.tDisque")
+            pires, ok = [], True
+            page.evaluate("window.__soleil.vueParDefaut()")
+            for nom, t in [("début", 0.0), ("effondrement", 0.85 * tn), ("naissance", tn + 300),
+                           ("disque", t_d), ("46 Ma", tn + 4.5e7)]:
+                page.evaluate(f"window.__soleil.regle({t})"); page.wait_for_timeout(400)
+                boites = page.evaluate("""s => s.map(q => { const e = document.querySelector(q); const b = e.getBoundingClientRect();
+                    const c = getComputedStyle(e).color.match(/[0-9.]+/g).map(Number);
+                    return [q, b.left, b.top, b.width, b.height, c[0], c[1], c[2], c.length > 3 ? c[3] : 1, e.textContent.trim().length]; })""", sel)
+                h = page.add_style_tag(content=css); page.wait_for_timeout(100)
+                fond = np.array(Image.open(io.BytesIO(page.screenshot())).convert("RGB")).astype(float)
+                h.evaluate("e => e.remove()")
+                for q, x, y, w, hh, r, g, b, a, n in boites:
+                    if n == 0 or w < 2 or hh < 2:
+                        continue
+                    B = fond[int(y):int(y + hh), int(x):int(x + w)]
+                    T = a * np.array([r, g, b]) + (1 - a) * B
+                    lt, lb = lum_rel(T), lum_rel(B)
+                    k = (np.maximum(lt, lb) + 0.05) / (np.minimum(lt, lb) + 0.05)
+                    p10 = float(np.percentile(k, 10))
+                    pires.append((p10, nom, q))
+                    ok &= p10 >= 4.5
+            pires.sort()
+            note("S1-P11", "N20", ok and len(pires) >= 25,
+                 f"{len(pires)} textes × instants mesurés ; pires contrastes (10e centile) : "
+                 + " ; ".join(f"{q} à {nom} {p:.2f}" for p, nom, q in pires[:4]) + " (≥ 4,5)")
+        except Exception as e:  # noqa: BLE001
+            note("S1-P11", "N20", False, f"exception : {e}")
+
         # D08 — luminosité de la page = trajectoire publiée à 5 %
         try:
             a, L, Te, R = table_bhac15()
@@ -501,7 +549,7 @@ def main():
     except Exception as e:  # noqa: BLE001
         note("S1-P01", "N20", False, f"page non contrôlable : {e}")
     attendus = ["S1-D01", "S1-D02", "S1-D03", "S1-D04", "S1-D05", "S1-D06", "S1-D08", "S1-D09",
-                "S1-P01", "S1-P02", "S1-P03", "S1-P04", "S1-P05", "S1-P06", "S1-P07", "S1-P08", "S1-P09", "S1-P10"]
+                "S1-P01", "S1-P02", "S1-P03", "S1-P04", "S1-P05", "S1-P06", "S1-P07", "S1-P08", "S1-P09", "S1-P10", "S1-P11"]
     vus = {r[0]: r for r in RES}
     for c in attendus:
         if c not in vus:
