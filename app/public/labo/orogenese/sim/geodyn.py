@@ -552,6 +552,15 @@ class Modele:
         coeur_y[:Ny] = fry > 0.25
         xgy = (np.arange(Nx + 1) - 0.5) * dx
         coeur_y[:Ny] &= xgy[None, :] > bord_g[:Ny, None] + 100 * KM
+        er = self.cfg.get("europe_rigide_km", 40)
+        if self.cfg.get("europe_rappel_vy") and er > 100:
+            # Europe stable : sa lithosphère rigide (à plus de 100 km de la limite de la zone rigide) est tenue
+            # verticalement comme le cœur de l'Adria. Sans ce rappel, un couvercle rigide de 250 km flottant sur
+            # l'asthénosphère oscille (instabilité de « marin ivre », Kaus et al. 2010) : relief factice de
+            # 6 km à −81 Ma dans l'avant-pays.
+            ce = (self.mx < (er - self.cfg.get("europe_marge_rappel_km", 100)) * KM) & np.isin(self.lit, (SED, CS, CI, ML))
+            fe, _ = self.vers_grille(ce.astype(float), -0.5 * dx, 0.0, Nx + 1, Ny)
+            coeur_y[:Ny] |= fe > 0.25
         for it in range(2 if self.pas < 3 else 1):     # Picard : la vitesse de déformation du pas précédent sert de prédicteur
             eta, rho, kk, Hr, plast = self.rheologie(self.EIIm, Pm)
             lg, _ = self.vers_grille(np.log10(eta), 0, 0, Nx, Ny)
