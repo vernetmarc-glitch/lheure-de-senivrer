@@ -20,7 +20,7 @@ permissions:
 
 env:
   RUN_SOURCE: '46335509931'
-  ARTEFACT: 'disque-etat-3'
+  ARTEFACT: 'disque-etat-4'
   PHANTOM_SHA: a9ecce42fde1974a336197a1c41d95835954fcc8
   OUT: app/public/labo/soleil/disque/outils
 
@@ -39,6 +39,9 @@ jobs:
         run: |
           mkdir -p /tmp/d; R=/tmp/d/pas-de-temps-${ARTEFACT}.txt
           D=$(ls etat/run/disque_[0-9][0-9][0-9][0-9][0-9] | sort | tail -1)
+          C=$(grep -E "^ *C_cour *=" etat/run/disque.in | awk '{print $3}')
+          python3 $OUT/vitesse_signal.py "$D" "${C:-0.3}" > /tmp/d/vitesse-signal-${ARTEFACT}.txt 2>&1 || true
+          cat /tmp/d/vitesse-signal-${ARTEFACT}.txt
           python3 $OUT/analyse_pas.py "$D" > $R 2>&1 || true
           for J in $(ls etat/run/phantom_*.log | sort); do
             echo "== $J : derniers résumés des contraintes de pas" >> $R
@@ -65,7 +68,7 @@ jobs:
 
   banc:
     needs: compile-global
-    if: always()
+    if: false   # banc du 30/11 17 h fait (rapports banc-*.txt) ; à rallumer pour un nouvel essai
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
