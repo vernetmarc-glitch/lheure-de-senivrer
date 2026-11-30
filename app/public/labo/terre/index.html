@@ -105,7 +105,8 @@
     <div class="bornes"><span id="borne-pub">il y a 540 millions d'années</span><span>aujourd'hui</span></div>
     <p class="sources" id="sources">Plaques : PALEOMAP, Scotese 2016. Relief : PaleoDEM, Scotese &amp; Wright 2018.
       Avant 540 Ma : à venir (mécanique des roches, plaques de Cao et al. 2024).
-      Soleil du solstice de juin, sans nuages.</p>
+      Surface : NASA Blue Marble NG, juin 2004 (500 m en vue rapprochée) ; dans le passé, couleurs et grain
+      de la Terre actuelle portés par la croûte (hypothèse). Soleil du solstice de juin, sans nuages.</p>
   </footer>
 </main>
 <div id="attente">chargement…</div>
@@ -1263,7 +1264,8 @@ function reglerPlage() {
   if (SEGM === "C" && T_PUB > 540) $("#sources").innerHTML = "Plaques : Cao et al. 2024 (1,8 Ga → 540 Ma), PALEOMAP, Scotese 2016 " +
     "(540 Ma → aujourd'hui). Relief : avant 540 Ma, mécanique des roches (couche mince visqueuse, isostasie, érosion " +
     "FastScape ; modèle grossier, épaisseurs initiales en hypothèse) ; ensuite PaleoDEM, Scotese &amp; Wright 2018. " +
-    "Vie : Paleobiology Database. Soleil du solstice de juin, sans nuages.";
+    "Vie : Paleobiology Database. Surface : NASA Blue Marble NG, juin 2004 (500 m en vue rapprochée) ; dans le passé, " +
+    "couleurs et grain de la Terre actuelle portés par la croûte (hypothèse). Soleil du solstice de juin, sans nuages.";
 }
 function placerFrise() {
   const pg = $("#frise .pangee");

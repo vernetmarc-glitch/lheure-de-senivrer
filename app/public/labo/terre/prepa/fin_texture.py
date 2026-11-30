@@ -28,24 +28,29 @@ NATIF = 240                                        # px par degré de la source
 _ouvertes = {}
 
 
-def tuile(lat, lon):
-    i, b = int((lon + 180) // 90), 1 if lat > 0 else 2
-    nom = f"world.200406.3x21600x21600.{'ABCD'[i]}{b}.jpg"
+def tuile(i, bande):
+    nom = f"world.200406.3x21600x21600.{'ABCD'[i % 4]}{bande}.jpg"
     if nom not in _ouvertes:
-        _ouvertes.clear()
+        if len(_ouvertes) >= 2: _ouvertes.pop(next(iter(_ouvertes)))
         _ouvertes[nom] = Image.open(SRC / nom).convert("RGB")
-    return _ouvertes[nom], -180 + 90 * i, 90 if b == 1 else 0
+    return _ouvertes[nom]
 
 
 def region(lat_n, lon_o, haut_km):
-    """Fenêtre de 1 024 km (est) × haut_km (sud) depuis le coin nord-ouest, grille de 0,5 km."""
-    im, lon0, lat0 = tuile(lat_n - 0.01, lon_o + 0.01)
+    """Fenêtre de 1 024 km (est) × haut_km (sud) depuis le coin nord-ouest, grille de 0,5 km
+    (peut chevaucher deux tuiles de la source en longitude)."""
+    bande, lat0 = (1, 90) if lat_n > 0 else (2, 0)
     dlat = haut_km / 111.195
     dlon = N * KM / (111.195 * math.cos(math.radians(lat_n - dlat / 2)))
-    box = (int((lon_o - lon0) * NATIF), int((lat0 - lat_n) * NATIF),
-           int((lon_o + dlon - lon0) * NATIF), int((lat0 - lat_n + dlat) * NATIF))
-    assert box[2] <= im.width and box[3] <= im.height, ("région hors de la tuile", box)
-    return np.asarray(im.crop(box).resize((N, int(round(haut_km / KM))), Image.BOX)) / 255
+    y0, y1 = int((lat0 - lat_n) * NATIF), int((lat0 - lat_n + dlat) * NATIF)
+    assert y1 <= 21600, "région hors de la bande"
+    x0, x1 = int((lon_o + 180) * NATIF), int((lon_o + dlon + 180) * NATIF)
+    morceaux = []
+    for i in range(x0 // 21600, (x1 - 1) // 21600 + 1):
+        a, b = max(x0, i * 21600) - i * 21600, min(x1, (i + 1) * 21600) - i * 21600
+        morceaux.append(np.asarray(tuile(i, bande).crop((a, y0, b, y1))))
+    brut = Image.fromarray(np.concatenate(morceaux, 1))
+    return np.asarray(brut.resize((N, int(round(haut_km / KM))), Image.BOX)) / 255
 
 
 def contraste(rgb):
