@@ -27,37 +27,40 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : attend S4.
 
 ## S6 — Humanité
-Étape : **passages 5 et 6 terminés** (24/11) — `labo/humanite/`, branche `chantier/humanite`.
-Contrôles : **28/28** sur la page servie (`controles-resultat.txt`) ; nouveaux montrés d'abord
-en échec : passage 5 `controles-echec-passage5.txt` (0/4), passage 6 `controles-echec-passage6.txt`.
-Planche : `chantiers/planches/humanite-5.png` (1 Ma, 100 000, 46 000 ans, 1279, aujourd'hui).
+Étape : **passages 7 et 8 terminés** (30/11) — `labo/humanite/`, branche `chantier/humanite`.
+Contrôles : **32/32** sur la page servie (`controles-resultat.txt`) ; nouveaux montrés d'abord en
+échec : `controles-echec-passage7.txt` (C29 : ΔE 2,5–4,5 ; C12 : +2,8 %), `controles-echec-passage8.txt`
+(la page publiée n'avait ni zoom pilotable ni projection : échec par absence).
+Planche : `chantiers/planches/humanite-6.png` (100 000, 46 000 ans, 1279, Europe d'aujourd'hui × 3,2, Asie × 1,8).
 
-Passage 5 (relecture du maître) :
-- noms en français : table relue `prepa/noms_fr.csv` (1 623 entités : 1 073 Wikidata avec
-  majuscule initiale, 385 traductions relues, 129 noms propres invariants en liste blanche,
-  36 foyers néolithiques) ; C23 : 96 noms affichés aux 10 dates, aucun en anglais ;
-- aujourd'hui façon Black Marble : la couleur d'appartenance glisse vers la lumière
-  blanche-dorée des villes (part 0 en 1950 → 0,9 en 2010) ; C24 : teinte des points ΔE 4 avec
-  Black Marble, 100 % des points à la couleur de l'entité en 1950 ; C5 inchangé (r = 0,99) ;
-- moins de noms, mieux choisis (C25) : 12 au plus, poids = aire × log(durée de vie), les plus
-  importants placés d'abord, à ≥ 12 px des bords, jamais tronqués ; ordre total des entités
-  superposées (aire puis nom) dans le workflow et dans le contrôle : C18 = 100 % aux 10 dates.
+Passage 7 (D-51, fond visible) :
+- les points sont rendus dans leur propre cible et composés PAR-DESSUS le fond (le fond est masqué
+  sous chaque point) : éclat des mêmes 191 points identique avec et sans fond (+0,0 %) ; C12 mesure
+  désormais l'éclat absolu apparié et un contraste point/fond ≥ 80 % ;
+- fond monté jusqu'à être perçu : C29 ΔE 8,0 à 13,9 sur chaque territoire de lignée (seuil 6) ;
+  C26 : ≤ 31/255 ajoutés (plafond D-51 : 20 %) ; front lichen ≥ × 2,1 (C27) ;
+- couleur des Hommes de Florès éclaircie (vert-jaune) pour rester distincte des Dénisoviens (C17).
 
-Passage 6 (retour de Marc, 24/11, 13 h 44 — l'aplat revient, léger et sous les points) :
-- C12 « aucun aplat » (passage 3) remplacé par « points intacts » : mêmes points avec et sans
-  fond, crête +1,3 % (≤ 2 %), même taille ; le fond est composé en espace d'affichage après
-  le ton, sous les points ;
-- C26 fond léger : + 3 à 10/255 au plus (≤ 8 %), 7 à 15 % du cadre teinté ; sapiens et
-  Néandertaliens superposés montrent leurs deux teintes (46 % / 54 %) ;
-- C27 frontière : diffuse (débord 33–54 %), front qui avance × 2,1 à × 4,0 plus marqué qu'un
-  bord immobile, contour découpé en lichen (rugosité 1,24–1,51) ;
-- C28 : après −10 000, fond à la teinte de l'entité (ΔE 0), léger.
+Passage 8 (Marc, 24/11, 19 h 59, et revue d'usage) :
+- noms posés sur ce qui est visible à l'écran, recalculés à chaque zoom ou déplacement : les 12
+  entités qui pèsent le plus (surface visible + population visible, × durée, avec priorité au
+  centre de l'écran), ancrées sur leur partie visible ; noms replacés avant l'image (C31) ;
+- noms courants après 1800 (« France », sous-titre « Ve République ») : colonnes `nom_courant` et
+  `sous_titre` de la table relue `prepa/noms_fr.csv` (581 entités) ; libellés Wikidata faux corrigés
+  (Corée du Sud, Taïwan, Danemark, Slovaquie, Syrie…) ; Royaume-Uni = « (Commonwealth of Nations) »
+  de Cliopatria en 2024 ;
+- zoom vers le doigt (le point pincé reste sous les doigts, ≤ 15 px) ;
+- « Homo sapiens » s'efface quand les cultures et États prennent le relais ; une lignée dont le
+  territoire est sur la face cachée n'a pas de nom (aucune étiquette sans objet, C32) ;
+- revue d'usage faite (zoom, déplacement, lecture, aujourd'hui et trois époques) : surprises
+  devenues contrôles — Royaume-Uni absent de la vue de l'Europe (le Danemark passait devant grâce
+  au Groenland → importance pondérée par la population, C30) ; noms qui ne suivent pas le geste
+  (C31) ; étiquettes de lignée loin de leur territoire (C32).
 
-Limites : le fond reste très discret à l'échelle d'une planche (pris entre le plafond de 8 % et
-l'exigence de points intacts à 2 %) ; en 2024 les petits pays ne sont pas tous nommés.
+Limites : en rendu logiciel les fondus des noms durent plusieurs secondes (sans effet sur
+téléphone) ; les libellés Wikidata d'avant 1800 n'ont pas tous été relus.
 
-Prochaine étape : jonction avec le globe de S3 ; zoom automatique sur une région pendant la
-lecture historique.
+Prochaine étape : relire les noms d'avant 1800 ; jonction avec le globe de S3.
 
 ### Question au maître (S6)
 Accès à HYDE 3.3 : le dépôt d'Utrecht (geo.public.data.uu.nl, public.yoda.uu.nl) répond

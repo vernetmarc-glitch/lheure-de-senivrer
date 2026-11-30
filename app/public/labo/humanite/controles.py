@@ -61,7 +61,8 @@ cible flottante relue par readPixels : c'est ce qui est dessiné qui est mesuré
                    « feux » groupés : indice de Clark et Evans ≥ 0,5) et sont plus denses près
                    des présences attestées (densité à moins de 300 km d'un site daté ≥ 1,5 ×
                    densité ailleurs) : sapiens 50 000 ans, erectus 1 Ma, Néandertaliens 60 000 ans
-  C16 étiquettes : à 12 instants, chaque lignée présente (effectif de référence > 0) a son
+  C16 étiquettes : à 12 instants, chaque lignée présente (effectif de référence > 0) dont le
+                   territoire fait face à l'observateur a son
                    étiquette lisible (≥ 11 px, opaque) dans le cadre, aucune lignée absente n'en
                    a, aucune ne chevauche une autre ni le cadran ; « arrive » dans les premiers
                    15 % de son existence, « s'efface » dans les derniers 15 %
@@ -73,7 +74,8 @@ cible flottante relue par readPixels : c'est ce qui est dessiné qui est mesuré
                    aux données à ≥ 95 % en surface (Cliopatria rastérisée ici par shapely,
                    au centre des mailles ; foyers néolithiques de prepa/neolithique.csv) ;
                    chaque nom affiché est celui d'une entité présente, posé sur sa zone ;
-                   toute entité de plus de 2 millions de km² visible est nommée
+                   toute entité de plus de 2 millions de km² visible est nommée tant que
+                   l'écran porte moins de 12 noms (au-delà, la priorité est celle de C25)
   C19 couleurs   : tout point dans une entité en prend la couleur (≥ 99 % des pixels de
                    points hors frontières) ; deux entités voisines ont des couleurs écartées
                    de ΔE ≥ 30 (couleurs mesurées sur les points dessinés)
@@ -98,12 +100,26 @@ cible flottante relue par readPixels : c'est ce qui est dessiné qui est mesuré
                    sont nommées
   — passage 6 (retour de Marc, 24/11, 13 h 44) —
   C26 fond léger : chaque lignée présente a une zone très légèrement teintée sous ses points
-                   (≤ 8 % de luminance ajoutée, mesurée à l'écran avec et sans fond, et visible
+                   (≤ 20 % de luminance ajoutée — D-51 —, mesurée à l'écran avec et sans fond, et visible
                    sur au moins 3 % du cadre) ; là où sapiens et Néandertaliens se recouvrent,
                    les deux teintes se lisent (chacune 20–80 % du mélange)
   C27 frontière  : diffuse (le fond déborde du territoire : ≥ 15 % de l'intérieur sur 2 px),
                    nettement plus marquée sur le front qui avance que sur un bord immobile
                    (× ≥ 2), contour découpé comme un lichen (rugosité ≥ 1,15)
+  C29 fond perçu (passage 7, D-51) : à 1 Ma, 100 000 et 46 000 ans, chaque territoire de lignée
+                   présente se distingue du sol nu : ΔE CIE76 moyen ≥ 6 entre l'écran avec et
+                   sans fond, sur les pixels de terre du territoire, hors points
+  — passage 8 (Marc, 24/11, 19 h 59, et revue d'usage) —
+  C30 pays       : en 2023, zoomé (× 4) sur le Royaume-Uni, la France, l'Italie, le Japon,
+                   l'Allemagne, l'Espagne, la Russie, la Chine, les États-Unis, l'Inde, le Brésil,
+                   chacun porte son nom courant ; vue de l'Europe (× 3,2) : Royaume-Uni, France,
+                   Allemagne, Italie, Espagne nommés (revue d'usage) ; aucun nom de régime en titre (le régime va en
+                   sous-titre)
+  C31 geste      : après un déplacement, les noms suivent en moins d'une seconde (12 au plus,
+                   choisis sur la surface visible × durée) ; aucun ancré sur la face cachée ; le
+                   zoom garde le point sous le doigt (≤ 15 px)
+  C32 objet      : aucune étiquette sans objet : chaque nom d'entité est posé sur elle, chaque
+                   nom de lignée à moins de 40 px de son territoire, plus de « Homo sapiens » après −10 000
   C28 entités    : après −10 000, la teinte de fond est celle de l'entité (ΔE ≤ 15), légère
   C15 Timmermann : les 3 245 entrées datées de Timmermann et al. 2022 (table S1, d'après
                    ROAD) : la lignée de l'espèce est présente au lieu (± 1 maille) à un
@@ -631,8 +647,15 @@ def c12_points_intacts(page):
         po = np.array([xo[p] for p in pics]); pn = np.array([xn[p] for p in pics])
         ecart = float(np.median(pn / np.maximum(po, 1)) - 1)
         det.append(f'mêmes {len(pics)} points avec / sans fond : crête {ecart:+.1%}')
-        if abs(ecart) > 0.02:
-            fautes.append(f'le fond altère l\'éclat des points ({ecart:+.1%})')
+        # points composés PAR-DESSUS le fond (D-51) : l'éclat de crête est identique avec et sans
+        # fond (≤ 2 %), et le contraste point/fond reste ≥ 80 % de celui sur sol nu
+        cn = np.array([on[p] for p in pics]); co = np.array([off[p] for p in pics])
+        ecart_abs = float(np.median(cn / np.maximum(co, 1)) - 1)
+        det[-1] += f', éclat absolu {ecart_abs:+.1%}'
+        if abs(ecart_abs) > 0.02:
+            fautes.append(f'le fond altère l\'éclat des points ({ecart_abs:+.1%})')
+        if ecart < -0.2:
+            fautes.append(f'contraste point/fond trop réduit ({ecart:+.1%})')
     if a is None or b is None or c is None:
         fautes.append(f'trop peu de points isolés ({a}, {b}, {c})')
     else:
@@ -669,7 +692,7 @@ def c26_fond_leger(page):
         haut = float(np.percentile(d, 99.5))
         vis = float((d > 1.5).mean())
         det.append(f'{age:.0f} ans : + {haut:.1f}/255 au plus, {vis:.0%} du cadre teinté')
-        if haut > 0.08 * 255:
+        if haut > 0.20 * 255:
             fautes.append(f'{age:.0f} ans : fond trop fort (+ {haut:.0f}/255)')
         if vis < 0.03:
             fautes.append(f'{age:.0f} ans : fond invisible')
@@ -732,6 +755,64 @@ def c27_frontiere(page):
         if rugo < 1.15:
             fautes.append(f'{carte} : contour trop lisse ({rugo:.2f}), pas de lichen')
     verdict('C27', not fautes, ' ; '.join(det) if not fautes else ' ; '.join(fautes))
+
+
+def c29_fond_percu(page):
+    from scipy import ndimage
+    z = np.load(os.path.join(INTER, 'lignees_0p5.npz'))
+    fautes, det = [], []
+    for age, vue in [(1.0e6, (40, 10)), (1.0e5, (45, 25)), (4.6e4, (35, 40))]:
+        page.evaluate('([a, lo, la]) => { window.__hum.regler(a); window.__hum.vue(lo, la); window.__hum.etiquettesVisibles(false); }', [age, vue[0], vue[1]])
+        page.evaluate('() => window.__hum.fond(true)'); page.wait_for_timeout(300)
+        on = ecran(page)
+        page.evaluate('() => window.__hum.fond(false)'); page.wait_for_timeout(300)
+        off = ecran(page)
+        page.evaluate('() => { window.__hum.fond(true); window.__hum.etiquettesVisibles(true); }')
+        g = page.evaluate('() => window.__hum.geometrie()')['globe']
+        v = page.evaluate('() => window.__hum.etat()')['vue']
+        H_, W_ = on.shape[:2]
+        k = W_ / 390.0
+        yy, xx = np.mgrid[:H_, :W_]
+        px, py = (xx / k - g['cx']) / g['r'], -(yy / k - g['cy']) / g['r']
+        r2 = px ** 2 + py ** 2
+        dedans = r2 < 0.9
+        pz = np.sqrt(np.clip(1 - r2, 0, 1))
+        lo0, la0 = math.radians(v['lon']), math.radians(v['lat'])
+        X = np.array([math.cos(lo0), 0, -math.sin(lo0)])
+        Z = np.array([math.cos(la0) * math.sin(lo0), math.sin(la0), math.cos(la0) * math.cos(lo0)])
+        Y = np.cross(Z, X)
+        w = px[..., None] * X + py[..., None] * Y + pz[..., None] * Z
+        lat = np.degrees(np.arcsin(np.clip(w[..., 1], -1, 1)))
+        lon = np.degrees(np.arctan2(w[..., 0], w[..., 2]))
+        i = np.clip(((90 - lat) / 0.5).astype(int), 0, 359)
+        j = np.clip(((lon + 180) / 0.5).astype(int), 0, 719)
+        terre = plan(page, age, 'terre') > 0.5
+        lo_ = off.max(axis=2)
+        pts = ndimage.binary_dilation((lo_ - ndimage.median_filter(lo_, 9)) > 12, iterations=3)
+        L_on = lab_img(on); L_off = lab_img(off)
+        for carte in CARTES:
+            if carte == 'sapiens1':
+                continue
+            A, D = z['A_' + carte], z['D_' + carte]
+            pres = (A >= age) & ((D == 0) | (age > D)) & terre
+            m = dedans & pres[i, j] & ~pts
+            m = ndimage.binary_erosion(m, iterations=4)
+            if m.sum() < 500:
+                continue
+            dE = float(np.linalg.norm(L_on[m] - L_off[m], axis=1).mean())
+            det.append(f'{age:.0f} ans {carte} : ΔE {dE:.1f}')
+            if dE < 6:
+                fautes.append(f'{age:.0f} ans : territoire {carte} invisible (ΔE {dE:.1f})')
+    verdict('C29', not fautes and det, ' ; '.join(det) if not fautes else ' ; '.join(fautes))
+
+
+def lab_img(img):
+    c = img / 255.0
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    xyz = c @ np.array([[0.4124, 0.2126, 0.0193], [0.3576, 0.7152, 0.1192], [0.1805, 0.0722, 0.9505]])
+    xyz = xyz / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
 
 def c28_fond_entites(page):
@@ -903,6 +984,29 @@ NOMS_ETIQ = {'hominines': 'Australopithèques', 'erectus': 'erectus', 'neanderta
              'denisova': 'Dénisov', 'insulaires': 'Florès', 'sapiens': 'sapiens'}
 
 
+_ZL = None
+
+
+def territoire_visible(page, lig, age):
+    global _ZL
+    if _ZL is None:
+        _ZL = np.load(os.path.join(INTER, 'lignees_0p5.npz'))
+    v = page.evaluate('() => window.__hum.etat()')['vue']
+    lo0, la0 = math.radians(v['lon']), math.radians(v['lat'])
+    Z = np.array([math.cos(la0) * math.sin(lo0), math.sin(la0), math.cos(la0) * math.cos(lo0)])
+    for c in (['sapiens', 'sapiens1'] if lig == 'sapiens' else [lig]):
+        A, D = _ZL['A_' + c], _ZL['D_' + c]
+        p = (A >= age) & ((D == 0) | (age > D))
+        ii, jj = np.nonzero(p)
+        if not len(ii):
+            continue
+        la, lo = np.radians(90 - (ii + 0.5) * 0.5), np.radians(-180 + (jj + 0.5) * 0.5)
+        ez = np.cos(la) * np.sin(lo) * Z[0] + np.sin(la) * Z[1] + np.cos(la) * np.cos(lo) * Z[2]
+        if (ez > 0.25).sum() >= 2:
+            return True
+    return False
+
+
 def c16_etiquettes(page):
     eff = effectifs_reference()
     fautes, n = [], 0
@@ -916,6 +1020,10 @@ def c16_etiquettes(page):
         par = {e['lignee']: e for e in et if e['visible']}
         for lig in LIGNEES:
             p = interp_effectif(eff.get(lig, []), age) + (interp_effectif(eff.get('sapiens1', []), age) if lig == 'sapiens' else 0)
+            if lig == 'sapiens' and age <= 12023:
+                p = 0          # les cultures et les États prennent le relais : plus de nom de lignée
+            if p > 0 and not territoire_visible(page, lig, age):
+                p = 0          # territoire sur la face cachée : pas de nom sans objet (C32)
             e = par.get(lig)
             if p > 0:
                 n += 1
@@ -1076,7 +1184,7 @@ def c18_entites(page):
         page.wait_for_timeout(500)
         et = [e for e in page.evaluate('() => window.__hum.etiquettesCiv()') if e['visible']]
         for e in et:
-            ids = nom_id.get(e['texte'], set())
+            ids = {e['id']}
             actifs = {noms_page.get(f['properties']['Name']) for f in cliopatria()
                       if int(f['properties']['FromYear']) <= an <= int(f['properties']['ToYear'])}
             actifs |= {noms_page.get(r['nom']) for r in lire_csv(os.path.join(PREPA, 'neolithique.csv'))
@@ -1088,11 +1196,11 @@ def c18_entites(page):
                 y, x = int((90 - la) / 0.25), int((lo + 180) / 0.25) % 1440
                 if np.isin(ref, list(ids)).any() and not np.isin(ref[max(0, y - 2):y + 3, max(0, x - 2):x + 3], list(ids)).any():
                     fautes.append(f'{an} : « {e["texte"]} » posée hors de sa zone')
-        noms_vus = {e['texte'] for e in et}
+        ids_vus = {e['id'] for e in et}
         from scipy import ndimage
         for e in civ['entites']:
             sel = ref == e['id']
-            if A[sel].sum() >= 2.0e6 and e['nom'] not in noms_vus:
+            if A[sel].sum() >= 2.0e6 and e['id'] not in ids_vus and len(ids_vus) < 12:   # au-delà de 12 noms, C25 décide
                 # visible : le centre de sa plus grande partie d'un seul tenant fait face à l'observateur
                 labm, nb = ndimage.label(sel)
                 k = int(np.argmax(ndimage.sum(A, labm, index=np.arange(1, nb + 1)))) + 1
@@ -1151,7 +1259,13 @@ ANGLAIS = re.compile(r"\b(Kingdom|Kingdoms|Empire of|Dynasty|Republic|Sultanate|
 
 
 def table_noms():
-    return {r['nom_fr']: r for r in lire_csv(os.path.join(PREPA, 'noms_fr.csv'))}
+    t = {}
+    for r in lire_csv(os.path.join(PREPA, 'noms_fr.csv')):
+        t[r['nom_fr']] = r
+        for part in re.split(r'>-?\d+:', r.get('nom_courant') or ''):
+            if part:
+                t[part] = dict(r, statut=r['statut'] if part == r['nom_en'] else 'courant')
+    return t
 
 
 def c23_francais(page):
@@ -1204,8 +1318,30 @@ def c24_nuit(page):
             if not fautes else ' ; '.join(fautes))
 
 
+def projection_ecran(page, pas=9):
+    """Échantillons de l'écran (x, y css) → (lat, lon) sur le globe, dans la zone des noms."""
+    g = page.evaluate('() => window.__hum.geometrie()')
+    v = page.evaluate('() => window.__hum.etat()')['vue']
+    gl_ = g['globe']
+    haut = [t for t in g['textes'] if t['nom'] == 'titre' or t['nom'] == 'récit']
+    y0 = max(t['y'] + t['h'] for t in haut) + 4
+    y1 = [t for t in g['textes'] if t['nom'] == 'panneau'][0]['y'] - 4
+    xs, ys = np.meshgrid(np.arange(6, g['vw'] - 6, pas), np.arange(y0, y1, pas))
+    px, py = (xs - gl_['cx']) / gl_['r'], -(ys - gl_['cy']) / gl_['r']
+    r2 = px ** 2 + py ** 2
+    ok = r2 < 0.96
+    pz = np.sqrt(np.clip(1 - r2, 0, 1))
+    lo0, la0 = math.radians(v['lon']), math.radians(v['lat'])
+    X = np.array([math.cos(lo0), 0, -math.sin(lo0)])
+    Z = np.array([math.cos(la0) * math.sin(lo0), math.sin(la0), math.cos(la0) * math.cos(lo0)])
+    Y = np.cross(Z, X)
+    w = px[..., None] * X + py[..., None] * Y + pz[..., None] * Z
+    lat = np.degrees(np.arcsin(np.clip(w[..., 1], -1, 1)))
+    lon = np.degrees(np.arctan2(w[..., 0], w[..., 2]))
+    return lat[ok], lon[ok], g
+
+
 def c25_noms_choisis(page):
-    from scipy import ndimage
     civ = page.evaluate('() => window.__hum.civ()')
     noms_page = {e['nom_en']: e['id'] for e in civ['entites']}
     duree = {}
@@ -1216,13 +1352,12 @@ def c25_noms_choisis(page):
         duree[i] = (min(d0, a0), max(d1, a1))
     for r in lire_csv(os.path.join(PREPA, 'neolithique.csv')):
         duree[noms_page.get(r['nom'])] = (int(r['debut']), int(r['fin']))
-    A = aire_025()
     fautes = []
     for an in TEMOINS:
         page.evaluate('a => window.__hum.regler(a)', age_de(an))
         page.wait_for_timeout(400)
         et = [e for e in page.evaluate('() => window.__hum.etiquettesCiv()') if e['visible']]
-        g = page.evaluate('() => window.__hum.geometrie()')
+        lat, lon, g = projection_ecran(page)
         if len(et) > 12:
             fautes.append(f'{an} : {len(et)} noms')
         for e in et:
@@ -1231,23 +1366,125 @@ def c25_noms_choisis(page):
             if e.get('tronque'):
                 fautes.append(f'{an} : « {e["texte"]} » tronqué')
         ref = reference_entites(an, noms_page)
-        scores = []
-        for i in np.unique(ref[ref > 0]):
-            sel = ref == i
-            labm, nb = ndimage.label(sel)
-            k = int(np.argmax(ndimage.sum(A, labm, index=np.arange(1, nb + 1)))) + 1
-            yy, xx = np.nonzero(labm == k)
-            if not page.evaluate('([lo, la]) => window.__hum.visible(lo, la)', [float(xx.mean() * 0.25 - 180), float(90 - yy.mean() * 0.25)]):
-                continue
-            d0, d1 = duree.get(int(i), (an, an))
-            scores.append((float(A[sel].sum()) * math.log10(10 + d1 - d0), int(i)))
-        scores.sort(reverse=True)
+        ids = ref[np.clip(((90 - lat) / 0.25).astype(int), 0, 719), np.clip(((lon + 180) / 0.25).astype(int), 0, 1439)]
+        v, n = np.unique(ids[ids > 0], return_counts=True)
+        scores = sorted(((c * math.log10(10 + max(0, duree.get(int(i), (an, an))[1] - duree.get(int(i), (an, an))[0])), int(i))
+                         for i, c in zip(v, n) if c >= 6), reverse=True)
         vus = {e['id'] for e in et}
         for sc, i in scores[:3]:
             if i not in vus:
                 nom = next((x['nom'] for x in civ['entites'] if x['id'] == i), i)
-                fautes.append(f'{an} : {nom} (parmi les 3 premières) sans nom')
-    verdict('C25', not fautes, '≤ 12 noms, loin des bords, entiers, les 3 plus importants nommés' if not fautes else ' ; '.join(fautes[:8]))
+                fautes.append(f'{an} : {nom} (parmi les 3 plus visibles) sans nom')
+    verdict('C25', not fautes, '≤ 12 noms, loin des bords, entiers, les 3 plus visibles à l\'écran nommés' if not fautes else ' ; '.join(fautes[:8]))
+
+
+ATTENDUS_2023 = {'Royaume-Uni': (-1.5, 53.0), 'France': (2.3, 46.6), 'Italie': (12.6, 42.8), 'Japon': (138.5, 36.5),
+                 'Allemagne': (10.4, 51.0), 'Espagne': (-3.7, 40.2), 'Russie': (40.0, 56.0), 'Chine': (105.0, 34.0),
+                 'États-Unis': (-98.0, 39.0), 'Inde': (79.0, 22.0), 'Brésil': (-52.0, -10.0)}
+REGIMES = re.compile(r"^(République|Royaume|Empire|Cinquième|Quatrième|Troisième|Ve |IVe |IIIe |Fédération|Union|État\b|Commonwealth|Principauté|Sultanat|Émirat)")
+
+
+def c30_zoom_pays(page):
+    """Zoomé sur un pays d'aujourd'hui, on lit son nom courant ; aucun nom de régime en titre."""
+    fautes, det = [], []
+    page.evaluate('a => window.__hum.regler(a)', 0)
+    for nom, (lo, la) in ATTENDUS_2023.items():
+        page.evaluate('([lo, la]) => { window.__hum.vue(lo, la); window.__hum.zoom(4); }', [lo, la])
+        page.wait_for_timeout(700)
+        et = [e for e in page.evaluate('() => window.__hum.etiquettesCiv()') if e['visible']]
+        textes = [e['texte'] for e in et]
+        if nom not in textes:
+            fautes.append(f'zoom sur {nom} : pas de nom « {nom} » ({", ".join(textes[:5])})')
+        for t in textes:
+            if REGIMES.match(t) and t not in ('Empire ottoman', 'Empire russe', 'Empire britannique', 'Royaume-Uni'):
+                fautes.append(f'zoom sur {nom} : nom de régime « {t} »')
+        det.append(nom)
+    # revue d'usage (30/11) : l'Europe d'aujourd'hui vue d'ensemble porte les noms attendus
+    page.evaluate('() => { window.__hum.vue(8, 49); window.__hum.zoom(3.2); }')
+    page.wait_for_timeout(700)
+    textes = [e['texte'] for e in page.evaluate('() => window.__hum.etiquettesCiv()') if e['visible']]
+    for nom in ['Royaume-Uni', 'France', 'Allemagne', 'Italie', 'Espagne']:
+        if nom not in textes:
+            fautes.append(f'vue de l\'Europe : pas de « {nom} » ({", ".join(textes[:12])})')
+    det.append('vue de l\'Europe : Royaume-Uni, France, Allemagne, Italie, Espagne')
+    page.evaluate('() => window.__hum.zoom(1)')
+    verdict('C30', not fautes, 'zoomé sur ' + ', '.join(det[:-1]) + ' : chacun porte son nom courant ; ' + det[-1] if not fautes else ' ; '.join(fautes[:8]))
+
+
+def c31_geste(page):
+    """Les noms suivent le geste (moins d'une seconde après l'arrêt) ; le zoom garde le point sous le doigt."""
+    fautes, det = [], []
+    page.evaluate('a => window.__hum.regler(a)', 0)
+    page.evaluate('() => { window.__hum.vue(10, 48); window.__hum.zoom(1); }')
+    page.wait_for_timeout(500)
+    tg = page.evaluate('() => window.__hum.tourner(138.5, 36.5)')          # comme un glissement du doigt
+    page.wait_for_timeout(1500)
+    tp = page.evaluate('() => window.__hum.instantNoms()')                    # horloge de la page
+    et = [e for e in page.evaluate('() => window.__hum.etiquettesCiv()') if e['visible']]
+    vu = any(e['texte'] == 'Japon' for e in et)
+    delai = (tp - tg) / 1000
+    det.append(f'noms replacés {delai:.2f} s après le geste, « Japon » {"nommé" if vu else "absent"}')
+    if not vu or not (0 <= delai < 1.0):
+        fautes.append(f'les noms ne suivent pas le déplacement en moins d\'une seconde ({delai:.2f} s, Japon {vu})')
+    et = [e for e in page.evaluate('() => window.__hum.etiquettesCiv()') if e['visible']]
+    for e in et:
+        if e['ancre'] and not page.evaluate('([lo, la]) => window.__hum.visible(lo, la)', [e['ancre'][1], e['ancre'][0]]):
+            fautes.append(f'« {e["texte"]} » ancré sur la face cachée')
+    # zoom vers le doigt
+    page.evaluate('() => { window.__hum.vue(10, 48); window.__hum.zoom(1); }')
+    avant = page.evaluate('() => window.__hum.ecranVersTerre(250, 380)')
+    page.evaluate('() => window.__hum.zoomEn(250, 380, 2.5)')
+    page.wait_for_timeout(200)
+    apres = page.evaluate('() => window.__hum.ecranVersTerre(250, 380)')
+    g = page.evaluate('() => window.__hum.geometrie()')['globe']
+    d = 6371 * math.radians(math.hypot((apres[0] - avant[0]) * math.cos(math.radians(avant[1])), apres[1] - avant[1]))
+    px = d / (6371 * math.pi / 2) * g['r'] / 1.0
+    det.append(f'zoom × 2,5 : le point sous le doigt bouge de {px:.0f} px')
+    if px > 15:
+        fautes.append(f'le zoom ne garde pas le point sous le doigt ({px:.0f} px)')
+    page.evaluate('() => window.__hum.zoom(1)')
+    verdict('C31', not fautes, ' ; '.join(det) if not fautes else ' ; '.join(fautes))
+
+
+def c32_sans_objet(page):
+    """Aucune étiquette sans objet : chaque nom d'entité est posé sur son entité ; chaque nom de
+    lignée sur son territoire (± 4 mailles) ; plus de nom de lignée sapiens après −10 000."""
+    z = np.load(os.path.join(INTER, 'lignees_0p5.npz'))
+    fautes, n = [], 0
+    for age, vue in [(1.0e6, (40, 10)), (4.6e4, (35, 40)), (age_de(-5000), (40, 30)), (age_de(1500), (20, 30)), (0, (100, 40))]:
+        page.evaluate('([a, lo, la]) => { window.__hum.regler(a); window.__hum.vue(lo, la); }', [age, vue[0], vue[1]])
+        page.wait_for_timeout(500)
+        ids = plan(page, age, 'entite').astype(np.int64) if age <= 12023 else None
+        for e in page.evaluate('() => window.__hum.etiquettesCiv()'):
+            if not e['visible']:
+                continue
+            n += 1
+            la, lo = e['ancre']
+            y, x = int((90 - la) / 0.25), int((lo + 180) / 0.25) % 1440
+            if ids is None or not (ids[max(0, y - 1):y + 2, max(0, x - 1):x + 2] == e['id']).any():
+                fautes.append(f'{age:.0f} : « {e["texte"]} » hors de son entité')
+        for e in page.evaluate('() => window.__hum.etiquettes()'):
+            if not e['visible']:
+                continue
+            n += 1
+            if age <= 12023 and e['lignee'] == 'sapiens':
+                fautes.append(f'{age:.0f} : « Homo sapiens » reste affiché')
+            pt = page.evaluate('([x, y]) => window.__hum.ecranVersTerre(x, y)', [e['x'] + e['w'] / 2, e['y'] + e['h'] / 2])
+            if pt is None:
+                fautes.append(f'{age:.0f} : « {e["texte"]} » hors du globe')
+                continue
+            cartes = ['sapiens', 'sapiens1'] if e['lignee'] == 'sapiens' else [e['lignee']]
+            i, j = int((90 - pt[1]) / 0.5), int((pt[0] + 180) / 0.5) % 720
+            gr = page.evaluate('() => window.__hum.geometrie()')['globe']['r']
+            tol = int(math.ceil(math.degrees(40.0 / gr) / 0.5))          # 40 px à l'écran
+            ok = False
+            for c in cartes:
+                A, D = z['A_' + c], z['D_' + c]
+                p = (A >= age) & ((D == 0) | (age > D))
+                ok |= bool(p[max(0, i - tol):i + tol + 1, :].take(range(j - tol, j + tol + 1), axis=1, mode='wrap').any())
+            if not ok:
+                fautes.append(f'{age:.0f} : « {e["texte"]} » loin de son territoire')
+    verdict('C32', not fautes and n > 0, f'{n} étiquettes, chacune sur son objet' if not fautes else ' ; '.join(fautes[:8]))
 
 
 def c20_noms(page):
@@ -1342,7 +1579,8 @@ def main():
                 ('C16', c16_etiquettes), ('C17', c17_couleurs), ('C18', c18_entites), ('C19', c19_couleurs_civ),
                 ('C20', c20_noms), ('C21', c21_etats_actuels), ('C22', c22_temps),
                 ('C23', c23_francais), ('C24', c24_nuit), ('C25', c25_noms_choisis),
-                ('C26', c26_fond_leger), ('C27', c27_frontiere), ('C28', c28_fond_entites)]
+                ('C26', c26_fond_leger), ('C27', c27_frontiere), ('C28', c28_fond_entites), ('C29', c29_fond_percu),
+                ('C30', c30_zoom_pays), ('C31', c31_geste), ('C32', c32_sans_objet)]
         for code, f in tous:
             if args.seul and code not in args.seul.split(','):
                 continue

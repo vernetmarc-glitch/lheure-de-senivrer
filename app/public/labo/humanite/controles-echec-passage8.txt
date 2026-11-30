@@ -1,0 +1,5 @@
+ÉCHEC  C25  exception : 'vue'
+ÉCHEC  C30  exception : Page.evaluate: TypeError: window.__hum.zoom is not a function
+ÉCHEC  C31  exception : Page.evaluate: TypeError: window.__hum.zoom is not a function
+ÉCHEC  C32  exception : Page.evaluate: TypeError: window.__hum.ecranVersTerre is not a function
+0/4 contrôles passés
