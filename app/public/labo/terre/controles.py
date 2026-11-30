@@ -79,7 +79,8 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
       645 Ma jusqu'à l'équateur ; Hirnantien 444 Ma au-delà de 55° ; fin du Paléozoïque
       300 Ma au-delà de 50°) ; ≤ 2 % hors glaciation (500, 400, 200, 100 Ma)
   C23 revue d'usage (30/11) : aucun texte de la frise n'en chevauche un autre (repères, réunions)
-      ; le récit ne donne jamais une date différente de celle affichée
+      ; le récit ne donne jamais une date différente de celle affichée ; (01/12) chaque récit tient
+      entier dans l'en-tête, tous les 5 Ma
 
   Revue d'usage sur téléphone (390 × 844), 30/11–01/12, montrée en échec sur 9017d5e
   (controles/echec-usage-0112-avant.txt) :
@@ -91,11 +92,14 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
   C25 compteur lisible sur la neige : en vue rapprochée sur l'inlandsis du Groenland, le texte
       sous le cadran contraste avec ce qui est derrière lui (WCAG ≥ 4,5 entre le texte et le
       fond médian de sa boîte)
-  C26 finesse de la Terre réelle : à ≈ 1 km par point, énergie de la réflectance (fenêtre
-      centrale de 256 km) aux longueurs d'onde de 2 à 20 km, rapportée à celle de Blue Marble
+  C26 finesse de la Terre réelle : à ≈ 1 km par point, énergie du contraste (logarithme de la
+      luminance de la réflectance, fenêtre centrale de 256 km : une forêt sombre et un désert
+      clair se comparent à contraste égal) aux longueurs d'onde de 2 à 20 km, rapportée à celle de Blue Marble
       NG à 500 m aux mêmes lieux (controles/fin-ref, référence indépendante) : aujourd'hui
-      entre 0,6 et 3 (plaine de la Volga, Ontario, Hoggar, Alpes) ; à 300, 445 et 540 Ma,
-      entre 0,6 et 3 fois la médiane de la Terre réelle (« du même ordre », Marc, 30/11)
+      entre 0,6 et 3 (plaine de la Volga, Ontario, Hoggar, Alpes) ; à 300, 445 et 540 Ma, au
+      moins 0,6 fois la médiane de la roche nue réelle (Tibesti, Arabie, Australie : le grain du
+      passé est pris ailleurs, au Hoggar et au miombo), au plus 3 fois la médiane de tous les lieux
+      réels (« du même ordre », Marc, 30/11)
 
 Usage : python3 app/public/labo/terre/controles.py   (code de sortie 0 si tout passe)
 """
@@ -311,7 +315,7 @@ def srgb(x):
 
 
 async def energie_fine(pg, demi=128):
-    """Énergie 2–20 km de la réflectance (sRGB, luminance) dans la fenêtre centrale de 2·demi
+    """Énergie 2–20 km de ln(luminance linéaire de la réflectance) dans la fenêtre centrale de 2·demi
     points du globe, vu à ≈ 1 km par point. Réflectance = couleur linéaire / (1,1 μ + 0,015)."""
     rgb = await ecran(pg); geo = await pg.evaluate("terre.disque()"); v = await pg.evaluate("terre.etat()")
     s0 = await pg.evaluate("terre.soleil()")
@@ -326,7 +330,7 @@ async def energie_fine(pg, demi=128):
     mu = P @ np.array([np.cos(sl) * np.cos(so), np.cos(sl) * np.sin(so), np.sin(sl)])
     li = np.where(win <= 0.04045, win / 12.92, ((win + 0.055) / 1.055) ** 2.4)
     refl = np.clip(li / (1.1 * np.clip(mu, 0.05, 1)[..., None] + 0.015), 0, 1)
-    return energie_bande(lum(srgb(refl)), 2 * 1.0, 20 * 1.0), float(mu.mean())
+    return energie_bande(np.log(lum(refl) + 0.004), 2.0, 20.0), float(mu.mean())
 
 
 def energie_ref(f, info, L, demi=128):
@@ -334,14 +338,14 @@ def energie_ref(f, info, L, demi=128):
     du lieu L (est vers la droite, nord vers le haut, comme la vue de la page)."""
     from scipy import ndimage as ndi
     im = np.asarray(Image.open(f).convert("RGB")).astype(np.float64) / 255
-    Y = lum(im); n = info["pxParDegre"]
+    Y = lum(np.where(im <= 0.04045, im / 12.92, ((im + 0.055) / 1.055) ** 2.4)); n = info["pxParDegre"]
     km_px = 111.195 / n                                   # en latitude
     Y = ndi.uniform_filter(Y, size=max(1, int(round(1.0 / km_px))))
     k = np.arange(-demi, demi) + .5
     lat = L["lat"] - k[:, None] / 111.195 * np.ones((1, 2 * demi))
     lon = L["lon"] + k[None, :] / (111.195 * np.cos(np.radians(L["lat"]))) * np.ones((2 * demi, 1))
     r = (L["lat"] + info["demiLat"] - lat) * n - .5; c = (lon - (L["lon"] - L["demiLon"])) * n - .5
-    return energie_bande(ndi.map_coordinates(Y, [r, c], order=1), 2.0, 20.0)
+    return energie_bande(np.log(ndi.map_coordinates(Y, [r, c], order=1) + 0.004), 2.0, 20.0)
 
 cielab = lambda x: lab(x)
 
@@ -877,12 +881,22 @@ async def main():
                 import re as _re
                 for m_ in _re.findall(r"Il y a ([\d ,]+) (millions|milliards?)", r["recit"]):
                     ok23 = False; det23.append(f"{t} Ma : le récit date « {m_[0]} {m_[1]} » (affiché : {r['quand']})")
-            note("C23", ok23, " ; ".join(sorted(set(det23))) if det23 else "aucun chevauchement, aucune date contradictoire")
+            # chaque récit tient entier dans l'en-tête (rien de coupé sur un téléphone de 390 points)
+            coupes = await pg.evaluate("""async T => { const out = [];
+                for (let t = 0; t <= T + 1e-9; t += 5) { await terre.regler({t}); const h = document.querySelector('header'),
+                  r = document.querySelector('#recit'), rg = document.createRange(); rg.selectNodeContents(r);
+                  const b = rg.getBoundingClientRect(), hb = h.getBoundingClientRect();
+                  if (b.bottom > hb.bottom + 0.5 || b.right > hb.right + 0.5) out.push([t, r.textContent.trim().slice(0, 40)]); }
+                return out; }""", TPUB)
+            for t_, txt in coupes:
+                ok23 = False; det23.append(f"{t_:g} Ma : récit coupé (« {txt}… »)")
+            note("C23", ok23, " ; ".join(sorted(set(det23))) if det23 else "aucun chevauchement, aucune date contradictoire, aucun récit coupé")
 
         # ---- C24 vue rapprochée stable, qui suit la croûte en lecture
         if veut("C24"):
             det24, ok24 = [], True
-            await zoom_doigt(pg, 300.0, None)
+            terre300 = await pg.evaluate("async () => { const r = await terre.vueRapprochee({t: 300, kmParPx: 1, rang: 2}); await terre.vueRapprochee(null); return r; }")
+            await zoom_doigt(pg, 300.0, (terre300["lat"], terre300["lon"]))   # une terre de 300 Ma, au doigt
             bb = await pg.locator("#globe").bounding_box()       # on fait glisser la vue (60 points)
             x0, y0 = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2
             await pg.mouse.move(x0, y0); await pg.mouse.down()
@@ -933,16 +947,19 @@ async def main():
                     reels.append(er); q = ep / er; ok = 0.6 <= q <= 3; ok26 &= ok
                     det26.append(f"{nom} {q:.2f}" + ("" if ok else " ✗"))
                     await dezoom(pg)
-                ref = float(np.median(reels)); det26 = ["aujourd'hui : " + ", ".join(det26)]
+                nus = [energie_ref(ICI / "controles" / "fin-ref" / f"{n_}.jpg", info, info["lieux"][n_]) for n_ in ("tibesti", "arabie", "australie")]
+                bas, haut = 0.6 * float(np.median(nus)), 3 * float(np.median(reels + nus))
+                det26 = ["aujourd'hui (même lieu) : " + ", ".join(det26)]
                 for t in [x for x in (300, 445, 540) if dans(x)]:
                     qs = []
                     for k in (2, 0):
                         await pg.evaluate("o => terre.vueRapprochee(o)", {"t": float(t), "kmParPx": 1.0, "rang": k})
-                        ep, _ = await energie_fine(pg); qs.append(ep / ref)
-                    ok = all(0.6 <= q <= 3 for q in qs); ok26 &= ok
-                    det26.append(f"{t} Ma " + " / ".join(f"{q:.2f}" for q in qs) + ("" if ok else " ✗"))
+                        ep, _ = await energie_fine(pg); qs.append(ep)
+                    ok = all(bas <= q <= haut for q in qs); ok26 &= ok
+                    det26.append(f"{t} Ma " + " / ".join(f"{q / (bas / 0.6):.2f}" for q in qs) + ("" if ok else " ✗"))
                     await pg.evaluate("terre.vueRapprochee(null)")
-                note("C26", ok26, "énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : " + " ; ".join(det26) + " (fourchette 0,6–3)")
+                note("C26", ok26, "énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : " + " ; ".join(det26) +
+                     f" (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à {haut / (bas / 0.6):.1f})")
 
         # ---- C1 (en dernier : couvre toute la session)
         gl2 = await pg.evaluate("!!document.createElement('canvas').getContext('webgl2')")

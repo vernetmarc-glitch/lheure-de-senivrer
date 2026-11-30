@@ -10,6 +10,7 @@ on:
     branches: [chantier/terre-mecanique]
     paths:
       - 'app/public/labo/terre/prepa/fin.py'
+      - 'app/public/labo/terre/prepa/fin_texture.py'
       - '.github/workflows/chantier-terre-fin.yml'
   workflow_dispatch:
 
@@ -57,13 +58,16 @@ jobs:
       - name: Découpe
         run: |
           python3 app/public/labo/terre/prepa/fin.py /tmp/bmng app/public/labo/terre 2>&1 | tee app/public/labo/terre/prepa/journal-fin.txt
+          r=${PIPESTATUS[0]}; [ $r -eq 0 ] || exit $r
+          pip install scipy
+          python3 app/public/labo/terre/prepa/fin_texture.py /tmp/bmng app/public/labo/terre 2>&1 | tee -a app/public/labo/terre/prepa/journal-fin.txt
           exit ${PIPESTATUS[0]}
       - name: Dépôt sur la branche
         if: always()
         run: |
           git config user.name "Claude (workflow chantier-terre-fin)"
           git config user.email noreply@anthropic.com
-          git add -A app/public/labo/terre/donnees/fin app/public/labo/terre/controles/fin-ref app/public/labo/terre/prepa/journal-fin.txt 2>/dev/null || true
+          git add -A app/public/labo/terre/donnees/fin app/public/labo/terre/donnees/grain-fin.png app/public/labo/terre/controles/fin-ref app/public/labo/terre/prepa/journal-fin.txt 2>/dev/null || true
           git commit -m "Terre, détail fin : tuiles Blue Marble 500 m découpées par le workflow (run ${GITHUB_RUN_ID})" || exit 0
           for i in 1 2 3 4 5; do
             git pull --rebase origin chantier/terre-mecanique && git push origin HEAD:chantier/terre-mecanique && break
