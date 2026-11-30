@@ -95,8 +95,38 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'rapport-banc-${{ matrix.variante }}', path: /tmp/d, retention-days: 3 }
 
+  instrumente:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy
+      - uses: actions/download-artifact@v4
+        with: { name: '${{ env.ARTEFACT }}', path: etat, run-id: '${{ env.RUN_SOURCE }}', github-token: '${{ github.token }}' }
+      - name: Compiler Phantom instrumenté et reprendre 8 minutes
+        run: |
+          sudo apt-get install -y -q gfortran > /dev/null
+          git clone -q https://github.com/danieljprice/phantom.git ph
+          (cd ph && git checkout -q "$PHANTOM_SHA")
+          python3 $OUT/instrumente.py ph/src/main/force.F90 12
+          (cd ph && make SETUP=dustydisc SYSTEM=gfortran OPENMP=yes > ../make.log 2>&1) || { tail -40 make.log; exit 1; }
+          cd etat/run
+          D=$(ls disque_[0-9][0-9][0-9][0-9][0-9] | sort | tail -1)
+          sed -i -E "s/^( *dumpfile *= *)\S+/\1${D}/" disque.in
+          sed -i -E "s/^( *twallmax *= *)\S+/\1000:00/" disque.in
+          export OMP_NUM_THREADS=$(nproc); ulimit -s unlimited || true
+          timeout 480 ../../ph/bin/phantom disque.in > instr.log 2>&1 || true
+          mkdir -p /tmp/d
+          { echo "Phantom instrumenté, reprise de $D pendant 8 min"; tail -3 instr.log; ls -la fort.77;
+            python3 ../../$OUT/lit77.py fort.77; } > /tmp/d/instrumente-${ARTEFACT}.txt 2>&1
+          cat /tmp/d/instrumente-${ARTEFACT}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: rapport-instrumente, path: /tmp/d, retention-days: 3 }
+
   deposer:
-    needs: [pas, banc]
+    needs: [pas, banc, instrumente]
     if: always()
     runs-on: ubuntu-latest
     steps:
