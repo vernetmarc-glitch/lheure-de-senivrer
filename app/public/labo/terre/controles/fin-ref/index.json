@@ -1,0 +1,31 @@
+{
+ "pxParDegre": 240,
+ "demiLat": 2.7,
+ "lieux": {
+  "volga": {
+   "lat": 56.1,
+   "lon": 43.1,
+   "demiLon": 4.840920980802933
+  },
+  "ontario": {
+   "lat": 45.1,
+   "lon": -77.9,
+   "demiLon": 3.8250584272773667
+  },
+  "hoggar": {
+   "lat": 23.3,
+   "lon": 5.5,
+   "demiLon": 2.939747006299555
+  },
+  "alpes": {
+   "lat": 45.9,
+   "lon": 7.0,
+   "demiLon": 3.879796453264155
+  },
+  "bretagne": {
+   "lat": 48.3,
+   "lon": -4.4,
+   "demiLon": 4.058744435080478
+  }
+ }
+}
