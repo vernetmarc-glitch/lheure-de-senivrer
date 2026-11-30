@@ -324,14 +324,18 @@ class Modele:
             tr = self.cfg.get("rupture_ma")
             if tr is not None and self.t >= tr and code in (ML, CO, SERP):
                 z_ = self.my[s] - self.yair
-                coupe_ = (z_ > 120 * KM) & (z_ < 220 * KM) & np.isin(self.dom[s], (LIG, VAL))
+                # « tous » : après la rupture, toute lithosphère plongeante (y compris la marge européenne
+                # entraînée ensuite) cesse de tirer au-delà de 120 km : le panneau reste court, comme sous les
+                # Alpes occidentales aujourd'hui (Lippitsch et al. 2003)
+                doms = (LIG, VAL, EUR, BRI) if self.cfg.get("rupture_domaines") == "tous" else (LIG, VAL)
+                coupe_ = (z_ > 120 * KM) & (z_ < 220 * KM) & np.isin(self.dom[s], doms)
                 eta[np.where(s)[0][coupe_]] = 1e20
             eta[np.where(s)[0][self.rig[s]]] = ETA_RIGIDE
             plast[np.where(s)[0][pl]] = True
         return eta, rho, kk, Hr, plast
 
     # ---------------------------------------------------------------- Stokes
-    def stokes(self, etas, etap, rho, dt, vbord, poincon=None, vp=0.0, poincon_y=None):
+    def stokes(self, etas, etap, rho, dt, vbord, poincon=None, vp=0.0, poincon_y=None, ouvert=None):
         """poincon : nœuds vx imposés à vp ; poincon_y : nœuds vy rappelés vers 0 par une pénalité (plaque
         rigide en translation horizontale ; l'équation est gardée, la pression reste déterminée)."""
         Nx, Ny, dx, dy = self.Nx, self.Ny, self.dx, self.dy
@@ -381,7 +385,7 @@ class Modele:
         ajoute(k, kpm[i, j + 1], -Kc / dx)
         # --- vy
         bord = (ii == 0) | (ii >= Ny - 1) | (jj == 0) | (jj == Nx)
-        ouvert = self.cfg.get("surface_ouverte", True)
+        ouvert = self.cfg.get("surface_ouverte", True) if ouvert is None else ouvert
         if ouvert:
             # haut du modèle ouvert (σyy = 0, comme open_top_bound de LaMEM) : l'air collant entre et sort.
             # Boîte fermée, l'air est incompressible et piégé : refermer un océan de 4 km de fond oblige
@@ -560,6 +564,10 @@ class Modele:
                 # système singulier (rare) : on refait le pas sans le rappel vertical de l'Adria
                 self.stokes(etas, etap, rg, dt, vb, coeur, -v, None)
                 self.repli = getattr(self, "repli", 0) + 1
+            if not (np.isfinite(self.vx).all() and np.isfinite(self.vy).all()):
+                # toujours singulier (haut ouvert) : ce pas-là en boîte fermée
+                self.stokes(etas, etap, rg, dt, vb, coeur, -v, coeur_y, ouvert=False)
+                self.repli_ferme = getattr(self, "repli_ferme", 0) + 1
             EII = self.deformation()
             self.EIIm = np.maximum(self.vers_marqueurs(EII[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy), 1e-18)
             Pm = self.vers_marqueurs(self.P[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy)
