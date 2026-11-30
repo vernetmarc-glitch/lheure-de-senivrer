@@ -1,53 +1,9 @@
 {
  "coupe": "Grenoble–Turin",
  "variantes": {
-  "rd_ref": {
-   "rupture_ma": -32,
-   "depot_erode": true
-  },
-  "rd_Kf15": {
+  "K35_Argentera": {
    "rupture_ma": -32,
    "depot_erode": true,
-   "Kf": 1.5e-06
-  },
-  "rd_Kf15_gran": {
-   "rupture_ma": -32,
-   "depot_erode": true,
-   "Kf": 1.5e-06,
-   "flu_ci": "granulite"
-  },
-  "rd_Kf15_gran_fric": {
-   "rupture_ma": -32,
-   "depot_erode": true,
-   "Kf": 1.5e-06,
-   "flu_ci": "granulite",
-   "phi_cs": [
-    30,
-    15
-   ],
-   "phi_sed": [
-    25,
-    10
-   ]
-  },
-  "rd_Kf25_gran_fric": {
-   "rupture_ma": -32,
-   "depot_erode": true,
-   "Kf": 2.5e-06,
-   "flu_ci": "granulite",
-   "phi_cs": [
-    30,
-    15
-   ],
-   "phi_sed": [
-    25,
-    10
-   ]
-  },
-  "rd_Kf15_gran_fric_oc490": {
-   "rupture_ma": -32,
-   "depot_erode": true,
-   "Kf": 1.5e-06,
    "flu_ci": "granulite",
    "phi_cs": [
     30,
@@ -57,8 +13,114 @@
     25,
     10
    ],
-   "ocean_km": 490
+   "Kf": 3.5e-06,
+   "coupe": "Argentera–Ligurie"
+  },
+  "K35_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 3.5e-06,
+   "coupe": "Grenoble–Turin"
+  },
+  "K35_Valais": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 3.5e-06,
+   "coupe": "Valais–Ossola"
+  },
+  "K35_Grisons": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 3.5e-06,
+   "coupe": "Grisons"
+  },
+  "K50_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 5e-06,
+   "coupe": "Argentera–Ligurie"
+  },
+  "K50_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 5e-06,
+   "coupe": "Grenoble–Turin"
+  },
+  "K50_Valais": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 5e-06,
+   "coupe": "Valais–Ossola"
+  },
+  "K50_Grisons": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "Kf": 5e-06,
+   "coupe": "Grisons"
   }
  },
- "note": "balayage 2 (relance avec mesures)"
+ "note": "balayage 3 : Kf 3,5e-6 et 5e-6, quatre coupes"
 }
