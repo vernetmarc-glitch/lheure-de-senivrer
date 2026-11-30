@@ -29,7 +29,7 @@
     color: #f4efe4; font-size: 15px; flex: none; }
   #curseur { flex: 1; accent-color: #ffcf8a; height: 28px; }
   #fenetres { display: flex; gap: 6px; margin-top: 6px; }
-  #fenetres button { flex: 1; font: 500 12px Jost, sans-serif; color: rgba(232,230,223,0.88); background: rgba(10,14,22,0.6);
+  #fenetres button { flex: 1 1 auto; white-space: nowrap; font: 500 11.5px Jost, sans-serif; color: rgba(232,230,223,0.88); background: rgba(10,14,22,0.6);
     border: 1px solid rgba(207,230,255,0.22); border-radius: 14px; padding: 6px 4px; }
   #fenetres button.actif { border-color: rgba(255,207,138,0.85); color: #ffe2b0; }
   #sources { font-size: 9.5px; color: rgba(170,178,190,0.55); margin-top: 6px; line-height: 1.3; }
@@ -45,15 +45,15 @@
 <div id="panneau">
   <div id="legende"></div>
   <div id="legende-k">un point = 2 000 humains</div>
-  <div id="note">Avant 10 000 av. J.-C., effectifs estimés d'après la littérature ; ensuite HYDE. Territoires : croissance de proche en proche calée sur les sites datés (hypothèse).</div>
+  <div id="note">Avant 10 000 av. J.-C., effectifs estimés d'après la littérature ; ensuite HYDE. Depuis 10 000 av. J.-C., la couleur des points dit la culture, la civilisation ou l'État (Cliopatria) ; en italique, foyers néolithiques aux contours approximatifs.</div>
   <div id="commandes">
     <button id="lecture" aria-label="Lecture">▶</button>
     <input id="curseur" type="range" min="0" max="10000" value="0" aria-label="Temps">
   </div>
   <div id="fenetres">
-    <button data-a="7000000">7 Ma</button><button data-a="300000">300 000 ans</button><button data-a="10000">10 000 ans</button>
+    <button data-a="7000000">7 Ma</button><button data-a="300000">300 000 ans</button><button data-a="10000">10 000 ans</button><button id="histoire" data-a="5023">Époque historique</button>
   </div>
-  <div id="sources">Sources : sites datés (ROAD, Timmermann et al. 2022 et publications citées) · HYDE 3.2.1 (Klein Goldewijk et al. 2017) · NASA Black Marble 2016 · niveau marin : Spratt &amp; Lisiecki 2016, Bintanja &amp; van de Wal 2008 · relief SRTM15+.</div>
+  <div id="sources">Sources : sites datés (ROAD, Timmermann et al. 2022 et publications citées) · HYDE 3.2.1 (Klein Goldewijk et al. 2017) · Cliopatria (Seshat, Bennett et al. 2025) · NASA Black Marble 2016 · niveau marin : Spratt &amp; Lisiecki 2016, Bintanja &amp; van de Wal 2008 · relief SRTM15+.</div>
 </div>
 <script type="module">
 import { creeCompteur } from '../../commun/compteur.js';
@@ -63,10 +63,14 @@ const CARTES = ['hominines', 'erectus', 'neandertal', 'denisova', 'insulaires', 
 const LIGNEES = ['hominines', 'erectus', 'neandertal', 'denisova', 'insulaires', 'sapiens'];
 const NOMS = { hominines: 'Australopithèques', erectus: 'Homo erectus', neandertal: 'Néandertaliens',
   denisova: 'Dénisoviens', insulaires: 'Hommes de Florès', sapiens: 'Homo sapiens' };
-const COULEUR = { hominines: [1.0, 0.62, 0.28], erectus: [1.0, 0.34, 0.24], neandertal: [0.36, 0.70, 1.0],
-  denisova: [0.74, 0.50, 1.0], insulaires: [0.36, 0.96, 0.62], sapiens: [1.0, 0.84, 0.52], sapiens1: [1.0, 0.84, 0.52] };
+const COULEUR = { hominines: [1.0, 0.22, 0.80], erectus: [1.0, 0.42, 0.06], neandertal: [0.18, 0.50, 1.0],
+  denisova: [0.10, 0.95, 0.90], insulaires: [0.45, 1.0, 0.18], sapiens: [1.0, 0.86, 0.55], sapiens1: [1.0, 0.86, 0.55] };
 const LIGNEE_DE = m => (m === 'sapiens1' ? 'sapiens' : m);
-const A0 = 20;            // décalage de la loi de lecture (ans)
+const APLAT_ON = 1.0;   // passage 6 : fond très léger sous les points (Marc, 24/11, 13 h 44)
+let APLAT = APLAT_ON;        // retour de Marc (23/11) : plus d'aplat de couleur, seulement des points
+const A0 = 20;
+// N39 : la lecture ralentit fortement à l'époque historique (× 0,06 dès −3000, raccord de −3600 à −3000)
+function ralenti(age) { const an = 2023 - age; const w = Math.min(1, Math.max(0, (an + 3600) / 600)); return Math.exp(Math.log(0.06) * w * w * (3 - 2 * w)); }            // décalage de la loi de lecture (ans)
 const C_LECTURE = 0.13;   // la lecture divise l'âge par e toutes les 7,7 s
 
 // ------------------------------------------------------------------ chargement
@@ -80,6 +84,23 @@ const [META, SITES, POP, RELIEF, LIG, NIVEAU, SEUIL, HYDEB] = await Promise.all(
   gz('donnees/relief.u8.gz').then(b => new Uint8Array(b)), gz('donnees/lignees.u16.gz').then(b => new Uint16Array(b)),
   gz('donnees/niveau_marin.f32.gz').then(b => new Float32Array(b)), gz('donnees/seuil_0p5.i16.gz').then(b => new Int16Array(b)),
   gz('donnees/hyde.bin.gz')]);
+const POIDS = new Uint8Array(await gz('donnees/poids.u8.gz'));
+const CIV = await json('donnees/civ/civ_meta.json');
+const NOMS_FR = await json('donnees/civ/noms_fr.json');      // table relue : prepa/noms_fr.csv
+for (const e of CIV.entites) { const n = NOMS_FR[e.nom_en]; if (n) e.nom = n; else if (e.nom) e.nom = e.nom[0].toUpperCase() + e.nom.slice(1); }
+const CIV_AN = CIV.annees, CIV_ENT = new Map(CIV.entites.map(e => [e.id, e]));
+// les dernières décennies : la couleur d'appartenance glisse vers la lumière blanche-dorée des villes
+function partLumiere(age) { const an = 2023 - age, w = Math.min(1, Math.max(0, (an - 1950) / 60)); return 0.9 * w * w * (3 - 2 * w); }
+const civCache = new Map();
+const A_CIV = META.aujourdhui - CIV_AN[0];          // les entités commencent en −10 000
+function pasCiv(age) { const an = META.aujourdhui - age; if (an < CIV_AN[0]) return -1;
+  let k = 0; while (k < CIV_AN.length - 1 && CIV_AN[k + 1] <= an + 1e-6) k++; return k; }
+async function carteCiv(k) {
+  const g = Math.floor(k / CIV.groupe);
+  if (!civCache.has(g)) civCache.set(g, gz(`donnees/civ/civ_${String(g).padStart(3, '0')}.u16.gz`).then(b => new Uint16Array(b)));
+  const t = await civCache.get(g); const n = CIV.w * CIV.h, o = (k % CIV.groupe) * n;
+  return t.subarray(o, o + n);
+}
 const K = META.K, W = 720, H = 360, NC = W * H;
 document.getElementById('legende-k').textContent = `un point = ${K.toLocaleString('fr-FR')} humains`;
 
@@ -196,7 +217,10 @@ function partHyde(age) { return age >= A_FONDU ? 0 : age <= A_HYDE ? 1 : (A_FOND
 function pasGeneration(v) { let g = 25; const cible = Math.abs(v) * 0.25; while (g < cible) g *= 2; return g; }
 let periode = 25;
 function pointsLignees(age, filtre, sortie) {
+  // même loi que l'Holocène : effectif / K points, tirés au hasard sur tout le territoire de la
+  // lignée selon une densité estimée (habitabilité × présences attestées), renouvelés à chaque génération
   const qa = qAge(age), sl = niveauMarin(age), T = 7.2e6 - age;
+  const wS = Math.min(1, Math.max(0, (20000 - age) / (20000 - A_FONDU)));   // sapiens : vers HYDE 10 000 av. J.-C.
   let n = 0;
   for (let m = 0; m < CARTES.length; m++) {
     const carte = CARTES[m];
@@ -205,25 +229,28 @@ function pointsLignees(age, filtre, sortie) {
     if (carte === 'sapiens') P *= 1 - partHyde(age);
     const N = Math.round(P / K);
     if (N <= 0) continue;
-    const L = LISTE[m];
-    let occ = null;
+    const L = LISTE[m], base = m * NC;
+    const poids = cc => { let w = POIDS[base + cc] / 255; if (m === 5 && wS > 0) w = w * (1 - wS) + poidsSapiens[cc] * wS; return w; };
+    let occ = null, cum = null;
     for (let jx = 0; jx < N; jx++) {
-      const phi = hash(jx, m, 3, 9), g = Math.floor(T / periode + phi), vie = T / periode + phi - g;
+      const phi = hash(jx, m, 3, 9), g = Math.floor(T / periode + phi);
       let c = -1;
-      for (let t = 0; t < 400 && c < 0; t++) {
+      for (let t = 0; t < 600 && c < 0; t++) {
         const cc = L[Math.floor(hash(jx, g, m, t) * L.length)];
         if (!presentCellule(m, cc, qa) || SEUIL[cc] <= sl) continue;
-        const wgt = carte === 'sapiens' ? poidsSapiens[cc] : Math.cos((90 - (Math.floor(cc / W) + 0.5) * 0.5) * Math.PI / 180);
-        if (hash(jx, g, m, t + 1000) <= wgt) c = cc;
+        if (hash(jx, g, m, t + 1000) <= poids(cc)) c = cc;
       }
-      if (c < 0) {
-        if (!occ) { occ = []; for (const cc of L) if (presentCellule(m, cc, qa) && SEUIL[cc] > sl) occ.push(cc); }
+      if (c < 0) {     // territoire encore minuscule : tirage pondéré parmi ses mailles
+        if (!occ) { occ = []; for (const cc of L) if (presentCellule(m, cc, qa) && SEUIL[cc] > sl) occ.push(cc);
+          cum = new Float64Array(occ.length + 1); for (let q = 0; q < occ.length; q++) cum[q + 1] = cum[q] + poids(occ[q]) + 1e-6; }
         if (!occ.length) break;
-        c = occ[Math.floor(hash(jx, g, m, 77) * occ.length)];
+        const u = hash(jx, g, m, 77) * cum[occ.length]; let lo = 0, hi = occ.length - 1;
+        while (lo < hi) { const md = (lo + hi) >> 1; if (cum[md + 1] < u) lo = md + 1; else hi = md; }
+        c = occ[lo];
       }
       const i = Math.floor(c / W), j = c % W;
       const lat = 90 - (i + 0.05 + 0.9 * hash(jx, g, m, 501)) * 0.5, lon = -180 + (j + 0.05 + 0.9 * hash(jx, g, m, 502)) * 0.5;
-      if (sortie) { const o = n * 4; sortie[o] = lon; sortie[o + 1] = lat; sortie[o + 2] = m; sortie[o + 3] = Math.pow(Math.sin(Math.PI * vie), 0.6); }
+      if (sortie) { const o = n * 4; sortie[o] = lon; sortie[o + 1] = lat; sortie[o + 2] = m; sortie[o + 3] = 1; }
       n++;
     }
   }
@@ -258,8 +285,29 @@ const lpcPad = new Float32Array(LCW * LCH); lpcPad.set(HL);
 const texLpc = texture(LCW, LCH, gl.R32F, gl.RED, gl.FLOAT, lpcPad, false);
 const cptPad = new Uint32Array(LCW * LCH);
 const texCpt = texture(LCW, LCH, gl.R32UI, gl.RED_INTEGER, gl.UNSIGNED_INT, cptPad, false);
+const texCiv = texture(1440, 720, gl.R16UI, gl.RED_INTEGER, gl.UNSIGNED_SHORT, new Uint16Array(1440 * 720), false);
+const NPAL = 2048, palData = new Uint8Array(NPAL * 4);
+for (const e of CIV.entites) if (e.id < NPAL) palData.set([...e.couleur, 255], e.id * 4);
+const texPal = texture(NPAL, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, palData, false);
+let civPas = -2, civActif = false, civCharge = -2, civAttente = Promise.resolve();
+function majCiv(age) {
+  // la carte affichée (civCharge) ne change qu'une fois la tranche chargée : jamais de carte vide
+  const k = pasCiv(age);
+  if (k === civPas) return civAttente;
+  civPas = k;
+  if (k < 0) { civActif = false; civCharge = -1; civAttente = Promise.resolve(); return civAttente; }
+  civAttente = carteCiv(k).then(m => {
+    if (civPas !== k) return;
+    gl.bindTexture(gl.TEXTURE_2D, texCiv); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1440, 720, gl.RED_INTEGER, gl.UNSIGNED_SHORT, m);
+    civCharge = k; civActif = true; etat.sale = true;
+  });
+  return civAttente;
+}
 const bruitTex = (() => { const n = 128, d = new Uint8Array(n * n); for (let i = 0; i < n * n; i++) d[i] = Math.round(255 * hash(i, 17, 5, 3));
-  return texture(n, n, gl.R8, gl.RED, gl.UNSIGNED_BYTE, d, true); })();
+  const t = texture(n, n, gl.R8, gl.RED, gl.UNSIGNED_BYTE, d, true);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);   // sinon traînées nord-sud au sud de l'équateur
+  return t; })();
 
 const GLSL_COMMUN = `#version 300 es
 precision highp float; precision highp int; precision highp usampler2DArray; precision highp usampler2D;
@@ -284,9 +332,9 @@ const float PI = 3.14159265;
 const progGlobe = programme(`#version 300 es
 in vec2 a; out vec2 v; void main() { v = a; gl_Position = vec4(a, 0.0, 1.0); }`,
 GLSL_COMMUN + `
-in vec2 v; out vec4 o;
+in vec2 v; layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;   // o2 : fond teinté, composé après le ton
 uniform vec2 u_res, u_centre; uniform float u_r; uniform mat3 u_rot;
-uniform vec3 u_coul[7]; uniform float u_age, u_tau, u_terr;
+uniform vec3 u_coul[7]; uniform float u_age, u_tau, u_terr; uniform int u_eq; uniform int u_civ; uniform highp usampler2D u_civmap; uniform sampler2D u_pal; uniform int u_isole;
 uniform sampler2D u_bruit;
 float presence(int m, vec2 g) {
   vec2 f = g - 0.5; ivec2 b = ivec2(floor(f)); vec2 t = fract(f);
@@ -295,15 +343,23 @@ float presence(int m, vec2 g) {
     float w = (d.x == 1 ? t.x : 1.0 - t.x) * (d.y == 1 ? t.y : 1.0 - t.y); if (present(m, p)) s += w; }
   return s;
 }
+vec3 teinte(vec2 uv, float lon, float lat);
 float arrivee(int m, vec2 g) { ivec2 p = ivec2(g); p.x = p.x % 720; p.y = clamp(p.y, 0, 359);
   uint a = texelFetch(u_lig, ivec3(p, m), 0).r; return pow(10.0, float(a) / 65535.0 * ${META.logmax.toFixed(1)}); }
+float depart(int m, vec2 g) { ivec2 p = ivec2(g); p.x = p.x % 720; p.y = clamp(p.y, 0, 359);
+  uint d = texelFetch(u_lig, ivec3(p, m), 0).g; return d == 0u ? -1.0 : pow(10.0, float(d) / 65535.0 * ${META.logmax.toFixed(1)}); }
 void main() {
   vec2 px = (v * 0.5 + 0.5) * u_res;
   vec2 p = (px - u_centre) / u_r;
   float r2 = dot(p, p);
+  if (u_eq == 1) {   // plan de contrôle : seule la teinte des territoires, en équirectangulaire
+    float lo = (v.x * 0.5 + 0.5) * 2.0 * PI - PI, la = (v.y * 0.5) * PI;
+    vec2 uv = vec2(lo / (2.0 * PI) + 0.5, 0.5 - la / PI);
+    o = vec4(teinte(uv, lo, la) * u_terr, 1.0); o2 = vec4(0.0); return;
+  }
   if (r2 > 1.0) {
     float h = exp(-(sqrt(r2) - 1.0) * u_r / 9.0);
-    o = vec4(vec3(0.10, 0.18, 0.34) * 0.10 * h, 1.0); return;
+    o = vec4(vec3(0.10, 0.18, 0.34) * 0.10 * h, 1.0); o2 = vec4(0.0); return;
   }
   vec3 q = u_rot * vec3(p.x, p.y, sqrt(1.0 - r2));
   float lat = asin(clamp(q.y, -1.0, 1.0)), lon = atan(q.x, q.z);
@@ -323,26 +379,43 @@ void main() {
     float prof = clamp((u_sl - z) / 4000.0, 0.0, 1.0);
     c = mix(vec3(0.0035, 0.0060, 0.0110), vec3(0.0008, 0.0015, 0.0035), sqrt(prof));
   }
-  if (terre && u_terr > 0.0) {
-    vec2 g = vec2(uv.x * 720.0, uv.y * 360.0);
-    vec2 st = vec2(lon * cos(lat), lat) * 9.0;      // coordonnées à peu près isotropes
-    float fb = 0.5 * texture(u_bruit, st * 0.11).r + 0.3 * texture(u_bruit, st * 0.29 + 0.37).r + 0.2 * texture(u_bruit, st * 0.83 + 0.71).r;
-    float lich = smoothstep(0.30, 0.75, fb) * 1.6 + 0.12;
-    vec3 t = vec3(0.0); float nb = 0.0;
-    for (int m = 0; m < 7; m++) {
-      float pr = presence(m, g);
-      if (pr <= 0.0) continue;
-      float dt = max(0.0, arrivee(m, g) - u_age);
-      float front = exp(-dt / u_tau);
-      t += u_coul[m] * pr * (0.010 * lich + 0.10 * front * (0.4 + lich)); nb += pr;
-    }
-    if (nb > 1.2) t *= 1.0 + 1.4 * (nb - 1.0);   // liseré de couleur mêlée : coexistence, métissage
-    c += t * u_terr;
+  // le fond est posé SOUS les points : composé en espace d'affichage après le ton, il ne change ni
+  // l'éclat ni la taille des points (contrôle C12)
+  o2 = vec4((terre && u_terr > 0.0) ? teinte(uv, lon, lat) * u_terr * (0.55 + 0.45 * sqrt(1.0 - r2)) : vec3(0.0), 1.0);
+  if (u_civ == 1 && terre) {      // liseré discret des frontières
+    ivec2 q0 = ivec2(clamp(uv * vec2(1440.0, 720.0), vec2(0.0), vec2(1439.0, 719.0)));
+    uint i0 = texelFetch(u_civmap, q0, 0).r;
+    uint i1 = texelFetch(u_civmap, ivec2((q0.x + 1) % 1440, q0.y), 0).r, i2 = texelFetch(u_civmap, ivec2(q0.x, min(q0.y + 1, 719)), 0).r;
+    if ((i0 != i1 || i0 != i2) && (i0 > 0u || i1 > 0u || i2 > 0u)) c += vec3(0.016, 0.017, 0.020);
   }
   float limbe = sqrt(1.0 - r2);
   c *= 0.55 + 0.45 * limbe;
   c += vec3(0.10, 0.18, 0.34) * 0.06 * pow(1.0 - limbe, 3.0);
   o = vec4(c, 1.0);
+}
+vec3 teinte(vec2 uv, float lon, float lat) {
+  // Fond très léger sous les points (retour de Marc, 24/11) : zone d'habitation teintée, frontière
+  // diffuse découpée en lichen, plus vive sur le front qui avance ; après −10 000 : teinte de l'entité.
+  if (elevation(texture(u_relief, uv).r) <= u_sl) return vec3(0.0);
+  vec2 g = vec2(uv.x * 720.0, uv.y * 360.0);
+  vec2 st = vec2(lon * cos(lat), lat) * 9.0;      // coordonnées à peu près isotropes
+  float fb = 0.5 * texture(u_bruit, st * 0.11).r + 0.3 * texture(u_bruit, st * 0.29 + 0.37).r + 0.2 * texture(u_bruit, st * 0.83 + 0.71).r;
+  if (u_civ == 1 && u_isole < 0) {
+    ivec2 q = ivec2(clamp(uv * vec2(1440.0, 720.0), vec2(0.0), vec2(1439.0, 719.0)));
+    uint id = texelFetch(u_civmap, q, 0).r;
+    if (id > 0u) return texelFetch(u_pal, ivec2(int(id), 0), 0).rgb * 0.0040 * (0.8 + 0.4 * fb);
+  }
+  vec3 t = vec3(0.0);
+  for (int m = 0; m < 7; m++) {
+    if (u_isole >= 0 && (m == 6 ? 5 : m) != u_isole) continue;
+    float pr = presence(m, g);
+    if (pr <= 0.0) continue;
+    float pe = smoothstep(0.15, 0.85, pr + 0.5 * (fb - 0.5));          // bord découpé comme un lichen
+    float bord = 4.0 * pe * (1.0 - pe);
+    float front = exp(-max(0.0, arrivee(m, g) - u_age) / u_tau);    // le front qui avance s'allume
+    t += u_coul[m] * (0.0048 * pe + 0.0026 * bord * (0.25 + 2.6 * front) + 0.0080 * front * pe);
+  }
+  return t;
 }`);
 
 // --- points : pool HYDE et points des lignées
@@ -353,6 +426,9 @@ uniform int u_mode;                   // 0 : HYDE ; 1 : lignées
 uniform int u_plan;                   // 0 : globe ; 1 : équirectangulaire 720 × 360
 uniform highp usampler2D u_cpt; uniform sampler2D u_lpc;
 uniform mat3 u_rotT; uniform vec2 u_res, u_centre; uniform float u_r, u_taille, u_K, u_e, u_feu, u_gainE, u_gen;
+uniform int u_civ; uniform highp usampler2D u_civmap; uniform sampler2D u_pal; uniform int u_plan2; uniform float u_fciv;
+uint entite(float lon, float lat) { ivec2 p = ivec2(clamp(floor((lon + 180.0) * 4.0), 0.0, 1439.0), clamp(floor((90.0 - lat) * 4.0), 0.0, 719.0));
+  return texelFetch(u_civmap, p, 0).r; }
 uniform vec3 u_coul[7]; uniform int u_filtre; uniform int u_valeur;   // valeur : 0 affichage, 1 compte, 2 lumière
 out vec3 v_c; out float v_alpha;
 void main() {
@@ -367,17 +443,20 @@ void main() {
       lon += (h1 - 0.5) * 0.05; lat += (h2 - 0.5) * 0.05; }
     float lpc = texelFetch(u_lpc, ivec2(cell % 1024, cell / 1024), 0).r;
     b = u_e * lpc * u_K;                    // unités Black Marble (somme par maille de 0,5°)
-    col = mix(u_coul[5], vec3(1.0, 0.80, 0.52), u_e);
+    col = mix(u_coul[5], vec3(1.0, 0.90, 0.75), u_e);
+    if (u_civ == 1) { uint id = entite(lon, lat); if (id > 0u) col = mix(texelFetch(u_pal, ivec2(int(id), 0), 0).rgb, vec3(1.0, 0.90, 0.75), u_fciv); }
     carte = 5;
     v_alpha = 1.0;
-    if (u_valeur == 0) b = u_e * lpc * u_K * u_gainE + (1.0 - u_e) * u_feu * 3.0;
+    if (u_valeur == 0) b = u_e * lpc * u_K * u_gainE + (1.0 - u_e) * u_feu * 3.5;
   } else {
     lon = a_lig.x; lat = a_lig.y; carte = int(a_lig.z + 0.5);
     int lig = carte == 6 ? 5 : carte;
     if (u_filtre >= 0 && u_filtre != lig) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
-    col = u_coul[carte]; v_alpha = a_lig.w; b = u_feu * 40.0;
+    col = u_coul[carte]; v_alpha = 1.0; b = u_feu * 3.5;
+    if (u_civ == 1 && lig == 5) { uint id = entite(lon, lat); if (id > 0u) col = mix(texelFetch(u_pal, ivec2(int(id), 0), 0).rgb, vec3(1.0, 0.90, 0.75), u_fciv); }     // même éclat que les points de l'Holocène
   }
   if (u_valeur == 1) b = 1.0;
+  if (u_valeur == 3) { gl_Position = vec4(lon / 180.0, lat / 90.0, 0.0, 1.0); gl_PointSize = 1.0; v_c = col; v_alpha = 1.0; return; }
   if (u_plan == 1) {
     gl_Position = vec4(lon / 180.0, lat / 90.0, 0.0, 1.0); gl_PointSize = 1.0; v_c = vec3(b); v_alpha = 1.0; return;
   }
@@ -387,7 +466,7 @@ void main() {
   if (e.z < 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); gl_PointSize = 0.0; return; }
   vec2 px = u_centre + e.xy * u_r;
   gl_Position = vec4(px / u_res * 2.0 - 1.0, 0.0, 1.0);
-  gl_PointSize = u_mode == 0 ? u_taille : u_taille * 2.6;
+  gl_PointSize = u_taille;                                       // même taille avant et après 10 000 av. J.-C.
   // l'énergie d'un point se répartit sur les pixels qu'il couvre : radiance indépendante du zoom
   v_c = col * b / (gl_PointSize * gl_PointSize * 0.35);
 }`;
@@ -410,19 +489,25 @@ void main() {
   o = vec4(bits * land);
 }`);
 
+// --- carte des entités en plan (1440 × 720)
+const progCiv = programme(`#version 300 es
+in vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }`, `#version 300 es
+precision highp float; precision highp int; precision highp usampler2D;
+uniform highp usampler2D u_civmap; uniform int u_civ; out vec4 o;
+void main() { ivec2 p = ivec2(gl_FragCoord.xy); p.y = 719 - p.y; o = vec4(u_civ == 1 ? float(texelFetch(u_civmap, p, 0).r) : 0.0); }`);
 // --- ton
 const progTon = programme(`#version 300 es
 in vec2 a; out vec2 v; void main() { v = a * 0.5 + 0.5; gl_Position = vec4(a, 0.0, 1.0); }`, `#version 300 es
-precision highp float; in vec2 v; out vec4 o; uniform sampler2D u_hdr; uniform float u_expo;
+precision highp float; in vec2 v; out vec4 o; uniform sampler2D u_hdr, u_fond; uniform float u_expo, u_kfond;
 void main() { vec3 x = texture(u_hdr, v).rgb * u_expo;
-  vec3 t = 1.0 - exp(-x); float l = max(t.r, max(t.g, t.b));
-  t = mix(t, vec3(l), smoothstep(0.75, 1.0, l) * 0.5);
-  o = vec4(pow(t, vec3(1.0 / 2.2)), 1.0); }`);
+  // ton qui garde la teinte : la foule d'un empire reste de sa couleur au lieu de virer au blanc
+  float m = max(x.r, max(x.g, x.b)); vec3 t = m > 0.0 ? x / m * (1.0 - exp(-m)) : vec3(0.0);
+  o = vec4(pow(t, vec3(1.0 / 2.2)) + texture(u_fond, v).rgb * u_kfond, 1.0); }`);
 
 const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
 function vaoQuad(prog) { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   const l = gl.getAttribLocation(prog.p, 'a'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); return v; }
-const vaoGlobe = vaoQuad(progGlobe), vaoPlan = vaoQuad(progPlan), vaoTon = vaoQuad(progTon);
+const vaoGlobe = vaoQuad(progGlobe), vaoPlan = vaoQuad(progPlan), vaoTon = vaoQuad(progTon), vaoCiv = vaoQuad(progCiv);
 const vaoHyde = gl.createVertexArray(); gl.bindVertexArray(vaoHyde);
 { const b1 = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b1); gl.bufferData(gl.ARRAY_BUFFER, POOL_CR, gl.STATIC_DRAW);
   const l1 = gl.getAttribLocation(progPoints.p, 'a_cr'); gl.enableVertexAttribArray(l1); gl.vertexAttribIPointer(l1, 1, gl.UNSIGNED_INT, 0, 0);
@@ -442,6 +527,7 @@ function cible(w, h) { const t = texture(w, h, flottant ? gl.RGBA32F : gl.RGBA8,
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f, w, h }; }
 let hdr = null;
 const plan = flottant ? cible(W, H) : null;
+const plan2 = flottant ? cible(2 * W, 2 * H) : null;
 
 // ------------------------------------------------------------------ état
 const etat = { age: 7.0e6, amax: 7.0e6, jouer: false, vdemo: null, vit: 0, lon: 25, lat: 12, zoom: 1, sale: true, horloge: 0 };
@@ -450,7 +536,10 @@ let geo = { cx: 0, cy: 0, r: 0 }, dpr = 1;
 function dimensions() {
   dpr = Math.min(2, window.devicePixelRatio || 1);
   const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
-  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; hdr = cible(w, h); }
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; hdr = cible(w, h);
+    hdr.fond = texture(w, h, flottant ? gl.RGBA32F : gl.RGBA8, gl.RGBA, flottant ? gl.FLOAT : gl.UNSIGNED_BYTE, null, false);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, hdr.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, hdr.fond, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
   const r = Math.min(innerWidth * 0.47, innerHeight * 0.30) * etat.zoom;
   geo = { cx: innerWidth / 2, cy: innerHeight * 0.47, r };
   etat.sale = true;
@@ -473,6 +562,7 @@ function uniformsCommuns(pr, age) {
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texRelief); gl.uniform1i(pr.u.u_relief, 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texSeuil); gl.uniform1i(pr.u.u_seuil, 2);
 }
+let isole = -1;
 let nLig = 0, nHyde = 0, ageCalcule = -1, periodeCalculee = -1;
 function preparerPoints(age) {
   if (age === ageCalcule && periode === periodeCalculee) return;
@@ -500,6 +590,9 @@ function dessinerPoints(age, planMode, filtre, valeur, rot) {
     gl.uniform1f(pr.u.u_gainE, aire / 255 * 0.9);
     gl.uniform1f(pr.u.u_feu, 0.9);
   } else { gl.uniform1f(pr.u.u_feu, 0.0); gl.uniform1f(pr.u.u_gainE, 1.0); }
+  gl.uniform1i(pr.u.u_civ, civActif ? 1 : 0); gl.uniform1f(pr.u.u_fciv, partLumiere(age));
+  gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, texCiv); gl.uniform1i(pr.u.u_civmap, 6);
+  gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, texPal); gl.uniform1i(pr.u.u_pal, 7);
   gl.uniform1i(pr.u.u_mode, 0); gl.bindVertexArray(vaoHyde);
   if (prefixe > 0 && (filtre < 0 || filtre === 5)) gl.drawArrays(gl.POINTS, 0, prefixe);
   gl.uniform1i(pr.u.u_mode, 1); gl.bindVertexArray(vaoLig);
@@ -510,20 +603,26 @@ function rendre() {
   const age = etat.age, rot = rotation();
   preparerPoints(age);
   gl.bindFramebuffer(gl.FRAMEBUFFER, hdr.f); gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
   gl.disable(gl.BLEND);
   const pg = progGlobe; gl.useProgram(pg.p); uniformsCommuns(pg, age);
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, bruitTex); gl.uniform1i(pg.u.u_bruit, 5);
   gl.uniform2f(pg.u.u_res, canvas.width, canvas.height); gl.uniform2f(pg.u.u_centre, geo.cx * dpr, canvas.height - geo.cy * dpr);
   gl.uniform1f(pg.u.u_r, geo.r * dpr); gl.uniformMatrix3fv(pg.u.u_rot, false, rot.R); gl.uniform3fv(pg.u.u_coul, COUL);
   gl.uniform1f(pg.u.u_age, age); gl.uniform1f(pg.u.u_tau, Math.max(150, 0.05 * age));
-  gl.uniform1f(pg.u.u_terr, age > 12000 ? 1.0 : Math.max(0.25, age / 12000));
+  gl.uniform1i(pg.u.u_eq, 0); gl.uniform1i(pg.u.u_civ, civActif && isole < 0 ? 1 : 0); gl.uniform1i(pg.u.u_isole, isole);
+  gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, texPal); gl.uniform1i(pg.u.u_pal, 7);
+  gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, texCiv); gl.uniform1i(pg.u.u_civmap, 6);
+  gl.uniform1f(pg.u.u_terr, APLAT);
   gl.bindVertexArray(vaoGlobe); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.NONE]);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-  dessinerPoints(age, false, -1, 0, rot);
+  dessinerPoints(age, false, isole, 0, rot);
   gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   const pt = progTon; gl.useProgram(pt.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, hdr.t);
   gl.uniform1i(pt.u.u_hdr, 0); gl.uniform1f(pt.u.u_expo, 2.2);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, hdr.fond); gl.uniform1i(pt.u.u_fond, 1); gl.uniform1f(pt.u.u_kfond, 5.0);
   gl.bindVertexArray(vaoTon); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
 }
 
@@ -548,8 +647,13 @@ const RECIT = [
   [4.5e4, "La grande sortie : en vingt mille ans, l'Asie, l'Australie, l'Europe."],
   [3.0e4, "Les autres s'effacent. Un peu d'eux demeure en nous."],
   [1.3e4, "Par la Béringie, les Amériques. Un seul peuple, sur toute la Terre."],
-  [3.0e3, "L'agriculture : la flamme prend."],
-  [150, "Villes, empires, routes : la nuit s'allume par taches."],
+  [5.3e3, "L'agriculture : la flamme prend."],
+  [2.6e3, "Cités, royaumes, premiers empires : Sumer, l'Égypte, la Chine."],
+  [1.6e3, "Perses, Han, Rome : les empires se touchent."],
+  [7.0e2, "Califats, Tang, Carolingiens ; puis les Mongols, de la Chine à l'Europe."],
+  [3.0e2, "Incas, Ottomans, Ming ; l'Europe part sur les mers."],
+  [150, "Empires coloniaux : la nuit s'allume par taches."],
+  [60, "Les empires se défont ; les États d'aujourd'hui se dessinent."],
   [0, "L'électricité. La nuit des villes : huit milliards."]];
 const elDate = document.getElementById('date'), elRecit = document.getElementById('recit');
 function textes() {
@@ -568,8 +672,11 @@ curseur.addEventListener('input', () => { etat.jouer = false; etat.vdemo = null;
 function majBouton() { btnLecture.textContent = etat.jouer ? '❚❚' : '▶'; }
 btnLecture.addEventListener('click', () => { etat.vdemo = null; if (etat.age <= 0.5) etat.age = etat.amax; etat.jouer = !etat.jouer; majBouton(); });
 const boutons = [...document.querySelectorAll('#fenetres button')];
-function fenetre(a) { etat.amax = a; boutons.forEach(b => b.classList.toggle('actif', +b.dataset.a === a)); if (etat.age > a) etat.age = a; placerCurseur(); etat.sale = true; }
-boutons.forEach(b => b.addEventListener('click', () => { fenetre(+b.dataset.a); etat.age = etat.amax; etat.vdemo = null; etat.jouer = true; majBouton(); }));
+function fenetre(a) { etat.amax = a; boutons.forEach(b => b.classList.toggle('actif', b.id !== 'histoire' && +b.dataset.a === a)); if (etat.age > a) etat.age = a; placerCurseur(); etat.sale = true; }
+boutons.forEach(b => b.addEventListener('click', () => {
+  if (b.id === 'histoire') { fenetre(10000); etat.age = 2023 + 3000; }
+  else { fenetre(+b.dataset.a); etat.age = etat.amax; }
+  etat.vdemo = null; etat.jouer = true; majBouton(); placerCurseur(); }));
 fenetre(7.0e6);
 const pointeurs = new Map(); let distPince = 0;
 canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pointeurs.set(e.pointerId, [e.clientX, e.clientY]); });
@@ -584,6 +691,134 @@ const fin = e => { pointeurs.delete(e.pointerId); distPince = 0; };
 canvas.addEventListener('pointerup', fin); canvas.addEventListener('pointercancel', fin);
 canvas.addEventListener('wheel', e => { e.preventDefault(); etat.zoom = Math.min(5, Math.max(1, etat.zoom * Math.exp(-e.deltaY * 0.001))); dimensions(); }, { passive: false });
 
+// ------------------------------------------------------------------ étiquettes des lignées
+const COURT = { hominines: 'Australopithèques', erectus: 'Homo erectus', neandertal: 'Néandertaliens', denisova: 'Dénisoviens',
+  insulaires: 'Hommes de Florès', sapiens: 'Homo sapiens' };
+const PLURIEL = { hominines: true, erectus: false, neandertal: true, denisova: true, insulaires: true, sapiens: false };
+const coucheEtiq = document.createElement('div');
+coucheEtiq.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:15;';
+document.body.appendChild(coucheEtiq);
+const ETIQ = {};
+for (const l of LIGNEES) { const e = document.createElement('div'); const c = COULEUR[l].map(x => Math.round(255 * x));
+  e.style.cssText = `position:absolute;left:0;top:0;font:500 12.5px Jost,sans-serif;white-space:nowrap;color:rgb(${c});` +
+    'text-shadow:0 0 4px #000,0 0 8px #000,0 1px 2px #000;letter-spacing:0.02em;opacity:0;display:none;transition:opacity 0.25s;';
+  coucheEtiq.appendChild(e); ETIQ[l] = e; }
+const bornes = {};
+for (const l of LIGNEES) { const n = (NOEUDS[l] || []); bornes[l] = { debut: l === 'sapiens' ? 315000 : (n.length ? n[0][0] : 0),
+  fin: l === 'sapiens' ? 0 : (n.length ? n[n.length - 1][0] : 0) }; }
+let dernierPlacement = 0;
+function placerEtiquettes(force) {
+  const now = performance.now();
+  if (!force && now - dernierPlacement < 150) return;
+  dernierPlacement = now;
+  const age = etat.age, qa = qAge(age), sl = niveauMarin(age), rot = rotation(), RT = rot.RT;
+  const haut = document.getElementById('haut').getBoundingClientRect(), bas = document.getElementById('panneau').getBoundingClientRect();
+  const cad = compteur.element.getBoundingClientRect();
+  const pris = [cad];
+  for (const o of ETIQC.values()) if (o.el.style.display !== 'none' && +o.el.style.opacity > 0.05) {
+    const b = o.el.getBoundingClientRect(); pris.push({ left: b.left - 2, top: b.top - 2, right: b.right + 2, bottom: b.bottom + 2 }); }
+  const actives = LIGNEES.map(l => [l, effectif(l, age) + (l === 'sapiens' ? effectif('sapiens1', age) : 0)]).filter(x => x[1] > 0)
+    .sort((a, b) => a[1] - b[1]);
+  for (const l of LIGNEES) if (!actives.find(x => x[0] === l)) { ETIQ[l].style.opacity = '0'; ETIQ[l].style.display = 'none'; }
+  for (const [l] of actives) {
+    const e = ETIQ[l];
+    const { debut, fin } = bornes[l];
+    let t = COURT[l];
+    if (fin > 0 && age <= 1.15 * fin) t += PLURIEL[l] ? " s'effacent" : " s'efface";
+    else if (age > 0.85 * debut) t += PLURIEL[l] ? ' arrivent' : ' arrive';
+    if (e.textContent !== t) e.textContent = t;
+    // ancre : centre du territoire (mailles présentes) vu de l'observateur
+    let sx = 0, sy = 0, sz = 0, nb = 0;
+    const maps = l === 'sapiens' ? [5, 6] : [CARTES.indexOf(l)];
+    for (const m of maps) { const L = LISTE[m], pas = Math.max(1, Math.floor(L.length / 3000));
+      for (let q = 0; q < L.length; q += pas) { const c = L[q]; if (!presentCellule(m, c, qa) || SEUIL[c] <= sl) continue;
+        const la = (90 - (Math.floor(c / W) + 0.5) * 0.5) * Math.PI / 180, lo = (-180 + (c % W + 0.5) * 0.5) * Math.PI / 180;
+        const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo);
+        const ez = RT[2] * x + RT[5] * y + RT[8] * z; const w = 0.2 + Math.max(0, ez);
+        sx += x * w; sy += y * w; sz += z * w; nb += w; } }
+    if (!nb) { // plus de territoire visible (repli final) : étiquette au centre du globe
+      sx = 0; sy = 0; sz = 1; nb = 1; }
+    let ex = RT[0] * sx + RT[3] * sy + RT[6] * sz, ey = RT[1] * sx + RT[4] * sy + RT[7] * sz, ez = RT[2] * sx + RT[5] * sy + RT[8] * sz;
+    const nn = Math.hypot(ex, ey, ez) || 1; ex /= nn; ey /= nn; ez /= nn;
+    if (ez < 0.15) { const k = Math.hypot(ex, ey) || 1; ex = ex / k * 0.9; ey = ey / k * 0.9; }
+    e.style.display = 'block';
+    const w = e.offsetWidth, h = e.offsetHeight;
+    const cx = geo.cx + ex * geo.r, cy = geo.cy - ey * geo.r;
+    let best = null;
+    for (const [dx, dy] of [[0, 0], [0, -20], [0, 20], [0, -40], [0, 40], [-60, 0], [60, 0], [0, -60], [0, 60], [-60, -30], [60, 30], [0, -80], [0, 80], [0, -100], [0, 100]]) {
+      let x = cx + dx - w / 2, y = cy + dy - h / 2;
+      x = Math.max(4, Math.min(innerWidth - w - 4, x)); y = Math.max(haut.bottom + 4, Math.min(bas.top - h - 2, y));
+      const b = { left: x, top: y, right: x + w, bottom: y + h };
+      if (!pris.some(p => !(b.right <= p.left || p.right <= b.left || b.bottom <= p.top || p.bottom <= b.top))) { best = b; break; }
+    }
+    if (!best) { const x = Math.max(4, Math.min(innerWidth - w - 4, cx - w / 2)); let y = haut.bottom + 4;
+      while (pris.some(p => !(x + w <= p.left || p.right <= x || y + h <= p.top || p.bottom <= y)) && y < bas.top - h) y += h + 2;
+      best = { left: x, top: y, right: x + w, bottom: y + h }; }
+    pris.push(best);
+    e.style.transform = `translate(${best.left.toFixed(1)}px, ${best.top.toFixed(1)}px)`;
+    e.style.opacity = '0.95';
+  }
+}
+
+// ------------------------------------------------------------------ noms des entités (N38)
+const ETIQC = new Map();
+let dernierCiv = 0;
+function placerCiv(force) {
+  const now = performance.now();
+  if (!force && now - dernierCiv < 200) return;
+  dernierCiv = now;
+  const k = pasCiv(etat.age);
+  const liste = k >= 0 ? CIV.etiquettes[k] : [];
+  const RT = rotation().RT;
+  const haut = document.getElementById('haut').getBoundingClientRect(), bas = document.getElementById('panneau').getBoundingClientRect();
+  const pris = [compteur.element.getBoundingClientRect(), haut];
+  const vus = new Set();
+  let n = 0;
+  // moins de noms, mieux choisis : poids = aire × log(durée de vie) ; un nom déjà affiché garde
+  // un léger avantage (pas de clignotement) ; au plus 12 par écran
+  const poidsNom = ([id, , , aire]) => { const e = CIV_ENT.get(id); const d = e ? Math.max(0, e.fin - e.debut) : 0;
+    return aire * Math.log10(10 + d) * (ETIQC.get(id)?.el.style.opacity === '0.92' ? 1.3 : 1); };
+  const brut = ([id, , , aire]) => { const e = CIV_ENT.get(id); return aire * Math.log10(10 + (e ? Math.max(0, e.fin - e.debut) : 0)); };
+  const visibleAncre = ([, lo, la]) => { const ph = la * Math.PI / 180, lm = lo * Math.PI / 180;
+    return RT[2] * Math.cos(ph) * Math.sin(lm) + RT[5] * Math.sin(ph) + RT[8] * Math.cos(ph) * Math.cos(lm) >= 0.3; };
+  const tete = [...liste].filter(visibleAncre).sort((p, q) => brut(q) - brut(p)).slice(0, 5);   // les plus importantes d'abord
+  const ordre = [...tete, ...[...liste].filter(x => !tete.includes(x)).sort((p, q) => poidsNom(q) - poidsNom(p))];
+  const MARGE = 12;
+  for (const [id, lo, la, aire] of ordre) {
+    if (n >= 12) break;
+    const ph = la * Math.PI / 180, lm = lo * Math.PI / 180;
+    const x = Math.cos(ph) * Math.sin(lm), y = Math.sin(ph), z = Math.cos(ph) * Math.cos(lm);
+    const ex = RT[0] * x + RT[3] * y + RT[6] * z, ey = RT[1] * x + RT[4] * y + RT[7] * z, ez = RT[2] * x + RT[5] * y + RT[8] * z;
+    if (ez < 0.1) continue;
+    const ent = CIV_ENT.get(id); if (!ent) continue;
+    let o = ETIQC.get(id);
+    if (!o) { const el = document.createElement('div');
+      el.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;letter-spacing:0.02em;' +
+        'text-shadow:0 0 4px #000,0 0 8px #000,0 1px 2px #000;opacity:0;transition:opacity 0.6s;';
+      el.style.color = `rgb(${ent.couleur.map(c => Math.round(110 + 0.57 * c)).join(',')})`;
+      if (ent.flou) el.style.fontStyle = 'italic';
+      el.textContent = ent.nom; coucheEtiq.appendChild(el); o = { el, id, ancre: [la, lo] }; ETIQC.set(id, o); }
+    o.ancre = [la, lo];
+    const taille = Math.round(Math.max(10.5, Math.min(14, 9 + 1.2 * Math.log10(Math.max(1e4, aire)) - 4)));
+    o.el.style.font = `500 ${taille}px Jost, sans-serif`; o.el.style.display = 'block';
+    const w = o.el.offsetWidth, h = o.el.offsetHeight;
+    const cx = geo.cx + ex * geo.r, cy = geo.cy - ey * geo.r;
+    let bx = null;
+    for (const [dx, dy] of [[0, 0], [0, -h], [0, h], [-w / 3, 0], [w / 3, 0], [0, -2 * h], [0, 2 * h]]) {
+      const x0 = Math.max(MARGE, Math.min(innerWidth - w - MARGE, cx + dx - w / 2));   // ramené dans le cadre, loin du bord
+      const y0 = Math.max(haut.bottom + 1, Math.min(bas.top - h - 1, cy + dy - h / 2));
+      const c = { left: x0, top: y0, right: x0 + w, bottom: y0 + h };
+      const dedans = c.left >= MARGE && c.right <= innerWidth - MARGE && c.top >= haut.bottom && c.bottom <= bas.top && w < innerWidth - 2 * MARGE;
+      if (dedans && !pris.some(p => !(c.right <= p.left || p.right <= c.left || c.bottom <= p.top || p.bottom <= c.top))) { bx = c; break; }
+    }
+    if (!bx) continue;
+    pris.push(bx); vus.add(id); n++;
+    o.el.style.transform = `translate(${bx.left.toFixed(1)}px, ${bx.top.toFixed(1)}px)`;
+    o.el.style.opacity = '0.92';
+  }
+  for (const [id, o] of ETIQC) if (!vus.has(id)) { o.el.style.opacity = '0'; if (force) o.el.style.display = 'none'; }
+}
+
 const compteur = creeCompteur(document.body, { coin: 'haut-droite', marge: 12, taille: 'clamp(104px, 30vw, 140px)' });
 let tPrec = performance.now(), agePrec = etat.age, vLisse = 0;
 function image(now) {
@@ -593,38 +828,56 @@ function image(now) {
     etat.age = (((etat.age - etat.vdemo * dt) % etat.amax) + etat.amax) % etat.amax;
     etat.sale = true;
   } else if (etat.jouer) {
-    etat.age = (etat.age + A0) * Math.exp(-C_LECTURE * dt) - A0;
+    etat.age = (etat.age + A0) * Math.exp(-C_LECTURE * ralenti(etat.age) * dt) - A0;
     if (etat.age <= 0) { etat.age = 0; etat.jouer = false; majBouton(); }
     etat.sale = true; placerCurseur();
   }
   let v = (agePrec - etat.age) / dt;
   if (etat.vdemo !== null) v = etat.vdemo;             // repliement de la démonstration : vitesse vraie
   agePrec = etat.age;
-  vLisse += (v - vLisse) * (1 - Math.exp(-dt / 0.08));
+  vLisse += (v - vLisse) * (1 - Math.exp(-dt / 0.03));
   if (Math.abs(vLisse) < 1e-3) vLisse = 0;
   etat.vit = vLisse; etat.horloge = now;
   compteur.vitesse(Math.abs(vLisse), Math.sign(vLisse));
   const np = pasGeneration(vLisse); if (np !== periode) { periode = np; etat.sale = true; }
-  if (etat.sale) { textes(); rendre(); etat.sale = false; }
+  majCiv(etat.age);
+  if (etat.sale) { textes(); rendre(); placerCiv(false); placerEtiquettes(false); etat.sale = false; }
   msJS.push(performance.now() - t0); if (msJS.length > 90) msJS.shift();
   requestAnimationFrame(image);
 }
-dimensions(); etat.age = 7.0e6; placerCurseur(); textes(); rendre();
+dimensions(); etat.age = 7.0e6; placerCurseur(); textes(); rendre(); placerEtiquettes(true); placerCiv(true);
 requestAnimationFrame(image);
 
 // ------------------------------------------------------------------ interface des contrôles
 function b64(f32) { const u8 = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength); let s = '';
   for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); }
-function lirePlan() { const px = new Float32Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, px);
-  const r = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) r[(H - 1 - y) * W + x] = px[(y * W + x) * 4];
+function lirePlan(w = W, h = H, lum = false) { const px = new Float32Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, px);
+  const r = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4;
+    r[(h - 1 - y) * w + x] = lum ? 0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2] : px[o]; }
   return r; }
 window.__hum = {
   pret: true, K, lignees: LIGNEES,
-  regler(age) { etat.jouer = false; etat.vdemo = null; etat.age = Math.max(0, age); agePrec = etat.age; placerCurseur(); textes(); rendre(); return etat.age; },
-  vue(lon, lat) { etat.lon = lon; etat.lat = lat; rendre(); },
+  async regler(age) { etat.jouer = false; etat.vdemo = null; etat.age = Math.max(0, age); agePrec = etat.age; await majCiv(etat.age);
+    placerCurseur(); textes(); rendre(); placerCiv(true); placerEtiquettes(true); return etat.age; },
+  fond(on) { APLAT = on ? APLAT_ON : 0.0; etat.sale = true; rendre(); },
+  etiquettesVisibles(on) { coucheEtiq.style.visibility = on ? '' : 'hidden'; },
+  couleursLignees() { const o = {}; for (const l of LIGNEES) o[l] = COULEUR[l]; return o; },
+  dbgCiv() { return { civPas, civCharge, civActif }; },
+  civ() { return { entites: CIV.entites.map(e => ({ id: e.id, nom: e.nom, nom_en: e.nom_en, couleur: e.couleur })) }; },
+  visible(lon, lat) { const RT = rotation().RT, la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+    return RT[2] * Math.cos(la) * Math.sin(lo) + RT[5] * Math.sin(la) + RT[8] * Math.cos(la) * Math.cos(lo) > 0.35; },
+  etiquettesCiv() { return [...ETIQC.values()].map(({ el, id, ancre }) => { const b = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    return { id, texte: el.textContent, x: b.x, y: b.y, w: b.width, h: b.height, ancre, visible: el.style.display !== 'none' && +el.style.opacity > 0.05,
+      tronque: el.scrollWidth > el.clientWidth + 1,
+      fondu: parseFloat(cs.transitionDuration) > 0 }; }); },
+  vue(lon, lat) { etat.lon = lon; etat.lat = lat; rendre(); placerCiv(true); placerEtiquettes(true); },
+  isoler(l) { isole = l ? LIGNEES.indexOf(l) : -1; coucheEtiq.style.display = l ? 'none' : ''; etat.sale = true; rendre(); },
+  etiquettes() { return LIGNEES.map(l => { const e = ETIQ[l], b = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    return { lignee: l, texte: e.textContent, x: b.x, y: b.y, w: b.width, h: b.height, taille: parseFloat(cs.fontSize),
+      opacite: +cs.opacity, visible: cs.display !== 'none' && +cs.opacity > 0.05 }; }); },
   vitesse(v) { etat.jouer = false; etat.vdemo = v; majBouton(); },
   lecture(on) { etat.vdemo = null; etat.jouer = !!on; majBouton(); },
-  etat() { const m = [...msJS].sort((a, b) => a - b); return { age: etat.age, vitesse: etat.vit, horloge: etat.horloge,
+  etat() { const m = [...msJS].sort((a, b) => a - b); return { age: etat.age, vitesse: etat.vit, horloge: etat.horloge, jouer: etat.jouer,
     msJS: m.length ? +m[Math.floor(m.length / 2)].toFixed(2) : null, points: nLig + nHyde, plancher: flottant }; },
   compteur() { const e = compteur.element; const g = e.querySelector('.aiguille');
     const m = /rotate\(([-\d.]+)/.exec(g.getAttribute('transform'));
@@ -633,9 +886,53 @@ window.__hum = {
   geometrie() { const r = compteur.element.getBoundingClientRect(); const rect = (n, el) => { const b = el.getBoundingClientRect(); return { nom: n, x: b.x, y: b.y, w: b.width, h: b.height }; };
     return { vw: innerWidth, vh: innerHeight, compteur: { x: r.x, y: r.y, w: r.width, h: r.height }, globe: { cx: geo.cx, cy: geo.cy, r: geo.r },
       textes: [rect('titre', document.getElementById('titre')), rect('date', elDate), rect('récit', elRecit), rect('panneau', document.getElementById('panneau'))] }; },
-  plan(age, mode, lignee) {
+  async plan(age, mode, lignee) {
     if (!plan) throw new Error('pas de cible flottante');
-    const sauve = etat.age; ageCalcule = -1; const perio = periode; periode = 25;
+    const sauve = etat.age; etat.age = age;          // la boucle d'animation garde la même tranche pendant le chargement
+    await majCiv(age);
+    ageCalcule = -1; const perio = periode; periode = 25;
+    if (mode === 'entite' || mode === 'couleur3') {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, plan2.f); gl.viewport(0, 0, 2 * W, 2 * H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      if (mode === 'entite') {
+        gl.disable(gl.BLEND); gl.useProgram(progCiv.p); gl.uniform1i(progCiv.u.u_civ, civActif ? 1 : 0);
+        gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, texCiv); gl.uniform1i(progCiv.u.u_civmap, 6);
+        gl.bindVertexArray(vaoCiv); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
+        const r = lirePlan(2 * W, 2 * H); gl.bindFramebuffer(gl.FRAMEBUFFER, null); periode = perio; etat.age = sauve; etat.sale = true;
+        return { w: 2 * W, h: 2 * H, b64: b64(r) };
+      }
+      preparerPoints(age);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, plan2.f); gl.viewport(0, 0, 2 * W, 2 * H);
+      gl.enable(gl.BLEND); gl.blendEquation(gl.MAX);
+      dessinerPoints(age, true, -1, 3, null);
+      gl.blendEquation(gl.FUNC_ADD); gl.disable(gl.BLEND);
+      const px = new Float32Array(4 * W * H * 4); gl.readPixels(0, 0, 2 * W, 2 * H, gl.RGBA, gl.FLOAT, px);
+      const out = new Float32Array(3 * 4 * W * H), n = 4 * W * H;
+      for (let y = 0; y < 2 * H; y++) for (let x = 0; x < 2 * W; x++) { const o = (y * 2 * W + x) * 4, d = (2 * H - 1 - y) * 2 * W + x;
+        out[d] = px[o]; out[n + d] = px[o + 1]; out[2 * n + d] = px[o + 2]; }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); periode = perio; ageCalcule = -1; etat.age = sauve; etat.sale = true;
+      return { w: 2 * W, h: 6 * H, b64: b64(out) };
+    }
+    if (mode === 'teinte' || mode === 'teinte3') {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, plan2.f); gl.viewport(0, 0, 2 * W, 2 * H); gl.disable(gl.BLEND);
+      const pg = progGlobe; gl.useProgram(pg.p); uniformsCommuns(pg, age);
+      gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, bruitTex); gl.uniform1i(pg.u.u_bruit, 5);
+      gl.uniform2f(pg.u.u_res, 2 * W, 2 * H); gl.uniform3fv(pg.u.u_coul, COUL); gl.uniform1f(pg.u.u_age, age);
+      gl.uniform1f(pg.u.u_tau, Math.max(150, 0.05 * age)); gl.uniform1i(pg.u.u_eq, 1); gl.uniform1f(pg.u.u_terr, APLAT);
+      gl.uniform1i(pg.u.u_civ, civActif ? 1 : 0); gl.uniform1i(pg.u.u_isole, isole);
+      gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, texCiv); gl.uniform1i(pg.u.u_civmap, 6);
+      gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, texPal); gl.uniform1i(pg.u.u_pal, 7);
+      gl.bindVertexArray(vaoGlobe); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
+      if (mode === 'teinte3') {
+        const px = new Float32Array(4 * W * H * 4); gl.readPixels(0, 0, 2 * W, 2 * H, gl.RGBA, gl.FLOAT, px);
+        const out = new Float32Array(3 * 4 * W * H), n = 4 * W * H;
+        for (let y = 0; y < 2 * H; y++) for (let x = 0; x < 2 * W; x++) { const o = (y * 2 * W + x) * 4, d = (2 * H - 1 - y) * 2 * W + x;
+          out[d] = px[o]; out[n + d] = px[o + 1]; out[2 * n + d] = px[o + 2]; }
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); periode = perio; etat.age = sauve; etat.sale = true;
+        return { w: 2 * W, h: 6 * H, b64: b64(out) };
+      }
+      const r = lirePlan(2 * W, 2 * H, true); gl.bindFramebuffer(gl.FRAMEBUFFER, null); periode = perio; etat.age = sauve; etat.sale = true;
+      return { w: 2 * W, h: 2 * H, b64: b64(r) };
+    }
     preparerPoints(age);
     gl.bindFramebuffer(gl.FRAMEBUFFER, plan.f); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     if (mode === 'territoire' || mode === 'terre') {
