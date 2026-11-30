@@ -7,9 +7,22 @@ set -euo pipefail
 ICI="$(cd "$(dirname "$0")" && pwd)"
 : "${ETAT:?}" "${PHANTOM:?}" "${NP:=50000}" "${NPD:=25000}" "${NORB:=20}" "${TWALL:=005:00}"
 mkdir -p "$ETAT/run" "$ETAT/extrait"
+if [ -n "${NORB_FIN:-}" ] && [ -f "$ETAT/run/disque.in" ]; then
+  # prolongation : nouvelle durée totale, NORB_FIN orbites de la planète extérieure (68,8 UA, 570 ans)
+  python3 - "$ETAT/run/disque.in" "$NORB_FIN" <<'EOF'
+import re, sys
+f, n = sys.argv[1], float(sys.argv[2])
+s = open(f).read()
+t_orb = 2 * 3.141592653589793 * 68.8 ** 1.5 / (1.0 + 0.00095) ** 0.5
+s = re.sub(r"(?m)^(\s*tmax\s*=\s*)\S+", lambda m: m.group(1) + f"{n * t_orb:.6g}", s)
+open(f, "w").write(s); print("tmax =", n * t_orb)
+EOF
+  rm -f "$ETAT/fini"
+fi
 if [ -f "$ETAT/fini" ]; then echo "simulation déjà terminée : $(cat "$ETAT/fini")"; exit 0; fi
 
-RUN="$ETAT/run" EXTRAIT="$ETAT/extrait" NP="$NP" NPD="$NPD" NORB="$NORB" TWALL="$TWALL" PHANTOM="$PHANTOM" bash "$ICI/lance.sh"
+RUN="$ETAT/run" EXTRAIT="$ETAT/extrait" NP="$NP" NPD="$NPD" NORB="$NORB" TWALL="$TWALL" PHANTOM="$PHANTOM" \
+  DTMAX="${DTMAX:-}" RKILL="${RKILL:-}" ECART_AN="${ECART_AN:-0}" bash "$ICI/lance.sh"
 
 python3 - "$ETAT" <<'EOF'
 import json, re, sys

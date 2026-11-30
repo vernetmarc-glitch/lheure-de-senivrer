@@ -27,7 +27,15 @@ if [ -n "$dernier" ]; then
   sed -i -E "s/^( *dumpfile *= *)\S+/\1${dernier}/" disque.in
 fi
 sed -i -E "s/^( *twallmax *= *)\S+/\1${TWALL}/" disque.in
-grep -E "^ *(dumpfile|tmax|dtmax|twallmax|nfulldump|ieos|idrag|grainsize) *=" disque.in
+# reprise du 01/12 : sorties plus rapprochées (Phantom s'arrête avant une sortie qui dépasserait
+# twallmax : avec une sortie par heure, ≈ 1 h 50 de chaque tâche de 5 h était perdue) ; gaz égaré
+# au-delà de RKILL UA retiré à chaque sortie (option rkill de Phantom)
+if [ -n "${DTMAX:-}" ]; then sed -i -E "s/^( *dtmax *= *)\S+/\1${DTMAX}/" disque.in; fi
+if [ -n "${RKILL:-}" ]; then
+  grep -q "^ *rkill *=" disque.in && sed -i -E "s/^( *rkill *= *)\S+/\1${RKILL}/" disque.in \
+    || echo "               rkill =        ${RKILL}    ! deactivate particles outside this radius" >> disque.in
+fi
+grep -E "^ *(dumpfile|tmax|dtmax|twallmax|nfulldump|ieos|idrag|grainsize|rkill) *=" disque.in
 
 export OMP_NUM_THREADS=${OMP:-$(nproc)}
 ulimit -s unlimited || true
@@ -36,10 +44,10 @@ JOURNAL="phantom_$(date +%s).log"
 pid=$!
 while kill -0 $pid 2>/dev/null; do
   sleep 120
-  python3 "$ICI/extraire.py" . "$EXTRAIT" --nettoie --sauf-plus-recente >> "$EXTRAIT/../extraction.log" 2>&1 || echo "extraction en échec (voir extraction.log)"
+  python3 "$ICI/extraire.py" . "$EXTRAIT" --nettoie --sauf-plus-recente --ecart-an "${ECART_AN:-0}" >> "$EXTRAIT/../extraction.log" 2>&1 || echo "extraction en échec (voir extraction.log)"
 done
 wait $pid || echo "phantom s'est arrêté (code $?)"
-python3 "$ICI/extraire.py" . "$EXTRAIT" --nettoie >> "$EXTRAIT/../extraction.log" 2>&1 || echo "extraction finale en échec"
+python3 "$ICI/extraire.py" . "$EXTRAIT" --nettoie --ecart-an "${ECART_AN:-0}" >> "$EXTRAIT/../extraction.log" 2>&1 || echo "extraction finale en échec"
 tail -3 "$EXTRAIT/../extraction.log"
 tail -25 "$JOURNAL" | tee "$EXTRAIT/../fin_phantom.txt"
 df -h . | tail -1

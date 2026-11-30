@@ -8,12 +8,9 @@ name: Chantier soleil — disque à planètes enfouies (Phantom, deux fluides)
 # assemblées et déposées sur la branche (app/public/labo/soleil/disque/donnees/).
 # Scripts : app/public/labo/soleil/disque/sim/.
 
+# 01/12 : plus de déclenchement par push (la suite passe par chantier-soleil-disque-reprise.yml,
+# qui reprend depuis le dernier état ; un push sur sim/ ne doit pas relancer la chaîne à neuf).
 on:
-  push:
-    branches: [chantier/soleil]
-    paths:
-      - '.github/workflows/chantier-soleil-disque.yml'
-      - 'app/public/labo/soleil/disque/sim/**'
   workflow_dispatch:
 
 permissions:

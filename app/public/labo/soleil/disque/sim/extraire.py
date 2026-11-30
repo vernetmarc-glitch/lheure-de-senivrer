@@ -45,6 +45,8 @@ def main():
     ap.add_argument("run"); ap.add_argument("sortie")
     ap.add_argument("--nettoie", action="store_true")
     ap.add_argument("--sauf-plus-recente", action="store_true")
+    ap.add_argument("--ecart-an", type=float, default=0.0,
+                    help="n'écrit un instant que s'il suit le précédent d'au moins ECART_AN ans (sorties rapprochées)")
     a = ap.parse_args()
     os.makedirs(a.sortie, exist_ok=True)
     fichiers = sorted(glob.glob(os.path.join(a.run, "disque_[0-9][0-9][0-9][0-9][0-9]")))
@@ -57,6 +59,15 @@ def main():
             if a.nettoie and f != fichiers[-1]:
                 os.remove(f)
             continue
+        if a.ecart_an > 0:
+            deja = sorted(glob.glob(os.path.join(a.sortie, "instant_*.npz")))
+            t_prec = float(np.load(deja[-1])["t"]) if deja else -1e30
+            p0 = sarracen.read_phantom(f, separate_types=None)
+            p0 = p0.params if hasattr(p0, "params") else p0[0].params
+            if p0["time"] * p0["utime"] / AN - t_prec < a.ecart_an * 0.999:
+                if a.nettoie and f != fichiers[-1]:
+                    os.remove(f)
+                continue
         p, gaz, pou, puits = lit(f)
         ua = p["udist"] / UA
         t_an = p["time"] * p["utime"] / AN

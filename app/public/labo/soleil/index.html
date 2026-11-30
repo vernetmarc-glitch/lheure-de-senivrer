@@ -333,7 +333,9 @@ const vaoVide = gl.createVertexArray();
 // Simulation séparée (labo/soleil/disque, Phantom gaz + galets, trois planètes aux sillons de
 // HL Tauri, d'après Dipierro et al. 2015). On montre son dernier état publié comme le disque
 // vers un million d'années, en fondu depuis le disque de l'effondrement (hypothèse signalée).
-const AGE_D0 = 3.0e5, AGE_D1 = 7.0e5, AGE_DISQUE = 1.0e6, R_DISQUE = 170;
+// cadre du stade disque : demi-largeur 125 UA, le disque (≤ 120 UA) remplit la largeur du téléphone comme
+// le disque de HL Tauri remplit l'image d'ALMA (cadrage, pas de mesure : les contrôles comptent en UA)
+const AGE_D0 = 3.0e5, AGE_D1 = 7.0e5, AGE_DISQUE = 1.0e6, R_DISQUE = 125;
 const K_POUSSIERE = 30;   // la poussière brille pour la masse du gaz qu'elle trace (1/rapport poussière/gaz) : loi fixe
 const K_GAZ_DISQUE = 0.25;
 // points nets du disque : éclat de la masse réelle de chaque particule (sans le facteur de la poussière), atténué
