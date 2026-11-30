@@ -7,7 +7,7 @@ on:
     paths: ["app/public/labo/orogenese/sim/essais.json"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   variantes:
     runs-on: ubuntu-latest
@@ -42,8 +42,25 @@ jobs:
           mkdir -p sorties
           python3 geodyn.py essai.json "${{ matrix.v }}" "sorties/${{ matrix.v }}.npz" --pas-km 10 > sorties/journal.txt 2>&1 || true
           tail -3 sorties/journal.txt
+          python3 mesures.py "sorties/${{ matrix.v }}.npz" "${{ matrix.v }}" > "sorties/mesures.json" || echo '{"nom": "${{ matrix.v }}", "echec": true}' > sorties/mesures.json
+          cat sorties/mesures.json
       - uses: actions/upload-artifact@v4
         with:
           name: essai-${{ matrix.v }}
           path: app/public/labo/orogenese/sim/sorties/
           retention-days: 3
+  resume:
+    needs: essai
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: essai-*, path: essais }
+      - name: Mesures déposées sur la branche
+        run: |
+          python3 -c "import json,glob; json.dump([json.load(open(f)) for f in sorted(glob.glob('essais/*/mesures.json'))], open('app/public/labo/orogenese/sim/essais_resultats.json','w'), ensure_ascii=False, indent=1)"
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/public/labo/orogenese/sim/essais_resultats.json
+          git commit -m "Orogenèse : mesures du balayage (workflow) [skip ci]" || exit 0
+          git pull --rebase origin chantier/orogenese && git push origin HEAD:chantier/orogenese

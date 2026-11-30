@@ -287,10 +287,14 @@ def controles_page(base, paquet):
             f0, f1 = page.evaluate(f"{O}.coupeInfo().fenetre_km")
             z = coupes[ic][1][k]; xr = (np.arange(z.size) + 0.5) * cps[ic]["pas_km"]
             sel = (xr > su["Europe"][k] + 100) & (xr < su["Adria"][k])
-            xm = xr[sel][np.argmax(z[sel])] if sel.any() else np.nan
+            w_ = max(1, int(round(50 / cps[ic]["pas_km"])))
+            zl = np.convolve(z, np.ones(2 * w_ + 1) / (2 * w_ + 1), "same")
+            if not sel.any() or zl[sel].max() < 500:
+                continue                                  # pas encore de chaîne à cet instant
+            xm = xr[sel][np.argmax(zl[sel])]
             marge.append(min(xm - f0, f1 - xm))
-        ok("R3 coupe centrée sur la chaîne (sommet à ≥ 100 km des bords de la fenêtre, à −40, −20 et 0 Ma)",
-           min(marge) >= 100, ", ".join(f"{m_:.0f} km" for m_ in marge))
+        ok("R3 coupe centrée sur la chaîne (sommet lissé à ≥ 100 km des bords de la fenêtre, à −40, −20 et 0 Ma quand la chaîne dépasse 500 m)",
+           len(marge) > 0 and min(marge) >= 100, ", ".join(f"{m_:.0f} km" for m_ in marge) or "aucune chaîne > 500 m")
         # R2 étiquettes des fragments : jamais sur le nom d'une ville
         chev = []
         for t in (-84, -60, -42, -30, -15, 0):
@@ -301,6 +305,25 @@ def controles_page(base, paquet):
               let n = 0; for (const a of f) for (const b of v) if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) n++; return n; }""")
             chev.append(n_)
         ok("R2 étiquettes des fragments sans chevaucher les villes (6 époques)", sum(chev) == 0, f"chevauchements {chev}")
+
+        # Z1–Z2 zoom vers Grenoble et raccord à la fin de S7 (D-41, N32)
+        z = {}
+        for t in (-12, -6, -1, 0):
+            page.evaluate(f"{O}.aller({t})")
+            z[t] = page.evaluate(f"{O}.vue()")
+        g0 = z[0]["centre_km"]
+        ok("Z1 le cadre se resserre vers Grenoble : 800 km à −12 Ma, décroissant, ≤ 210 km et centré sur Grenoble (± 10 km) aujourd'hui",
+           z[-12]["largeur_km"] >= 780 and z[-12]["largeur_km"] > z[-6]["largeur_km"] > z[0]["largeur_km"] and z[0]["largeur_km"] <= 210
+           and abs(g0[0]) <= 10 and abs(g0[1]) <= 10,
+           ", ".join(f"{t} Ma : {v['largeur_km']:.0f} km" for t, v in z.items()) + f" ; centre {g0[0]:.0f}, {g0[1]:.0f} km")
+        try:
+            page.wait_for_function(f"{O}.raccord().charge", timeout=60000)
+        except Exception:
+            pass
+        r = {t: page.evaluate(f"{O}.aller({t}), {O}.raccord()") for t in (-3, -1, 0)}
+        ok("Z2 raccord à S7 : relief réel (Copernicus) et mosaïque Sentinel-2 chargés, part du réel 0 avant −2 Ma, 100 % aujourd'hui",
+           r[0]["charge"] and r[-3]["part"] == 0 and 0 < r[-1]["part"] < 1 and r[0]["part"] == 1,
+           ", ".join(f"{t} Ma : {v['part']:.2f}" for t, v in r.items()))
 
         # P6 compteur : cible de l'aiguille = vitesse réelle (log, à 1°), lisible, sans masquer les commandes
         v = page.evaluate(f"""async () => {{

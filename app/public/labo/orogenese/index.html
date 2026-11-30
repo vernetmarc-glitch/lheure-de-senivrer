@@ -45,7 +45,7 @@ html, body { height: 100%; margin: 0; background: var(--nuit); color: var(--text
   <svg id="trace"></svg>
 </div>
 <div id="recit-boite"><p id="recit"></p></div>
-<div id="panneau">
+<div id="panneau" class="vu">
   <canvas id="coupe"></canvas>
   <div id="echelle"></div>
   <div id="legende"></div>
@@ -53,7 +53,7 @@ html, body { height: 100%; margin: 0; background: var(--nuit); color: var(--text
 <div id="bas">
   <button id="blire" aria-label="lire">▶</button>
   <input id="barre" type="range" min="-84" max="0" step="0.01" value="-84" aria-label="temps">
-  <button id="bcoupe">coupe</button>
+  <button id="bcoupe" class="actif">coupe</button>
 </div>
 <script type="module" src="orogenese.js"></script>
 </body>

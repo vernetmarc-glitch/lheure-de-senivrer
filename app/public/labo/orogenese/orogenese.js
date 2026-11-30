@@ -26,7 +26,7 @@ async function gz(url) {
 }
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 
-const etat = { t: -84, lecture: false, coupe: false };
+const etat = { t: -84, lecture: false, coupe: true };     // la coupe (la machine à laver) est montrée d'emblée
 let meta, T, H, F, NX, NY, PAS, X0, Y0, coupe, couleursFrag, couleursLit;
 const compteur = creeCompteur(document.body, { coin: "haut-droite", marge: 10 });
 
@@ -88,10 +88,48 @@ function dessinerCarte() {
   cv.style.height = (W * NY / NX) + "px";
   const g = cv.getContext("2d");
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-  g.drawImage(petit, 0, 0, cv.width, cv.height);
+  // cadre courant (zoom vers Grenoble) : rectangle source dans la carte, en pixels de 4 km
+  const v = cadre(etat.t), Hk = v.l * NY / NX;
+  const sx = (v.cx - v.l / 2 - (X0 - PAS / 2)) / PAS, sy = ((Y0 + (NY - 0.5) * PAS) - (v.cy + Hk / 2)) / PAS;
+  g.drawImage(petit, sx, sy, v.l / PAS, Hk / PAS, 0, 0, cv.width, cv.height);
+  // fin de S7 : le relief réel (Copernicus) drapé de la mosaïque Sentinel-2 prend la place du relief calculé
+  const part = partReel(etat.t);
+  if (part > 0 && reel.image) {
+    const [a1, b1] = versEcran(-REEL_KM / 2, REEL_KM / 2), [a2, b2] = versEcran(REEL_KM / 2, -REEL_KM / 2);
+    g.globalAlpha = part; g.drawImage(reel.image, a1 * dpr, b1 * dpr, (a2 - a1) * dpr, (b2 - b1) * dpr); g.globalAlpha = 1;
+  }
   placerNoms(kf);
 }
-const versEcran = (x, y) => { const W = $("carte").clientWidth, s = W / (NX * PAS); return [(x - X0 + PAS / 2) * s, (Y0 + NY * PAS - PAS / 2 - y) * s]; };
+// Cadre : la carte entière (800 km) jusqu'à −10 Ma, puis resserrement géométrique jusqu'au carré de S7
+// (204,8 km centré sur Grenoble) à −2 Ma ; sur les 2 derniers Ma, fondu vers le relief réel (D-41).
+const REEL_KM = 204.8, Z0 = -10, Z1 = -2;
+function cadre(t) {
+  const l0 = NX * PAS, cx0 = X0 + (NX - 1) * PAS / 2, cy0 = Y0 + (NY - 1) * PAS / 2;
+  const u = Math.min(1, Math.max(0, (t - Z0) / (Z1 - Z0))), e = u * u * (3 - 2 * u);
+  return { l: l0 * Math.pow(REEL_KM / l0, e), cx: cx0 * (1 - e), cy: cy0 * (1 - e) };
+}
+const partReel = t => Math.min(1, Math.max(0, (t - Z1) / (0 - Z1)));
+const versEcran = (x, y) => { const W = $("carte").clientWidth, v = cadre(etat.t), s = W / v.l; return [(x - (v.cx - v.l / 2)) * s, ((v.cy + v.l * NY / NX / 2) - y) * s]; };
+const reel = { image: null, charge: false };
+async function chargerReel() {
+  // relief réel et mosaïque publiés par S7 (labo/alpes) : même carré, nord en haut
+  const m = await (await fetch("../alpes/donnees/meta.json")).json(), n = m.n;
+  const b = await gz("../alpes/donnees/" + m.reel), h = new Float32Array(n * n), dv = new DataView(b.buffer);
+  for (let i = 0; i < n * n; i++) h[i] = dv.getUint16(2 * i, true) * m.h_pas_m + m.h_zero_m;
+  const img = new Image(); img.src = "../alpes/donnees/mosaique_2048.jpg"; await img.decode();
+  const c = document.createElement("canvas"); c.width = c.height = n;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0, n, n);
+  const d = g.getImageData(0, 0, n, n), ex = 1 / m.pas_m;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const p = i * n + j;
+    const zx = (h[i * n + Math.min(n - 1, j + 1)] - h[i * n + Math.max(0, j - 1)]) * 0.5 * ex;
+    const zy = (h[Math.max(0, i - 1) * n + j] - h[Math.min(n - 1, i + 1) * n + j]) * 0.5 * ex;   // ligne 0 au nord
+    const om = Math.max(0, (zx * 0.5 - zy * 0.5 + 0.707) / Math.hypot(zx, zy, 1)), s = 0.55 + 0.75 * om;
+    for (let q = 0; q < 3; q++) d.data[4 * p + q] = Math.min(255, d.data[4 * p + q] * s);
+  }
+  g.putImageData(d, 0, 0);
+  reel.image = c; reel.charge = true;
+}
 const kmLocal = (lon, lat) => { const o = meta.carte.origine_lonlat; return [(lon - o[0]) * 111.32 * Math.cos(o[1] * Math.PI / 180), (lat - o[1]) * 110.57]; };
 let noms = null;
 function placerNoms(kf) {
@@ -105,13 +143,18 @@ function placerNoms(kf) {
   for (let i = 0; i < NY; i++) for (let j = 0; j < NX; j++) { const f = F[off + i * NX + j]; sx[f] = (sx[f] || 0) + j; sy[f] = (sy[f] || 0) + i; nn[f] = (nn[f] || 0) + 1; }
   for (const f of meta.fragments) {
     const e = noms[f.id], aire = (nn[f.id] || 0) * PAS * PAS;
-    if (aire < 4000 || !e.textContent) { e.style.opacity = 0; continue; }
+    if (aire < 4000 || !e.textContent || partReel(etat.t) > 0.3) { e.style.opacity = 0; continue; }
     // étiquette posée sur le pixel du fragment le plus proche de son centre de gravité
     const cj = sx[f.id] / nn[f.id], ci = sy[f.id] / nn[f.id];
     let best = 1e18, bi = 0, bj = 0;
     for (let i = 0; i < NY; i += 2) for (let j = 0; j < NX; j += 2) if (F[off + i * NX + j] === f.id) { const d = (i - ci) ** 2 + (j - cj) ** 2; if (d < best) { best = d; bi = i; bj = j; } }
     const [a, b] = versEcran(X0 + bj * PAS, Y0 + bi * PAS);
+    // jamais sur le nom d'une ville : on décale l'étiquette verticalement si besoin
     e.style.left = a + "px"; e.style.top = b + "px"; e.style.opacity = 1;
+    const villes = [...document.querySelectorAll(".lieu.ville")].map(v => v.getBoundingClientRect());
+    const touche = () => { const r = e.getBoundingClientRect(); return villes.some(v => r.left < v.right && v.left < r.right && r.top < v.bottom && v.top < r.bottom); };
+    for (const d of [-14, 14, -28, 28, -42, 42]) { if (!touche()) break; e.style.top = (b + d) + "px"; }
+    if (touche()) e.style.opacity = 0;
   }
   const tr = $("trace");
   if (etat.coupe) {
@@ -121,12 +164,33 @@ function placerNoms(kf) {
 }
 
 // ------------------------------------------------------------------ coupe
-const FEN = [-350, 250], ZH = 6, ZB = -150, EXAG = 2;
+const FEN = [-300, 300], ZH = 6, ZB = -150, EXAG = 2;
+let centres = null;
+function centresCoupe() {
+  // pour chaque instant : sommet de la surface lissée sur 100 km entre l'Europe suivie (+100 km) et l'Adria
+  // suivie, puis moyenne glissante sur ±2 Ma pour que la fenêtre glisse sans à-coups
+  const cp = coupe, nx = cp.nx, p = cp.pas_km, su = meta.suivi[cp.nom], w = Math.round(50 / p), brut = [];
+  for (let k = 0; k < T.length; k++) {
+    let best = -1e9, xb = cp.x_front_km;
+    for (let j = w; j < nx - w; j++) {
+      const x = (j + 0.5) * p;
+      if (x < su.Europe[k] + 100 || x > su.Adria[k]) continue;
+      let m = 0; for (let q = -w; q <= w; q++) m += cp.topo[k * nx + j + q];
+      if (m > best) { best = m; xb = x; }
+    }
+    // pas de chaîne (sommet lissé < 500 m) : on regarde la zone de collision, entre le Briançonnais et l'Adria
+    const moy = best / (2 * w + 1);
+    brut.push(moy >= 500 ? xb : 0.5 * ((su["Briançonnais"] || su.Europe)[k] + su.Adria[k]));
+  }
+  centres = brut.map((_, k) => { let s = 0, n = 0; for (let q = Math.max(0, k - 2); q <= Math.min(T.length - 1, k + 2); q++) { s += brut[q]; n++; } return s / n; });
+}
 let coupeInfo = { visible: false, couleurs_couches: [], echelle: "" };
 function dessinerCoupe() {
   if (!etat.coupe) return;
   const [k, w] = indices(etat.t), kf = w < 0.5 ? k : k + 1, cp = coupe, nx = cp.nx, nz = cp.nz, p = cp.pas_km;
-  const j0 = Math.max(0, Math.floor((cp.x_front_km + FEN[0]) / p)), j1 = Math.min(nx, Math.ceil((cp.x_front_km + FEN[1]) / p));
+  if (!centres) centresCoupe();
+  const xc = centres[k] * (1 - w) + centres[Math.min(T.length - 1, k + 1)] * w;
+  const j0 = Math.max(0, Math.floor((xc + FEN[0]) / p)), j1 = Math.min(nx, j0 + Math.round((FEN[1] - FEN[0]) / p));
   const i0 = Math.max(0, Math.floor((cp.z_haut_km - ZH) / p)), i1 = Math.min(nz, Math.ceil((cp.z_haut_km - ZB) / p));
   const cv = $("coupe"), W = cv.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
   const kmpx = W / ((j1 - j0) * p), Hc = Math.round((i1 - i0) * p * kmpx * EXAG);
@@ -153,7 +217,7 @@ function dessinerCoupe() {
   g.stroke();
   const ech = `${Math.round(FEN[1] - FEN[0])} km de large · ${Math.round(ZH - ZB)} km de haut · exagération verticale ×${EXAG} · coupe ${cp.nom}`;
   $("echelle").textContent = ech;
-  coupeInfo = { visible: true, couleurs_couches: meta.lithologies.map(l => l.couleur), echelle: ech, presentes: [...vus] };
+  coupeInfo = { visible: true, couleurs_couches: meta.lithologies.map(l => l.couleur), echelle: ech, presentes: [...vus], fenetre_km: [j0 * p, j1 * p] };
 }
 
 // ------------------------------------------------------------------ temps
@@ -202,11 +266,13 @@ function sonde(x, y) {
   const [h, kf] = hauteurs(etat.t);
   return { altitude_m: h[i * NX + j], fragment: F[kf * NX * NY + i * NX + j] };
 }
-function vue() { return { largeur_km: NX * PAS, hauteur_km: NY * PAS }; }
+function vue() { const v = cadre(etat.t); return { largeur_km: v.l, hauteur_km: v.l * NY / NX, centre_km: [v.cx, v.cy] }; }
+function raccord() { return { charge: reel.charge, part: partReel(etat.t) }; }
 
-window.OROGENESE = { pret: false, aller, lire, pause, temps: () => etat.t, sonde, vue, compteur, coupeInfo: () => coupeInfo, dessiner };
+window.OROGENESE = { pret: false, aller, lire, pause, temps: () => etat.t, sonde, vue, raccord, compteur, coupeInfo: () => coupeInfo, dessiner };
 charger().then(() => {
   aller(-84);
   window.OROGENESE.pret = true;
+  chargerReel().then(dessiner).catch(e => console.error("relief réel de S7 :", e));   // après la première image
   if (!q.has("essai")) setTimeout(lire, 1200);
 }).catch(e => { console.error(e); $("recit").textContent = "Les données n'ont pas pu être chargées."; });
