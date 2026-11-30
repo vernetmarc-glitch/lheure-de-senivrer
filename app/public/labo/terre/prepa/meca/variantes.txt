@@ -1,0 +1,7 @@
+# balayage (diagnostic) : nom puis variables MECA_* ; vide = pas de balayage
+base MECA_K=1e-4
+k3 MECA_K=3e-5
+k3p MECA_K=3e-5 MECA_DV_PORTE=0.005
+k3j MECA_K=3e-5 MECA_H_JUV=32
+k1pj MECA_K=1e-5 MECA_DV_PORTE=0.005 MECA_H_JUV=32
+k3pj30 MECA_K=3e-5 MECA_DV_PORTE=0.01 MECA_H_JUV=30

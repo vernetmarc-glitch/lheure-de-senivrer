@@ -255,7 +255,9 @@ void main(){
   // priorité : PaleoDEM porté vivant > croûte seule > PaleoDEM porté qui s'enfonce
   // entre croûte seule et PaleoDEM qui s'enfonce : le plus haut l'emporte (continu dans le temps)
   vh = h; vfond = typeA && vie > 0. ? 0. : .5 + .45 * (1. - clamp((h + 3000.) / 8000., 0., 1.));
-  float lat0 = 90. - (float(j) + .5) * 180. / taille.y, lon0 = -180. + (float(i) + .5) * 360. / taille.x;
+  // points rangés par couches de H rangées (la seconde porte les terres du PaleoDEM de 540 Ma
+  // qu'aucun point de la première n'atteint) : même grille de positions actuelles
+  float lat0 = 90. - (float(j % int(taille.y)) + .5) * 180. / taille.y, lon0 = -180. + (float(i) + .5) * 360. / taille.x;
   vec3 q = versXYZ(lat0, lon0); vpd = vec2(lat0, lon0);
   int row = int(a2.r * 255. + .5) + 256 * int(a2.g * 255. + .5);
   vec2 l = latLon(normalize(qr(Q(row, t), q)));
@@ -611,7 +613,7 @@ async function calculerEtatM(t) {
   gl.uniform1f(u.pasDebut, S.pasDebut); gl.uniform2f(u.eff, S.effacement[0], S.effacement[1]);
   uniformsMeca(u, t, S);
   gl.uniform2f(u.codeT, man.codage.terre[0], 0); gl.uniform2f(u.codeM, man.codage.mer[0], man.codage.mer[1]);
-  gl.drawArrays(gl.POINTS, 0, man.W * man.H);
+  gl.drawArrays(gl.POINTS, 0, man.W * man.H * (S.couches || 1));
   const wP = 0;   // (raccord par réunion : désactivé, le noyau étroit suffit)
   if (wP > 0) {                       // PaleoDEM de 540 Ma porté jusqu'à t, pour le raccord
     gl.useProgram(pCumulP.p); const v = pCumulP.u, RP = rotTex.P;
@@ -662,7 +664,7 @@ async function calculerEtatMProfondeur(t) {
   gl.uniform1f(u.pasDebut, S.pasDebut); gl.uniform2f(u.eff, S.effacement[0], S.effacement[1]);
   uniformsMeca(u, t, S);
   gl.uniform2f(u.codeT, man.codage.terre[0], 0); gl.uniform2f(u.codeM, man.codage.mer[0], man.codage.mer[1]);
-  gl.drawArrays(gl.POINTS, 0, man.W * man.H);
+  gl.drawArrays(gl.POINTS, 0, man.W * man.H * (S.couches || 1));
   gl.bindVertexArray(vaoPlein);
   gl.disable(gl.DEPTH_TEST);
   melanger(0);

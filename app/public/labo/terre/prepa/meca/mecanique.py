@@ -45,17 +45,22 @@ T0 = time.time()
 R_KM = 6371.0
 import os
 T_HAUT, T_BAS, DT, PAS_CLE = int(os.environ.get("MECA_T_HAUT", 1800)), 540, 2, 10
+E = lambda k, d: float(os.environ.get("MECA_" + k, d))      # paramètres (balayage : variantes.txt)
 H0, ISO = 35.5, 150.0                     # km ; m d'élévation par km d'épaisseur
 NV, NE = 64, 128                          # nside : vitesses, érosion
 LISSAGE = np.radians(5.0)                 # largeur à mi-hauteur du lissage des vitesses
-K_SPL, M_SPL = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0e-4, 0.4
+K_SPL, M_SPL = E("K", 3.0e-5), 0.4        # loi de puissance du courant, n = 2 (m^0,2/an)
 KAPPA = 1500.0                            # km²/Ma, étalement de la croûte épaisse
 H_MAX, H_MIN = 75.0, 28.0                 # km : plateau du Tibet ; croûte amincie des rifts (-1,1 km)
 EXTENSION = 0.2
-V_MAX = 200.0
-RACCORD = 160.0                           # Ma : Cao -> PALEOMAP de 700 à 540 Ma                             # km/Ma (20 cm/an)
+V_MAX = 200.0                             # km/Ma (20 cm/an)
+RACCORD = 160.0                           # Ma : Cao -> PALEOMAP de 700 à 540 Ma
 COUPLAGE = 0.05
-TAU_RACINE, H_REF = 60.0, 38.0          # Ma, km : effondrement et délamination des racines (hypothèse)
+TAU_RACINE, H_REF = E("TAU", 60.0), 38.0  # Ma, km : effondrement et délamination des racines (hypothèse)
+# les racines ne s'effondrent qu'une fois la convergence finie (effondrement post-orogénique,
+# Dewey 1988) : sous une convergence lissée plus forte que DV_PORTE, la relaxation est suspendue
+DV_PORTE = E("DV_PORTE", 0.005)            # 1/Ma ; 0 : relaxation partout (sans porte)
+H_JUV = E("H_JUV", 32.0)                  # km : croûte juvénile à sa naissance (arcs 20–35 km)
 AIRE_V = 4 * np.pi * R_KM ** 2 / hp.nside2npix(NV)
 
 
@@ -236,7 +241,7 @@ def main():
     for t in range(T_HAUT, T_BAS - 1, -DT):
         vivant = debI >= t
         neuf = vivant & np.isnan(Hc)
-        Hc[neuf] = 35.0 + 0.8 * nz[neuf]                     # croûte juvénile (arcs, îles et hauts-fonds, -75 m) : hypothèse
+        Hc[neuf] = H_JUV + 0.8 * nz[neuf]                    # croûte juvénile (arcs, îles et hauts-fonds) : hypothèse
         Hc[~vivant] = np.nan
         a = np.where(vivant)[0]
         pos = qrot(QC[rI[a], t], V0[a])
@@ -259,7 +264,7 @@ def main():
         vs -= (vs * PV).sum(-1, keepdims=True) * PV
         div = divergence(vs, voisV, e1, e2, Mp)
         th, ph = hp.vec2ang(pos)
-        dv = hp.get_interp_val(div, th, ph)
+        dv = hp.get_interp_val(div, th, ph); dv0 = dv
         # l'extension d'une plaque se fait surtout à la dorsale (croûte océanique neuve) : la croûte
         # continentale ne s'amincit que d'une fraction EXTENSION de la divergence lissée (rifts)
         dv = np.where(dv > 0, EXTENSION * dv, dv)
@@ -267,6 +272,7 @@ def main():
         # les racines des chaînes ne durent pas : effondrement gravitaire, fluage de la croûte
         # inférieure, délamination — la croûte épaissie revient vers 38 km en ~80 Ma
         ep = Hc[a] > H_REF
+        if DV_PORTE > 0: ep &= dv0 > -DV_PORTE
         Hc[a[ep]] = H_REF + (Hc[a[ep]] - H_REF) * np.exp(-DT / TAU_RACINE)
         # érosion et étalement sur la grille HEALPix fine
         px = hp.ang2pix(NE, th, ph)
@@ -295,7 +301,7 @@ def main():
     # ---------------------------------------------------------------- paquet de la page
     ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz)
     (OUT / "diagnostic-mecanique.json").write_text(json.dumps(
-        {"parametres": {"K_spl": K_SPL, "m": M_SPL, "kappa_km2_Ma": KAPPA, "lissage_deg": 5.0, "H0_km": H0,
+        {"parametres": {"K_spl": K_SPL, "m": M_SPL, "n": 2, "tau_racine_Ma": TAU_RACINE, "dv_porte": DV_PORTE, "H_juv_km": H_JUV, "kappa_km2_Ma": KAPPA, "lissage_deg": 5.0, "H0_km": H0,
                         "iso_m_par_km": ISO, "dt_Ma": DT}, "instants": diag}, ensure_ascii=False, indent=0))
     log("fin")
 
@@ -337,20 +343,37 @@ def ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz):
         k_ = np.where(libre)[0][m_]
         h0[k_] = h540[jy[m_], iy[m_]]; rP[k_] = r
     log(f"raccord : {int(hors.sum())} pixels de terre du PaleoDEM de 540 Ma hors polygones, rattachés")
+    # ---- couche 2 : terres du PaleoDEM de 540 Ma qu'aucun point de la couche 1 n'atteint (leur
+    # antécédent actuel est déjà pris par un point d'une autre plaque) ; même grille de positions
+    vu1 = ~np.isnan(h0)
+    j1, i1 = g.indices(qrot(QP[rP[vu1], 540], gv[vu1]))
+    couv = np.zeros((g.H, g.W), bool); couv[j1, i1] = True
+    couv = ndimage.binary_dilation(couv, structure=np.ones((3, 3)))
+    trou = ~couv & (h540 > -200) & (rows540 > 0)
+    jt, it = np.where(trou); rt = rows540[jt, it]
+    jp, ip = g.indices(qrot(qconj(QP[rt, 540]), xyz(g.lat[jt, it], g.lon[jt, it])))
+    _, prem = np.unique(jp * g.W + ip, return_index=True)
+    slot = (jp * g.W + ip)[prem]; rs = rt[prem]
+    jl, il = g.indices(qrot(QP[rs, 540], gv[slot]))
+    h0b = np.full(N, np.nan); rPb = np.zeros(N, np.int64)
+    h0b[slot] = h540[jl, il]; rPb[slot] = rs
+    log(f"couche 2 : {int(trou.sum())} pixels de terre de 540 Ma non atteints, {len(slot)} points ajoutés")
+    L = 2; NN = L * N
+    h0 = np.concatenate([h0, h0b]); rP = np.concatenate([rP, rPb])
+    gv2 = np.concatenate([gv, gv]); croute2 = np.concatenate([croute, np.zeros(N, bool)])
     vuA = ~np.isnan(h0)
-    rowC = np.zeros(N, np.int64); rowC[I] = rI
-    typB = croute & ~vuA
+    rowC = np.zeros(NN, np.int64); rowC[I] = rI
+    typB = croute2 & ~vuA
     pts = vuA | typB
-    # rangée Cao des points de type a hors croûte Cao : statique Cao (déjà dans rI si croûte) ;
-    # sinon, la plaque Cao la plus proche parmi la croûte
+    # rangée Cao des points de type a hors croûte Cao : la plaque Cao la plus proche parmi la croûte
     sans = pts & (rowC == 0)
     if sans.any():
         from scipy.spatial import cKDTree
-        arbre = cKDTree(gv[I]); _, k = arbre.query(gv[sans], workers=-1); rowC[sans] = rI[k]
+        arbre = cKDTree(gv[I]); _, k = arbre.query(gv2[sans], workers=-1); rowC[sans] = rI[k]
     log(f"paquet : {int(vuA.sum())} points du PaleoDEM de 540 Ma, {int(typB.sum())} de croûte seule")
     cle_paire = np.where(vuA, rP, 0) * 100000 + rowC
     paires, inv = np.unique(cle_paire[pts], return_inverse=True)
-    rowH = np.zeros(N, np.int64); rowH[pts] = inv + 1; nH = len(paires) + 1
+    rowH = np.zeros(NN, np.int64); rowH[pts] = inv + 1; nH = len(paires) + 1
     pp, mm = paires // 100000, paires % 100000
     compte = np.bincount(inv, minlength=len(paires)); ppx = pp.copy()
     for m_ in np.unique(mm[pp == 0]):
@@ -359,10 +382,17 @@ def ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz):
     PAS_ROT = 2
     TM = np.arange(540, T_HAUT + 1, PAS_ROT)
     QH = np.zeros((nH, len(TM), 4)); QH[0, :, 3] = 1
-    C = qmul(QP[ppx, 540], qconj(QC[mm, 540]))
+    # raccord Cao -> PALEOMAP : de 540 + RACCORD à 540 Ma, chaque morceau passe continûment de sa
+    # rotation Cao à sa rotation PALEOMAP (même position ET même vitesse à 540 Ma que le segment
+    # PALEOMAP : plus de cassure de mouvement au raccord)
     for k, t in enumerate(TM):
         s = np.clip((t - 540) / RACCORD, 0, 1); s = s * s * s * (s * (6 * s - 15) + 10)
-        QH[1:, k] = np.where((ppx == 0)[:, None], QC[mm, t], qmul(qslerp_id(C, s), QC[mm, t]))
+        if t <= 750 and s < 1:
+            A = QP[ppx, t]; B = QC[mm, t]
+            D = qmul(B, qconj(A))
+            QH[1:, k] = np.where((ppx == 0)[:, None], B, qmul(qslerp_id(D, 1 - s), A))
+        else:
+            QH[1:, k] = QC[mm, t]
     ecrire_rot(OUT / "rot-C.bin", QH)
     # élévations mécaniques aux points (type a hors croûte Cao : relief de 540 Ma maintenu, hypothèse)
     ts = sorted(cles)
@@ -371,33 +401,33 @@ def ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz):
     for k in range(1, len(ts)):
         prec, cur = cles[ts[k - 1]], cles[ts[k]]
         m_ = np.isnan(cur) & ~np.isnan(prec); cur[m_] = prec[m_]
-    bz = bruit_spherique(gv[pts], graine=11)
+    bz = bruit_spherique(gv2[pts], graine=11)
     imgs = []
     for t in ts:
-        el = np.full(N, np.nan); el[I] = cles[t]
-        el = np.where(np.isnan(el) & vuA & (rowC > 0) & ~croute, np.where(np.isnan(h0), -3000, h0), el)
+        el = np.full(NN, np.nan); el[I] = cles[t]
+        el = np.where(np.isnan(el) & vuA & (rowC > 0) & ~croute2, np.where(np.isnan(h0), -3000, h0), el)
         el = np.where(np.isnan(el), -9000.0, el)
         e_pts = el[pts]
         e_pts = np.where(e_pts > -8000, e_pts + bz * (40 + 0.22 * np.maximum(e_pts, 0)), e_pts)
         el[pts] = e_pts
-        imgs.append(coder(el).reshape(g.H, g.W))
+        imgs.append(coder(el).reshape(L * g.H, g.W))
     fichiers = []
     for k in range(0, len(imgs), 3):
         trio = imgs[k:k + 3] + [np.zeros_like(imgs[0])] * (3 - len(imgs[k:k + 3]))
         nom = f"C-h-{k // 3:02d}.png"; fichiers.append(nom)
         Image.fromarray(np.stack(trio, -1), "RGB").save(OUT / nom, optimize=True)
-    drap = (vuA * 1 + croute * 2 + pts * 4).astype(np.uint8)
-    debC = np.full(N, 0.0); debC[I] = debI
+    drap = (vuA * 1 + croute2 * 2 + pts * 4).astype(np.uint8)
+    debC = np.full(NN, 0.0); debC[I] = debI
     # la croûte présente au début du modèle (1,8 Ga) existait avant : elle ne « naît » pas à 1,8 Ga
-    deb = np.clip(np.round(np.minimum(np.where(croute & (debC < T_HAUT), debC, 1e4), 2040) / 8), 0, 255).astype(np.uint8)
+    deb = np.clip(np.round(np.minimum(np.where(croute2 & (debC < T_HAUT), debC, 1e4), 2040) / 8), 0, 255).astype(np.uint8)
     h0c = np.where(vuA, h0, -150.0)
-    im1 = np.stack([coder(h0c), np.zeros(N, np.uint8), drap], -1).reshape(g.H, g.W, 3)
-    im2 = np.stack([(rowH & 255).astype(np.uint8), (rowH >> 8).astype(np.uint8), deb], -1).reshape(g.H, g.W, 3)
+    im1 = np.stack([coder(h0c), np.zeros(NN, np.uint8), drap], -1).reshape(L * g.H, g.W, 3)
+    im2 = np.stack([(rowH & 255).astype(np.uint8), (rowH >> 8).astype(np.uint8), deb], -1).reshape(L * g.H, g.W, 3)
     Image.fromarray(im1, "RGB").save(OUT / "C-points-1.png", optimize=True)
     Image.fromarray(im2, "RGB").save(OUT / "C-points-2.png", optimize=True)
     man = json.loads((OUT / "manifeste.json").read_text())
     man["segments"]["C"] = {"_raccord_Ma": RACCORD,"t0": 540, "t1": T_HAUT, "rot": "rot-C.bin", "rangees": int(nH), "cols": len(TM),
-                            "pasRot": PAS_ROT, "points": ["C-points-1.png", "C-points-2.png"],
+                            "pasRot": PAS_ROT, "couches": L, "points": ["C-points-1.png", "C-points-2.png"],
                             "fond": "cles/P0540.png", "pasDebut": 8, "raccord": [540, 540 + int(RACCORD)], "effacement": [540, 640],
                             "meca": {"t0": int(ts[0]), "pas": PAS_CLE, "n": len(ts), "fichiers": fichiers}}
     src = "Cao et al. 2024, Geoscience Frontiers 15, 101922, Zenodo 13628813"
