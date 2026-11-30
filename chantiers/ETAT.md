@@ -12,51 +12,46 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : lancé le 23/11 (compteur commun, lecteur vidéo).
 
 ## S1 — Soleil
-Étape : 1ᵉʳ passage (19→23/11). Page `labo/soleil` construite, **pas encore publiable** :
-les données de la simulation à 1e5 particules ne sont pas encore déposées.
+Étape : 2ᵉ passage (30/11, 01 h → 02 h UTC). Page `labo/soleil` sur les **vraies données 1e5**
+(Phantom, β = 0,005) ; **16/18 contrôles** mesurés sur la page servie ; rouges : P07, P09.
+**Pas encore publiable** (règle 0).
 
-- **Chaîne** (`app/public/labo/soleil/sim/`, workflow `chantier-soleil.yml`) : Phantom
-  (commit a9ecce4) compilé sur machine GitHub ; cœur de Bonnor-Ebert 1,2 M☉, rayon 0,15 al,
-  10 K, rotation β ∈ {0,005 ; 0,01 ; 0,02} en parallèle, barotrope, puits à 1e-10 g/cm³
-  (rayon 10 UA) ; 3 étapes de 5 h chaînées avec reprise ; extraction au fil de l'eau
-  (32 768 points, positions 16 bits, température, longueur de lissage) ; variante retenue
-  par critère écrit ; dépôt des données + `diagnostic/etape_N.txt` après chaque étape.
-- 1ᵉʳ lancement (23/11, 4 h 52) : les trois étapes 1 ont échoué après 5 h — disque plein
-  (plus d'un millier de sorties de 12 Mo). Corrigé (extraction et effacement au fil de
-  l'eau, particules relaxées `shuffle_parts`), relancé le 23/11 à ≈ 11 h 20 dans un groupe de
-  concurrence neuf (`chantier-soleil-v2`) : l'ancien run 45114321078 ne s'annulait pas et
-  bloquait le run 45159388255 en attente. Données attendues ≈ 16 h 30 UTC (étape 1), puis
-  ≈ 21 h 30 et ≈ 2 h 30.
-- 24/11 : le run 45160564099 a échoué aux trois étapes. **Cause trouvée** grâce au diagnostic
-  que chaque tâche dépose désormais (`labo/soleil/diagnostic/`) : `sarracen` exige
-  scikit-learn, absent des machines GitHub → aucune sortie extraite, le disque se
-  remplissait. Corrigé (scikit-learn installé, rien n'est effacé avant d'être extrait,
-  diagnostic d'assemblage déposé même sans données, workflow sans groupe de concurrence).
-  Phantom, lui, va bien : en 34 min l'étoile était née (130 462 particules, ρ_max 2e-12).
-  Runs en cours : 45354550304 et son suivant (mêmes calculs ; le dernier dépôt l'emporte).
-  Premières données attendues ≈ 13 h 30 UTC le 24/11.
-- **Page** : WebGL2, densité de colonne en noyaux de largeur physique (h), couleur par la
-  température (palette de la carte), ton à bornes fixes avec exposition liée au cadre
-  (loi fixe Σ ∝ 1/R, jamais tirée de l'image ; acceptée par le maître le 24/11), passe
-  « myriade » : un point net par particule, éclat ∝ m/h² (constante fixe), caméra sur le rayon de 10 % de la masse,
-  vue oblique à 50° (comme HL Tauri), rotation au doigt, curseur log de part et d'autre
-  de la naissance (−150 000 ans → +100 Ma), luminosité BHAC15, dissipation du disque
-  (e-fold 2,5 Ma, hypothèse), compteur commun (`commun/compteur.js`).
-- **Contrôles** (18) : 13 passés, 5 en échec, mesurés sur une simulation locale de
-  contrôle (Phantom, 3e4 particules, non publiée) : D05 disque (rapport d'aspect 0,65 à
-  < 1 000 UA — l'enveloppe y est encore), D06 agglutination (facteur 6 < 10 : la
-  simulation locale s'arrête 9 000 ans après la naissance), D09 (table BHAC15 non encore
-  lue : fausse table de test), P02 points brillants (le rendu en densité de colonne est
-  lisse ; pas de « myriade de points »), P09 **anneaux HL Tauri : 0** (ne se forment pas).
-- Planche : `chantiers/planches/soleil-1.png` (simulation locale de contrôle, 3e4 particules).
-- **Ce qui manque** : données 1e5 (en cours) ; scintillement en points (rendu hybride
-  noyau + point) ; filaments (turbulence initiale, fichiers de vitesse de Phantom) ;
-  anneaux : ils ne naissent pas d'un effondrement en gaz seul — il faut des planètes
-  enfouies et la poussière (SPH à deux fluides de Phantom : Dipierro et al. 2015 ont
-  reproduit HL Tauri ainsi), prochaine étape du chantier, sans peindre les anneaux.
-- Prochaine étape : relever `diagnostic/etape_1.txt` et les données déposées, vérifier
-  la table BHAC15, régler le ton sur les vraies données, rendu hybride, contrôles verts
-  hors P09 ; puis simulation disque + poussière + planètes pour P09.
+- **Variante** : β = 0,005, retenue par `sim/assembler.py` (une seule étoile ≥ 80 % ; durée
+  après naissance plafonnée à 100 000 ans — les trois à égalité ; puis l'étoile la plus
+  massive : 1,138 M☉). Note : la docstring de l'assembleur annonce « disque le plus mince »
+  en dernier critère, le code prend la masse ; non corrigé (toucher `sim/` relancerait les
+  15 h de l'effondrement). β = 0,005 est aussi la plus longue (402 000 ans après la
+  naissance, contre ≈ 170 000). Artefacts des deux autres expirés.
+- **Ce qui marche** : D01–D06, D08, D09 (vraie table BHAC15 : 424 âges, contraction finie
+  vers 39 Ma), P01–P06, P08, P10. P02 : passe « myriade » dans un tampon à part, éclat
+  d'un point = 1,0 × (Σ_i / 1e-10 M☉/UA²)^0,3 avec Σ_i = m/h² (loi fixe) ; épaule de ton sur
+  la luminance seule (la teinte garde la température). Couleur = max(T simulée, équilibre
+  radiatif 278 K (L/L☉)^¼ (r/UA)^−½), hypothèse signalée sur la page. Voile sombre en haut
+  pour lire le récit.
+- **P07 rouge (nouveau, révélé par les vraies données)** : au dernier instant (402 000 ans),
+  le disque de l'effondrement est vidé au centre (≈ 1 700 points restent, entre 150 et
+  500 UA : viscosité numérique à basse résolution, puits de 10 UA) ; il n'y a presque plus
+  de gaz à 30–120 UA, donc pas de « disque intérieur plus chaud » (rapport 0,90/0,73 = 1,23
+  < 1,3). Je ne change ni le seuil ni l'instant. Le disque à planètes (ci-dessous) remplira
+  ce trou ; quand il sera intégré, P07 et P09 se mesureront au même « stade disque »
+  (`tDisque`, ≈ 1 Ma) — je le signalerai comme changement d'instant, pas de seuil.
+- **P09 (anneaux) : simulation lancée** — run 46335509931 (workflow
+  `chantier-soleil-disque.yml`, scripts `labo/soleil/disque/sim/`). Phantom deux fluides
+  (gaz 50 000 + galets de 3 mm 25 000 particules), étoile 1 M☉, disque 0,005 M☉ de 6 à
+  120 UA (Σ ∝ R⁻¹, H/R 0,065 à 10 UA, α 0,005), trois planètes aux sillons de HL Tauri
+  (13,2 ; 32,3 ; 68,8 UA ; 0,36 ; 0,49 ; 1,0 MJ = masses de Dipierro et al. 2015 à
+  rapport égal), 20 orbites de la planète extérieure (≈ 11 400 ans). Nombre de Stokes
+  ≈ 0,5–2 : régime où les galets se rassemblent en anneaux. Rien n'est peint. Banc local
+  (2 cœurs) : ≈ 3,5 ans simulés par minute → ≈ 25–30 h sur les machines GitHub, en
+  8 étapes de 5 h chaînées ; après chaque étape, données déposées dans
+  `labo/soleil/disque/donnees/` et diagnostic dans `labo/soleil/disque/diagnostic/`.
+- Planche : `chantiers/planches/soleil-2.png` (page servie, vraies données).
+- **Prochaine étape** : relever `disque/diagnostic/` ; dès 3–4 étapes déposées, intégrer le
+  disque dans la page (planètes insérées vers 0,45 Ma, fondu depuis la fin de
+  l'effondrement ; poussière rendue comme ALMA la verrait : éclat ∝ T × Σ_poussière, loi
+  fixe ; D01 compté sur les deux dossiers de données ≤ 40 Mo) ; mesurer P09 et P07 au
+  stade disque. Si les anneaux ne naissent pas en 20 orbites : prolonger la simulation
+  (reprise depuis le dernier état), jamais desserrer P09.
 
 ## S2 — Planètes et Lune
 Étape : à lancer (vague 2).

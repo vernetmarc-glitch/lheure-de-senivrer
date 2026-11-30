@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Planche du chantier S1 : la page servie, capturée à plusieurs instants.
 
-    python3 app/public/labo/soleil/planche.py chantiers/planches/soleil-1.png
+    python3 app/public/labo/soleil/planche.py chantiers/planches/soleil-2.png
 """
 import functools
 import http.server
