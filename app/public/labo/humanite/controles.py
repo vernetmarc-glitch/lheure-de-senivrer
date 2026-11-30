@@ -120,6 +120,14 @@ cible flottante relue par readPixels : c'est ce qui est dessiné qui est mesuré
                    zoom garde le point sous le doigt (≤ 15 px)
   C32 objet      : aucune étiquette sans objet : chaque nom d'entité est posé sur elle, chaque
                    nom de lignée à moins de 40 px de son territoire, plus de « Homo sapiens » après −10 000
+  — passage 9 (noms d'avant 1800) —
+  C33 noms anciens : 50 entités majeures de −3000 à 1800 (prepa/reference_noms_avant1800.csv, liste
+                   relue) portent le nom attendu par un visiteur ; aucun nom affiché avant 1800 n'est
+                   un libellé brut (Histoire…, Période…, Guerre…, Époque…, dates, numéro de
+                   souverain) ni un nom anglais
+  C34 revue 1/12 : (revue d'usage du passage 9) à −2500, vue du Proche-Orient à l'Indus, l'Égypte,
+                   Sumer et l'Indus sont nommés ; zoomé (× 2,2), le globe ne brouille pas la
+                   légende : fond du panneau ≤ 20/255 en moyenne sous ses textes
   C28 entités    : après −10 000, la teinte de fond est celle de l'entité (ΔE ≤ 15), légère
   C15 Timmermann : les 3 245 entrées datées de Timmermann et al. 2022 (table S1, d'après
                    ROAD) : la lignée de l'espèce est présente au lieu (± 1 maille) à un
@@ -815,6 +823,67 @@ def lab_img(img):
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
 
+MAUVAIS = re.compile(r"^(Histoire|Liste|Guerre|Bataille|Époque|Période|Âge|Siège|Conquête|Révolte|Ère|Testament)|\d{3,4}|\b(II|III|IV|VI|VII|VIII|IX)\b")
+
+
+# mots anglais sans homographe français (« Horde », « Colonies », « Second », « Commonwealth » sont aussi français)
+ANGLAIS_STRICT = re.compile(r"\b(Kingdom|Kingdoms|Dynasty|Empire of|Republic|Sultanate|Caliphate|Khanate|Khaganate|Emirate|"
+                            r"Principality|Duchy|County|Confederation|States?|City|of|the|and|Western|Eastern|Northern|"
+                            r"Southern|Later|Early|Great|Third|British|Spanish|Portuguese|Dutch|German|Italian|Russian|"
+                            r"Islands|Shogunate|Mayans|Nationalists)\b")
+
+
+def c33_noms_anciens(page):
+    civ = page.evaluate('() => window.__hum.civ()')
+    ids = {e['nom_en']: e['id'] for e in civ['entites']}
+    fautes, n = [], 0
+    for r in lire_csv(os.path.join(PREPA, 'reference_noms_avant1800.csv')):
+        i = ids.get(r['nom_en'])
+        nom = page.evaluate('([i, a]) => window.__hum.nomAffiche(i, a)', [i, int(r['annee'])]) if i else None
+        n += 1
+        if not nom or nom[0] != r['attendu']:
+            fautes.append(f"{r['nom_en']} ({r['annee']}) : « {nom[0] if nom else '—'} » au lieu de « {r['attendu']} »")
+    # tous les noms affichables avant 1800
+    meta = json.load(open(os.path.join(ICI, 'donnees/civ/civ_meta.json')))
+    mauvais = []
+    for e in meta['entites']:
+        if e['debut'] >= 1800:
+            continue
+        an = max(e['debut'], -10000)
+        nom = page.evaluate('([i, a]) => window.__hum.nomAffiche(i, a)', [e['id'], min(an, 1799)])
+        if nom and (MAUVAIS.search(nom[0]) or ANGLAIS_STRICT.search(nom[0].strip('()'))):
+            mauvais.append(nom[0])
+    if mauvais:
+        fautes.append(f'{len(mauvais)} noms bruts ou anglais avant 1800 : ' + ', '.join(mauvais[:10]))
+    verdict('C33', not fautes, f'{n} entités de référence au bon nom ; aucun libellé brut ni anglais avant 1800' if not fautes else ' ; '.join(fautes[:8]))
+
+
+def c34_revue(page):
+    fautes, det = [], []
+    page.evaluate('async () => { await window.__hum.regler(2023 + 2500); window.__hum.vue(45, 28); window.__hum.zoom(1.6); }')
+    page.wait_for_timeout(700)
+    textes = [e['texte'] for e in page.evaluate('() => window.__hum.etiquettesCiv()') if e['visible']]
+    for nom in ['Ancien Empire égyptien', 'Cités-États sumériennes', "Civilisation de l'Indus"]:
+        if nom not in textes:
+            fautes.append(f'−2500 : pas de « {nom} » ({", ".join(textes)})')
+    det.append('−2500 : Égypte, Sumer, Indus nommés')
+    # lisibilité de la légende quand le globe est zoomé
+    page.evaluate('async () => { await window.__hum.regler(2023 - 1700); window.__hum.vue(20, 45); window.__hum.zoom(2.2); }')
+    page.wait_for_timeout(500)
+    page.evaluate("() => { document.getElementById('panneau').style.color = 'transparent'; for (const e of document.querySelectorAll('#panneau *')) e.style.visibility = 'hidden'; }")
+    page.wait_for_timeout(200)
+    b = page.evaluate("() => { const r = document.getElementById('panneau').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }")
+    from PIL import Image
+    import io
+    img = np.asarray(Image.open(io.BytesIO(page.screenshot(clip={'x': b[0], 'y': b[1] + 20, 'width': b[2], 'height': b[3] - 20}))).convert('L'), dtype=np.float64)
+    page.evaluate("() => { document.getElementById('panneau').style.color = ''; for (const e of document.querySelectorAll('#panneau *')) e.style.visibility = ''; }")
+    page.evaluate('() => window.__hum.zoom(1)')
+    det.append(f'sous la légende zoomée : {img.mean():.1f}/255')
+    if img.mean() > 20:
+        fautes.append(f'zoomé, le globe brouille la légende ({img.mean():.0f}/255)')
+    verdict('C34', not fautes, ' ; '.join(det) if not fautes else ' ; '.join(fautes))
+
+
 def c28_fond_entites(page):
     """Après −10 000, la teinte de fond devient celle de l'entité, toujours légère."""
     from scipy import ndimage
@@ -1353,6 +1422,7 @@ def c25_noms_choisis(page):
     for r in lire_csv(os.path.join(PREPA, 'neolithique.csv')):
         duree[noms_page.get(r['nom'])] = (int(r['debut']), int(r['fin']))
     fautes = []
+    page.evaluate('() => { window.__hum.vue(25, 12); window.__hum.zoom(1); }')     # vue de référence du contrôle
     for an in TEMOINS:
         page.evaluate('a => window.__hum.regler(a)', age_de(an))
         page.wait_for_timeout(400)
@@ -1580,7 +1650,7 @@ def main():
                 ('C20', c20_noms), ('C21', c21_etats_actuels), ('C22', c22_temps),
                 ('C23', c23_francais), ('C24', c24_nuit), ('C25', c25_noms_choisis),
                 ('C26', c26_fond_leger), ('C27', c27_frontiere), ('C28', c28_fond_entites), ('C29', c29_fond_percu),
-                ('C30', c30_zoom_pays), ('C31', c31_geste), ('C32', c32_sans_objet)]
+                ('C30', c30_zoom_pays), ('C31', c31_geste), ('C32', c32_sans_objet), ('C33', c33_noms_anciens), ('C34', c34_revue)]
         for code, f in tous:
             if args.seul and code not in args.seul.split(','):
                 continue
