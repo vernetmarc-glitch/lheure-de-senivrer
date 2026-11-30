@@ -1,0 +1,48 @@
+{
+ "coupe": "Grenoble–Turin",
+ "variantes": {
+  "reference": {},
+  "Kf15": {
+   "Kf": 1.5e-06
+  },
+  "Kf15_granulite": {
+   "Kf": 1.5e-06,
+   "flu_ci": "granulite"
+  },
+  "Kf15_friction": {
+   "Kf": 1.5e-06,
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ]
+  },
+  "Kf15_gran_fric": {
+   "Kf": 1.5e-06,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ]
+  },
+  "Kf25_gran_fric": {
+   "Kf": 2.5e-06,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ]
+  }
+ }
+}

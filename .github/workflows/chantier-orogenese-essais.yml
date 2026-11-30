@@ -1,0 +1,49 @@
+# Chantier S7b — balayage de paramètres sur une coupe (essais.json), à 10 km, en parallèle.
+# Chaque variante écrit sa coupe calculée en artefact et ses mesures d'altitude dans le journal.
+name: chantier-orogenese-essais
+on:
+  push:
+    branches: [chantier/orogenese]
+    paths: ["app/public/labo/orogenese/sim/essais.json"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  variantes:
+    runs-on: ubuntu-latest
+    outputs:
+      liste: ${{ steps.l.outputs.liste }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "liste=$(python3 -c "import json;print(json.dumps(list(json.load(open('app/public/labo/orogenese/sim/essais.json'))['variantes'])))")" >> $GITHUB_OUTPUT
+  essai:
+    needs: variantes
+    strategy:
+      fail-fast: false
+      matrix:
+        v: ${{ fromJson(needs.variantes.outputs.liste) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install numpy scipy fastscapelib==0.3.0
+      - name: Calcul
+        working-directory: app/public/labo/orogenese/sim
+        run: |
+          python3 - <<'PY'
+          import json
+          e = json.load(open("essais.json")); c = json.load(open("coupes.json"))
+          cp = next(x for x in c["coupes"] if x["nom"] == e["coupe"]); cp.update(e["variantes"]["${{ matrix.v }}"])
+          cp["nom"] = "${{ matrix.v }}"; c["coupes"] = [cp]; json.dump(c, open("essai.json", "w"), ensure_ascii=False)
+          PY
+          mkdir -p sorties
+          python3 geodyn.py essai.json "${{ matrix.v }}" "sorties/${{ matrix.v }}.npz" --pas-km 10 > sorties/journal.txt 2>&1 || true
+          tail -3 sorties/journal.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: essai-${{ matrix.v }}
+          path: app/public/labo/orogenese/sim/sorties/
+          retention-days: 3

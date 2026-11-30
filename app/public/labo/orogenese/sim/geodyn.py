@@ -37,6 +37,8 @@ D0, EUR, VAL, BRI, LIG, ADR, SYN = range(7)
 QZ = (3.2e-4, 2.3, 154e3, 0.0)        # quartzite humide (Ranalli 1995)
 PL = (3.3e-4, 3.2, 238e3, 0.0)        # plagioclase An75
 OL = (2.5e4, 3.5, 532e3, 8e-6)        # olivine sèche
+MG = (1.4e4, 4.2, 445e3, 0.0)         # granulite mafique (Wilks & Carter 1990) : croûte inférieure résistante
+FLUAGES = {"quartzite": QZ, "plagioclase": PL, "granulite": MG}
 PROP = {
     AIR:  dict(rho=1.0,    k=20.0, H=0.0,    flu=None, C=(1e6, 1e6), phi=(0, 0)),
     SED:  dict(rho=2600.0, k=2.2,  H=1.5e-6, flu=QZ, C=(1e7, 2e6), phi=(20, 5)),
@@ -92,6 +94,13 @@ class Modele:
         self.rng = np.random.default_rng(seed)
         self.t = -84.0
         self.f35 = cfg.get("facteur_35", 1.0)
+        # rhéologie : valeurs par défaut, surchargées par la configuration (gammes publiées)
+        self.prop = {k: dict(v) for k, v in PROP.items()}
+        for code, cle in ((SED, "sed"), (CS, "cs"), (CI, "ci")):
+            if cfg.get(f"flu_{cle}"):
+                self.prop[code]["flu"] = FLUAGES[cfg[f"flu_{cle}"]]
+            if cfg.get(f"phi_{cle}"):
+                self.prop[code]["phi"] = tuple(cfg[f"phi_{cle}"])
         self.nm = 4                                  # marqueurs par maille et par direction
         self.colonnes()
         self.init_marqueurs()
@@ -286,7 +295,7 @@ class Modele:
         plast = np.zeros(lit.size, bool)
         e = np.maximum(EIIm, 1e-18)
         u = np.clip(self.eps, 0, 1)
-        for code, p in PROP.items():
+        for code, p in self.prop.items():
             s = lit == code
             if not s.any():
                 continue
