@@ -1,11 +1,11 @@
 {
- "source": "Paléogéographie à 84 Ma : hypothèses de chantier d'après Le Breton et al. 2021 (Solid Earth 12, 885) et Schmid et al. 2004 ; largeurs à confronter à van Hinsbergen et al. 2020.",
+ "source": "Paléogéographie à 84 Ma : hypothèses de chantier d'après Le Breton et al. 2021 (Solid Earth 12, 885) et Schmid et al. 2004 ; largeurs à confronter à van Hinsbergen et al. 2020. Passage 2 : océan liguro-piémontais élargi de 100 km sur chaque coupe (fermeture vers 40 Ma avec la convergence de Le Breton et al. 2021 et l'extension de la plaque inférieure que le modèle produit ; largeurs de 400 à 480 km, dans la fourchette de van Hinsbergen et al. 2020).",
  "coupes": [
   {
    "nom": "Argentera–Ligurie",
    "valais_km": 0,
    "brianconnais_km": 120,
-   "ocean_km": 380,
+   "ocean_km": 480,
    "facteur_35": 1.0,
    "graine": 1,
    "point_arc": [
@@ -17,7 +17,7 @@
    "nom": "Grenoble–Turin",
    "valais_km": 40,
    "brianconnais_km": 130,
-   "ocean_km": 350,
+   "ocean_km": 450,
    "facteur_35": 1.0,
    "graine": 2,
    "point_arc": [
@@ -29,7 +29,7 @@
    "nom": "Valais–Ossola",
    "valais_km": 110,
    "brianconnais_km": 110,
-   "ocean_km": 300,
+   "ocean_km": 400,
    "facteur_35": 1.0,
    "graine": 3,
    "point_arc": [
@@ -41,7 +41,7 @@
    "nom": "Grisons",
    "valais_km": 140,
    "brianconnais_km": 70,
-   "ocean_km": 320,
+   "ocean_km": 420,
    "facteur_35": 1.0,
    "graine": 4,
    "point_arc": [

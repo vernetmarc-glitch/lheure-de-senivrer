@@ -311,7 +311,9 @@ class Modele:
         return eta, rho, kk, Hr, plast
 
     # ---------------------------------------------------------------- Stokes
-    def stokes(self, etas, etap, rho, dt, vbord, poincon=None, vp=0.0):
+    def stokes(self, etas, etap, rho, dt, vbord, poincon=None, vp=0.0, poincon_y=None):
+        """poincon : nœuds vx imposés à vp ; poincon_y : nœuds vy rappelés vers 0 par une pénalité (plaque
+        rigide en translation horizontale ; l'équation est gardée, la pression reste déterminée)."""
         Nx, Ny, dx, dy = self.Nx, self.Ny, self.dx, self.dy
         N = (Nx + 1) * (Ny + 1) * 3
         Kc = 2 * 1e21 / (dx + dy)
@@ -337,7 +339,8 @@ class Modele:
         basb = (ii == Ny) & (jj > 0) & (jj < Nx - 1)
         ajoute(kvx[basb], kvx[basb] - 3, -1.0)
         m = (ii > 0) & (ii < Ny) & (jj > 0) & (jj < Nx - 1)
-        if poincon is not None:
+        Cp = 10 * ETA_RIGIDE / dx ** 2         # au-delà (1e3), le système se résout mal près du bord poussé
+        if poincon is not None:                # vx imposée (équation remplacée)
             pc = m & poincon
             ajoute(kvx[pc], kvx[pc], 1.0)
             R[kvx[pc]] = vp
@@ -381,6 +384,9 @@ class Modele:
         ajoute(k, kpm[i, j], Kc / dy)
         ajoute(k, kpm[i + 1, j], -Kc / dy)
         R[k] = -G * rv
+        if poincon_y is not None:
+            pc = m & poincon_y
+            ajoute(kvy[pc], kvy[pc], -Cp)
         # --- continuité
         bord = (ii == 0) | (jj == 0) | (ii == Ny) | (jj == Nx) | ((ii == 1) & (jj == 1))
         ajoute(kpm[bord], kpm[bord], 1.0)
@@ -497,6 +503,11 @@ class Modele:
         xg = np.arange(Nx + 1) * dx
         bord_g = np.where(coeur.any(axis=1), np.argmax(coeur, axis=1) * dx, np.inf)
         coeur &= xg[None, :] > bord_g[:, None] + 100 * KM
+        fry, _ = self.vers_grille(self.rig.astype(float), -0.5 * dx, 0.0, Nx + 1, Ny)
+        coeur_y = np.zeros((Ny + 1, Nx + 1), bool)
+        coeur_y[:Ny] = fry > 0.25
+        xgy = (np.arange(Nx + 1) - 0.5) * dx
+        coeur_y[:Ny] &= xgy[None, :] > bord_g[:Ny, None] + 100 * KM
         for it in range(2 if self.pas < 3 else 1):     # Picard : la vitesse de déformation du pas précédent sert de prédicteur
             eta, rho, kk, Hr, plast = self.rheologie(self.EIIm, Pm)
             lg, _ = self.vers_grille(np.log10(eta), 0, 0, Nx, Ny)
@@ -504,7 +515,7 @@ class Modele:
             rg, _ = self.vers_grille(rho, 0, 0, Nx, Ny)
             lp, _ = self.vers_grille(np.log10(eta), -0.5 * dx, -0.5 * dy, Nx + 1, Ny + 1)
             etap = 10 ** lp
-            self.stokes(etas, etap, rg, dt, vb, coeur, -v)
+            self.stokes(etas, etap, rg, dt, vb, coeur, -v, coeur_y)
             EII = self.deformation()
             self.EIIm = np.maximum(self.vers_marqueurs(EII[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy), 1e-18)
             Pm = self.vers_marqueurs(self.P[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy)
