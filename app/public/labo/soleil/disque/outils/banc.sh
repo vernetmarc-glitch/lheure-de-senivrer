@@ -14,7 +14,13 @@ case "$VARIANTE" in
                 || sed -i -E "s/^( *idrag *=.*)$/\1\n       drag_implicit =           T    ! implicit drag/" disque.in ;;
   sansretro)  sed -i -E "s/^( *icut_backreaction *= *)\S+/\11/" disque.in ;;
 esac
-grep -E "^ *(dumpfile|idrag|drag_implicit|icut_backreaction|irecon|twallmax|dtmax) *=" disque.in
+# rkill : gaz égaré au-delà de RKILL UA retiré (à chaque sortie : sorties rapprochées pour qu'il agisse vite)
+case "$VARIANTE" in
+  *rkill*) grep -q "^ *rkill *=" disque.in && sed -i -E "s/^( *rkill *= *)\S+/\1${RKILL:-250}/" disque.in \
+             || echo "               rkill =        ${RKILL:-250}    ! deactivate particles outside this radius" >> disque.in
+           sed -i -E "s/^( *dtmax *= *)\S+/\122.3742208/" disque.in ;;
+esac
+grep -E "^ *(dumpfile|idrag|drag_implicit|icut_backreaction|irecon|twallmax|dtmax|rkill) *=" disque.in
 export OMP_NUM_THREADS=$(nproc) GFORTRAN_UNBUFFERED_ALL=y
 ulimit -s unlimited || true
 timeout "$DUREE" "$PHANTOM/phantom" disque.in 2>&1 | awk '{ print systime(), $0; fflush() }' > banc.log
@@ -40,4 +46,5 @@ print(f"{sys.argv[2]} : {len(pts)} points ; de t = {t0*U:.1f} à {t1*U:.1f} ans 
       f" après 3 min : {(t1-ta)*U:.1f} ans en {w1-wa} s → {(t1-ta)*U/max(w1-wa,1)*3600:.1f} ans/h")
 PY
 grep -E "dtdrag|h>cs\*ts|dtforce|dtvisc" banc.log | tail -6
+grep -A16 "| bin |" banc.log | tail -17
 tail -5 banc.log

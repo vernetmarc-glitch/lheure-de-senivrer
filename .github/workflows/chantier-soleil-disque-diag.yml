@@ -20,12 +20,13 @@ permissions:
 
 env:
   RUN_SOURCE: '46335509931'
-  ARTEFACT: 'disque-etat-4'
+  ARTEFACT: 'disque-etat-5'
   PHANTOM_SHA: a9ecce42fde1974a336197a1c41d95835954fcc8
   OUT: app/public/labo/soleil/disque/outils
 
 jobs:
   pas:
+    if: false   # analyse du 30/11 17 h faite (pas-de-temps-*, vitesse-signal-*) ; à rallumer au besoin
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -52,7 +53,43 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: rapport-pas, path: /tmp/d, retention-days: 3 }
 
+  halo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy sarracen
+      - uses: actions/download-artifact@v4
+        with: { name: '${{ env.ARTEFACT }}', path: etat, run-id: '${{ env.RUN_SOURCE }}', github-token: '${{ github.token }}' }
+      - name: Voisins à grand noyau, vitesse de signal, limiteur
+        run: |
+          mkdir -p /tmp/d
+          D=$(ls etat/run/disque_[0-9][0-9][0-9][0-9][0-9] | sort | tail -1)
+          python3 $OUT/halo.py "$D" 0.3 > /tmp/d/halo-${ARTEFACT}.txt 2>&1 || true
+          cat /tmp/d/halo-${ARTEFACT}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: rapport-halo, path: /tmp/d, retention-days: 3 }
+
+  compile-courant:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler Phantom (dustydisc) avec le Courant des grains à l'échelle de la paire
+        run: |
+          sudo apt-get install -y -q gfortran > /dev/null
+          git clone -q https://github.com/danieljprice/phantom.git ph
+          cd ph && git checkout -q "$PHANTOM_SHA"
+          python3 ../app/public/labo/soleil/disque/outils/courant_paire.py src/main/force.F90
+          OPTS="SETUP=dustydisc SYSTEM=gfortran OPENMP=yes"
+          make $OPTS > ../make.log 2>&1 || { tail -50 ../make.log; exit 1; }
+          mkdir -p ../bin && cp bin/phantom ../bin/
+      - uses: actions/upload-artifact@v4
+        with: { name: phantom-disque-courant, path: bin, retention-days: 7 }
+
   compile-global:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - name: Compiler Phantom (dustydisc, pas de temps global, pour la traînée implicite)
@@ -67,14 +104,13 @@ jobs:
         with: { name: phantom-disque-global, path: bin, retention-days: 7 }
 
   banc:
-    needs: compile-global
-    if: false   # banc du 30/11 17 h fait (rapports banc-*.txt) ; à rallumer pour un nouvel essai
+    needs: compile-courant
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
-        variante: [explicite, implicite, sansretro]
+        variante: [explicite, courant, rkill, courant-rkill]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -82,20 +118,21 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: '${{ env.ARTEFACT }}', path: etat, run-id: '${{ env.RUN_SOURCE }}', github-token: '${{ github.token }}' }
       - uses: actions/download-artifact@v4
-        if: matrix.variante != 'implicite'
+        if: ${{ !startsWith(matrix.variante, 'courant') }}
         with: { name: phantom-disque, path: bin, run-id: '${{ env.RUN_SOURCE }}', github-token: '${{ github.token }}' }
       - uses: actions/download-artifact@v4
-        if: matrix.variante == 'implicite'
-        with: { name: phantom-disque-global, path: bin }
+        if: ${{ startsWith(matrix.variante, 'courant') }}
+        with: { name: phantom-disque-courant, path: bin }
       - name: Banc
         run: |
           chmod +x bin/*; mkdir -p /tmp/d
-          ETAT=$PWD/etat PHANTOM=$PWD/bin VARIANTE=${{ matrix.variante }} DUREE=1500 bash $OUT/banc.sh > /tmp/d/banc-${{ matrix.variante }}.txt 2>&1 || true
+          ETAT=$PWD/etat PHANTOM=$PWD/bin VARIANTE=${{ matrix.variante }} DUREE=2100 bash $OUT/banc.sh > /tmp/d/banc-${{ matrix.variante }}.txt 2>&1 || true
           cat /tmp/d/banc-${{ matrix.variante }}.txt
       - uses: actions/upload-artifact@v4
         with: { name: 'rapport-banc-${{ matrix.variante }}', path: /tmp/d, retention-days: 3 }
 
   instrumente:
+    if: false   # fait le 30/11 18 h (instrumente-disque-etat-4.txt)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -126,7 +163,7 @@ jobs:
         with: { name: rapport-instrumente, path: /tmp/d, retention-days: 3 }
 
   deposer:
-    needs: [pas, banc, instrumente]
+    needs: [pas, banc, instrumente, halo]
     if: always()
     runs-on: ubuntu-latest
     steps:
