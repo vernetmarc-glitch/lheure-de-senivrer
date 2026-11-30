@@ -1,0 +1,209 @@
+etat:
+total 28
+drwxr-xr-x  4 runner runner 4096 Nov 30 17:09 .
+drwxr-xr-x 10 runner runner 4096 Nov 30 17:09 ..
+-rw-r--r--  1 runner runner 4200 Nov 30 17:09 extraction.log
+drwxr-xr-x  2 runner runner 4096 Nov 30 17:09 extrait
+-rw-r--r--  1 runner runner  933 Nov 30 17:09 fin_phantom.txt
+drwxr-xr-x  2 runner runner 4096 Nov 30 17:09 run
+
+etat/run:
+total 44752
+drwxr-xr-x 2 runner runner    4096 Nov 30 17:09 .
+drwxr-xr-x 4 runner runner    4096 Nov 30 17:09 ..
+-rw-r--r-- 1 runner runner    2048 Nov 30 17:09 disque-dust.discparams
+-rw-r--r-- 1 runner runner    2352 Nov 30 17:09 disque.discparams
+-rw-r--r-- 1 runner runner    3534 Nov 30 17:09 disque.in
+-rw-r--r-- 1 runner runner    5349 Nov 30 17:09 disque.setup
+-rw-r--r-- 1 runner runner 2791995 Nov 30 17:09 disque01.ev
+-rw-r--r-- 1 runner runner 1499349 Nov 30 17:09 disque02.ev
+-rw-r--r-- 1 runner runner 1406705 Nov 30 17:09 disque03.ev
+-rw-r--r-- 1 runner runner 4288680 Nov 30 17:09 disqueSink0001N01.ev
+-rw-r--r-- 1 runner runner 2019320 Nov 30 17:09 disqueSink0001N02.ev
+-rw-r--r-- 1 runner runner 2107860 Nov 30 17:09 disqueSink0001N03.ev
+-rw-r--r-- 1 runner runner 4288680 Nov 30 17:09 disqueSink0002N01.ev
+-rw-r--r-- 1 runner runner 2019320 Nov 30 17:09 disqueSink0002N02.ev
+-rw-r--r-- 1 runner runner 2107860 Nov 30 17:09 disqueSink0002N03.ev
+-rw-r--r-- 1 runner runner 4288680 Nov 30 17:09 disqueSink0003N01.ev
+-rw-r--r-- 1 runner runner 2019320 Nov 30 17:09 disqueSink0003N02.ev
+-rw-r--r-- 1 runner runner 2107860 Nov 30 17:09 disqueSink0003N03.ev
+-rw-r--r-- 1 runner runner 4288680 Nov 30 17:09 disqueSink0004N01.ev
+-rw-r--r-- 1 runner runner 2019320 Nov 30 17:09 disqueSink0004N02.ev
+-rw-r--r-- 1 runner runner 2107860 Nov 30 17:09 disqueSink0004N03.ev
+-rw-r--r-- 1 runner runner 6080992 Nov 30 17:09 disque_00041
+-rw-r--r-- 1 runner runner  230334 Nov 30 17:09 phantom_1796002483.log
+-rw-r--r-- 1 runner runner   42978 Nov 30 17:09 phantom_1796019503.log
+-rw-r--r-- 1 runner runner   29276 Nov 30 17:09 phantom_1796030491.log
+-rw-r--r-- 1 runner runner    8860 Nov 30 17:09 setup.log
+Traceback (most recent call last):
+  File "/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/soleil/disque/outils/analyse_pas.py", line 14, in <module>
+    import sarracen
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sarracen/__init__.py", line 30, in <module>
+    from . import dust
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sarracen/dust/__init__.py", line 1, in <module>
+    from ..dust.stokes_number import stokes_number_2fluid
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/sarracen/dust/stokes_number.py", line 2, in <module>
+    from sklearn.neighbors import KDTree
+ModuleNotFoundError: No module named 'sklearn'
+== journal : résumé des contraintes de pas (fin de run)
+     32 |* force: timesteps constraining dt compared to Courant by factor of:       *|
+      2 |** Wall time since last summary:                        2.960 minutes     **|
+      1 |** Wall time since last summary:                       20.509 minutes     **|
+      1 |** Wall time since last summary:                       18.736 minutes     **|
+      1 |** Wall time since last summary:                       18.207 minutes     **|
+      1 |** Wall time since last summary:                       17.925 minutes     **|
+      1 |** Wall time since last summary:                       17.851 minutes     **|
+      1 |** Wall time since last summary:                       17.054 minutes     **|
+      1 |** Wall time since last summary:                       13.149 minutes     **|
+      1 |** Wall time since last summary:                       12.935 minutes     **|
+      1 |** Wall time since last summary:                       11.030 minutes     **|
+      1 |** Wall time since last summary:                        9.846 minutes     **|
+      1 |** Wall time since last summary:                        9.071 minutes     **|
+      1 |** Wall time since last summary:                        8.651 minutes     **|
+      1 |** Wall time since last summary:                        8.603 minutes     **|
+      1 |** Wall time since last summary:                        8.467 minutes     **|
+      1 |** Wall time since last summary:                        8.379 minutes     **|
+      1 |** Wall time since last summary:                        8.209 minutes     **|
+      1 |** Wall time since last summary:                        8.022 minutes     **|
+      1 |** Wall time since last summary:                        7.394 minutes     **|
+      1 |** Wall time since last summary:                        6.501 minutes     **|
+      1 |** Wall time since last summary:                        6.007 minutes     **|
+      1 |** Wall time since last summary:                        5.398 minutes     **|
+      1 |** Wall time since last summary:                        4.729 minutes     **|
+      1 |** Wall time since last summary:                        4.316 minutes     **|
+      1 |** Wall time since last summary:                        3.614 minutes     **|
+      1 |** Wall time since last summary:                        3.487 minutes     **|
+      1 |** Wall time since last summary:                        3.213 minutes     **|
+      1 |** Wall time since last summary:                        3.104 minutes     **|
+      1 |** Wall time since last summary:                        2.796 minutes     **|
+      1 |** Wall time since last summary:                        2.353 minutes     **|
+      1 |** Wall time since last summary:                        2.330 minutes     **|
+      1 |** Wall time since last summary:                        2.298 minutes     **|
+      1 |** Number of steps since last summary:                   7569             **|
+      1 |** Number of steps since last summary:                   7512             **|
+      1 |** Number of steps since last summary:                   7239             **|
+      1 |** Number of steps since last summary:                   7064             **|
+      1 |** Number of steps since last summary:                   6704             **|
+      1 |** Number of steps since last summary:                   5462             **|
+      1 |** Number of steps since last summary:                   5296             **|
+== journal : 120 dernières lignes
+ RMS Mach #= 9.464E+00
+
+
+> step 1024 / 8192 t = 11500.35 dt = 0.044 moved 68609 in 4.8 cpu-s <
+> step 2048 / 8192 t = 11545.10 dt = 0.044 moved 68588 in 4.9 cpu-s <
+> step 3072 / 8192 t = 11589.85 dt = 0.044 moved 68567 in 5.0 cpu-s <
+> step 4096 / 8192 t = 11634.59 dt = 0.044 moved 68552 in 4.8 cpu-s <
+> step 2560 / 4096 t = 11679.34 dt = 0.087 moved 68531 in 4.8 cpu-s <
+> step 6144 / 8192 t = 11724.09 dt = 0.044 moved 68510 in 4.8 cpu-s <
+> step 7168 / 8192 t = 11768.84 dt = 0.044 moved 68493 in 4.9 cpu-s <
+> step 8192 / 8192 t = 11813.59 dt = 0.044 moved 68477 in 5.0 cpu-s <
+
+
+-------->   TIME =   0.1181E+05: full dump written to file disque_00033   <--------
+
+
+ input file disque.in written successfully
+ Since code start: 130758 timesteps, wall: 1.79E+04s cpu: 7.04E+04s cpu/wall: 3.9
+ Since last dump : 7064 timesteps, wall: 1076s cpu: 4182s cpu/wall: 3.9
+
+                           wall         cpu  cpu/wall  load bal      frac
+ ├─step             :  17.92min    69.71min      3.89   100.00%    99.93%
+ │ ├─tree           :   0.31min     1.19min      3.86   100.00%     1.71%
+ │ │ ├─top          :   0.05min     0.21min      3.77   100.00%     0.31%
+ │ │ ├─subtrees     :   0.16min     0.64min      3.97   100.00%     0.90%
+ │ │ ├─revise       :   0.05min     0.21min      3.84   100.00%     0.30%
+ │ ├─density        :   4.11min    16.03min      3.90   100.00%    22.90%
+ │ │ ├─local        :   4.09min    15.90min      3.89   100.00%    22.80%
+ │ │ ├─remote       :   0.00min     0.02min      6.25   100.00%     0.02%
+ │ ├─force          :  12.57min    49.04min      3.90   100.00%    70.08%
+ │ │ ├─local        :  12.56min    48.92min      3.90   100.00%    70.01%
+ │ │ ├─remote       :   0.01min     0.03min      5.22   100.00%     0.03%
+ │ ├─cons2prim      :   0.11min     0.32min      2.92   100.00%     0.62%
+ │ ├─substep        :   0.69min     2.68min      3.87   100.00%     3.86%
+ │ │ ├─sink-sink    :   0.01min     0.03min      3.21   100.00%     0.06%
+ │ │ ├─gas_force    :   0.54min     2.11min      3.92   100.00%     3.00%
+ │ │ ├─accretion    :   0.06min     0.26min      4.11   100.00%     0.35%
+ │ │ ├─kick         :   0.01min     0.05min      3.76   100.00%     0.08%
+ │ │ └─kickdrift    :   0.06min     0.22min      3.38   100.00%     0.36%
+ │ ├─predict        :   0.09min     0.34min      3.69   100.00%     0.51%
+ │ └─correct        :   0.04min     0.10min      2.31   100.00%     0.23%
+ ├─write_ev         :   0.01min     0.04min      3.74   100.00%     0.06%
+ └─write_dump       :   0.00min     0.00min      4.00   100.00%     0.00%
+------------------------------------------------------------------------------
+|** Number of steps since last summary:                   7064             **|
+|** Wall time since last summary:                       17.925 minutes     **|
+------------------------------------------------------------------------------
+|* force: timesteps constraining dt compared to Courant by factor of:       *|
+| dt                 |  #times     | mean # part | mean fac    | max fac     |
+| dtdrag (gas)       |         4136|       686.31|         7.23|        64.84|
+| dtdrag (dust)      |         1279|         4.69|         1.28|         2.25|
+------------------------------------------------------------------------------
+|* force: Dust warnings                                                     *|
+|         |  #times  | mean # part |  mean fac   |   max fac                 |
+| h>cs*ts |      4136|      2348.63|       382.72|      4552.95              |
+------------------------------------------------------------------------------
+|* particles woken                                                          *|
+| #steps  | mean # part/step |  max # part/step                              |
+|     6687|            357.67|            16776                              |
+------------------------------------------------------------------------------
+|* ptmass: number of accreted particles                                     *|
+| sink no |  # steps | max # acc  | total # | # unconditionally              |
+|         |  w/ acc  | per step   | accreted| accreted                       |
+|        1|        48|           1|       48|        0                       |
+|        2|         2|           1|        2|        0                       |
+|        3|        39|           2|       40|        0                       |
+|        4|        60|           1|       60|        1                       |
+------------------------------------------------------------------------------
+|* ptmass: particles within hacc that failed to accrete                     *|
+| # sinks | # steps  | max # fails| total #                                  |
+|         | w/ fails | per step   | fails                                    |
+|        4|      1518|           2|     1844                                 |
+------------------------------------------------------------------------------
+-----------------------------------------------------------------------
+| bin |    dt    | n(gas)   | n(dust)  |    npart |   frac  | cpufrac |
+-----------------------------------------------------------------------
+|  0    3.580E+02          0          0          0    0.00%     0.12% |
+|  1    1.790E+02          0          0          0    0.00%     0.12% |
+|  2    8.950E+01          0          0          0    0.00%     0.23% |
+|  3    4.475E+01          0          0          0    0.00%     0.47% |
+|  4    2.237E+01          0          0          0    0.00%     0.93% |
+|  5    1.119E+01          0          1          1    0.00%     1.86% |
+|  6    5.594E+00       1081       1316       2397    3.50%     3.70% |
+|  7    2.797E+00       4781       2171       6952   10.15%     7.07% |
+|  8    1.398E+00      10500       4405      14905   21.77%    11.99% |
+|  9    6.992E-01      12171       4680      16851   24.61%    16.83% |
+| 10    3.496E-01      10619       3505      14124   20.63%    19.45% |
+| 11    1.748E-01       3570       2153       5723    8.36%    17.90% |
+| 12    8.740E-02       2734       4775       7509   10.97%    15.96% |
+| 13    4.370E-02          2         13         15    0.02%     3.37% |
+-----------------------------------------------------------------------
+ 0.06M particles per second, IND TIMESTEPS efficiency:107.22%
+
+ npart=     75000, n_alive=     68477, n_dead_or_accreted=      6523, nptmass=         4
+ Etot= 1.934E-03, Ekin= 6.763E-05, Etherm= 2.004E-03, Epot=-1.376E-04
+ Linm= 3.813E-09, Angm= 5.208E-02
+ Centre of Mass =  3.295E-05, -1.763E-05,  1.629E-06
+ density  (max)= 1.312E-05 (mean)= 1.819E-08 (max)= 7.795E-12 g/cm^3
+ Mgas =  4.546E-03
+ Mdust =  4.604E-05
+ alpha(max)= 1.000E+00
+ RMS Mach #= 9.454E+00
+
+
+ >> WALL TIME =   4 hr, 40 min,  43.26 s (=  1.6843E+04s)
+ >> NEXT DUMP WILL TRIP OVER MAX WALL TIME:   5 hr,  0 min,   0.00 s (=  1.8000E+04s)
+ >> ABORTING... 
+
+>__________________________________________________________________________<
+
+ Run finished on 30/11/2026 at 06:15:30.9
+
+ Total wall time:   4 hr, 40 min,  43.27 s (=  1.6843E+04s)
+
+       |   |           |               | |   _|       | |         
+       __| __ \   _` | __|  __|   _` | | |  |    _ \  | |  /  __| 
+       |   | | | (   | |  \__ \  (   | | |  __| (   | |   < \__ \ 
+      \__|_| |_|\__,_|\__|____/ \__,_|_|_| _|  \___/ _|_|\_\____/ 
+
+>__________________________________________________________________________<
