@@ -8,6 +8,7 @@ Exigences servies : N16 (compression et érosion simultanées), N17 (relief réa
 N20 (fluide sur téléphone), N23 / D-41 (fin sur le relief réel, barre qui ralentit).
 """
 import gzip, http.server, json, os, socket, sys, threading, time, urllib.request
+from scipy.ndimage import binary_dilation
 from functools import partial
 import numpy as np
 
@@ -50,25 +51,62 @@ def lire(url):
 
 
 # ---------------------------------------------------------------- paquet publié
+CHANTIER = os.path.abspath(os.path.join(ICI, "..", "..", "..", "..", "chantiers", "alpes"))
+
+
+def agrandir(a, n):
+    """Bilinéaire aux centres de mailles, bords répétés (identique à alpes.js et simuler.py)."""
+    m = a.shape[0]
+    c = np.clip((np.arange(n) + 0.5) * m / n - 0.5, 0, m - 1)
+    i0 = np.floor(c).astype(int); i1 = np.minimum(i0 + 1, m - 1); w = c - i0
+    a = a[i0] * (1 - w)[:, None] + a[i1] * w[:, None]
+    return a[:, i0] * (1 - w)[None, :] + a[:, i1] * w[None, :]
+
+
 def decoder_paquet(base, meta):
-    """Décode les états exactement comme la page (voir alpes.js, charger)."""
-    nn, nx, nu = meta["n"] ** 2, meta["n_x"] ** 2, meta["n_ue"] ** 2
-    H, U, E, X = [], [], [], []
+    """Décode le paquet v3 exactement comme la page (alpes.js, classe Film) : relief de chaque
+    état (m), soulèvement et érosion (octets), roches (octets, interpolées entre clés)."""
+    n, nr, nx, nu = meta["n"], meta["n_res"], meta["n_x"], meta["n_ue"]
+    nn, K = n * n, len(meta["temps_Ma"])
+    Q, QR = meta["q_cle_m"], meta["q_res_m"]
+    qk, xk, res, U, E = {}, {}, {}, [None] * K, [None] * K
+    qprev = xprev = None; kprev = -1
     for p in meta["paquets"]:
-        brut = gzip.decompress(lire(base + "donnees/" + p["fichier"]))
-        k = p["nombre"]
-        b = np.frombuffer(brut[: 2 * nn * k], np.uint8).reshape(2, k, nn)   # plans bas / haut
-        d = (b[0].astype(np.uint16) | (b[1].astype(np.uint16) << 8)).view(np.int16).astype(np.int32)
-        q = np.cumsum(d, axis=0)                       # différences sans perte dans le paquet
-        o = 2 * nn * k
-        x = np.cumsum(np.frombuffer(brut[o:o + nx * k], np.uint8).reshape(k, nx).astype(np.int32), axis=0) % 256
-        o += nx * k
-        u = np.frombuffer(brut[o:o + nu * k], np.uint8).reshape(k, nu); o += nu * k
-        e = np.frombuffer(brut[o:o + nu * k], np.uint8).reshape(k, nu)
-        for i in range(k):
-            H.append(q[i] * meta["h_pas_m"] + meta["h_zero_m"])
-            U.append(u[i]); E.append(e[i]); X.append(x[i].astype(np.uint8))
-    return np.array(H, np.float32), np.array(U), np.array(E), np.array(X)
+        b = np.frombuffer(gzip.decompress(lire(base + "donnees/" + p["fichier"])), np.uint8)
+        o = 0
+        for k in p["cles"]:
+            d = (b[o:o + nn].astype(np.uint16) | (b[o + nn:o + 2 * nn].astype(np.uint16) << 8)).view(np.int16).astype(np.int64)
+            o += 2 * nn
+            q = d if qprev is None else qprev + d
+            for j in range(kprev + 1, k):
+                res[j] = b[o:o + nr * nr].view(np.int8).reshape(nr, nr).astype(np.float64); o += nr * nr
+            x = b[o:o + nx * nx].astype(np.int64); o += nx * nx
+            x = x if xprev is None else (xprev + x) % 256
+            for j in (range(0, 1) if kprev < 0 else range(kprev + 1, k + 1)):
+                U[j] = b[o:o + nu * nu]; E[j] = b[o + nu * nu:o + 2 * nu * nu]; o += 2 * nu * nu
+            qk[k], xk[k] = q, x; qprev, xprev, kprev = q, x, k
+    cles = sorted(qk)
+    H = np.zeros((K, nn), np.float32); X = np.zeros((K, nx * nx), np.uint8)
+    for a_, b_ in zip(cles[:-1], cles[1:]):
+        H[a_] = qk[a_] * Q; X[a_] = xk[a_]
+        for j in range(a_ + 1, b_):
+            f = (j - a_) / (b_ - a_)
+            H[j] = (qk[a_] * (1 - f) + qk[b_] * f) * Q + agrandir(res[j] * QR, n).ravel()
+            X[j] = np.round(xk[a_] * (1 - f) + xk[b_] * f)
+    H[cles[-1]] = qk[cles[-1]] * Q; X[cles[-1]] = xk[cles[-1]]
+    return H, np.array(U), np.array(E), X
+
+
+def glaciers(base):
+    gm = json.loads(lire(base + "donnees/glace.json"))
+    nt, N, nv, nm = len(gm["ages_ans"]), gm["n"], gm["n_v"], gm["n_moraines"]
+    cum = lambda b, nn, o=0: np.cumsum(b[o:o + nt * nn].reshape(nt, nn).astype(np.int64), axis=0) % 256
+    e = cum(np.frombuffer(gzip.decompress(lire(base + "donnees/glace.bin.gz")), np.uint8), N * N).reshape(nt, N, N)
+    vb = np.frombuffer(gzip.decompress(lire(base + "donnees/vitesses.bin.gz")), np.uint8)
+    ve = cum(vb, nv * nv).astype(np.uint8).view(np.int8).reshape(nt, nv, nv)
+    vn = cum(vb, nv * nv, nt * nv * nv).astype(np.uint8).view(np.int8).reshape(nt, nv, nv)
+    mo = cum(np.frombuffer(gzip.decompress(lire(base + "donnees/moraines.bin.gz")), np.uint8), nm * nm).reshape(nt, nm, nm)
+    return gm, e.astype(np.uint8), ve, vn, mo
 
 
 def lab(rgb):
@@ -99,6 +137,34 @@ def ombre_python(h, n, pas_m, az, el, nb, exa):
     return marge > 0
 
 
+def nettete(h, n, pas_m, tuile_km=25.6, bande_km=(1.0, 5.0)):
+    """Part de l'énergie spectrale du relief aux longueurs d'onde 1–5 km, moyenne sur les
+    tuiles montagneuses (écart-type > 150 m), après retrait du plan moyen (fenêtre de Hann).
+    Grandeur sans dimension : ne dépend ni de la quantité de montagnes ni d'une statistique
+    globale de l'image."""
+    h = np.asarray(h, np.float64).reshape(n, n)
+    m = int(round(tuile_km * 1000 / pas_m))
+    f = np.fft.fftfreq(m, d=pas_m / 1000)
+    FX, FY = np.meshgrid(f, f)
+    fr = np.hypot(FX, FY)
+    bande = (fr >= 1 / bande_km[1]) & (fr <= 1 / bande_km[0])
+    tout = fr > 0
+    w = np.outer(np.hanning(m), np.hanning(m))
+    yy, xx = np.mgrid[0:m, 0:m]
+    A = np.c_[xx.ravel(), yy.ravel(), np.ones(m * m)]
+    parts = []
+    for i in range(0, n - m + 1, m):
+        for j in range(0, n - m + 1, m):
+            t = h[i:i + m, j:j + m]
+            if t.std() < 150:
+                continue
+            c, *_ = np.linalg.lstsq(A, t.ravel(), rcond=None)
+            r = (t.ravel() - A @ c).reshape(m, m) * w
+            P = np.abs(np.fft.fft2(r)) ** 2
+            parts.append(P[bande].sum() / P[tout].sum())
+    return float(np.mean(parts)) if parts else 0.0
+
+
 def taux(v, meta):
     """octet -> mm/an (codage racine carrée)."""
     return (v.astype(np.float32) / 255.0) ** 2 * meta["taux_max_mm_an"]
@@ -124,14 +190,12 @@ def controles_donnees(base):
        f"avant {avant.max() if len(avant) else '–'} Ma, après {apres.max() if len(apres) else '–'} Ma")
     taille = sum(int(urllib.request.urlopen(urllib.request.Request(base + "donnees/" + p["fichier"], method="HEAD")).headers["Content-Length"])
                  for p in meta["paquets"])
-    ok("D4 paquet léger (< 40 Mo)", taille < 40e6, f"{taille/1e6:.1f} Mo")
-    premiere = sum(len(lire(base + "donnees/" + f)) for f in
-                   ("meta.json", meta["paquets"][0]["fichier"], "reel_1024.bin.gz", "regles.png", "mosaique_2048.jpg"))
-    ok("N27 poids avant la première image ≤ 10 Mo", premiere <= 10e6, f"{premiere/1e6:.1f} Mo")
+    total = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(ICI) for f in fs)
+    ok("D4 poids de tout le dossier publié (film, glaciers, page) ≤ 15 Mo", total <= 15e6, f"{total/1e6:.1f} Mo")
 
     H, U8, E8, X8 = decoder_paquet(base, meta)
     n = meta["n"]
-    reel = np.frombuffer(gzip.decompress(lire(base + "donnees/reel_256.bin.gz")), "<u2").astype(np.float32)
+    reel = np.frombuffer(gzip.decompress(lire(base + "donnees/" + meta.get("reel", "reel_256.bin.gz"))), "<u2").astype(np.float32)
     reel = reel * meta["h_pas_m"] + meta["h_zero_m"]
 
     # N16 : soulèvement et érosion ensemble, aux mêmes endroits
@@ -167,6 +231,16 @@ def controles_donnees(base):
        len(ecarts) > 0 and np.median(ecarts) < 0.25,
        f"médiane {np.median(ecarts):.2f} sur {len(ecarts)} états" if ecarts else "aucun état")
 
+    # Netteté du relief à toutes les époques (retour du maître, 23/11)
+    ref = nettete(reel, n, meta["pas_m"])
+    pires = []
+    for k in range(len(t)):
+        if t[k] >= -30:
+            pires.append((nettete(H[k], n, meta["pas_m"]) / ref, t[k]))
+    pire = min(pires)
+    ok("S7 netteté : énergie 1–5 km ≥ 50 % de celle du relief réel dès −30 Ma",
+       pire[0] >= 0.5, f"pire {100*pire[0]:.0f} % à {pire[1]} Ma (réel : {100*ref:.1f} % de l'énergie)")
+
     # N23 : la fin est le relief réel
     ecart = np.abs(H[-1] - reel).mean()
     ok("N23 dernier état à moins de 50 m (moyenne) du relief réel",
@@ -185,6 +259,34 @@ def controles_donnees(base):
     ok("N23 Belledonne > 2 600 m, Chartreuse et Vercors > 1 700 m, Grésivaudan < 400 m",
        bel > 2600 and cha > 1700 and ver > 1700 and gres < 400,
        f"Belledonne {bel:.0f}, Chartreuse {cha:.0f}, Vercors {ver:.0f}, Grésivaudan {gres:.0f} m")
+
+    # N17 : grains suivis — au jour, la surface porte la couleur de leur profondeur maximale
+    G = meta["grains"]["nombre"]
+    gb = gzip.decompress(lire(base + "donnees/" + meta["grains"]["fichier"]))
+    tex = np.frombuffer(gb[:4 * G], "<f4"); gq = np.frombuffer(gb[4 * G:8 * G], "<f4")
+    K = len(t)
+    def plan16(o):
+        lo = np.frombuffer(gb[o:o + K * G], np.uint8).astype(np.uint16); hi = np.frombuffer(gb[o + K * G:o + 2 * K * G], np.uint8).astype(np.uint16)
+        d = (lo | (hi << 8)).view(np.int16).astype(np.int64).reshape(K, G)
+        return np.cumsum(d, axis=0).astype(np.int16)
+    GS = plan16(8 * G) / 100.0; GZ = plan16(8 * G + 2 * K * G)
+    od = 8 * G + 4 * K * G
+    GD = (np.cumsum(np.frombuffer(gb[od:od + K * G], np.uint8).reshape(K, G).astype(np.int64), axis=0) % 256) * 100.0
+    ax = np.array(meta["grains"]["axe_est"]); nr = np.array([-ax[1], ax[0]])
+    nx_ = meta["n_x"]; ecarts = []
+    xm = lambda v: (np.exp(v / 255 * np.log1p(meta["x_max_m"] / 200)) - 1) * 200
+    for g in np.where(tex <= 0)[0]:
+        k = int(np.searchsorted(t, tex[g]))
+        k = min(k, len(t) - 1)
+        dmax = GD[k][g]
+        if dmax < 1000:
+            continue
+        x_, y_ = GS[k][g] * ax + gq[g] * nr
+        j = int((x_ + meta["taille_km"] / 2) / meta["taille_km"] * nx_); i = int((meta["taille_km"] / 2 - y_) / meta["taille_km"] * nx_)
+        if 0 <= i < nx_ and 0 <= j < nx_:
+            ecarts.append(abs(xm(float(X8[k].reshape(nx_, nx_)[i, j])) - dmax) / dmax)
+    ok("N17 grains arrivés au jour : couleur de surface = leur profondeur maximale (écart médian < 35 %)",
+       len(ecarts) >= 50 and np.median(ecarts) < 0.35, f"{len(ecarts)} grains, écart médian {100*np.median(ecarts) if ecarts else 0:.0f} %")
 
     # N17 : machine à laver — roches profondes au jour là où l'érosion a travaillé
     xf = X8[-1].astype(float)
@@ -221,21 +323,26 @@ def controles_page(base):
         except Exception:
             pret = False
         ok("P1 page prête (paquet chargé, WebGL2)", pret)
+        pp = page.evaluate("window.ALPES && window.ALPES.poidsPremiereImage")
+        ok("N27 poids téléchargé avant la première image ≤ 4 Mo (mesuré par le navigateur)",
+           pp is not None and pp <= 4e6, f"{pp/1e6:.2f} Mo" if pp is not None else "non mesuré")
         if pret:
+            meta_ = json.loads(lire(base + "donnees/meta.json"))
+            controles_nettete_rendu(page, base, meta_, decoder_paquet(base, meta_)[0])
             controles_couleurs(page, base)
             # Vitesse réelle de la barre : temps géologique écoulé par seconde de lecture
             mesures, angles, inst = {}, {}, {}
             for t0 in (-20, -1.9, -1.2, -0.6, -0.2):
                 v = page.evaluate("""async (t0) => {
                     const A = window.ALPES; A.vitesse(1); A.aller(t0); A.lire();
-                    const image = () => new Promise(r => requestAnimationFrame(ts => r([ts, A.temps()])));
+                    const image = () => new Promise(r => requestAnimationFrame(ts => r([ts, A.temps(), A.compteur.etat().cible])));
                     await new Promise(r => setTimeout(r, 1200));          // amortissement de l'aiguille
-                    const [ta, a] = await image();
-                    let tb = ta, b = a, tp = ta, bp = a;
-                    while (tb - ta < 1500) { tp = tb; bp = b; [tb, b] = await image(); }
+                    const [ta, a, ca] = await image();
+                    let tb = ta, b = a, tp = ta, bp = a, cb = ca, cp = ca;
+                    while (tb - ta < 1500) { tp = tb; bp = b; cp = cb; [tb, b, cb] = await image(); }
                     const v = (b - a) / ((tb - ta) / 1000);             // vitesse moyenne
                     const vi = (b - bp) / ((tb - tp) / 1000);           // vitesse de la dernière image
-                    const ang = A.compteur.etat().cible; A.pause();
+                    const ang = (cp + cb) / 2; A.pause();          // cible moyenne sur la dernière image
                     return [v, ang, vi];
                 }""", t0)
                 mesures[t0], angles[t0], inst[t0] = v
@@ -295,6 +402,17 @@ def controles_page(base):
             apres = page.evaluate("window.ALPES.camera().azimut")
             ok("P3 glisser fait tourner la vue", abs(apres - avant) > 0.05, f"{avant:.2f} → {apres:.2f} rad")
 
+            page.evaluate("window.ALPES.aller(-10)")
+            info = page.evaluate("window.ALPES.coupe(true)")
+            page.wait_for_timeout(400)
+            px = page.evaluate("""() => { const c = document.getElementById('coupe'), g = c.getContext('2d');
+                const d = g.getImageData(0, 0, c.width, c.height).data; let s = 0, s2 = 0, n = 0;
+                for (let i = 0; i < d.length; i += 16) { const v = d[i] + d[i+1] + d[i+2]; s += v; s2 += v * v; n++; }
+                const m = s / n; return Math.sqrt(s2 / n - m * m); }""")
+            info = page.evaluate("window.ALPES.coupe(true)")
+            page.evaluate("window.ALPES.coupe(false)")
+            ok("N17 coupe : la tranche et ses grains sont dessinés", px > 20 and info["dessines"] > 100,
+               f"{info['dessines']} grains dessinés sur {info['vivants']} encore enfouis, contraste {px:.0f}")
             ims = page.evaluate("""async () => { const A = window.ALPES; A.aller(-44); A.vitesse(4); A.lire();
                 const t0 = performance.now(); let n = 0;
                 await new Promise(r => { const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(); }; requestAnimationFrame(f); });
@@ -304,12 +422,42 @@ def controles_page(base):
         nav.close()
 
 
+def controles_nettete_rendu(page, base, meta, H):
+    """Netteté du relief tel qu'il est dessiné : énergie de l'ombrage (albédo gris, vue du
+    zénith, 512²) aux longueurs d'onde 1–5 km, sur les tuiles où le relief publié a un
+    écart-type > 150 m, rapportée à celle du relief réel dessiné de la même façon."""
+    N, L = 512, meta["taille_km"]
+    pas = L * 1000 / N
+    def energie(tt, h):
+        im = np.array(page.evaluate(f"Array.from(window.ALPES.couleurs({tt}, 5, 0, {N}))"), np.float64).reshape(N, N, 3)[..., 0]
+        hh = np.repeat(np.repeat(h.reshape(meta["n"], meta["n"]), N // meta["n"], 0), N // meta["n"], 1)
+        m = int(round(25.6e3 / pas)); f = np.fft.fftfreq(m, d=pas / 1000)
+        fr = np.hypot(*np.meshgrid(f, f)); bande = (fr >= 0.2) & (fr <= 1.0)
+        w = np.outer(np.hanning(m), np.hanning(m)); es = []
+        for i in range(0, N - m + 1, m):
+            for j in range(0, N - m + 1, m):
+                if hh[i:i + m, j:j + m].std() < 150:
+                    continue
+                t_ = im[i:i + m, j:j + m]
+                es.append((np.abs(np.fft.fft2((t_ - t_.mean()) * w)) ** 2)[bande].sum() / (m * m))
+        return float(np.mean(es)) if es else 0.0
+    T = np.array(meta["temps_Ma"])
+    ref = energie(0, H[-1])
+    res = []
+    for tt in (-30, -29.5, -25, -18, -12.25, -6, -3):   # clés et instants entre deux clés
+        k = int(np.argmin(abs(T - tt)))
+        res.append((energie(T[k], H[k]) / ref, tt))
+    pire = min(res)
+    ok("S7 netteté du rendu : ombrage du relief à 1–5 km ≥ 50 % de celui du relief réel dès −30 Ma",
+       pire[0] >= 0.5, " ; ".join(f"{t} Ma : {100*r:.0f} %" for r, t in res))
+
+
 def controles_couleurs(page, base):
     """Signature chiffrée S7 (docs/references-visuelles-refonte.md)."""
     from PIL import Image
     import io
     meta = json.loads(lire(base + "donnees/meta.json"))
-    n = meta["n"]
+    n = 256                                             # mesure vue du zénith à 800 m
     mos = np.asarray(Image.open(io.BytesIO(lire(base + "donnees/mosaique_2048.jpg"))).convert("RGB"), np.float64)
     f = mos.shape[0] // n
     mos = mos.reshape(n, f, n, f, 3).mean(axis=(1, 3))
@@ -326,13 +474,16 @@ def controles_couleurs(page, base):
     pires = []
     for tt in (-30.0, -10.0, -2.5):
         k = int(np.argmin(abs(T - tt)))
-        h = H[k].reshape(n, n).astype(np.float64)
+        nh = meta["n"]
+        h = H[k].reshape(nh, nh).astype(np.float64)
         gy, gx = np.gradient(h, meta["pas_m"])
         pente = np.degrees(np.arctan(np.hypot(gx, gy)))
         dc = page.evaluate(f"window.ALPES.decalage({T[k]})")
         ia = np.clip((h + dc) / 5000 * lut.shape[1] - 0.5, 0, lut.shape[1] - 1).astype(int)
         ip = np.clip(pente / 64 * lut.shape[0] - 0.5, 0, lut.shape[0] - 1).astype(int)
         attendu = lut[ip, ia]
+        fb = nh // n
+        attendu = attendu.reshape(n, fb, n, fb, 3).mean(axis=(1, 3)); h = h.reshape(n, fb, n, fb).mean(axis=(1, 3))
         rendu = np.array(page.evaluate(f"Array.from(window.ALPES.couleurs({T[k]}, 1, 0))"), np.float64).reshape(n, n, 3)
         terre = h > 0
         pires.append(float(np.median(delta_e(rendu, attendu)[terre])))
@@ -341,10 +492,83 @@ def controles_couleurs(page, base):
 
     # Ombres portées cohérentes avec un Soleil fixe
     so = page.evaluate("window.ALPES.soleil")
-    attendu = ombre_python(H[-1], n, meta["pas_m"], so["azimut"], so["hauteur"], so["pas"], so["exageration"])
+    nh = meta["n"]; fb = nh // n
+    h256 = np.maximum(H[-1].reshape(nh, nh), 0).reshape(n, fb, n, fb).mean(axis=(1, 3))
+    attendu = ombre_python(h256, n, meta["pas_m"] * fb, so["azimut"], so["hauteur"], so["pas"], so["exageration"])
     rendu = np.array(page.evaluate("Array.from(window.ALPES.couleurs(0, 2))"), np.float64).reshape(n, n, 3)[..., 0] > 127
     accord = (attendu == rendu)[2:-2, 2:-2].mean()
     part = 1 - rendu.mean()
+    # Glaciers du dernier cycle : l'étendue dessinée est celle des données (à une maille près)
+    gm, gv, gve, gvn, gmo = glaciers(base)
+    res = []
+    for age in (110000, 60000, 24000, 15000):
+        k = gm["ages_ans"].index(age)
+        d = gv[k] >= 6
+        r = np.array(page.evaluate(f"Array.from(window.ALPES.couleurs({-age/1e6}, 4))"), np.float64).reshape(n, n, 3)[..., 0] > 127
+        manque = (d & ~binary_dilation(r)).sum() / max(d.sum(), 1)
+        invente = (r & ~binary_dilation(d)).sum() / max(r.sum(), 1)
+        res.append((age, d.sum() * 0.64, manque, invente))
+    avant = np.array(page.evaluate("Array.from(window.ALPES.couleurs(-0.125, 4))")).max()
+    ok("S8→S7 glace dessinée = données PISM à une maille près (≤ 2 % manquante ou inventée), rien avant 120 ka",
+       all(m <= 0.02 and i <= 0.02 for _, _, m, i in res) and avant == 0,
+       " ; ".join(f"{a//1000} ka : {ai:.0f} km², manque {100*m:.1f} %, inventée {100*i:.1f} %" for a, ai, m, i in res))
+    gmax = gm["ages_ans"][int(np.argmax(gm["aires_km2"]))]
+    ok("S8→S7 maximum glaciaire entre 30 et 18 ka, glace dans le Grésivaudan",
+       18000 <= gmax <= 30000 and gv[gm["ages_ans"].index(gmax)].reshape(n, n)[int((102.4 - 15) / 0.8), int((102.4 + 12) / 0.8)] >= 6,
+       f"maximum à {gmax} ans")
+
+    # C5 (de S8) : traînées dans le sens des vitesses publiées
+    sys.path.insert(0, CHANTIER)
+    import moraines as MOR
+    L_ = meta["taille_km"]; nv = gm["n_v"]; vmax = gm["v_max_m_a"]
+    deq = lambda q: np.sign(q) * (q.astype(np.float64) / 127) ** 2 * vmax
+    def bil(a, x, y):                     # x, y en km -> bilinéaire aux centres (comme vitesseAu)
+        m = a.shape[0]
+        c = np.clip((x + L_ / 2) / L_ * m - 0.5, 0, m - 1.001); r = np.clip((L_ / 2 - y) / L_ * m - 0.5, 0, m - 1.001)
+        j, i = c.astype(int), r.astype(int); u, v = c - j, r - i
+        return (a[i, j] * (1 - u) + a[i, j + 1] * u) * (1 - v) + (a[i + 1, j] * (1 - u) + a[i + 1, j + 1] * u) * v
+    det, ok5 = [], True
+    for age in (25000, 60000):
+        k = gm["ages_ans"].index(age)
+        page.evaluate(f"window.ALPES.aller({-age / 1e6}); window.ALPES.avancerTrainees(3)")
+        seg = np.array(page.evaluate("window.ALPES.traineesDessinees()"), np.float64).reshape(-1, 4)
+        ntr = page.evaluate("window.ALPES.nombreTrainees()")
+        mx, my = (seg[:, 0] + seg[:, 2]) / 2, (seg[:, 1] + seg[:, 3]) / 2
+        ur, vr = bil(deq(gve[k]), mx, my), bil(deq(gvn[k]), mx, my)
+        sel = np.hypot(ur, vr) >= 1.0
+        ang = np.degrees(np.abs(np.angle(np.exp(1j * (np.arctan2(seg[sel, 3] - seg[sel, 1], seg[sel, 2] - seg[sel, 0]) - np.arctan2(vr[sel], ur[sel]))))))
+        masque = binary_dilation(gv[k] >= 6)
+        ci = np.clip(((mx + L_ / 2) / L_ * gm["n"]).astype(int), 0, gm["n"] - 1); ri = np.clip(((L_ / 2 - my) / L_ * gm["n"]).astype(int), 0, gm["n"] - 1)
+        hors = float((~masque[ri, ci]).mean()) if len(seg) else 1.0
+        med = float(np.median(ang)) if len(ang) else 180.0; p95 = float(np.percentile(ang, 95)) if len(ang) else 180.0
+        ok5 &= med < 15 and p95 < 45 and ntr >= 400 and hors < 0.01
+        det.append(f"{age // 1000} ka : {ntr} traînées, écart médian {med:.1f}°, 95e c. {p95:.1f}°, hors glace {100 * hors:.2f} %")
+    ok("C5 (S8) traînées dans le sens des vitesses publiées (médiane < 15°, 95e c. < 45°, ≥ 400, hors glace < 1 %)", ok5, " ; ".join(det))
+
+    # C9 (de S8) : moraines médianes dessinées = celles que donnent les vitesses publiées, là où deux flux se rejoignent
+    det, ok9, total = [], True, 0.0
+    nm = gm["n_moraines"]; F = 3                       # tolérance ≈ 1,2 km
+    for age in (60000, 15000, 110000, 20000):
+        k = gm["ages_ans"].index(age)
+        e_ = (gv[k].astype(np.float64) / 255) ** 2 * gm["e_max_m"] * (gv[k] >= 6)
+        u_, v_ = agrandir(deq(gve[k]), gm["n"]), agrandir(deq(gvn[k]), gm["n"])
+        ref = MOR.moraines(e_, u_, -v_)
+        des = np.array(page.evaluate(f"Array.from(window.ALPES.couleurs({-age / 1e6}, 6, 0, {nm}))"), np.float64).reshape(nm, nm, 3)[..., 0] > 127
+        km = ref.sum() / MOR.R * MOR.MAILLE_KM; total += km
+        if ref.sum() == 0 and des.sum() == 0:
+            det.append(f"{age // 1000} ka : aucune"); continue
+        dil = lambda m_: binary_dilation(m_, iterations=F)
+        prec = (des & dil(ref)).sum() / max(1, des.sum()); rapp = (ref & dil(des)).sum() / max(1, ref.sum())
+        jj, ii = np.nonzero(des)
+        pick = np.random.default_rng(1).choice(len(jj), size=min(300, len(jj)), replace=False) if len(jj) else np.array([], int)
+        x_, y_ = (ii[pick] + 0.5) / MOR.R, (jj[pick] + 0.5) / MOR.R
+        deux = MOR.deux_flux(u_, -v_, (e_ >= 1).astype(np.float64), x_, y_)
+        frac = float(np.mean(deux)) if len(pick) else 0.0
+        ok9 &= prec >= 0.85 and rapp >= 0.85 and frac >= 0.70
+        det.append(f"{age // 1000} ka : {km:.0f} km, dessinées ⊂ données {100 * prec:.0f} %, données ⊂ dessinées {100 * rapp:.0f} %, deux flux {100 * frac:.0f} %")
+    ok9 &= total >= 100
+    ok("C9 (S8) moraines médianes : celles des vitesses publiées (≥ 85 % dans les deux sens), là où deux flux se rejoignent (≥ 70 %)", ok9, " ; ".join(det))
+
     ok("S7 ombres portées : accord ≥ 95 % avec la marche vers le Soleil fixe, 2–40 % du relief à l'ombre",
        accord >= 0.95 and 0.02 <= part <= 0.40, f"accord {100*accord:.1f} %, ombre {100*part:.1f} %")
 
