@@ -508,6 +508,11 @@ class Modele:
             EII = self.deformation()
             self.EIIm = np.maximum(self.vers_marqueurs(EII[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy), 1e-18)
             Pm = self.vers_marqueurs(self.P[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy)
+        # pas de temps recalculé sur les vitesses qui viennent d'être résolues (Courant 0,3 sur la roche) :
+        # un pas calculé sur les vitesses du pas précédent laisse fuir les marqueurs si l'écoulement s'emballe
+        vxm, vym = self.vitesse_marqueurs(self.mx[roche], self.my[roche])
+        vnew = max(np.abs(vxm).max(), np.abs(vym).max(), 1e-30)
+        dt = min(dt, 0.3 * dx / vnew)
         # chaleur
         Tg, _ = self.vers_grille(self.T, 0, 0, Nx, Ny)
         rcp, _ = self.vers_grille(np.where(self.lit == AIR, 3e6, rho * 1000.0), 0, 0, Nx, Ny)
