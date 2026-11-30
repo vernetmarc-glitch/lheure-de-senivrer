@@ -1,10 +1,10 @@
 name: Chantier soleil — diagnostic des pas de temps du disque
 
 # Chantier S1 : la simulation du disque à planètes ralentit (≈ 400 → 45 ans simulés par heure).
-# Cette tâche courte récupère le dernier état déposé par la chaîne (artefact disque-etat-N
-# d'un run donné) et analyse les pas de temps individuels de Phantom (dt, tstop, h) :
-# app/public/labo/soleil/disque/outils/analyse_pas.py. Le rapport est déposé dans
-# app/public/labo/soleil/disque/diagnostic/pas-de-temps.txt.
+# 1) analyse des pas de temps de la dernière sortie déposée (dt, tstop, h par particule) ;
+# 2) banc d'essai : 25 min de reprise pour chaque variante numérique (traînée explicite,
+#    traînée implicite de Loren-Aguilar & Bate à pas global, sans rétroaction), années/h.
+# Rapport : app/public/labo/soleil/disque/diagnostic/pas-de-temps-*.txt, banc-*.txt.
 
 on:
   push:
@@ -21,6 +21,8 @@ permissions:
 env:
   RUN_SOURCE: '46335509931'
   ARTEFACT: 'disque-etat-3'
+  PHANTOM_SHA: a9ecce42fde1974a336197a1c41d95835954fcc8
+  OUT: app/public/labo/soleil/disque/outils
 
 jobs:
   pas:
@@ -30,32 +32,83 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install --quiet numpy scipy sarracen
+      - run: pip install --quiet numpy scipy scikit-learn sarracen
       - uses: actions/download-artifact@v4
-        with:
-          name: ${{ env.ARTEFACT }}
-          path: etat
-          run-id: ${{ env.RUN_SOURCE }}
-          github-token: ${{ github.token }}
+        with: { name: '${{ env.ARTEFACT }}', path: etat, run-id: '${{ env.RUN_SOURCE }}', github-token: '${{ github.token }}' }
       - name: Analyse
         run: |
-          mkdir -p /tmp/d
-          ls -la etat etat/run | head -40 > /tmp/d/r.txt
+          mkdir -p /tmp/d; R=/tmp/d/pas-de-temps-${ARTEFACT}.txt
           D=$(ls etat/run/disque_[0-9][0-9][0-9][0-9][0-9] | sort | tail -1)
-          python3 app/public/labo/soleil/disque/outils/analyse_pas.py "$D" >> /tmp/d/r.txt 2>&1 || true
-          J=$(ls -t etat/run/phantom_*.log | head -1)
-          { echo "== journal : résumé des contraintes de pas (fin de run)"; grep -iE "controlling|constrain|dt_|courant|drag|summary|restricted" "$J" | sort | uniq -c | sort -rn | head -40;
-            echo "== journal : 120 dernières lignes"; tail -120 "$J"; } >> /tmp/d/r.txt 2>&1 || true
-          cat /tmp/d/r.txt
+          python3 $OUT/analyse_pas.py "$D" > $R 2>&1 || true
+          for J in $(ls etat/run/phantom_*.log | sort); do
+            echo "== $J : derniers résumés des contraintes de pas" >> $R
+            grep -B3 -A14 "timesteps constraining dt" "$J" | tail -40 >> $R
+            grep -E "^ *> step" "$J" | tail -3 >> $R
+          done
+          cat $R
+      - uses: actions/upload-artifact@v4
+        with: { name: rapport-pas, path: /tmp/d, retention-days: 3 }
+
+  compile-global:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compiler Phantom (dustydisc, pas de temps global, pour la traînée implicite)
+        run: |
+          sudo apt-get install -y -q gfortran > /dev/null
+          git clone -q https://github.com/danieljprice/phantom.git ph
+          cd ph && git checkout -q "$PHANTOM_SHA"
+          OPTS="SETUP=dustydisc SYSTEM=gfortran OPENMP=yes IND_TIMESTEPS=no"
+          make $OPTS > ../make.log 2>&1 || { tail -50 ../make.log; exit 1; }
+          mkdir -p ../bin && cp bin/phantom ../bin/
+      - uses: actions/upload-artifact@v4
+        with: { name: phantom-disque-global, path: bin, retention-days: 7 }
+
+  banc:
+    needs: compile-global
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        variante: [explicite, implicite, sansretro]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/download-artifact@v4
+        with: { name: '${{ env.ARTEFACT }}', path: etat, run-id: '${{ env.RUN_SOURCE }}', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        if: matrix.variante != 'implicite'
+        with: { name: phantom-disque, path: bin, run-id: '${{ env.RUN_SOURCE }}', github-token: '${{ github.token }}' }
+      - uses: actions/download-artifact@v4
+        if: matrix.variante == 'implicite'
+        with: { name: phantom-disque-global, path: bin }
+      - name: Banc
+        run: |
+          chmod +x bin/*; mkdir -p /tmp/d
+          ETAT=$PWD/etat PHANTOM=$PWD/bin VARIANTE=${{ matrix.variante }} DUREE=1500 bash $OUT/banc.sh > /tmp/d/banc-${{ matrix.variante }}.txt 2>&1 || true
+          cat /tmp/d/banc-${{ matrix.variante }}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: 'rapport-banc-${{ matrix.variante }}', path: /tmp/d, retention-days: 3 }
+
+  deposer:
+    needs: [pas, banc]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'rapport-*', path: /tmp/r, merge-multiple: true }
       - name: Déposer
         run: |
           git config user.name "chantier-soleil (workflow)"; git config user.email "noreply@github.com"
           for essai in 1 2 3 4 5 6; do
             git fetch -q origin chantier/soleil && git reset -q --hard origin/chantier/soleil
             mkdir -p app/public/labo/soleil/disque/diagnostic
-            cp /tmp/d/r.txt app/public/labo/soleil/disque/diagnostic/pas-de-temps-${ARTEFACT}.txt
+            cp /tmp/r/*.txt app/public/labo/soleil/disque/diagnostic/
             git add app/public/labo/soleil/disque/diagnostic
             git diff --cached --quiet && exit 0
-            git commit -q -m "Soleil : diagnostic des pas de temps du disque (${ARTEFACT}) [skip ci]" && git push -q origin HEAD:chantier/soleil && exit 0
+            git commit -q -m "Soleil : diagnostic des pas de temps et banc d'essai du disque [skip ci]" && git push -q origin HEAD:chantier/soleil && exit 0
             sleep $((essai * 5 + RANDOM % 7))
           done
