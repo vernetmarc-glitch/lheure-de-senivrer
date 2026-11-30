@@ -6,7 +6,8 @@ marqueurs (lithologie, domaine paléogéographique, température, déformation p
 surface libre par air collant (« sticky air ») stabilisée (FSSA, Kaus et al. 2010),
 chaleur implicite (conduction + radioactivité), surface suivie explicitement et érodée
 par FastScape (fastscapelib : loi de puissance du courant, Braun & Willett 2013) le long
-du profil, sédimentation marine sous le niveau de la mer.
+du profil, sédimentation marine sous le niveau de la mer (30 m/Ma : hémipélagique ; l'océan
+liguro-piémontais était un océan lent et pauvre en sédiments).
 
 Conditions aux limites : l'Europe est fixe (bord gauche) ; l'Adria entre par le bord droit
 à la vitesse de la reconstruction de Le Breton et al. 2021 (Solid Earth 12, 885) :
@@ -454,7 +455,7 @@ class Modele:
         kd = self.cfg.get("Kd", 0.05)
         z2[1:-1] += kd * dt_an / self.dx ** 2 * (z2[2:] - 2 * z2[1:-1] + z2[:-2]) * (z2[1:-1] > 0)
         mer = z2 < 0
-        z2[mer] += np.minimum(-z2[mer], self.cfg.get("sedim_m_an", 2e-4) * dt_an)
+        z2[mer] += np.minimum(-z2[mer], self.cfg.get("sedim_m_an", 3e-5) * dt_an)
         self.topo = self.topo - (z2 - z)
         self.erode_m = float(np.maximum(z - z2, 0).sum() * self.dx)
 
@@ -488,6 +489,14 @@ class Modele:
         # l'Adria entre par le bord droit (lithosphère poussée à la vitesse de la reconstruction),
         # le manteau ressort dessous à débit égal ; l'intérieur de l'Adria reste rigide (viscosité max)
         vb = v * np.where(f < 0, f, f * ins / max(outs, 1e-9))
+        # cœur de l'Adria : vitesse de la reconstruction imposée aux nœuds rigides situés à plus de
+        # 100 km du bord gauche de la plaque rigide (la bordure de 100 km, très visqueuse, transmet
+        # la poussée sans discontinuité de vitesse)
+        fr, _ = self.vers_grille(self.rig.astype(float), 0.0, -0.5 * dy, Nx + 1, Ny + 1)
+        coeur = fr > 0.25            # y compris la rangée de nœuds au toit de la plaque
+        xg = np.arange(Nx + 1) * dx
+        bord_g = np.where(coeur.any(axis=1), np.argmax(coeur, axis=1) * dx, np.inf)
+        coeur &= xg[None, :] > bord_g[:, None] + 100 * KM
         for it in range(2 if self.pas < 3 else 1):     # Picard : la vitesse de déformation du pas précédent sert de prédicteur
             eta, rho, kk, Hr, plast = self.rheologie(self.EIIm, Pm)
             lg, _ = self.vers_grille(np.log10(eta), 0, 0, Nx, Ny)
@@ -495,7 +504,7 @@ class Modele:
             rg, _ = self.vers_grille(rho, 0, 0, Nx, Ny)
             lp, _ = self.vers_grille(np.log10(eta), -0.5 * dx, -0.5 * dy, Nx + 1, Ny + 1)
             etap = 10 ** lp
-            self.stokes(etas, etap, rg, dt, vb)
+            self.stokes(etas, etap, rg, dt, vb, coeur, -v)
             EII = self.deformation()
             self.EIIm = np.maximum(self.vers_marqueurs(EII[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy), 1e-18)
             Pm = self.vers_marqueurs(self.P[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy)
@@ -597,6 +606,10 @@ class Modele:
         comp = np.zeros((nx * nz, 64), np.int32)
         np.add.at(comp, (cell, code[s]), 1)
         out = np.where(comp.sum(1) > 0, comp.argmax(1), 255).astype(np.uint8).reshape(nz, nx)
+        vide = np.nonzero(out == 255)
+        if vide[0].size:              # maille d'image sans marqueur : matériau du marqueur le plus proche
+            _, k = cKDTree(np.c_[self.mx, self.my]).query(np.c_[(vide[1] + 0.5) * p, (vide[0] + 0.5) * p])
+            out[vide] = code[k]
         return out
 
     def etat(self):

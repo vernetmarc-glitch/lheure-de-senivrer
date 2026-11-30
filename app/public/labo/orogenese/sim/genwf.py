@@ -22,7 +22,7 @@ on:
     inputs:
       pas_km:
         description: "pas de grille (km)"
-        default: "7.5"
+        default: "10"
 permissions:
   contents: write
   actions: read
@@ -30,7 +30,7 @@ concurrency:
   group: chantier-orogenese
   cancel-in-progress: true
 env:
-  PAS_KM: ${{{{ inputs.pas_km || '7.5' }}}}
+  PAS_KM: ${{{{ inputs.pas_km || '10' }}}}
   BUDGET_S: "18900"
 jobs:
 '''
