@@ -81,6 +81,22 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
   C23 revue d'usage (30/11) : aucun texte de la frise n'en chevauche un autre (repères, réunions)
       ; le récit ne donne jamais une date différente de celle affichée
 
+  Revue d'usage sur téléphone (390 × 844), 30/11–01/12, montrée en échec sur 9017d5e
+  (controles/echec-usage-0112-avant.txt) :
+  C24 vue rapprochée : zoomé au plus près (≈ 1 km par point), la vue ne s'en va pas d'elle-même
+      (10 s sans toucher : centre déplacé de moins de 2 km) ; en lecture, elle suit le morceau
+      de croûte qu'elle regarde (après la vue glissée du doigt ; en lecture, la croûte au centre
+      de l'écran, repérée par sa position actuelle, glisse de moins de 1 km par Ma ; une plaque
+      va à 20–100 km par Ma)
+  C25 compteur lisible sur la neige : en vue rapprochée sur l'inlandsis du Groenland, le texte
+      sous le cadran contraste avec ce qui est derrière lui (WCAG ≥ 4,5 entre le texte et le
+      fond médian de sa boîte)
+  C26 finesse de la Terre réelle : à ≈ 1 km par point, énergie de la réflectance (fenêtre
+      centrale de 256 km) aux longueurs d'onde de 2 à 20 km, rapportée à celle de Blue Marble
+      NG à 500 m aux mêmes lieux (controles/fin-ref, référence indépendante) : aujourd'hui
+      entre 0,6 et 3 (plaine de la Volga, Ontario, Hoggar, Alpes) ; à 300, 445 et 540 Ma,
+      entre 0,6 et 3 fois la médiane de la Terre réelle (« du même ordre », Marc, 30/11)
+
 Usage : python3 app/public/labo/terre/controles.py   (code de sortie 0 si tout passe)
 """
 import asyncio, base64, functools, http.server, json, math, socket, sys, threading, pathlib
@@ -247,6 +263,86 @@ async def pixels_terres(pg, mu=0.3, avec_lat=False):
     return (refl, lat[m]) if avec_lat else refl
 
 
+
+def km_entre(la1, lo1, la2, lo2):
+    return float(dist_km(np.array([la1, lo1]), la2, lo2))
+
+
+async def km_par_px(pg):
+    return float(await pg.evaluate("6371 / terre.disque().r"))
+
+
+async def zoom_doigt(pg, t, lieu):
+    """Comme un utilisateur : instant t, globe tourné vers lieu (lat, lon) s'il est donné (sinon
+    la caméra automatique), puis zoom à la molette jusqu'au plus près, au centre du globe."""
+    await pg.evaluate("t => terre.regler({t, auto: true})", float(t))
+    if lieu: await pg.evaluate("o => terre.regler(o)", {"lat": float(lieu[0]), "lon": float(lieu[1])})
+    bb = await pg.locator("#globe").bounding_box(); geo = await pg.evaluate("terre.disque()")
+    await pg.mouse.move(bb["x"] + geo["cx"], bb["y"] + geo["cy"])
+    for _ in range(8):
+        await pg.mouse.wheel(0, -500); await pg.wait_for_timeout(60)
+    await pg.wait_for_timeout(400)
+    await pg.evaluate("terre.regler({})")
+
+
+async def dezoom(pg):
+    bb = await pg.locator("#globe").bounding_box()
+    await pg.mouse.move(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2)
+    for _ in range(10):
+        await pg.mouse.wheel(0, 600); await pg.wait_for_timeout(40)
+    await pg.evaluate("terre.regler({auto: true})")
+
+
+async def croute_centre(pg):
+    """Position actuelle (lat, lon) du morceau de croûte au centre de l'écran (bilinéaire)."""
+    v = await pg.evaluate("terre.etat()"); a = await actuel(pg); h, w = a.shape[:2]
+    x = (v["lon"] + 180) / 360 * w - .5; y = (90 - v["lat"]) / 180 * h - .5
+    i0, j0 = int(np.floor(x)), int(np.floor(y)); fx, fy = x - i0, y - j0
+    s = np.zeros(3)
+    for dj, di, wt in ((0, 0, (1 - fx) * (1 - fy)), (0, 1, fx * (1 - fy)), (1, 0, (1 - fx) * fy), (1, 1, fx * fy)):
+        la, lo = np.radians(a[min(max(j0 + dj, 0), h - 1), (i0 + di) % w])
+        s += wt * np.array([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)])
+    s /= np.linalg.norm(s)
+    return float(np.degrees(np.arcsin(s[2]))), float(np.degrees(np.arctan2(s[1], s[0])))
+
+
+def srgb(x):
+    return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.clip(x, 0, None) ** (1 / 2.4) - 0.055)
+
+
+async def energie_fine(pg, demi=128):
+    """Énergie 2–20 km de la réflectance (sRGB, luminance) dans la fenêtre centrale de 2·demi
+    points du globe, vu à ≈ 1 km par point. Réflectance = couleur linéaire / (1,1 μ + 0,015)."""
+    rgb = await ecran(pg); geo = await pg.evaluate("terre.disque()"); v = await pg.evaluate("terre.etat()")
+    s0 = await pg.evaluate("terre.soleil()")
+    cx, cy = int(geo["cx"]), int(geo["cy"]); win = rgb[cy - demi:cy + demi, cx - demi:cx + demi]
+    yy, xx = np.mgrid[cy - demi:cy + demi, cx - demi:cx + demi]
+    x = (xx + .5 - geo["cx"]) / geo["r"]; y = -(yy + .5 - geo["cy"]) / geo["r"]
+    z = np.sqrt(np.clip(1 - x * x - y * y, 0, 1)); la, lo = np.radians(v["lat"]), np.radians(v["lon"])
+    ee = np.array([-np.sin(lo), np.cos(lo), 0]); nn = np.array([-np.sin(la) * np.cos(lo), -np.sin(la) * np.sin(lo), np.cos(la)])
+    cc = np.array([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)])
+    P = x[..., None] * ee + y[..., None] * nn + z[..., None] * cc
+    sl, so = np.radians(s0["lat"]), np.radians(s0["lon"])
+    mu = P @ np.array([np.cos(sl) * np.cos(so), np.cos(sl) * np.sin(so), np.sin(sl)])
+    li = np.where(win <= 0.04045, win / 12.92, ((win + 0.055) / 1.055) ** 2.4)
+    refl = np.clip(li / (1.1 * np.clip(mu, 0.05, 1)[..., None] + 0.015), 0, 1)
+    return energie_bande(lum(srgb(refl)), 2 * 1.0, 20 * 1.0), float(mu.mean())
+
+
+def energie_ref(f, info, L, demi=128):
+    """Même mesure sur Blue Marble NG à 15″ (≈ 463 m), moyenné sur des points de 1 km, autour
+    du lieu L (est vers la droite, nord vers le haut, comme la vue de la page)."""
+    from scipy import ndimage as ndi
+    im = np.asarray(Image.open(f).convert("RGB")).astype(np.float64) / 255
+    Y = lum(im); n = info["pxParDegre"]
+    km_px = 111.195 / n                                   # en latitude
+    Y = ndi.uniform_filter(Y, size=max(1, int(round(1.0 / km_px))))
+    k = np.arange(-demi, demi) + .5
+    lat = L["lat"] - k[:, None] / 111.195 * np.ones((1, 2 * demi))
+    lon = L["lon"] + k[None, :] / (111.195 * np.cos(np.radians(L["lat"]))) * np.ones((2 * demi, 1))
+    r = (L["lat"] + info["demiLat"] - lat) * n - .5; c = (lon - (L["lon"] - L["demiLon"])) * n - .5
+    return energie_bande(ndi.map_coordinates(Y, [r, c], order=1), 2.0, 20.0)
+
 cielab = lambda x: lab(x)
 
 
@@ -321,7 +417,8 @@ async def main():
             await pg.wait_for_function("window.terre && window.terre.pret === true", timeout=120000)
         except Exception as e:
             note("C1", False, f"page non chargée : {e}".splitlines()[0])
-            for c in ("C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17"):
+            for c in ("C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17",
+                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26"):
                 note(c, False, "page non chargée")
             await nav.close(); srv.shutdown(); return 1
 
@@ -781,6 +878,71 @@ async def main():
                 for m_ in _re.findall(r"Il y a ([\d ,]+) (millions|milliards?)", r["recit"]):
                     ok23 = False; det23.append(f"{t} Ma : le récit date « {m_[0]} {m_[1]} » (affiché : {r['quand']})")
             note("C23", ok23, " ; ".join(sorted(set(det23))) if det23 else "aucun chevauchement, aucune date contradictoire")
+
+        # ---- C24 vue rapprochée stable, qui suit la croûte en lecture
+        if veut("C24"):
+            det24, ok24 = [], True
+            await zoom_doigt(pg, 300.0, None)
+            bb = await pg.locator("#globe").bounding_box()       # on fait glisser la vue (60 points)
+            x0, y0 = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2
+            await pg.mouse.move(x0, y0); await pg.mouse.down()
+            for k in range(1, 7): await pg.mouse.move(x0 - 10 * k, y0)
+            await pg.mouse.up()
+            v0 = await pg.evaluate("terre.etat()"); await pg.wait_for_timeout(10000)
+            v1 = await pg.evaluate("terre.etat()")
+            d = km_entre(v0["lat"], v0["lon"], v1["lat"], v1["lon"]); ok24 &= d < 2
+            det24.append(f"zoomé {await km_par_px(pg):.2f} km/point, 10 s sans toucher : centre déplacé de {d:.1f} km" + ("" if d < 2 else " ✗"))
+            a0 = await croute_centre(pg)
+            await pg.click("#lecture"); await pg.wait_for_timeout(1000); await pg.click("#lecture")
+            await pg.evaluate("terre.regler({})"); a1 = await croute_centre(pg); v2 = await pg.evaluate("terre.etat()")
+            d = km_entre(a0[0], a0[1], a1[0], a1[1]); dt = max(v1["t"] - v2["t"], 1e-3); ok24 &= d / dt < 1 and dt > 1
+            det24.append(f"lecture de {v1['t']:.0f} à {v2['t']:.0f} Ma : la croûte au centre a glissé de {d:.0f} km ({d/dt:.1f} km/Ma)"
+                         + ("" if d / dt < 1 and dt > 1 else " ✗"))
+            await dezoom(pg)
+            note("C24", ok24, " ; ".join(det24))
+
+        # ---- C25 compteur lisible sur un fond clair
+        if veut("C25"):
+            await zoom_doigt(pg, 0.0, (72.6, -38.5))           # inlandsis du Groenland, aujourd'hui
+            await pg.wait_for_timeout(300)
+            bx = await pg.evaluate("""() => { const e = document.querySelector('.compteur-temps .lecture'); if (!e) return null;
+                const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height, e.textContent]; }""")
+            if not bx or bx[2] < 4:
+                note("C25", False, "texte du compteur absent")
+            else:
+                import io
+                b = await pg.screenshot(clip={"x": bx[0], "y": bx[1], "width": bx[2], "height": bx[3]})
+                im = np.asarray(Image.open(io.BytesIO(b)).convert("RGB")).astype(np.float64) / 255
+                li = np.where(im <= 0.04045, im / 12.92, ((im + 0.055) / 1.055) ** 2.4) @ np.array([0.2126, 0.7152, 0.0722])
+                Lt, Lf = float(np.percentile(li, 97)), float(np.median(li))
+                cr = (max(Lt, Lf) + 0.05) / (min(Lt, Lf) + 0.05)
+                note("C25", cr >= 4.5, f"« {bx[4].strip()} » sur la neige : texte {Lt:.2f}, fond médian {Lf:.2f}, contraste {cr:.1f} (seuil 4,5)")
+            await dezoom(pg)
+
+        # ---- C26 finesse de la Terre réelle (Blue Marble 500 m)
+        if veut("C26"):
+            idx = ICI / "controles" / "fin-ref" / "index.json"
+            if not idx.exists():
+                note("C26", False, "référence Blue Marble 500 m absente (controles/fin-ref)")
+            else:
+                info = json.loads(idx.read_text()); det26, ok26, reels = [], True, []
+                for nom in ("volga", "ontario", "hoggar", "alpes"):
+                    L = info["lieux"][nom]
+                    await zoom_doigt(pg, 0.0, (L["lat"], L["lon"]))
+                    ep, _ = await energie_fine(pg); er = energie_ref(ICI / "controles" / "fin-ref" / f"{nom}.jpg", info, L)
+                    reels.append(er); q = ep / er; ok = 0.6 <= q <= 3; ok26 &= ok
+                    det26.append(f"{nom} {q:.2f}" + ("" if ok else " ✗"))
+                    await dezoom(pg)
+                ref = float(np.median(reels)); det26 = ["aujourd'hui : " + ", ".join(det26)]
+                for t in [x for x in (300, 445, 540) if dans(x)]:
+                    qs = []
+                    for k in (2, 0):
+                        await pg.evaluate("o => terre.vueRapprochee(o)", {"t": float(t), "kmParPx": 1.0, "rang": k})
+                        ep, _ = await energie_fine(pg); qs.append(ep / ref)
+                    ok = all(0.6 <= q <= 3 for q in qs); ok26 &= ok
+                    det26.append(f"{t} Ma " + " / ".join(f"{q:.2f}" for q in qs) + ("" if ok else " ✗"))
+                    await pg.evaluate("terre.vueRapprochee(null)")
+                note("C26", ok26, "énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : " + " ; ".join(det26) + " (fourchette 0,6–3)")
 
         # ---- C1 (en dernier : couvre toute la session)
         gl2 = await pg.evaluate("!!document.createElement('canvas').getContext('webgl2')")
