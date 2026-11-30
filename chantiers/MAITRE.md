@@ -63,3 +63,12 @@ donc un maître toutes les deux heures. Pour éviter que deux maîtres se marche
 - le maître de secours lit cette ligne : si elle date de moins de 2 h 30, il ne fait rien ;
   sinon il prend la main, écrit la ligne, et reprend les chantiers ouverts avec de
   nouveaux agents de type `chantier`, chacun dans son clone dédié, trois au plus.
+
+## Revue d'usage avant toute publication (Marc, 24/11)
+
+« Ce genre de remarque, je ne devrais pas avoir à te les faire. » Avant de publier, le
+maître utilise la page comme un visiteur sur téléphone : il zoome, se déplace, joue le
+film, s'arrête sur aujourd'hui et sur trois époques, lit chaque texte et chaque nom.
+Tout ce qui surprend, gêne ou paraît faux (nom officiel au lieu du nom courant, pays
+attendu sans nom, étiquette qui reste à l'écran sans objet, texte tronqué, rien qui
+réagit au zoom) devient un contrôle avant correction. La planche ne suffit pas.
