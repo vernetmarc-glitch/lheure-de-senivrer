@@ -1,0 +1,61 @@
+name: Chantier soleil — diagnostic des pas de temps du disque
+
+# Chantier S1 : la simulation du disque à planètes ralentit (≈ 400 → 45 ans simulés par heure).
+# Cette tâche courte récupère le dernier état déposé par la chaîne (artefact disque-etat-N
+# d'un run donné) et analyse les pas de temps individuels de Phantom (dt, tstop, h) :
+# app/public/labo/soleil/disque/outils/analyse_pas.py. Le rapport est déposé dans
+# app/public/labo/soleil/disque/diagnostic/pas-de-temps.txt.
+
+on:
+  push:
+    branches: [chantier/soleil]
+    paths:
+      - '.github/workflows/chantier-soleil-disque-diag.yml'
+      - 'app/public/labo/soleil/disque/outils/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  RUN_SOURCE: '46335509931'
+  ARTEFACT: 'disque-etat-3'
+
+jobs:
+  pas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy sarracen
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.ARTEFACT }}
+          path: etat
+          run-id: ${{ env.RUN_SOURCE }}
+          github-token: ${{ github.token }}
+      - name: Analyse
+        run: |
+          mkdir -p /tmp/d
+          ls -la etat etat/run | head -40 > /tmp/d/r.txt
+          D=$(ls etat/run/disque_[0-9][0-9][0-9][0-9][0-9] | sort | tail -1)
+          python3 app/public/labo/soleil/disque/outils/analyse_pas.py "$D" >> /tmp/d/r.txt 2>&1 || true
+          J=$(ls -t etat/run/phantom_*.log | head -1)
+          { echo "== journal : résumé des contraintes de pas (fin de run)"; grep -iE "controlling|constrain|dt_|courant|drag|summary|restricted" "$J" | sort | uniq -c | sort -rn | head -40;
+            echo "== journal : 120 dernières lignes"; tail -120 "$J"; } >> /tmp/d/r.txt 2>&1 || true
+          cat /tmp/d/r.txt
+      - name: Déposer
+        run: |
+          git config user.name "chantier-soleil (workflow)"; git config user.email "noreply@github.com"
+          for essai in 1 2 3 4 5 6; do
+            git fetch -q origin chantier/soleil && git reset -q --hard origin/chantier/soleil
+            mkdir -p app/public/labo/soleil/disque/diagnostic
+            cp /tmp/d/r.txt app/public/labo/soleil/disque/diagnostic/pas-de-temps-${ARTEFACT}.txt
+            git add app/public/labo/soleil/disque/diagnostic
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Soleil : diagnostic des pas de temps du disque (${ARTEFACT}) [skip ci]" && git push -q origin HEAD:chantier/soleil && exit 0
+            sleep $((essai * 5 + RANDOM % 7))
+          done
