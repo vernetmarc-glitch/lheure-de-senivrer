@@ -29,7 +29,10 @@ NATIF = 240                                       # px par degré de la source
 
 # lieux de C26 (aujourd'hui, de jour sous le Soleil de juin) et de la planche
 LIEUX = {"volga": (56.1, 43.1), "ontario": (45.1, -77.9), "hoggar": (23.3, 5.5),
-         "alpes": (45.9, 7.0), "bretagne": (48.3, -4.4)}
+         "alpes": (45.9, 7.0), "bretagne": (48.3, -4.4),
+         # roche nue d'aujourd'hui, indépendante du grain du passé (pris au Hoggar) : référence
+         # des époques sans végétation
+         "tibesti": (21.0, 18.5), "arabie": (24.0, 45.0), "australie": (-24.0, 128.0)}
 
 ne = np.asarray(Image.open(LABO / "controles" / "terres-actuelles-ne50m.png").convert("L")) > 127
 h, w = ne.shape                                    # 0,25° par px
@@ -52,7 +55,7 @@ for lettre_i, lettre in enumerate("ABCD"):
                 if not dil[R, C]: continue
                 s = PAS * NATIF
                 t = im.crop((c * s, r * s, (c + 1) * s, (r + 1) * s)).resize((PX, PX), Image.BOX)
-                t.save(OUT / f"{R}-{C}.webp", quality=74, method=6)
+                t.save(OUT / f"{R}-{C}.webp", quality=92, method=6)   # q74 perdait 30 à 47 % du contraste de 2–20 km
                 publiees.append([int(R), int(C)])
         # références des contrôles (résolution native)
         for nom, (la, lo) in LIEUX.items():
