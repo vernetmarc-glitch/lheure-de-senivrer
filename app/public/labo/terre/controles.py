@@ -15,7 +15,8 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
   (vérifié en C6). Décision du maître, 23/11 : on publie moins, on ne restreint aucun contrôle.
   C4  pas de fantôme : pendant une dérive, aucun pixel du globe plus sombre que ses deux
       états voisins (tolérance : 0,2 % des pixels du disque, écart de luminance > 0,05) ;
-      rejoué 5 fois, aucun échec toléré (demande du maître, 23/11)
+      rejoué 5 fois, aucun échec toléré (demande du maître, 23/11). Disque géométrique du
+      globe (30/11 : le masque de luminance comptait le texte changeant du compteur)
   C5  pas de saut : la surface émergée varie continûment (aucun saut > 1 % des terres
       entre deux instants distants de 0,5 Ma), raccord des deux modèles à 540 Ma compris
   C6  frise : la plage publiée T_PUB -> 0 occupe T_PUB/4540 de la frise (à 1 % près) ;
@@ -287,15 +288,21 @@ async def main():
         if veut("C4"):
             await pg.evaluate("terre.regler({lon: 10, lat: 15})")
             pires4 = []
+            # disque géométrique du globe (30/11) : le masque de luminance d'avant comptait aussi
+            # le texte du compteur (« le temps remonte », vitesse en clair), qui change d'une
+            # image à l'autre quand le curseur saute, et n'est pas le globe
+            geo4 = await pg.evaluate("terre.disque()")
             for passe in range(5):
                 pire = (0, None)
-                for t in [x for x in (2.5, 52.5, 252.5, 302.5, 537.5, 541.0, 545.0, 552.0, 575.0, 755.0, 995.0, TPUB - 0.5) if dans(x + 0.5)]:
+                for t in [x for x in (2.5, 52.5, 252.5, 302.5, 537.5, 541.0, 545.0, 552.0, 575.0, 755.0, 995.0,
+                                      1205.0, 1505.0, TPUB - 0.5) if dans(x + 0.5)]:
                     ims = []
                     for tt in (t - 0.5, t, t + 0.5):
                         await pg.evaluate("t => terre.regler({t})", tt)
                         ims.append(lum(await ecran(pg)))
                     a_, m_, c_ = ims
-                    disque = (a_ > 0.02) | (c_ > 0.02)
+                    yy4, xx4 = np.mgrid[0:a_.shape[0], 0:a_.shape[1]]
+                    disque = ((xx4 + .5 - geo4["cx"]) ** 2 + (yy4 + .5 - geo4["cy"]) ** 2) < geo4["r"] ** 2
                     sombre = (m_ < np.minimum(a_, c_) - 0.05) & disque
                     frac = sombre.sum() / max(disque.sum(), 1)
                     if frac >= pire[0]: pire = (frac, t)
