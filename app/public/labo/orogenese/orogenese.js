@@ -16,7 +16,7 @@ const RECIT = [
   [-4, "La chaîne s'use presque aussi vite qu'elle monte. Bientôt, le froid ; bientôt, les glaciers."],
 ];
 const VILLES = [["Grenoble", 5.72, 45.19], ["Turin", 7.68, 45.07], ["Milan", 9.19, 45.46], ["Zurich", 8.54, 47.37], ["Nice", 7.27, 43.70], ["Lyon", 4.84, 45.76]];
-const NOM_COURT = { "océan liguro-piémontais": "Téthys", "sédiments de la chaîne": "" };
+const NOM_COURT = { "océan liguro-piémontais": "Téthys", "sédiments de la chaîne": "", "ophiolites": "restes de l’océan" };
 
 async function gz(url) {
   const r = await fetch(url);
@@ -197,7 +197,8 @@ function centresCoupe() {
     const moy = best / (2 * w + 1);
     brut.push(moy >= 500 ? xb : 0.5 * ((su["Briançonnais"] || su.Europe)[k] + su.Adria[k]));
   }
-  centres = brut.map((_, k) => { let s = 0, n = 0; for (let q = Math.max(0, k - 2); q <= Math.min(T.length - 1, k + 2); q++) { s += brut[q]; n++; } return s / n; });
+  // moyenne glissante, mais jamais à plus de 150 km du sommet de l'instant (la chaîne reste à 150 km des bords)
+  centres = brut.map((x, k) => { let s = 0, n = 0; for (let q = Math.max(0, k - 2); q <= Math.min(T.length - 1, k + 2); q++) { s += brut[q]; n++; } return Math.min(x + 150, Math.max(x - 150, s / n)); });
 }
 let coupeInfo = { visible: false, couleurs_couches: [], echelle: "" };
 function dessinerCoupe() {

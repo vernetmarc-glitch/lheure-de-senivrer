@@ -21,6 +21,7 @@ FRAGMENTS = [
     {"id": 4, "nom": "océan liguro-piémontais", "couleur": "#4f7f6a"},
     {"id": 5, "nom": "Adria", "couleur": "#d7b26c"},
     {"id": 6, "nom": "sédiments de la chaîne", "couleur": "#e3d6a8"},
+    {"id": 7, "nom": "ophiolites", "couleur": "#6f8f7c"},
 ]
 VOILE_KM = 2.0
 LITHOLOGIES = [
@@ -58,6 +59,15 @@ def projette(px, py, ax, ay):
         best[m], S[m], Nn[m] = d[m], s0 + uc[m], np.sign(n[m]) * d[m]
         s0 += L
     return S, Nn
+
+
+def lisse(A, sig):
+    """Flou gaussien séparable (sig en pixels), bords répétés."""
+    r = int(3 * sig) + 1
+    k = np.exp(-0.5 * (np.arange(-r, r + 1) / sig) ** 2); k /= k.sum()
+    B = np.pad(A, r, mode="edge")
+    B = np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 0, B)
+    return np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 1, B)
 
 
 def main(cfgf, dsim, dout):
@@ -102,13 +112,16 @@ def main(cfgf, dsim, dout):
         # Téthys ouverte : fond à plus de 1 000 m sous la mer sur un socle océanique, quelle que soit
         # l'épaisseur des sédiments qui le couvrent (un océan drapé de boues reste un océan)
         dsurf = np.where(socle.any(axis=1) & (dsoc == 4) & (topo_r < -1000), 4, dsurf)
+        # plancher océanique à moins de 1 000 m sous la mer, ou émergé : ce n'est plus l'océan ouvert mais ses
+        # restes charriés sur les marges, les ophiolites (Chenaillet, Viso, Zermatt) ; fragment à part
+        dsurf = np.where((dsurf == 4) & (topo_r >= -1000), 7, dsurf)
         # front de la chaîne aujourd'hui : bord européen des unités penniques affleurantes, cherché
         # entre l'Europe suivie et le Briançonnais suivi (à défaut : Briançonnais suivi)
         su0 = json.loads(str(d["suivi"]))
         xb = su0.get("Briançonnais", [np.nan])[-1]
         xe = su0.get("Europe", [np.nan])[-1]
         lo = xe if np.isfinite(xe) else 0.0
-        penn = np.isin(dsurf[-1], (2, 3, 4)) & (xr >= lo) & (xr <= (xb + 50 if np.isfinite(xb) else xr[-1]))
+        penn = np.isin(dsurf[-1], (2, 3, 4, 7)) & (xr >= lo) & (xr <= (xb + 50 if np.isfinite(xb) else xr[-1]))
         xf = float(xr[np.argmax(penn)]) if penn.any() else (float(xb) if np.isfinite(xb) else float(xr[np.argmax(topo_r[-1])]))
         sx, sy = km_local(*cp["point_arc"], o)
         sk, _ = projette(np.array([sx]), np.array([sy]), ax, ay)
@@ -145,16 +158,38 @@ def main(cfgf, dsim, dout):
         Ns.append((X - ox) * ux + (Y - oy) * uy)
         Ds.append(np.abs(-(X - ox) * uy + (Y - oy) * ux) + 2.0 * np.maximum(np.abs(Ns[-1]) - 450, 0))
     Ns, Ds = np.array(Ns), np.array(Ds)
-    # pondération de Shepard sur toutes les traces (1/d³) : continue partout, exacte sur chaque trace
-    Wt = 1.0 / np.maximum(Ds, 0.5) ** 3
-    Wt /= Wt.sum(axis=0)
+    if c.get("raccord", "arc") == "arc":
+        # Raccord le long de l'arc (bandes en éventail) : chaque point est rapporté à l'arc actuel par son abscisse
+        # curviligne s (lissée sur 40 km : à l'intérieur de l'arc, au-delà de son centre de courbure, le point le
+        # plus proche saute d'un segment à l'autre) et sa distance signée n ; l'altitude est interpolée
+        # linéairement en s entre les deux coupes voisines, chacune lue à n de son front. Les traces se croisent
+        # dans la plaine du Pô : une pondération par distance aux traces y dessinait des étoiles.
+        sk = np.array([m_["s_km"] for m_ in meta_coupes])
+        Sl = lisse(S, 40.0 / pas)
+        Wt = np.zeros((len(sk),) + S.shape)
+        u = np.interp(Sl, sk, np.arange(len(sk)))
+        i0 = np.clip(np.floor(u).astype(int), 0, len(sk) - 1); i1 = np.minimum(i0 + 1, len(sk) - 1); fr = u - i0
+        for k_ in range(len(sk)):
+            Wt[k_] = np.where(i0 == k_, 1 - fr, 0) + np.where((i1 == k_) & (i1 != i0), fr, 0)
+        Wt /= Wt.sum(axis=0)
+        # sur chaque trace et à moins de ~20 km d'elle, la coupe elle-même, lue le long de sa trace (la carte y est
+        # exactement la coupe calculée) ; fondu gaussien vers le raccord en éventail
+        Na = np.repeat(Nn[None], len(meta_coupes), axis=0)
+        g = np.exp(-(Ds / 10.0) ** 2) * (np.abs(Ns) <= 230)
+        reste = np.maximum(0.0, 1.0 - g.sum(axis=0))
+        Wt = np.concatenate([Wt * reste, g]); Wt /= Wt.sum(axis=0)
+        Ns = np.concatenate([Na, Ns])
+    else:
+        # pondération de Shepard sur toutes les traces (1/d³) : continue partout, exacte sur chaque trace
+        Wt = 1.0 / np.maximum(Ds, 0.5) ** 3
+        Wt /= Wt.sum(axis=0)
     c1 = np.argmax(Wt, axis=0)
     ii, jj = np.indices(S.shape)
     H = np.zeros((nt, ny, nx), np.int16)
     F = np.zeros((nt, ny, nx), np.uint8)
     for t in range(nt):
         hz, fz = [], []
-        for k_, cc in enumerate(coupes):
+        for k_, cc in enumerate(coupes + coupes if len(Ns) == 2 * len(coupes) else coupes):
             xq = cc["xf"] + Ns[k_]
             hz.append(np.interp(xq, cc["xr"], cc["topo"][t]))
             col = np.clip(np.round(xq / (cc["xr"][1] - cc["xr"][0]) - 0.5).astype(int), 0, len(cc["xr"]) - 1)
