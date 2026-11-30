@@ -189,6 +189,23 @@ def controles_donnees(base):
            (h[k] - h[k + 1] > 200).any() for k in range(len(T) - 1)),
        f"mailles changées {min(chg):.0%}–{max(chg):.0%} ; altitude max {mx[0]:.0f} → {mx[kmax]:.0f} m à {T[kmax]:g} Ma")
 
+    # Revue d'usage (30/11) : ce qu'un visiteur verrait de faux
+    o = meta["carte"].get("origine_lonlat", [5.72, 45.19])
+    villes = {"Lyon": (4.84, 45.76), "Grenoble": (5.72, 45.19), "Turin": (7.68, 45.07), "Milan": (9.19, 45.46), "Zurich": (8.54, 47.37)}
+    alt = {}
+    for v_, (lo, la) in villes.items():
+        x = (lo - o[0]) * 111.32 * np.cos(np.radians(o[1])); y = (la - o[1]) * 110.57
+        alt[v_] = float(h[-1][int(round((y - c["y0_km"]) / c["pas_km"])), int(round((x - c["x0_km"]) / c["pas_km"]))])
+    ok("R1 aujourd'hui, Lyon, Grenoble, Turin, Milan et Zurich sont à l'air libre (altitude > 0)",
+       all(a_ > 0 for a_ in alt.values()), ", ".join(f"{k} {v:.0f} m" for k, v in alt.items()))
+    fr, p99 = [], []
+    for k in (it(-60), it(-30), len(T) - 1):
+        a_ = h[k]
+        d2 = np.r_[np.abs(a_[:, 2:] - 2 * a_[:, 1:-1] + a_[:, :-2]).ravel(), np.abs(a_[2:] - 2 * a_[1:-1] + a_[:-2]).ravel()]
+        fr.append(float((d2 > 300).mean())); p99.append(float(np.percentile(d2, 99)))
+    ok("R4 carte sans facettes ni coutures (dérivée seconde > 300 m sur ≤ 2 % des pixels, P99 ≤ 400 m)",
+       max(fr) <= 0.02 and max(p99) <= 400, f"{max(fr):.1%}, P99 {max(p99):.0f} m")
+
     taille = sum(os.path.getsize(os.path.join(ICI, "donnees", n)) for n in os.listdir(os.path.join(ICI, "donnees")))
     ok("D10 paquet ≤ 10 Mo avant la première image", taille <= 10e6, f"{taille/1e6:.1f} Mo")
     return meta, h, f, coupes
@@ -250,7 +267,8 @@ def controles_page(base, paquet):
 
         # P5 coupe : les couches réelles du modèle
         page.evaluate(f"{O}.aller(-20)")
-        page.click("#bcoupe")
+        if not page.evaluate(f"{O}.coupeInfo().visible"):
+            page.click("#bcoupe")
         page.wait_for_timeout(500)
         cinfo = page.evaluate(f"{O}.coupeInfo()")
         couleurs = {tuple(int(cc[i:i + 2], 16) for i in (1, 3, 5)) for cc in cinfo["couleurs_couches"]}
@@ -258,7 +276,31 @@ def controles_page(base, paquet):
         pres = sum(1 for cc in couleurs if (np.abs(px.astype(int) - cc).sum(1) <= 24).mean() > 0.002)
         ok("P5 bouton coupe : ≥ 5 couches du modèle visibles, échelle en km", cinfo["visible"] and pres >= 5 and "km" in cinfo["echelle"],
            f"{pres} couches visibles, échelle « {cinfo['echelle']} »")
-        page.click("#bcoupe")
+        # R3 coupe centrée sur la chaîne : son point culminant (entre l'Europe et l'Adria suivies) est dans la
+        # fenêtre, à 100 km au moins des bords
+        cps = meta["coupes"]; ic = next(i for i, c_ in enumerate(cps) if c_["nom"].startswith("Grenoble"))
+        su = {k: np.array(v, float) for k, v in meta["suivi"][cps[ic]["nom"]].items()}
+        marge = []
+        for t in (-40, -20, 0):
+            k = int(np.argmin(abs(T - t)))
+            page.evaluate(f"{O}.aller({T[k]})")
+            f0, f1 = page.evaluate(f"{O}.coupeInfo().fenetre_km")
+            z = coupes[ic][1][k]; xr = (np.arange(z.size) + 0.5) * cps[ic]["pas_km"]
+            sel = (xr > su["Europe"][k] + 100) & (xr < su["Adria"][k])
+            xm = xr[sel][np.argmax(z[sel])] if sel.any() else np.nan
+            marge.append(min(xm - f0, f1 - xm))
+        ok("R3 coupe centrée sur la chaîne (sommet à ≥ 100 km des bords de la fenêtre, à −40, −20 et 0 Ma)",
+           min(marge) >= 100, ", ".join(f"{m_:.0f} km" for m_ in marge))
+        # R2 étiquettes des fragments : jamais sur le nom d'une ville
+        chev = []
+        for t in (-84, -60, -42, -30, -15, 0):
+            page.evaluate(f"{O}.aller({t})")
+            n_ = page.evaluate("""() => { const r = e => e.getBoundingClientRect();
+              const vis = e => getComputedStyle(e).opacity > 0.2;
+              const f = [...document.querySelectorAll('.lieu.frag')].filter(vis).map(r), v = [...document.querySelectorAll('.lieu.ville')].map(r);
+              let n = 0; for (const a of f) for (const b of v) if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) n++; return n; }""")
+            chev.append(n_)
+        ok("R2 étiquettes des fragments sans chevaucher les villes (6 époques)", sum(chev) == 0, f"chevauchements {chev}")
 
         # P6 compteur : cible de l'aiguille = vitesse réelle (log, à 1°), lisible, sans masquer les commandes
         v = page.evaluate(f"""async () => {{

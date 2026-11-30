@@ -97,7 +97,11 @@ def main(cfgf, dsim, dout):
         socle = roche & (dom != 6)
         isoc = np.argmax(socle, axis=1)
         voile = socle.any(axis=1) & ((isoc - itop) * p_r <= VOILE_KM)
-        dsurf = np.where(voile, np.take_along_axis(dom, isoc[:, None, :], 1)[:, 0, :], dsurf)
+        dsoc = np.take_along_axis(dom, isoc[:, None, :], 1)[:, 0, :]
+        dsurf = np.where(voile, dsoc, dsurf)
+        # Téthys ouverte : fond à plus de 1 000 m sous la mer sur un socle océanique, quelle que soit
+        # l'épaisseur des sédiments qui le couvrent (un océan drapé de boues reste un océan)
+        dsurf = np.where(socle.any(axis=1) & (dsoc == 4) & (topo_r < -1000), 4, dsurf)
         # front de la chaîne aujourd'hui : bord européen des unités penniques affleurantes, cherché
         # entre l'Europe suivie et le Briançonnais suivi (à défaut : Briançonnais suivi)
         su0 = json.loads(str(d["suivi"]))
@@ -139,13 +143,13 @@ def main(cfgf, dsim, dout):
         L_ = np.hypot(xb_ - xa, yb - ya)
         ux, uy = (xb_ - xa) / L_, (yb - ya) / L_
         Ns.append((X - ox) * ux + (Y - oy) * uy)
-        Ds.append(np.abs(-(X - ox) * uy + (Y - oy) * ux) + np.where(np.abs(Ns[-1]) > 450, 1e6, 0.0))
+        Ds.append(np.abs(-(X - ox) * uy + (Y - oy) * ux) + 2.0 * np.maximum(np.abs(Ns[-1]) - 450, 0))
     Ns, Ds = np.array(Ns), np.array(Ds)
-    ordre_d = np.argsort(Ds, axis=0)
-    c1, c2 = ordre_d[0], ordre_d[1]
+    # pondération de Shepard sur toutes les traces (1/d³) : continue partout, exacte sur chaque trace
+    Wt = 1.0 / np.maximum(Ds, 0.5) ** 3
+    Wt /= Wt.sum(axis=0)
+    c1 = np.argmax(Wt, axis=0)
     ii, jj = np.indices(S.shape)
-    d1, d2 = Ds[c1, ii, jj], Ds[c2, ii, jj]
-    w = np.where(d1 + d2 > 0, d1 ** 2 / np.maximum(d1 ** 2 + d2 ** 2, 1e-9), 0.0)    # poids de c2
     H = np.zeros((nt, ny, nx), np.int16)
     F = np.zeros((nt, ny, nx), np.uint8)
     for t in range(nt):
@@ -156,7 +160,7 @@ def main(cfgf, dsim, dout):
             col = np.clip(np.round(xq / (cc["xr"][1] - cc["xr"][0]) - 0.5).astype(int), 0, len(cc["xr"]) - 1)
             fz.append(cc["dsurf"][t][col])
         hz, fz = np.array(hz), np.array(fz)
-        h = (1 - w) * hz[c1, ii, jj] + w * hz[c2, ii, jj]
+        h = (Wt * hz).sum(axis=0)
         f = fz[c1, ii, jj]
         H[t] = np.round(np.clip(h, -12000, 12000)).astype(np.int16)
         F[t] = f
@@ -178,7 +182,7 @@ def main(cfgf, dsim, dout):
                     pas_km=float(coupes[0]["xr"][1] - coupes[0]["xr"][0]) * 2,
                     convergence="Le Breton et al. 2021 : 420 km (84→35 Ma) puis 260 km (35→0 Ma), Europe fixe",
                     hypotheses=[cfg["source"], cfg["arc_source"],
-                                "Géométrie en plan de l'arc fixe (celle d'aujourd'hui) ; convergence normale à l'arc partout égale ; entre deux traces, altitude pondérée par l'inverse du carré de la distance aux traces.",
+                                "Géométrie en plan de l'arc fixe (celle d'aujourd'hui) ; convergence normale à l'arc partout égale ; entre les traces, altitude pondérée par l'inverse du cube de la distance à chaque trace (Shepard).",
                                 "Fragment affiché : la plaque sous un voile de sédiments de la chaîne de moins de 2 km.",
                                 "Niveau de la mer 200 m sous la surface d'un continent de référence de 35 km de croûte (les plaines continentales émergent)."]))
     json.dump(meta, open(os.path.join(dout, "meta.json"), "w"), ensure_ascii=False)

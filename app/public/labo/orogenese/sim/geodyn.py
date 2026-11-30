@@ -319,6 +319,13 @@ class Modele:
             pl &= ~paroi
             ev = np.where(paroi, ETA_MAX, ev)
             eta[s] = np.clip(np.where(pl, ep, ev), 1e20 if code in (ML, AST) else ETA_MIN, ETA_MAX)
+            # rupture du panneau plongeant (von Blanckenburg & Davies 1995 : vers 32 Ma) : la lithosphère
+            # océanique (Téthys, Valais) entre 120 et 220 km de profondeur cesse de transmettre la traction
+            tr = self.cfg.get("rupture_ma")
+            if tr is not None and self.t >= tr and code in (ML, CO, SERP):
+                z_ = self.my[s] - self.yair
+                coupe_ = (z_ > 120 * KM) & (z_ < 220 * KM) & np.isin(self.dom[s], (LIG, VAL))
+                eta[np.where(s)[0][coupe_]] = 1e20
             eta[np.where(s)[0][self.rig[s]]] = ETA_RIGIDE
             plast[np.where(s)[0][pl]] = True
         return eta, rho, kk, Hr, plast
@@ -471,6 +478,13 @@ class Modele:
         spl = fs.SPLEroder(graphe, Kf, 0.4, 1.0)
         ero = np.where(z > 0, spl.erode(zz, aire, dt_an), 0.0)
         z2 = z - np.minimum(ero, np.maximum(z, 0))
+        # conservation des sédiments : l'érodé du pas remplit les bassins marins du profil, au prorata de leur
+        # profondeur (avant-pays, fosse : la Molasse et le Flysch), dans la limite du niveau de la mer
+        if self.cfg.get("depot_erode", False):
+            V = float(np.maximum(z - z2, 0).sum()) * self.cfg.get("part_retenue", 1.0)
+            D = np.maximum(-z2, 0.0)
+            if V > 0 and D.sum() > 0:
+                z2 += np.minimum(1.0, V / D.sum()) * D
         kd = self.cfg.get("Kd", 0.05)
         z2[1:-1] += kd * dt_an / self.dx ** 2 * (z2[2:] - 2 * z2[1:-1] + z2[:-2]) * (z2[1:-1] > 0)
         mer = z2 < 0

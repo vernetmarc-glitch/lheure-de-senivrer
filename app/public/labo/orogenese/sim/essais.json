@@ -1,26 +1,24 @@
 {
  "coupe": "Grenoble–Turin",
  "variantes": {
-  "reference": {},
-  "Kf15": {
+  "rd_ref": {
+   "rupture_ma": -32,
+   "depot_erode": true
+  },
+  "rd_Kf15": {
+   "rupture_ma": -32,
+   "depot_erode": true,
    "Kf": 1.5e-06
   },
-  "Kf15_granulite": {
+  "rd_Kf15_gran": {
+   "rupture_ma": -32,
+   "depot_erode": true,
    "Kf": 1.5e-06,
    "flu_ci": "granulite"
   },
-  "Kf15_friction": {
-   "Kf": 1.5e-06,
-   "phi_cs": [
-    30,
-    15
-   ],
-   "phi_sed": [
-    25,
-    10
-   ]
-  },
-  "Kf15_gran_fric": {
+  "rd_Kf15_gran_fric": {
+   "rupture_ma": -32,
+   "depot_erode": true,
    "Kf": 1.5e-06,
    "flu_ci": "granulite",
    "phi_cs": [
@@ -32,7 +30,9 @@
     10
    ]
   },
-  "Kf25_gran_fric": {
+  "rd_Kf25_gran_fric": {
+   "rupture_ma": -32,
+   "depot_erode": true,
    "Kf": 2.5e-06,
    "flu_ci": "granulite",
    "phi_cs": [
@@ -43,6 +43,21 @@
     25,
     10
    ]
+  },
+  "rd_Kf15_gran_fric_oc490": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "Kf": 1.5e-06,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "ocean_km": 490
   }
  }
 }
