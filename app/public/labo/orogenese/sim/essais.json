@@ -1,7 +1,7 @@
 {
  "coupe": "Grenoble–Turin",
  "variantes": {
-  "RK35_Argentera": {
+  "E35_Argentera": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -13,12 +13,13 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
    "surface_ouverte": true,
    "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 3.5e-06,
    "coupe": "Argentera–Ligurie"
   },
-  "RK50_Argentera": {
+  "E42_Argentera": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -30,12 +31,13 @@
     25,
     10
    ],
-   "Kf": 5e-06,
    "surface_ouverte": true,
    "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 4.25e-06,
    "coupe": "Argentera–Ligurie"
   },
-  "GK35_Argentera": {
+  "E50_Argentera": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -47,12 +49,13 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
    "surface_ouverte": true,
-   "graine": 11,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 5e-06,
    "coupe": "Argentera–Ligurie"
   },
-  "RK35_Grenoble": {
+  "F42_Argentera": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -64,12 +67,14 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
    "surface_ouverte": true,
    "rupture_domaines": "tous",
-   "coupe": "Grenoble–Turin"
+   "europe_rigide_km": 250,
+   "Kf": 4.25e-06,
+   "graine": 21,
+   "coupe": "Argentera–Ligurie"
   },
-  "RK50_Grenoble": {
+  "E35_Grenoble": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -81,12 +86,49 @@
     25,
     10
    ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 3.5e-06,
+   "coupe": "Grenoble–Turin"
+  },
+  "E42_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 4.25e-06,
+   "coupe": "Grenoble–Turin"
+  },
+  "E50_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
    "Kf": 5e-06,
-   "surface_ouverte": true,
-   "rupture_domaines": "tous",
    "coupe": "Grenoble–Turin"
   },
-  "GK35_Grenoble": {
+  "F42_Grenoble": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -98,12 +140,14 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
    "surface_ouverte": true,
-   "graine": 12,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 4.25e-06,
+   "graine": 22,
    "coupe": "Grenoble–Turin"
   },
-  "RK35_Valais": {
+  "E35_Valais": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -115,12 +159,13 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
    "surface_ouverte": true,
    "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 3.5e-06,
    "coupe": "Valais–Ossola"
   },
-  "RK50_Valais": {
+  "E42_Valais": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -132,12 +177,31 @@
     25,
     10
    ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 4.25e-06,
+   "coupe": "Valais–Ossola"
+  },
+  "E50_Valais": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
    "Kf": 5e-06,
-   "surface_ouverte": true,
-   "rupture_domaines": "tous",
    "coupe": "Valais–Ossola"
   },
-  "GK35_Valais": {
+  "F42_Valais": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -149,12 +213,14 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
    "surface_ouverte": true,
-   "graine": 13,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 4.25e-06,
+   "graine": 23,
    "coupe": "Valais–Ossola"
   },
-  "RK35_Grisons": {
+  "E35_Grisons": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -166,12 +232,13 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
    "surface_ouverte": true,
    "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 3.5e-06,
    "coupe": "Grisons"
   },
-  "RK50_Grisons": {
+  "E42_Grisons": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -183,12 +250,13 @@
     25,
     10
    ],
-   "Kf": 5e-06,
    "surface_ouverte": true,
    "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 4.25e-06,
    "coupe": "Grisons"
   },
-  "GK35_Grisons": {
+  "E50_Grisons": {
    "rupture_ma": -32,
    "depot_erode": true,
    "flu_ci": "granulite",
@@ -200,11 +268,31 @@
     25,
     10
    ],
-   "Kf": 3.5e-06,
    "surface_ouverte": true,
-   "graine": 14,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 5e-06,
+   "coupe": "Grisons"
+  },
+  "F42_Grisons": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "Kf": 4.25e-06,
+   "graine": 24,
    "coupe": "Grisons"
   }
  },
- "note": "balayage 5 : rupture de tout le panneau (Kf 3,5 et 5e-6) ; bruit : réglage OK35 avec une autre graine"
+ "note": "balayage 6 : rupture de tout le panneau, Europe stable rigide sur 250 km (au-delà du Jura) ; Kf 3,5 / 4,25 / 5e-6 ; bruit de graine à 4,25e-6"
 }
