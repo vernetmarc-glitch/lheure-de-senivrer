@@ -1,0 +1,17 @@
+Phantom instrumenté, reprise de disque_00044 pendant 8 min
+
+ Initial dust mass:           5.000000E-05
+ Initial total dust mass:      5.000000E-05
+-rw-r--r-- 1 runner runner 2485722624 Nov 30 18:11 fort.77
+14123424 enregistrements
+
+== gaz : 267035 enregistrements aux rangs profonds ; imposés par le limiteur de voisins : 100.0 %
+   contrainte propre (hors limiteur) : {np.str_('dt_gasdrag'): 27}
+   dt_gasdrag : R méd 5.2 UA (10–90 % 5.1–6.1) ; |z| méd 0.174 ; h méd 5.63 ; dti méd 0.0769 ; dt_C méd 2.17 ; dt_f méd 9.21 ; dt_drag méd 0.0769 ; ts_min méd 0.0854 ; |f| méd 0.00414 ; v_sig méd 0.779
+   particules distinctes à pas propre profond : 2
+
+== poussière : 132965 enregistrements aux rangs profonds ; imposés par le limiteur de voisins : 97.8 %
+   contrainte propre (hors limiteur) : {np.str_('dt_courant'): 2863, np.str_('dt_drag'): 102}
+   dt_courant : R méd 20.6 UA (10–90 % 20.4–21.0) ; |z| méd 0.063 ; h méd 0.112 ; dti méd 0.126 ; dt_C méd 0.126 ; dt_f méd 1e+29 ; dt_drag méd 0.641 ; ts_min méd 0.713 ; |f| méd 0 ; v_sig méd 0.292
+   dt_drag : R méd 20.7 UA (10–90 % 20.7–20.9) ; |z| méd 0.023 ; h méd 0.066 ; dti méd 0.0884 ; dt_C méd 0.118 ; dt_f méd 1e+29 ; dt_drag méd 0.0884 ; ts_min méd 0.0982 ; |f| méd 0 ; v_sig méd 0.167
+   particules distinctes à pas propre profond : 348
