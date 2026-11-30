@@ -307,9 +307,9 @@ async def main():
     base = f"http://127.0.0.1:{port}"
     erreurs = []
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome",
+        nav = await p.chromium.launch(executable_path="/usr/bin/google-chrome",
                                     args=["--no-sandbox", "--ignore-gpu-blocklist"])
-        ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1,
+        ctx = await nav.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1,
                                   has_touch=True)
         pg = await ctx.new_page()
         pg.on("pageerror", lambda e: erreurs.append(f"pageerror: {e}"))
@@ -323,7 +323,7 @@ async def main():
             note("C1", False, f"page non chargée : {e}".splitlines()[0])
             for c in ("C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17"):
                 note(c, False, "page non chargée")
-            await b.close(); srv.shutdown(); return 1
+            await nav.close(); srv.shutdown(); return 1
 
         SEUL = sys.argv[sys.argv.index("--seulement") + 1].split(",") if "--seulement" in sys.argv else None
         veut = lambda c: SEUL is None or c in SEUL
@@ -785,7 +785,7 @@ async def main():
         # ---- C1 (en dernier : couvre toute la session)
         gl2 = await pg.evaluate("!!document.createElement('canvas').getContext('webgl2')")
         note("C1", gl2 and not erreurs, f"WebGL2 {gl2} ; {len(erreurs)} erreur(s) " + " | ".join(erreurs[:3]))
-        await b.close()
+        await nav.close()
     srv.shutdown()
     n_ok = sum(ok for _, ok, _ in RES)
     print(f"\n{n_ok}/{len(RES)} contrôles passés")
