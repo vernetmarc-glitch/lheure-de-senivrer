@@ -43,11 +43,33 @@ dans = (d < 2 * H[:, None]) & (d > 0)
 gg = G[:, None] & G[j]
 vs = np.where(gg, CS[:, None] - 2.0 * projv, np.maximum(-projv, 0.0))
 vs = np.where(dans, vs, 0.0)
+# paires vues depuis j (j dont le noyau 2 h_j atteint i : « usej » dans force.F90) : la particule i
+# reçoit aussi max(−v_ij·r̂, 0) (ou c_s − β v_ij·r̂ entre gaz) — essentiel pour une poussière de h minuscule
+vs_rev = np.full(len(X), 0.0); src_rev = np.full(len(X), -1)
+dansj = (d < 2 * H[:, None]) & (d > 0)
+vrev = np.where(gg, CS[:, None] - 2.0 * projv, np.maximum(-projv, 0.0))
+vrev = np.where(dansj, vrev, 0.0)
+ii = np.repeat(np.arange(len(X)), K)
+cible = j.ravel(); val = vrev.ravel()
+ordre = np.argsort(val)
+vs_rev[cible[ordre]] = val[ordre]; src_rev[cible[ordre]] = ii[ordre]
 k = vs.argmax(1); vsig = vs[np.arange(len(X)), k]
+rev = vs_rev > vsig
+vsig = np.maximum(vsig, vs_rev)
 vsig = np.where(G, np.maximum(vsig, CS), vsig)
 dtc = C * H / np.maximum(vsig, 1e-30)
 U = p["utime"] / 3.15576e7
 print(f"fichier {f} ; t = {p['time']*U:.1f} ans ; C_cour = {C} ; unité de vitesse {uv/1e5:.2f} km/s ; c_s(10 UA) = {cs10*uv/1e5:.3f} km/s")
+DT = np.concatenate([gaz["dt"].to_numpy(), pou["dt"].to_numpy()]) if "dt" in gaz.columns else None
+print(f"voisin responsable vu depuis j (noyau de j) : {rev.sum()} particules")
+if DT is not None:
+    for nom, m in (("gaz", G), ("poussière", ~G)):
+        r_ = dtc[m] / DT[m]
+        print(f"{nom} : dt Phantom / dt_C estimé — dt_C < 2 dt (Courant explique le rang) : {100*np.mean(r_ < 2):.1f} % ;"
+              f" dt_C > 8 dt (autre cause : force, traînée ou limiteur de voisins) : {100*np.mean(r_ > 8):.1f} %")
+        for b in sorted(set(np.round(DT[m], 4)))[:4]:
+            q = m & (np.round(DT, 4) == b)
+            print(f"   rang dt = {b} : {q.sum()} part. ; dt_C médian {np.median(dtc[q]):.4g} ; min {dtc[q].min():.4g}")
 print(f"voisins complets (< 2h parmi {K}) : {100*np.mean(dans.sum(1) < K-1):.1f} % des particules")
 for nom, m in (("gaz", G), ("poussière", ~G)):
     q = np.percentile(dtc[m], [0, 0.1, 1, 10, 50])
@@ -60,10 +82,10 @@ o = np.argsort(dtc)[:30]
 print("\n30 plus petits pas de Courant :")
 print(" type  dt_C    R(UA)   z(UA)   h(UA)   |v|/vK  vsig(km/s) | voisin : type R z |v|/vK  dist(UA) ; puits le plus proche (UA)")
 for i in o:
-    jj = j[i, k[i]]
+    jj = src_rev[i] if rev[i] else j[i, k[i]]
     dpu = np.linalg.norm(S - X[i], axis=1)
     print(f" {'gaz' if G[i] else 'pou'} {dtc[i]:.4g} {R[i]:8.2f} {X[i,2]-S[0,2]:7.3f} {H[i]:7.3f} {np.linalg.norm(V[i]-Sv[0])/vk[i]:6.2f} {vsig[i]*uv/1e5:9.2f} |"
-          f" {'gaz' if G[jj] else 'pou'} {R[jj]:7.2f} {X[jj,2]-S[0,2]:7.3f} {np.linalg.norm(V[jj]-Sv[0])/vk[jj]:6.2f} {d[i,k[i]]:.3f} ;"
+          f" {'gaz' if G[jj] else 'pou'} {R[jj]:7.2f} {X[jj,2]-S[0,2]:7.3f} {np.linalg.norm(V[jj]-Sv[0])/vk[jj]:6.2f} {np.linalg.norm(X[i]-X[jj]):.3f} ;"
           f" puits {dpu.argmin()} à {dpu.min():.3f}")
 # vitesses anormales : particules liées ? |v| > 1,5 v_K
 rapide = np.linalg.norm(V - Sv[0], axis=1) / vk > 1.5
