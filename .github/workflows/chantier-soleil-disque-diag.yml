@@ -20,7 +20,7 @@ permissions:
 
 env:
   RUN_SOURCE: '46335509931'
-  ARTEFACT: 'disque-etat-5'
+  ARTEFACT: 'disque-etat-6'
   PHANTOM_SHA: a9ecce42fde1974a336197a1c41d95835954fcc8
   OUT: app/public/labo/soleil/disque/outils
 
@@ -54,6 +54,7 @@ jobs:
         with: { name: rapport-pas, path: /tmp/d, retention-days: 3 }
 
   halo:
+    if: false   # passé dans chantier-soleil-disque-halo.yml
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -73,6 +74,7 @@ jobs:
         with: { name: rapport-halo, path: /tmp/d, retention-days: 3 }
 
   compile-courant:
+    if: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -105,6 +107,7 @@ jobs:
 
   banc:
     needs: compile-courant
+    if: false   # remplacé par la première étape (courte) de la reprise
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
@@ -132,9 +135,12 @@ jobs:
         with: { name: 'rapport-banc-${{ matrix.variante }}', path: /tmp/d, retention-days: 3 }
 
   instrumente:
-    if: false   # fait le 30/11 18 h (instrumente-disque-etat-4.txt)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        courant: [origine, paire]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -147,7 +153,8 @@ jobs:
           sudo apt-get install -y -q gfortran > /dev/null
           git clone -q https://github.com/danieljprice/phantom.git ph
           (cd ph && git checkout -q "$PHANTOM_SHA")
-          python3 $OUT/instrumente.py ph/src/main/force.F90 12
+          python3 $OUT/instrumente.py ph/src/main/force.F90 11
+          if [ "${{ matrix.courant }}" = paire ]; then python3 $OUT/courant_paire.py ph/src/main/force.F90; fi
           (cd ph && make SETUP=dustydisc SYSTEM=gfortran OPENMP=yes > ../make.log 2>&1) || { tail -40 make.log; exit 1; }
           cd etat/run
           D=$(ls disque_[0-9][0-9][0-9][0-9][0-9] | sort | tail -1)
@@ -156,11 +163,13 @@ jobs:
           export OMP_NUM_THREADS=$(nproc); ulimit -s unlimited || true
           timeout 480 ../../ph/bin/phantom disque.in > instr.log 2>&1 || true
           mkdir -p /tmp/d
-          { echo "Phantom instrumenté, reprise de $D pendant 8 min"; tail -3 instr.log; ls -la fort.77;
-            python3 ../../$OUT/lit77.py fort.77; } > /tmp/d/instrumente-${ARTEFACT}.txt 2>&1
-          cat /tmp/d/instrumente-${ARTEFACT}.txt
+          F=/tmp/d/instrumente-${ARTEFACT}-${{ matrix.courant }}.txt
+          { echo "Phantom instrumenté (Courant des grains : ${{ matrix.courant }}), reprise de $D pendant 8 min"; tail -3 instr.log;
+            grep -E "^ *> step" instr.log | tail -3; grep -A16 "| bin |" instr.log | tail -17; ls -la fort.77; wc -l < fort.77;
+            tail -n 600000 fort.77 > f77; python3 ../../$OUT/lit77.py f77; } > $F 2>&1
+          cat $F
       - uses: actions/upload-artifact@v4
-        with: { name: rapport-instrumente, path: /tmp/d, retention-days: 3 }
+        with: { name: 'rapport-instrumente-${{ matrix.courant }}', path: /tmp/d, retention-days: 3 }
 
   deposer:
     needs: [pas, banc, instrumente, halo]
