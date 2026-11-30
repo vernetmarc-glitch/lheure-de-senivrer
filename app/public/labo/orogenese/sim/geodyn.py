@@ -55,6 +55,10 @@ RHO_ECLOGITE = 3450.0       # croûte océanique éclogitisée au-delà de 1,5 G
 TP = 1350.0                 # température potentielle du manteau (°C)
 
 
+import warnings
+warnings.filterwarnings("ignore", category=spla.MatrixRankWarning)
+
+
 def resoudre(A, b):
     """Solveur direct (SuperLU). PARDISO (pypardiso) a été essayé : il diverge sur ce système
     point-selle (pression sans terme diagonal), d'où ce choix."""
@@ -516,6 +520,10 @@ class Modele:
             lp, _ = self.vers_grille(np.log10(eta), -0.5 * dx, -0.5 * dy, Nx + 1, Ny + 1)
             etap = 10 ** lp
             self.stokes(etas, etap, rg, dt, vb, coeur, -v, coeur_y)
+            if not (np.isfinite(self.vx).all() and np.isfinite(self.vy).all()):
+                # système singulier (rare) : on refait le pas sans le rappel vertical de l'Adria
+                self.stokes(etas, etap, rg, dt, vb, coeur, -v, None)
+                self.repli = getattr(self, "repli", 0) + 1
             EII = self.deformation()
             self.EIIm = np.maximum(self.vers_marqueurs(EII[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy), 1e-18)
             Pm = self.vers_marqueurs(self.P[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy)
