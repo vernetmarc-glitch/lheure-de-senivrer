@@ -1,0 +1,276 @@
+name: Chantier soleil — disque à planètes, reprise accélérée (Phantom, deux fluides)
+
+# Chantier S1 (labo/soleil), contrôle S1-P09. Reprise de la simulation du disque à planètes
+# (chantier-soleil-disque.yml) depuis son dernier état, après le diagnostic du 30/11
+# (labo/soleil/disque/diagnostic/halo-*.txt, banc-*.txt) :
+#  - pas de Courant des grains mesuré à l'échelle du noyau qui porte la paire gaz–grain
+#    (outils/courant_paire.py, choix numérique signalé) si COURANT_PAIRE = oui ;
+#  - gaz égaré au-delà de RKILL UA retiré (option rkill de Phantom) si RKILL est donné ;
+#  - sorties toutes les DTMAX unités (Phantom s'arrêtait 1 h 50 avant la fin de chaque tâche) ;
+#  - durée totale portée à NORB_FIN orbites de la planète extérieure.
+# Rien n'est peint : les anneaux naissent (ou non) de la simulation.
+
+on:
+  push:
+    branches: [chantier/soleil]
+    paths:
+      - '.github/workflows/chantier-soleil-disque-reprise.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  PHANTOM_SHA: a9ecce42fde1974a336197a1c41d95835954fcc8
+  RUN_SOURCE: '46335509931'
+  ARTEFACT_SOURCE: 'disque-etat-6'
+  COURANT_PAIRE: 'oui'
+  RKILL: '250'
+  DTMAX: '89.4968833'
+  ECART_AN: '56'
+  NORB_FIN: '20'
+  TWALL: '005:25'
+  SIM: app/public/labo/soleil/disque/sim
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler Phantom (SETUP=dustydisc)
+        run: |
+          sudo apt-get install -y -q gfortran > /dev/null
+          git clone -q https://github.com/danieljprice/phantom.git ph
+          cd ph && git checkout -q "$PHANTOM_SHA"
+          if [ "$COURANT_PAIRE" = oui ]; then python3 ../app/public/labo/soleil/disque/outils/courant_paire.py src/main/force.F90; fi
+          OPTS="SETUP=dustydisc SYSTEM=gfortran OPENMP=yes"
+          make $OPTS > ../make.log 2>&1 || { tail -50 ../make.log; exit 1; }
+          mkdir -p ../bin && cp bin/phantom ../bin/
+      - uses: actions/upload-artifact@v4
+        with: { name: phantom-reprise, path: bin, retention-days: 7 }
+
+  reprise1:
+    needs: compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    # première étape courte : le rythme mesuré avec les corrections arrive en ≈ 1 h (diagnostic déposé)
+    env: { TWALL: '000:55' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy scikit-learn sarracen
+      - uses: actions/download-artifact@v4
+        with: { name: phantom-reprise, path: bin }
+      - uses: actions/download-artifact@v4
+        with: { name: '${{ env.ARTEFACT_SOURCE }}', path: etat, run-id: '${{ env.RUN_SOURCE }}', github-token: '${{ github.token }}' }
+      - name: Reprise, étape 1
+        run: |
+          chmod +x bin/*; mkdir -p etat; rm -f etat/run/*.tmp
+          ETAT=$PWD/etat PHANTOM=$PWD/bin bash $SIM/etape.sh
+      - name: Diagnostic et allègement
+        if: always()
+        run: bash $SIM/diag.sh "$PWD/etat" "disque-reprise1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-reprise-1', path: etat, retention-days: 7 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: bash $SIM/publie.sh r1
+
+  reprise2:
+    needs: reprise1
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy scikit-learn sarracen
+      - uses: actions/download-artifact@v4
+        with: { name: phantom-reprise, path: bin }
+      - uses: actions/download-artifact@v4
+        with: { name: 'disque-reprise-1', path: etat }
+      - name: Reprise, étape 2
+        run: |
+          chmod +x bin/*; mkdir -p etat; rm -f etat/run/*.tmp
+          ETAT=$PWD/etat PHANTOM=$PWD/bin bash $SIM/etape.sh
+      - name: Diagnostic et allègement
+        if: always()
+        run: bash $SIM/diag.sh "$PWD/etat" "disque-reprise2"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-reprise-2', path: etat, retention-days: 7 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: bash $SIM/publie.sh r2
+
+  reprise3:
+    needs: reprise2
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy scikit-learn sarracen
+      - uses: actions/download-artifact@v4
+        with: { name: phantom-reprise, path: bin }
+      - uses: actions/download-artifact@v4
+        with: { name: 'disque-reprise-2', path: etat }
+      - name: Reprise, étape 3
+        run: |
+          chmod +x bin/*; mkdir -p etat; rm -f etat/run/*.tmp
+          ETAT=$PWD/etat PHANTOM=$PWD/bin bash $SIM/etape.sh
+      - name: Diagnostic et allègement
+        if: always()
+        run: bash $SIM/diag.sh "$PWD/etat" "disque-reprise3"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-reprise-3', path: etat, retention-days: 7 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: bash $SIM/publie.sh r3
+
+  reprise4:
+    needs: reprise3
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy scikit-learn sarracen
+      - uses: actions/download-artifact@v4
+        with: { name: phantom-reprise, path: bin }
+      - uses: actions/download-artifact@v4
+        with: { name: 'disque-reprise-3', path: etat }
+      - name: Reprise, étape 4
+        run: |
+          chmod +x bin/*; mkdir -p etat; rm -f etat/run/*.tmp
+          ETAT=$PWD/etat PHANTOM=$PWD/bin bash $SIM/etape.sh
+      - name: Diagnostic et allègement
+        if: always()
+        run: bash $SIM/diag.sh "$PWD/etat" "disque-reprise4"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-reprise-4', path: etat, retention-days: 7 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: bash $SIM/publie.sh r4
+
+  reprise5:
+    needs: reprise4
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy scikit-learn sarracen
+      - uses: actions/download-artifact@v4
+        with: { name: phantom-reprise, path: bin }
+      - uses: actions/download-artifact@v4
+        with: { name: 'disque-reprise-4', path: etat }
+      - name: Reprise, étape 5
+        run: |
+          chmod +x bin/*; mkdir -p etat; rm -f etat/run/*.tmp
+          ETAT=$PWD/etat PHANTOM=$PWD/bin bash $SIM/etape.sh
+      - name: Diagnostic et allègement
+        if: always()
+        run: bash $SIM/diag.sh "$PWD/etat" "disque-reprise5"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-reprise-5', path: etat, retention-days: 7 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: bash $SIM/publie.sh r5
+
+  reprise6:
+    needs: reprise5
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy scikit-learn sarracen
+      - uses: actions/download-artifact@v4
+        with: { name: phantom-reprise, path: bin }
+      - uses: actions/download-artifact@v4
+        with: { name: 'disque-reprise-5', path: etat }
+      - name: Reprise, étape 6
+        run: |
+          chmod +x bin/*; mkdir -p etat; rm -f etat/run/*.tmp
+          ETAT=$PWD/etat PHANTOM=$PWD/bin bash $SIM/etape.sh
+      - name: Diagnostic et allègement
+        if: always()
+        run: bash $SIM/diag.sh "$PWD/etat" "disque-reprise6"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-reprise-6', path: etat, retention-days: 7 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: bash $SIM/publie.sh r6
+
+  reprise7:
+    needs: reprise6
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy scikit-learn sarracen
+      - uses: actions/download-artifact@v4
+        with: { name: phantom-reprise, path: bin }
+      - uses: actions/download-artifact@v4
+        with: { name: 'disque-reprise-6', path: etat }
+      - name: Reprise, étape 7
+        run: |
+          chmod +x bin/*; mkdir -p etat; rm -f etat/run/*.tmp
+          ETAT=$PWD/etat PHANTOM=$PWD/bin bash $SIM/etape.sh
+      - name: Diagnostic et allègement
+        if: always()
+        run: bash $SIM/diag.sh "$PWD/etat" "disque-reprise7"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-reprise-7', path: etat, retention-days: 7 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: bash $SIM/publie.sh r7
+
+  reprise8:
+    needs: reprise7
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy scikit-learn sarracen
+      - uses: actions/download-artifact@v4
+        with: { name: phantom-reprise, path: bin }
+      - uses: actions/download-artifact@v4
+        with: { name: 'disque-reprise-7', path: etat }
+      - name: Reprise, étape 8
+        run: |
+          chmod +x bin/*; mkdir -p etat; rm -f etat/run/*.tmp
+          ETAT=$PWD/etat PHANTOM=$PWD/bin bash $SIM/etape.sh
+      - name: Diagnostic et allègement
+        if: always()
+        run: bash $SIM/diag.sh "$PWD/etat" "disque-reprise8"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-reprise-8', path: etat, retention-days: 7 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: bash $SIM/publie.sh r8
