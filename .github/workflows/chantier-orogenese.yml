@@ -1,96 +1,323 @@
 # Chantier S7b — orogenèse géodynamique : calcule les coupes thermo-mécaniques (geodyn.py)
-# sur les machines GitHub, en deux étapes de 5 h 30 enchaînées avec reprise, puis assemble
-# le paquet publié (carte + coupes) et le dépose sur la branche.
+# sur les machines GitHub en 6 étapes enchaînées de 5 h 15 au plus, avec reprise (un état
+# est sauvé à chaque fin d'étape et toutes les 30 min), puis assemble le paquet publié
+# (carte + coupes) et le dépose sur la branche.
+# Passage 1 (run 45271157024) : deux étapes seulement ; à 5 km le pas de temps tombait à
+# ~3 ka (poinçon à vitesse imposée et vide derrière lui), le budget n'était vérifié qu'une fois
+# par Ma (dépassement de la limite de 5 h 50 sur Grenoble–Turin) et un état perdu n'était
+# pas rattrapé (machine perdue sur Valais–Ossola).
+# Fichier généré par app/public/labo/orogenese/sim/genwf.py (ne pas éditer à la main).
 name: chantier-orogenese
 on:
   push:
     branches: [chantier/orogenese]
     paths:
-      - "app/public/labo/orogenese/sim/**"
+      - "app/public/labo/orogenese/sim/geodyn.py"
+      - "app/public/labo/orogenese/sim/coupes.json"
+      - "app/public/labo/orogenese/sim/carte.py"
       - ".github/workflows/chantier-orogenese.yml"
   workflow_dispatch:
+    inputs:
+      pas_km:
+        description: "pas de grille (km)"
+        default: "7.5"
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: chantier-orogenese
   cancel-in-progress: true
 env:
-  PAS_KM: "5"
-  BUDGET_S: "19800"
+  PAS_KM: ${{ inputs.pas_km || '7.5' }}
+  BUDGET_S: "18900"
 jobs:
-  coupe:
+  e1:
     strategy:
       fail-fast: false
       matrix:
         nom: ["Argentera–Ligurie", "Grenoble–Turin", "Valais–Ossola", "Grisons"]
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install numpy scipy fastscapelib==0.3.0
       - name: Calcul, étape 1
         working-directory: app/public/labo/orogenese/sim
+        shell: bash
         run: |
           mkdir -p sorties
-          python3 geodyn.py coupes.json "${{ matrix.nom }}" "sorties/${{ matrix.nom }}.npz" \
-            --pas-km "$PAS_KM" --budget-s "$BUDGET_S" | tee "sorties/${{ matrix.nom }}.journal" || test ${PIPESTATUS[0]} -eq 3
+          F="sorties/${{ matrix.nom }}"
+          if [ -f "$F.npz" ] && [ ! -f "$F.npz.reprise.npz" ]; then echo "déjà fini"; exit 0; fi
+          pip install -q numpy scipy fastscapelib==0.3.0
+          set +e
+          python3 geodyn.py coupes.json "${{ matrix.nom }}" "$F.npz" --pas-km "$PAS_KM" --budget-s "$BUDGET_S" 2>&1 | tee -a "$F.journal"
+          c=${PIPESTATUS[0]}
+          echo "code de sortie $c"
+          [ $c -eq 0 ] || [ $c -eq 3 ]
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: coupe-${{ strategy.job-index }}
+          name: etat-1-${{ strategy.job-index }}
           path: app/public/labo/orogenese/sim/sorties/
-          retention-days: 5
-  suite:
-    needs: coupe
+          if-no-files-found: ignore
+          retention-days: 7
+  e2:
+    needs: e1
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
         nom: ["Argentera–Ligurie", "Grenoble–Turin", "Valais–Ossola", "Grisons"]
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
-          name: coupe-${{ strategy.job-index }}
+          name: etat-1-${{ strategy.job-index }}
           path: app/public/labo/orogenese/sim/sorties/
-      - name: Calcul, étape 2 (reprise si nécessaire)
+      - name: Calcul, étape 2
         working-directory: app/public/labo/orogenese/sim
+        shell: bash
         run: |
-          if [ -f "sorties/${{ matrix.nom }}.npz" ]; then echo "déjà fini"; exit 0; fi
-          pip install numpy scipy fastscapelib==0.3.0
-          python3 geodyn.py coupes.json "${{ matrix.nom }}" "sorties/${{ matrix.nom }}.npz" \
-            --pas-km "$PAS_KM" --budget-s "$BUDGET_S" | tee -a "sorties/${{ matrix.nom }}.journal"
+          mkdir -p sorties
+          F="sorties/${{ matrix.nom }}"
+          if [ -f "$F.npz" ] && [ ! -f "$F.npz.reprise.npz" ]; then echo "déjà fini"; exit 0; fi
+          pip install -q numpy scipy fastscapelib==0.3.0
+          set +e
+          python3 geodyn.py coupes.json "${{ matrix.nom }}" "$F.npz" --pas-km "$PAS_KM" --budget-s "$BUDGET_S" 2>&1 | tee -a "$F.journal"
+          c=${PIPESTATUS[0]}
+          echo "code de sortie $c"
+          [ $c -eq 0 ] || [ $c -eq 3 ]
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: coupe2-${{ strategy.job-index }}
+          name: etat-2-${{ strategy.job-index }}
           path: app/public/labo/orogenese/sim/sorties/
-          retention-days: 5
+          if-no-files-found: ignore
+          retention-days: 7
+  e3:
+    needs: e2
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        nom: ["Argentera–Ligurie", "Grenoble–Turin", "Valais–Ossola", "Grisons"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: etat-2-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+      - name: Repli sur l'étape 1 si l'étape 2 n'a rien laissé
+        id: repli
+        working-directory: app/public/labo/orogenese/sim
+        run: ls sorties/*.npz >/dev/null 2>&1 && echo "manque=non" >> $GITHUB_OUTPUT || echo "manque=oui" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        if: steps.repli.outputs.manque == 'oui'
+        continue-on-error: true
+        with:
+          name: etat-1-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+      - name: Calcul, étape 3
+        working-directory: app/public/labo/orogenese/sim
+        shell: bash
+        run: |
+          mkdir -p sorties
+          F="sorties/${{ matrix.nom }}"
+          if [ -f "$F.npz" ] && [ ! -f "$F.npz.reprise.npz" ]; then echo "déjà fini"; exit 0; fi
+          pip install -q numpy scipy fastscapelib==0.3.0
+          set +e
+          python3 geodyn.py coupes.json "${{ matrix.nom }}" "$F.npz" --pas-km "$PAS_KM" --budget-s "$BUDGET_S" 2>&1 | tee -a "$F.journal"
+          c=${PIPESTATUS[0]}
+          echo "code de sortie $c"
+          [ $c -eq 0 ] || [ $c -eq 3 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etat-3-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+          if-no-files-found: ignore
+          retention-days: 7
+  e4:
+    needs: e3
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        nom: ["Argentera–Ligurie", "Grenoble–Turin", "Valais–Ossola", "Grisons"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: etat-3-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+      - name: Repli sur l'étape 2 si l'étape 3 n'a rien laissé
+        id: repli
+        working-directory: app/public/labo/orogenese/sim
+        run: ls sorties/*.npz >/dev/null 2>&1 && echo "manque=non" >> $GITHUB_OUTPUT || echo "manque=oui" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        if: steps.repli.outputs.manque == 'oui'
+        continue-on-error: true
+        with:
+          name: etat-2-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+      - name: Calcul, étape 4
+        working-directory: app/public/labo/orogenese/sim
+        shell: bash
+        run: |
+          mkdir -p sorties
+          F="sorties/${{ matrix.nom }}"
+          if [ -f "$F.npz" ] && [ ! -f "$F.npz.reprise.npz" ]; then echo "déjà fini"; exit 0; fi
+          pip install -q numpy scipy fastscapelib==0.3.0
+          set +e
+          python3 geodyn.py coupes.json "${{ matrix.nom }}" "$F.npz" --pas-km "$PAS_KM" --budget-s "$BUDGET_S" 2>&1 | tee -a "$F.journal"
+          c=${PIPESTATUS[0]}
+          echo "code de sortie $c"
+          [ $c -eq 0 ] || [ $c -eq 3 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etat-4-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+          if-no-files-found: ignore
+          retention-days: 7
+  e5:
+    needs: e4
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        nom: ["Argentera–Ligurie", "Grenoble–Turin", "Valais–Ossola", "Grisons"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: etat-4-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+      - name: Repli sur l'étape 3 si l'étape 4 n'a rien laissé
+        id: repli
+        working-directory: app/public/labo/orogenese/sim
+        run: ls sorties/*.npz >/dev/null 2>&1 && echo "manque=non" >> $GITHUB_OUTPUT || echo "manque=oui" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        if: steps.repli.outputs.manque == 'oui'
+        continue-on-error: true
+        with:
+          name: etat-3-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+      - name: Calcul, étape 5
+        working-directory: app/public/labo/orogenese/sim
+        shell: bash
+        run: |
+          mkdir -p sorties
+          F="sorties/${{ matrix.nom }}"
+          if [ -f "$F.npz" ] && [ ! -f "$F.npz.reprise.npz" ]; then echo "déjà fini"; exit 0; fi
+          pip install -q numpy scipy fastscapelib==0.3.0
+          set +e
+          python3 geodyn.py coupes.json "${{ matrix.nom }}" "$F.npz" --pas-km "$PAS_KM" --budget-s "$BUDGET_S" 2>&1 | tee -a "$F.journal"
+          c=${PIPESTATUS[0]}
+          echo "code de sortie $c"
+          [ $c -eq 0 ] || [ $c -eq 3 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etat-5-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+          if-no-files-found: ignore
+          retention-days: 7
+  e6:
+    needs: e5
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        nom: ["Argentera–Ligurie", "Grenoble–Turin", "Valais–Ossola", "Grisons"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: etat-5-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+      - name: Repli sur l'étape 4 si l'étape 5 n'a rien laissé
+        id: repli
+        working-directory: app/public/labo/orogenese/sim
+        run: ls sorties/*.npz >/dev/null 2>&1 && echo "manque=non" >> $GITHUB_OUTPUT || echo "manque=oui" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        if: steps.repli.outputs.manque == 'oui'
+        continue-on-error: true
+        with:
+          name: etat-4-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+      - name: Calcul, étape 6
+        working-directory: app/public/labo/orogenese/sim
+        shell: bash
+        run: |
+          mkdir -p sorties
+          F="sorties/${{ matrix.nom }}"
+          if [ -f "$F.npz" ] && [ ! -f "$F.npz.reprise.npz" ]; then echo "déjà fini"; exit 0; fi
+          pip install -q numpy scipy fastscapelib==0.3.0
+          set +e
+          python3 geodyn.py coupes.json "${{ matrix.nom }}" "$F.npz" --pas-km "$PAS_KM" --budget-s "$BUDGET_S" 2>&1 | tee -a "$F.journal"
+          c=${PIPESTATUS[0]}
+          echo "code de sortie $c"
+          [ $c -eq 0 ] || [ $c -eq 3 ]
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etat-6-${{ strategy.job-index }}
+          path: app/public/labo/orogenese/sim/sorties/
+          if-no-files-found: ignore
+          retention-days: 7
   assemble:
-    needs: suite
+    needs: e6
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install numpy
+      - run: pip install -q numpy
       - uses: actions/download-artifact@v4
         with:
-          pattern: coupe2-*
+          pattern: etat-6-*
           merge-multiple: true
           path: app/public/labo/orogenese/sim/sorties/
-      - name: Paquet publié
+      - name: Paquet publié (si les quatre coupes sont finies) et journaux
         working-directory: app/public/labo/orogenese/sim
         run: |
-          rm -rf ../donnees && python3 carte.py coupes.json sorties ../donnees
-          mkdir -p journaux && cp sorties/*.journal journaux/
+          mkdir -p journaux && cp sorties/*.journal journaux/ || true
+          ls sorties/
+          fini=$(ls sorties/*.npz 2>/dev/null | grep -vc reprise || true)
+          echo "coupes finies : $fini"
+          if [ "$fini" = "4" ]; then rm -rf ../donnees && python3 carte.py coupes.json sorties ../donnees; fi
       - name: Dépôt sur la branche
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/public/labo/orogenese/donnees app/public/labo/orogenese/sim/journaux
-          git commit -m "Orogenèse : coupes calculées à ${PAS_KM} km et paquet assemblé (workflow) [skip ci]" || exit 0
-          git pull --rebase origin chantier/orogenese && git push origin HEAD:chantier/orogenese
+          git commit -m "Orogenèse : coupes calculées à ${PAS_KM} km, journaux et paquet assemblé (workflow) [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase origin chantier/orogenese && git push origin HEAD:chantier/orogenese && break; sleep 5; done

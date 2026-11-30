@@ -53,6 +53,12 @@ RHO_ECLOGITE = 3450.0       # croûte océanique éclogitisée au-delà de 1,5 G
 TP = 1350.0                 # température potentielle du manteau (°C)
 
 
+def resoudre(A, b):
+    """Solveur direct (SuperLU). PARDISO (pypardiso) a été essayé : il diverge sur ce système
+    point-selle (pression sans terme diagonal), d'où ce choix."""
+    return spla.spsolve(sp.csc_matrix(A), b)
+
+
 def vitesse_adria(t_ma, f35=1.0):
     """Vitesse de convergence (m/s) à l'instant t (Ma, négatif dans le passé)."""
     v = 420.0 / 49.0 if t_ma < -35 else 260.0 * f35 / 35.0      # km/Ma
@@ -379,7 +385,7 @@ class Modele:
         ajoute(k, kvy[i, j], Kc / dy)
         ajoute(k, kvy[i - 1, j], -Kc / dy)
         A = sp.csc_matrix((np.concatenate(V), (np.concatenate(I), np.concatenate(J))), shape=(N, N))
-        S = spla.spsolve(A, R)
+        S = resoudre(A, R)
         S = S.reshape(Nx + 1, Ny + 1, 3).transpose(1, 0, 2)
         self.vx, self.vy, self.P = S[..., 0].copy(), S[..., 1].copy(), S[..., 2] * Kc
         self.vx[:, Nx] = 0
@@ -421,7 +427,7 @@ class Modele:
         I.append(k); J.append(k); V.append(diag)
         R[k] = rcp[i, j] * Tg[i, j] / dt + Hr[i, j]
         A = sp.csr_matrix((np.concatenate(V), (np.concatenate(I), np.concatenate(J))), shape=(n, n))
-        return spla.spsolve(A, R).reshape(Ny, Nx)
+        return resoudre(A, R).reshape(Ny, Nx)
 
     # ---------------------------------------------------------------- surface
     def erosion(self, dt_an):
@@ -474,17 +480,17 @@ class Modele:
         f[yv < self.topo[-1]] = 0.0                  # l'air ne traverse pas la paroi
         ins = np.clip(-f, 0, None).sum()
         outs = np.clip(f, 0, None).sum()
-        vb = np.zeros_like(yv)                          # parois fermées ; l'Adria avance en poinçon
-        fr, _ = self.vers_grille(self.rig.astype(float), 0.0, -0.5 * dy, Nx + 1, Ny + 1)
-        poincon = fr > 0.5
-        for it in range(2):
+        # l'Adria entre par le bord droit (lithosphère poussée à la vitesse de la reconstruction),
+        # le manteau ressort dessous à débit égal ; l'intérieur de l'Adria reste rigide (viscosité max)
+        vb = v * np.where(f < 0, f, f * ins / max(outs, 1e-9))
+        for it in range(2 if self.pas < 3 else 1):     # Picard : la vitesse de déformation du pas précédent sert de prédicteur
             eta, rho, kk, Hr, plast = self.rheologie(self.EIIm, Pm)
             lg, _ = self.vers_grille(np.log10(eta), 0, 0, Nx, Ny)
             etas = 10 ** lg
             rg, _ = self.vers_grille(rho, 0, 0, Nx, Ny)
             lp, _ = self.vers_grille(np.log10(eta), -0.5 * dx, -0.5 * dy, Nx + 1, Ny + 1)
             etap = 10 ** lp
-            self.stokes(etas, etap, rg, dt, vb, poincon, -v)
+            self.stokes(etas, etap, rg, dt, vb)
             EII = self.deformation()
             self.EIIm = np.maximum(self.vers_marqueurs(EII[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy), 1e-18)
             Pm = self.vers_marqueurs(self.P[1:Ny, 1:Nx], 0.5 * dx, 0.5 * dy)
@@ -512,7 +518,7 @@ class Modele:
         self.topo[0], self.topo[-1] = self.topo[1], self.topo[-2]      # bords : pente nulle
         self.topo = np.clip(self.topo, 8 * KM, 60 * KM)                 # surface dans le modèle (≤ 12 km d'altitude)
         self.erosion(dt / AN)
-        self.renouvelle(dt, 0.0, hin)
+        self.renouvelle(dt, v, hin)
         # air / roche selon la surface
         st = np.interp(self.mx, self.x, self.topo)
         mange = (self.lit != AIR) & (self.my < st)
@@ -545,7 +551,7 @@ class Modele:
             ys0 = self.isostasie(self.colonne(10 ** 9)) * KM
             # cale la colonne injectée sur la surface actuelle du bord droit
             lit2, dom2, T2, _, _ = self.proprietes(X, Y - (sa - ys0), adria=True)
-            self.ajoute(X, Y, lit2, dom2, T2)
+            self.ajoute(X, Y, lit2, dom2, T2, rig=np.isin(lit2, (SED, CS, CI, ML)))
         # mailles vides
         cx = np.clip((self.mx / self.dx).astype(int), 0, self.Nx - 2)
         cy = np.clip((self.my / self.dy).astype(int), 0, self.Ny - 2)
@@ -555,14 +561,14 @@ class Modele:
             X = ((vides % (self.Nx - 1)) + self.rng.random(vides.size)) * self.dx
             Y = ((vides // (self.Nx - 1)) + self.rng.random(vides.size)) * self.dy
             _, near = cKDTree(np.c_[self.mx, self.my]).query(np.c_[X, Y])
-            self.ajoute(X, Y, self.lit[near], self.dom[near], self.T[near], self.eps[near], self.ecl[near])
+            self.ajoute(X, Y, self.lit[near], self.dom[near], self.T[near], self.eps[near], self.ecl[near], self.rig[near])
         self.vides = int(vides.size)
 
     def garde(self, s):
         for a in ("mx", "my", "lit", "dom", "T", "eps", "ecl", "EIIm", "rig"):
             setattr(self, a, getattr(self, a)[s])
 
-    def ajoute(self, X, Y, lit, dom, T, eps=None, ecl=None):
+    def ajoute(self, X, Y, lit, dom, T, eps=None, ecl=None, rig=None):
         n = X.size
         self.mx = np.r_[self.mx, X]; self.my = np.r_[self.my, Y]
         self.lit = np.r_[self.lit, lit].astype(np.int8); self.dom = np.r_[self.dom, dom].astype(np.int8)
@@ -570,7 +576,7 @@ class Modele:
         self.eps = np.r_[self.eps, np.zeros(n) if eps is None else eps]
         self.ecl = np.r_[self.ecl, np.zeros(n, bool) if ecl is None else ecl]
         self.EIIm = np.r_[self.EIIm, np.full(n, 1e-15)]
-        self.rig = np.r_[self.rig, np.zeros(n, bool)]
+        self.rig = np.r_[self.rig, np.zeros(n, bool) if rig is None else rig]
 
     # ---------------------------------------------------------------- sorties
     def image(self, prof_km=200.0, fin=2):
@@ -613,18 +619,28 @@ def main():
     else:
         M = Modele(cfg, a.pas_km, seed=cfg.get("graine", 0))
         images = [M.etat()]
+    import pickle
+    pas0, t_sauve = M.pas, time.time()
+
+    def sauve():
+        pickle.dump((M, images), open(reprise + ".tmp", "wb"))
+        os.replace(reprise + ".tmp", reprise)
+
     while M.t < a.jusqua - 1e-9:
         dt = M.avance()
         if abs(M.t - round(M.t)) < 1e-9:
             images.append(M.etat())
             e = images[-1]
-            print(f"{M.t:6.1f} Ma  pas {M.pas:5d}  dt {dt/MA*1e3:5.0f} ka  alt max {e['topo_m'].max():6.0f} m à {np.argmax(e['topo_m'])*M.dx/KM:4.0f} km  "
+            n = M.pas - pas0
+            pas0 = M.pas
+            print(f"{M.t:6.1f} Ma  pas {M.pas:5d}  dt moyen {1e3 / max(n, 1):5.1f} ka  alt max {e['topo_m'].max():6.0f} m à {np.argmax(e['topo_m'])*M.dx/KM:4.0f} km  "
                   f"marqueurs {M.mx.size}  vides {M.vides}  {time.time()-t0:7.0f} s", flush=True)
-            if time.time() - t0 > a.budget_s and M.t < a.jusqua - 1e-9:
-                import pickle
-                pickle.dump((M, images), open(reprise, "wb"))
-                print("budget atteint : état sauvé pour reprise", flush=True)
-                return 3
+            if time.time() - t_sauve > 1800:               # sauvegarde de reprise toutes les 30 min
+                sauve(); t_sauve = time.time()
+        if time.time() - t0 > a.budget_s and M.t < a.jusqua - 1e-9:   # budget vérifié à chaque pas
+            sauve()
+            print(f"budget atteint à {M.t:.3f} Ma : état sauvé pour reprise", flush=True)
+            return 3
     np.savez_compressed(a.sortie, t=np.array([e["t"] for e in images]),
                         topo=np.array([e["topo_m"] for e in images]),
                         image=np.array([e["image"] for e in images]),

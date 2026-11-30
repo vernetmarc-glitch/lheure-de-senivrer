@@ -22,6 +22,7 @@ FRAGMENTS = [
     {"id": 5, "nom": "Adria", "couleur": "#d7b26c"},
     {"id": 6, "nom": "sédiments de la chaîne", "couleur": "#e3d6a8"},
 ]
+VOILE_KM = 2.0
 LITHOLOGIES = [
     {"id": 1, "nom": "sédiments", "couleur": "#e8d49a"},
     {"id": 2, "nom": "croûte supérieure", "couleur": "#c47f5a"},
@@ -91,6 +92,12 @@ def main(cfgf, dsim, dout):
         roche = (img % 8) != 0
         itop = np.argmax(roche, axis=1)                          # (nt, nxr)
         dsurf = np.take_along_axis(dom, itop[:, None, :], 1)[:, 0, :]
+        # fragment d'une colonne : celui de la roche sous un voile de sédiments de la chaîne de moins
+        # de 2 km (une plaque recouverte de quelques centaines de mètres de dépôts reste cette plaque)
+        socle = roche & (dom != 6)
+        isoc = np.argmax(socle, axis=1)
+        voile = socle.any(axis=1) & ((isoc - itop) * p_r <= VOILE_KM)
+        dsurf = np.where(voile, np.take_along_axis(dom, isoc[:, None, :], 1)[:, 0, :], dsurf)
         penn = np.isin(dsurf[-1], (2, 3, 4))
         xf = float(xr[np.argmax(penn)]) if penn.any() else float(xr[np.argmax(topo_r[-1])])
         sx, sy = km_local(*cp["point_arc"], o)
@@ -153,6 +160,7 @@ def main(cfgf, dsim, dout):
                     convergence="Le Breton et al. 2021 : 420 km (84→35 Ma) puis 260 km (35→0 Ma), Europe fixe",
                     hypotheses=[cfg["source"], cfg["arc_source"],
                                 "Géométrie en plan de l'arc fixe (celle d'aujourd'hui) ; convergence normale à l'arc partout égale.",
+                                "Fragment affiché : la plaque sous un voile de sédiments de la chaîne de moins de 2 km.",
                                 "Niveau de la mer 200 m sous la surface d'un continent de référence de 35 km de croûte (les plaines continentales émergent)."]))
     json.dump(meta, open(os.path.join(dout, "meta.json"), "w"), ensure_ascii=False)
     print("paquet :", {f: os.path.getsize(os.path.join(dout, f)) for f in os.listdir(dout)})
