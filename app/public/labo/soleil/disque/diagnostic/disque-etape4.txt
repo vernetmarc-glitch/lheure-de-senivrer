@@ -1,0 +1,89 @@
+disque-etape4 — Mon Nov 30 17:11:32 UTC 2026
+/dev/root       145G   60G   85G  42% /
+sorties complètes : 1 ; instants extraits : 45
+54M	/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/etat/run
+22M	/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/etat/extrait
+== setup
+ Setting up disc containing    50000 gas particles
+             sig_ref =  2.20360806    ! surface density (g/cm^2) at R=R_ref
+                Qmin =  37.5764053    ! minimum Toomre Q parameter
+                   n =       50000    ! number of particles in the disc
+               T_ref =  108.113715    ! temperature (K) at R=R_ref
+ Setting up disc containing    25000 dust particles
+             sig_ref =  0.022036080648  ! surface density (g/cm^2) at R=R_ref
+                Qmin =  3757.64053    ! minimum Toomre Q parameter
+                   n =       25000    ! number of particles in the disc
+     Check output for warnings and errors
+ WARNING: sink            2  has unresolved accretion radius: hmin/racc =    2.6846994505103190     
+ WARNING! initial: warnings during particle setup : warnings = 1
+== bilan (3 dernières lignes)
+{"num": 42, "t_an": 2393.0565098919205, "m_gaz": 0.004452200000000006, "m_poussiere": 4.521199999999989e-05, "m_puits": [1.0002648760001356, 0.00037206366939821395, 0.000570312216680884, 0.0011107277483284883], "masse": 1.0068153916345433, "Lx": -1.1599029437500426e-05, "Ly": -2.2486845815001474e-05, "Lz": 0.05208104123273571, "n_gaz": 44522, "n_poussiere": 22606}
+{"num": 43, "t_an": 2450.034045841728, "m_gaz": 0.0044422000000000055, "m_poussiere": 4.516799999999989e-05, "m_puits": [1.000268876000138, 0.00037226366939821395, 0.0005728282166808829, 0.0011140557483284906], "masse": 1.0068153916345453, "Lx": -1.1599052214578261e-05, "Ly": -2.2486896167297703e-05, "Lz": 0.0520810427228329, "n_gaz": 44422, "n_poussiere": 22584}
+{"num": 44, "t_an": 2507.0115817915357, "m_gaz": 0.004431900000000006, "m_poussiere": 4.509399999999989e-05, "m_puits": [1.0002729760001403, 0.00037256366939821396, 0.0005750522166808822, 0.0011178057483284935], "masse": 1.0068153916345481, "Lx": -1.1598961822553504e-05, "Ly": -2.2486878397445507e-05, "Lz": 0.05208104276361894, "n_gaz": 44319, "n_poussiere": 22547}
+== extraction (fin)
+disque_00030 : t = 1709 ans, 45789 gaz, 23169 poussière, puits [1.00021, 0.00037, 0.00054, 0.00107]
+disque_00031 : t = 1766 ans, 45675 gaz, 23119 poussière, puits [1.00022, 0.00037, 0.00054, 0.00107]
+disque_00032 : t = 1823 ans, 45567 gaz, 23060 poussière, puits [1.00022, 0.00037, 0.00055, 0.00107]
+disque_00033 : t = 1880 ans, 45458 gaz, 23019 poussière, puits [1.00023, 0.00037, 0.00055, 0.00108]
+disque_00034 : t = 1937 ans, 45349 gaz, 22967 poussière, puits [1.00023, 0.00037, 0.00055, 0.00108]
+disque_00035 : t = 1994 ans, 45249 gaz, 22925 poussière, puits [1.00024, 0.00037, 0.00055, 0.00109]
+disque_00036 : t = 2051 ans, 45140 gaz, 22860 poussière, puits [1.00024, 0.00037, 0.00056, 0.00109]
+disque_00037 : t = 2108 ans, 45035 gaz, 22805 poussière, puits [1.00024, 0.00037, 0.00056, 0.00109]
+disque_00038 : t = 2165 ans, 44930 gaz, 22747 poussière, puits [1.00025, 0.00037, 0.00056, 0.0011]
+disque_00039 : t = 2222 ans, 44824 gaz, 22710 poussière, puits [1.00025, 0.00037, 0.00056, 0.0011]
+disque_00040 : t = 2279 ans, 44723 gaz, 22667 poussière, puits [1.00026, 0.00037, 0.00057, 0.0011]
+disque_00041 : t = 2336 ans, 44624 gaz, 22643 poussière, puits [1.00026, 0.00037, 0.00057, 0.00111]
+disque_00042 : t = 2393 ans, 44522 gaz, 22606 poussière, puits [1.00026, 0.00037, 0.00057, 0.00111]
+disque_00043 : t = 2450 ans, 44422 gaz, 22584 poussière, puits [1.00027, 0.00037, 0.00057, 0.00111]
+disque_00044 : t = 2507 ans, 44319 gaz, 22547 poussière, puits [1.00027, 0.00037, 0.00058, 0.00112]
+== phantom : pas de temps
+--
+| bin |    dt    | n(gas)   | n(dust)  |    npart |   frac  | cpufrac |
+-----------------------------------------------------------------------
+|  0    3.580E+02          0          0          0    0.00%     0.03% |
+|  1    1.790E+02          0          0          0    0.00%     0.03% |
+|  2    8.950E+01          0          0          0    0.00%     0.05% |
+|  3    4.475E+01          0          0          0    0.00%     0.10% |
+|  4    2.237E+01          0          0          0    0.00%     0.20% |
+|  5    1.119E+01          0          0          0    0.00%     0.41% |
+|  6    5.594E+00          0          0          0    0.00%     0.82% |
+|  7    2.797E+00          0          0          0    0.00%     1.63% |
+|  8    1.398E+00          0          0          0    0.00%     3.27% |
+|  9    6.992E-01          1          0          1    0.00%     6.55% |
+| 10    3.496E-01       2773       1450       4223    6.32%    13.06% |
+| 11    1.748E-01      13296       7103      20399   30.51%    24.57% |
+| 12    8.740E-02      28249      13978      42227   63.15%    35.57% |
+== phantom : fin du journal
+-----------------------------------------------------------------------
+ 0.04M particles per second, IND TIMESTEPS efficiency: 94.73%
+
+ npart=     75000, n_alive=     66866, n_dead_or_accreted=      8134, nptmass=         4
+ Etot= 1.935E-03, Ekin= 6.644E-05, Etherm= 2.004E-03, Epot=-1.353E-04
+ Linm= 3.710E-09, Angm= 5.208E-02
+ Centre of Mass =  4.462E-05, -2.600E-05,  2.317E-06
+ density  (max)= 1.053E-05 (mean)= 3.209E-08 (max)= 6.254E-12 g/cm^3
+ Mgas =  4.432E-03
+ Mdust =  4.509E-05
+ alpha(max)= 1.000E+00
+ RMS Mach #= 9.366E+00
+
+
+ >> WALL TIME =   4 hr,  2 min,  43.84 s (=  1.4564E+04s)
+ >> NEXT DUMP WILL TRIP OVER MAX WALL TIME:   5 hr,  0 min,   0.00 s (=  1.8000E+04s)
+ >> ABORTING... 
+
+>__________________________________________________________________________<
+
+ Run finished on 30/11/2026 at 17:11:27.5
+
+ Total wall time:   4 hr,  2 min,  43.85 s (=  1.4564E+04s)
+
+       |   |           |               | |   _|       | |         
+       __| __ \   _` | __|  __|   _` | | |  |    _ \  | |  /  __| 
+       |   | | | (   | |  \__ \  (   | | |  __| (   | |   < \__ \ 
+      \__|_| |_|\__,_|\__|____/ \__,_|_|_| _|  \___/ _|_|\_\____/ 
+
+>__________________________________________________________________________<
+== temps simulé
+-------->   TIME =   0.1575E+05: full dump written to file disque_00044   <--------
+ >> WALL TIME =   4 hr,  2 min,  43.84 s (=  1.4564E+04s)
