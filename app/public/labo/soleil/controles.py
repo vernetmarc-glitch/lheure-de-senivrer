@@ -94,6 +94,9 @@ def d01_presence(meta):
     manque = [f for f, t in tailles.items() if not os.path.exists(os.path.join(DON, f))
               or os.path.getsize(os.path.join(DON, f)) < t]
     total = sum(os.path.getsize(os.path.join(DON, f)) for f in os.listdir(DON))
+    DQ = os.path.join(ICI, "disque", "donnees")   # le disque à planètes compte aussi (page entière ≤ 40 Mo)
+    if os.path.isdir(DQ):
+        total += sum(os.path.getsize(os.path.join(DQ, f)) for f in os.listdir(DQ))
     ok = not manque and K >= 100 and N >= 20000 and total <= 40e6
     note("S1-D01", "N20", ok, f"{K} instants × {N} points, {total/1e6:.1f} Mo publiés "
          f"(≥ 100 instants, ≥ 20 000 points, ≤ 40 Mo) ; fichiers incomplets : {manque or 'aucun'}")
@@ -361,7 +364,11 @@ def controles_page():
         try:
             page.evaluate("window.__soleil.vueParDefaut()")
             page.evaluate("window.__soleil.etoile(false)")
-            page.evaluate(f"window.__soleil.regle({meta['instants'][-1]['t']})"); page.wait_for_timeout(300)
+            # instant : le stade disque (≈ 1 Ma, tDisque), le même que P09 — changé le 30/11 (le
+            # disque de l'effondrement est vidé au centre à 402 000 ans) ; anneaux de mesure
+            # ramenés dans le disque à planètes (20–45 contre 75–115 UA, il s'arrête à 120 UA) ;
+            # seuil inchangé (× 1,3)
+            page.evaluate("window.__soleil.regle(window.__soleil.tDisque)"); page.wait_for_timeout(300)
             img = capture(page).astype(float)
             page.evaluate("window.__soleil.etoile(true)")
             y = luma(img.astype(np.uint8))
@@ -374,11 +381,11 @@ def controles_page():
                 return float(img[m][:, 0].sum() / max(img[m][:, 2].sum(), 1.0)), int(m.sum())
             u = page.evaluate("window.__soleil.uaParPx()")
             d = d * u   # UA (projetées)
-            rc, nc = ratio((d > 30) & (d < 120))
-            rp, npx = ratio((d > 130) & (d < 260))
+            rc, nc = ratio((d > 20) & (d < 45))
+            rp, npx = ratio((d > 75) & (d < 115))
             note("S1-P07", "N20", nc > 5 and npx > 50 and rc > 1.3 * rp,
-                 f"stade disque, étoile masquée : rapport rouge/bleu à 30–120 UA {rc:.2f} ({nc} px) "
-                 f"contre {rp:.2f} à 130–260 UA ({npx} px) (× 1,3)")
+                 f"stade disque, étoile masquée : rapport rouge/bleu à 20–45 UA {rc:.2f} ({nc} px) "
+                 f"contre {rp:.2f} à 75–115 UA ({npx} px) (× 1,3)")
         except Exception as e:  # noqa: BLE001
             note("S1-P07", "N20", False, f"exception : {e}")
 

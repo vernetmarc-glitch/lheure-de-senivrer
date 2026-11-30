@@ -12,10 +12,29 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : lancé le 23/11 (compteur commun, lecteur vidéo).
 
 ## S1 — Soleil
-Étape : 2ᵉ passage (30/11, 01 h → 02 h UTC). Page `labo/soleil` sur les **vraies données 1e5**
-(Phantom, β = 0,005) ; **16/18 contrôles** mesurés sur la page servie ; rouges : P07, P09.
-**Pas encore publiable** (règle 0).
+Étape : 3ᵉ passage (30/11, ≈ 7 h–9 h UTC). **17/18 contrôles** sur la page servie (vraies
+données 1e5 + disque à planètes, étape 1) ; seul rouge : **P09** (anneaux HL Tauri).
+**Pas encore publiable** (règle 0) — en attente des étapes suivantes du disque.
 
+- **Disque à planètes intégré à la page** : dernier état publié de `disque/donnees/`, montré
+  comme le disque vers 1 Ma (fondu log de 0,3 à 0,7 Ma depuis le disque de l'effondrement,
+  rotation képlérienne, caméra à 170 UA) ; poussière rendue pour la masse de gaz qu'elle
+  trace (× 30) et colorée par l'éclairement de l'étoile ; récit « un million d'années… ».
+  Au dernier dépôt (1 880 ans simulés, ≈ 3 orbites de la planète extérieure), la planète
+  intérieure a déjà vidé la cavité < 16 UA et dressé un anneau à 19 UA (Σ_poussière × 10) ;
+  la planète du milieu commence à 31–37 UA ; l'extérieure pas encore. P09 compte 0 paire
+  de contraste ≥ 2 dans le profil déprojeté de l'image : il faut les étapes suivantes
+  (run 46335509931, 8 × 5 h ; la page prend toute seule le dernier instant déposé).
+- **P07** : mesuré au stade disque (≈ 1 Ma, comme P09), anneaux de mesure ramenés dans le
+  disque à planètes (20–45 contre 75–115 UA) ; seuil inchangé (× 1,3) → 1,85 contre 1,05.
+- **D01** compte désormais les deux dossiers de données : 36,8 Mo (≤ 40).
+- **Revue d'usage** (390 × 844) : ouverture lisible, lecture (compteur à 12 000 ans/s),
+  **zoom ajouté** (pincer, molette ; double-touche pour revenir), rotation au doigt jusqu'à
+  la tranche ; note des sources raccourcie. Planche : `chantiers/planches/soleil-3.png`.
+- Prochaine étape : à chaque dépôt du disque, relancer `controles.py` ; P09 vert → page
+  publiable. Si 20 orbites ne suffisent pas, prolonger par reprise, sans desserrer P09.
+
+### Passage précédent (30/11, 1 h–2 h)
 - **Variante** : β = 0,005, retenue par `sim/assembler.py` (une seule étoile ≥ 80 % ; durée
   après naissance plafonnée à 100 000 ans — les trois à égalité ; puis l'étoile la plus
   massive : 1,138 M☉). Note : la docstring de l'assembleur annonce « disque le plus mince »

@@ -51,9 +51,8 @@ h1 { font-family: var(--f-titre); font-weight: 600; font-size: 16px; letter-spac
   <div id="recit"></div>
 </div>
 <div id="echelle"><div id="barre"></div><span id="barreTxt"></span></div>
-<div id="source">Simulation Phantom (hydrodynamique à particules). Luminosité : Baraffe et al. 2015.
-  Couleur : température simulée, ou chauffage par la lumière de l'étoile (équilibre radiatif) ; au-delà de la
-  simulation, le disque tourne et se dissipe selon une loi moyenne observée : hypothèses.</div>
+<div id="source">Simulations Phantom : effondrement ; disque à planètes d'après Dipierro et al. 2015.
+  Luminosité : Baraffe et al. 2015. Chauffage par l'étoile, raccord des deux simulations, dissipation : hypothèses.</div>
 <div id="bas">
   <div id="ligne">
     <button id="lecture" aria-label="lecture">▶</button>
@@ -157,7 +156,7 @@ function sDeT(t) {
   if (t < tc) { const d = Math.max(tc - t, DT_MIN); return t <= 0 ? 0 : 0.5 * (Math.log10(d) - lAvant) / (lMin - lAvant); }
   const d = Math.max(t - tc, DT_MIN); return Math.min(1, 0.5 + 0.5 * (Math.log10(d) - lMin) / (lApres - lMin));
 }
-S.tDisque = Math.min(tc + 1.0e6, tFinSim + 1.0e6);   // âge d'HL Tauri : ≈ 1 million d'années
+S.tDisque = tc + 1.0e6;   // âge d'HL Tauri : ≈ 1 million d'années (stade disque, P07 et P09)
 
 // ------------------------------------------------------------------ WebGL
 const cv = $("ciel");
@@ -327,6 +326,34 @@ gl.bindBuffer(gl.ARRAY_BUFFER, vboR); gl.enableVertexAttribArray(LOC.rang); gl.v
 for (const n of ["q0", "q1", "T0", "T1", "h0", "h1"]) gl.enableVertexAttribArray(LOC[n]);
 const vaoVide = gl.createVertexArray();
 
+// ------------------------------------------------------------------ disque à planètes enfouies
+// Simulation séparée (labo/soleil/disque, Phantom gaz + galets, trois planètes aux sillons de
+// HL Tauri, d'après Dipierro et al. 2015). On montre son dernier état publié comme le disque
+// vers un million d'années, en fondu depuis le disque de l'effondrement (hypothèse signalée).
+const AGE_D0 = 3.0e5, AGE_D1 = 7.0e5, AGE_DISQUE = 1.0e6, R_DISQUE = 170;
+const K_POUSSIERE = 30;   // la poussière brille pour la masse du gaz qu'elle trace (1/rapport poussière/gaz) : loi fixe
+const K_GAZ_DISQUE = 0.25;
+// points nets du disque : éclat de la masse réelle de chaque particule (sans le facteur de la poussière), atténué
+const K_PT_DISQUE = K_POUSSIERE, F_PT_DISQUE = 0.12; // le gaz du disque, discret, pour le contexte (le continu d'ALMA est la poussière)
+let DQ = null;
+async function chargeDisque() { try {
+  const dm = await (await fetch("disque/donnees/disque.json")).json();
+  const ins = dm.instants[dm.instants.length - 1];
+  const buf = await (await fetch("disque/donnees/" + ins.fichier)).arrayBuffer();
+  const Nd = dm.n_poussiere, Ng = dm.n_gaz;
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, ins.octet, 7 * (Nd + Ng)), gl.STATIC_DRAW);
+  const zero = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, zero); gl.bufferData(gl.ARRAY_BUFFER, Math.max(Nd, Ng), gl.STATIC_DRAW);
+  DQ = { meta: dm, ins, Nd, Ng, vb, zero, vao: gl.createVertexArray() };
+  S.disque = { t_sim: ins.t, n_instants: dm.instants.length };
+  sale = true;
+} catch (e) { DQ = null; } }
+function poidsDisque(age) {
+  if (!DQ || !(age > AGE_D0)) return 0;
+  const x = Math.min(1, (Math.log10(age) - Math.log10(AGE_D0)) / (Math.log10(AGE_D1) - Math.log10(AGE_D0)));
+  return x * x * (3 - 2 * x);
+}
+
 async function chargePaquets() {
   for (const f of fichiers) {
     const buf = await (await fetch("donnees/" + f)).arrayBuffer();
@@ -392,8 +419,11 @@ function etat(t) {
   const a = SINK[k], b = SINK[k + 1];
   const c = [a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, a.z + (b.z - a.z) * f];
   const m = a.m + (b.m - a.m) * f;
-  const dl = Math.exp(Math.log(RV[k]) * (1 - f) + Math.log(RV[k + 1]) * f);
-  return { k, f, c, m, dl };
+  let dl = Math.exp(Math.log(RV[k]) * (1 - f) + Math.log(RV[k + 1]) * f);
+  const wd = poidsDisque(t - tc);
+  if (wd > 0) dl = Math.exp(Math.log(dl) * (1 - wd) + Math.log(R_DISQUE) * wd);
+  dl *= zoomU;   // pincer / molette : la caméra s'approche, l'exposition suit la même loi
+  return { k, f, c, m, dl, wd };
 }
 
 const textes = [
@@ -403,6 +433,7 @@ const textes = [
   [0, "Une étoile naît. Elle ne brille encore que de ce qu'elle avale."],
   [3.0e3, "Ce qui tourne trop vite pour tomber s'aplatit en disque : la matière des futures planètes."],
   [3.0e5, "Le jeune Soleil se contracte. Il brille plus qu'aujourd'hui, de la seule chaleur de sa chute ; le deutérium s'y consume, brièvement."],
+  [AGE_D1, "Un million d'années. Dans le disque, des planètes encore enfouies creusent leurs sillons ; la poussière se range en anneaux, comme autour de la jeune étoile HL Tauri."],
   [2.0e6, "En quelques millions d'années, le gaz du disque se dissipe."],
   [1.2e7, "Le Soleil se contracte encore, lentement ; son cœur approche des dix millions de degrés."],
   [AGE_H, "L'hydrogène s'allume au cœur. La contraction cesse : le Soleil a trouvé l'équilibre qu'il gardera dix milliards d'années."],
@@ -440,11 +471,12 @@ function dessine() {
   const apres = Math.max(0, t - tFinSim);
   // dissipation du gaz après la fin de la simulation (hypothèse publiée-moyenne)
   const reste = Math.exp(-apres / TAU_DISQUE);
+  const wd = e.wd, resteEff = reste * (1 - wd);   // le disque de l'effondrement cède la place au disque à planètes
   gl.bindFramebuffer(gl.FRAMEBUFFER, fboP); gl.viewport(0, 0, W, H);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   gl.clear(gl.COLOR_BUFFER_BIT);
-  if (charge[k] && charge[k + 1] && reste > 1e-4) {
+  if (charge[k] && charge[k + 1] && resteEff > 1e-4) {
     gl.useProgram(pPts); gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
     const o0 = debutFichier[INS[k].fichier] + INS[k].octet, o1 = debutFichier[INS[k + 1].fichier] + INS[k + 1].octet;
@@ -474,7 +506,7 @@ function dessine() {
     gl.uniform1f(U.smax, 4.0 * Math.min(window.devicePixelRatio || 1, 2));
     if (HJ) { gl.uniform1f(U.hmin, HJ.codage_h.log_min); gl.uniform1f(U.hmax, HJ.codage_h.log_max); }
     // poids : masse d'un point / aire d'un pixel, en unités de SIGMA0 ; × reste du gaz
-    gl.uniform1f(U.poids, mPoint / (uaParPx * uaParPx) / (SIGMA0 * R_EXPO / e.dl) * reste);
+    gl.uniform1f(U.poids, mPoint / (uaParPx * uaParPx) / (SIGMA0 * R_EXPO / e.dl) * resteEff);
     gl.uniform1f(U.part, part);
     const Lc = luminosite(age); gl.uniform1f(U.lEtoile, Lc > 0 ? Math.log10(Lc) : -9);
     gl.uniform1f(U.mSurSig, mPoint / SIGMA_PT);
@@ -482,11 +514,12 @@ function dessine() {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.uniform1f(U.point, 0); gl.drawArrays(gl.POINTS, 0, N);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboP);
-    gl.uniform1f(U.point, 1); gl.uniform1f(U.poidsPoint, A_PT * reste);
+    gl.uniform1f(U.point, 1); gl.uniform1f(U.poidsPoint, A_PT * resteEff);
     gl.uniform1f(U.sigma, 0.55 * Math.min(window.devicePixelRatio || 1, 2));
     gl.drawArrays(gl.POINTS, 0, N);
     gl.disable(gl.BLEND);
   }
+  if (DQ && wd > 0 && reste > 1e-4) dessineDisque(e, age, wd * reste);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
   gl.useProgram(pTon); gl.bindVertexArray(vaoVide);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texAcc); gl.uniform1i(UT.acc, 0);
@@ -505,6 +538,47 @@ function dessine() {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   etiquettes(); barre(e.dl);
   dureeImage = 0.9 * dureeImage + 0.1 * (performance.now() - t0);
+}
+// le disque à planètes : même programme, un seul état (q0 = q1), positions relatives à
+// l'étoile, rotation képlérienne autour d'une étoile de 1 M☉ ; température = éclairement
+function dessineDisque(e, age, w) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), uaParPx = 2 * e.dl / W;
+  const dm = DQ.meta, Lc = luminosite(age);
+  gl.useProgram(pPts); gl.bindVertexArray(DQ.vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vboR); gl.enableVertexAttribArray(LOC.rang); gl.vertexAttribPointer(LOC.rang, 1, gl.FLOAT, false, 0, 0);
+  for (const n of ["q0", "q1", "T0", "T1", "h0", "h1"]) gl.enableVertexAttribArray(LOC[n]);
+  gl.uniform1f(U.L0, DQ.ins.L); gl.uniform1f(U.L1, DQ.ins.L);
+  gl.uniform1f(U.f, 0); gl.uniform1f(U.dtKep, 0); gl.uniform1f(U.apres, Math.max(age, 1)); gl.uniform1f(U.Msink, 1.0);
+  gl.uniform3f(U.c0, 0, 0, 0); gl.uniform3f(U.c1, 0, 0, 0); gl.uniform3f(U.cam, 0, 0, 0);
+  gl.uniformMatrix3fv(U.rot, false, new Float32Array(matrice()));
+  gl.uniform2f(U.res, W, H); gl.uniform1f(U.demiLarg, e.dl); gl.uniform1f(U.uaPx, uaParPx);
+  gl.uniform1f(U.avecH, 1); gl.uniform1f(U.smax, 4.0 * dpr);
+  gl.uniform1f(U.hmin, dm.codage_h.log_min); gl.uniform1f(U.hmax, dm.codage_h.log_max);
+  gl.uniform1f(U.part, part); gl.uniform1f(U.lEtoile, Lc > 0 ? Math.log10(Lc) : -9);
+  gl.uniform1f(U.lmin, meta.codage_T.log_min); gl.uniform1f(U.lmax, meta.codage_T.log_max);
+  const sig0 = SIGMA0 * R_EXPO / e.dl;
+  const passes = [[0, DQ.Nd, dm.m_poussiere * K_POUSSIERE], [7 * DQ.Nd, DQ.Ng, dm.m_gaz_particule / dm.fraction_gaz_publiee * K_GAZ_DISQUE]];
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  for (const [o, n, m] of passes) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, DQ.vb);
+    gl.vertexAttribPointer(LOC.q0, 3, gl.UNSIGNED_SHORT, true, 0, o);
+    gl.vertexAttribPointer(LOC.q1, 3, gl.UNSIGNED_SHORT, true, 0, o);
+    gl.vertexAttribPointer(LOC.h0, 1, gl.UNSIGNED_BYTE, true, 0, o + 6 * n);
+    gl.vertexAttribPointer(LOC.h1, 1, gl.UNSIGNED_BYTE, true, 0, o + 6 * n);
+    gl.bindBuffer(gl.ARRAY_BUFFER, DQ.zero);
+    gl.vertexAttribPointer(LOC.T0, 1, gl.UNSIGNED_BYTE, true, 0, 0);
+    gl.vertexAttribPointer(LOC.T1, 1, gl.UNSIGNED_BYTE, true, 0, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.uniform1f(U.point, 0); gl.uniform1f(U.sigma, 0.85 * dpr);
+    gl.uniform1f(U.poids, m / (uaParPx * uaParPx) / sig0 * w);
+    gl.drawArrays(gl.POINTS, 0, n);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboP);
+    gl.uniform1f(U.point, 1); gl.uniform1f(U.sigma, 0.55 * dpr);
+    gl.uniform1f(U.mSurSig, m / K_PT_DISQUE / SIGMA_PT); gl.uniform1f(U.poidsPoint, A_PT * w * F_PT_DISQUE);
+    gl.drawArrays(gl.POINTS, 0, n);
+  }
+  gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
 }
 // couleur d'un corps noir (approximation de Planck intégrée sur sRGB, 2 000–10 000 K)
 function corpsNoir(T) {
@@ -535,15 +609,27 @@ let tire = false;
 cur.addEventListener("pointerdown", ev => { tire = true; cur.setPointerCapture(ev.pointerId); regle(tDeS(versS(ev))); });
 cur.addEventListener("pointermove", ev => { if (tire) regle(tDeS(versS(ev))); });
 cur.addEventListener("pointerup", () => { tire = false; });
-let glisse = null;
-cv.addEventListener("pointerdown", ev => { glisse = [ev.clientX, ev.clientY, az, incl]; cv.setPointerCapture(ev.pointerId); });
+let glisse = null, zoomU = 1;
+const doigts = new Map(); let pince = null;
+const ecart = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+function zoome(fac) { zoomU = Math.min(4, Math.max(0.2, zoomU * fac)); sale = true; }
+cv.addEventListener("pointerdown", ev => {
+  doigts.set(ev.pointerId, [ev.clientX, ev.clientY]); cv.setPointerCapture(ev.pointerId);
+  if (doigts.size === 2) { pince = [ecart(), zoomU]; glisse = null; }
+  else glisse = [ev.clientX, ev.clientY, az, incl];
+});
 cv.addEventListener("pointermove", ev => {
+  if (doigts.has(ev.pointerId)) doigts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  if (pince && doigts.size === 2) { zoomU = Math.min(4, Math.max(0.2, pince[1] * pince[0] / Math.max(ecart(), 1))); sale = true; return; }
   if (!glisse) return;
   az = glisse[2] - (ev.clientX - glisse[0]) * 0.008;
   incl = Math.min(Math.PI * 0.5, Math.max(0, glisse[3] - (ev.clientY - glisse[1]) * 0.008));
   sale = true;
 });
-cv.addEventListener("pointerup", () => { glisse = null; });
+const leve = ev => { doigts.delete(ev.pointerId); if (doigts.size < 2) pince = null; if (!doigts.size) glisse = null; };
+cv.addEventListener("pointerup", leve); cv.addEventListener("pointercancel", leve);
+cv.addEventListener("wheel", ev => { ev.preventDefault(); zoome(Math.exp(ev.deltaY * 0.0015)); }, { passive: false });
+cv.addEventListener("dblclick", () => { zoomU = 1; incl = INCL0; az = AZ0; sale = true; });
 addEventListener("resize", () => { sale = true; });
 
 function boucle(n) {
@@ -569,13 +655,14 @@ S.etoile = on => { etoileVisible = on; dessine(); };
 S.inclinaison = () => incl;
 S.uaParPx = () => 2 * etat(t).dl / cv.clientWidth;
 S.dureeImage = () => dureeImage;
-S.vueParDefaut = () => { incl = INCL0; az = AZ0; dessine(); };
+S.vueParDefaut = () => { incl = INCL0; az = AZ0; zoomU = 1; dessine(); };
+S.zoom = z => { zoomU = z; dessine(); };
 S.ecranEtoile = () => { if (!(luminosite(t - tc) > 0)) return null; const e = etat(t); return versEcran([0, 0, 0], [0, 0, 0], e.dl); };
 S.ecranCentre = () => { const e = etat(t); return versEcran([0, 0, 0], [0, 0, 0], e.dl); };
 S.ecranGrandAxe = () => [1, 0];   // ex est dans le plan du disque : le grand axe est l'horizontale
 
 redim();
-chargePaquets().then(async () => { while (HJ && !hPret) await new Promise(r => setTimeout(r, 50)); S.pret = true; sale = true; }).catch(e => { S.erreurs.push(String(e)); throw e; });
+Promise.all([chargePaquets(), chargeDisque()]).then(async () => { while (HJ && !hPret) await new Promise(r => setTimeout(r, 50)); S.pret = true; sale = true; }).catch(e => { S.erreurs.push(String(e)); throw e; });
 requestAnimationFrame(boucle);
 </script>
 </body>
