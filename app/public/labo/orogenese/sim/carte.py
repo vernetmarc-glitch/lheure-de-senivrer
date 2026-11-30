@@ -98,8 +98,14 @@ def main(cfgf, dsim, dout):
         isoc = np.argmax(socle, axis=1)
         voile = socle.any(axis=1) & ((isoc - itop) * p_r <= VOILE_KM)
         dsurf = np.where(voile, np.take_along_axis(dom, isoc[:, None, :], 1)[:, 0, :], dsurf)
-        penn = np.isin(dsurf[-1], (2, 3, 4))
-        xf = float(xr[np.argmax(penn)]) if penn.any() else float(xr[np.argmax(topo_r[-1])])
+        # front de la chaîne aujourd'hui : bord européen des unités penniques affleurantes, cherché
+        # entre l'Europe suivie et le Briançonnais suivi (à défaut : Briançonnais suivi)
+        su0 = json.loads(str(d["suivi"]))
+        xb = su0.get("Briançonnais", [np.nan])[-1]
+        xe = su0.get("Europe", [np.nan])[-1]
+        lo = xe if np.isfinite(xe) else 0.0
+        penn = np.isin(dsurf[-1], (2, 3, 4)) & (xr >= lo) & (xr <= (xb + 50 if np.isfinite(xb) else xr[-1]))
+        xf = float(xr[np.argmax(penn)]) if penn.any() else (float(xb) if np.isfinite(xb) else float(xr[np.argmax(topo_r[-1])]))
         sx, sy = km_local(*cp["point_arc"], o)
         sk, _ = projette(np.array([sx]), np.array([sy]), ax, ay)
         # trace : normale à l'arc au point de la coupe, de n = −200 à +200 km
@@ -122,23 +128,36 @@ def main(cfgf, dsim, dout):
     meta_coupes = [meta_coupes[i] for i in ordre]
     for i, m in enumerate(meta_coupes):
         m["fichier"] = f"coupe_{i}.bin.gz"
-    sk = np.array([cc["s"] for cc in coupes])
-    # poids le long de l'arc
-    j = np.clip(np.searchsorted(sk, S) - 1, 0, len(sk) - 2)
-    w = np.clip((S - sk[j]) / (sk[j + 1] - sk[j]), 0, 1)
+    # Raccord en plan par les traces : chaque point de la carte est rapporté à la droite de trace de
+    # chaque coupe (abscisse n le long de la trace, distance d à la droite) ; l'altitude est la
+    # moyenne des deux coupes dont les traces sont les plus proches, pondérée par 1/d² (exacte sur
+    # chaque trace), le fragment celui de la trace la plus proche.
+    Ns, Ds = [], []
+    for m_ in meta_coupes:
+        (xa, ya), (xb_, yb) = m_["trace"]
+        ox, oy = 0.5 * (xa + xb_), 0.5 * (ya + yb)
+        L_ = np.hypot(xb_ - xa, yb - ya)
+        ux, uy = (xb_ - xa) / L_, (yb - ya) / L_
+        Ns.append((X - ox) * ux + (Y - oy) * uy)
+        Ds.append(np.abs(-(X - ox) * uy + (Y - oy) * ux) + np.where(np.abs(Ns[-1]) > 450, 1e6, 0.0))
+    Ns, Ds = np.array(Ns), np.array(Ds)
+    ordre_d = np.argsort(Ds, axis=0)
+    c1, c2 = ordre_d[0], ordre_d[1]
+    ii, jj = np.indices(S.shape)
+    d1, d2 = Ds[c1, ii, jj], Ds[c2, ii, jj]
+    w = np.where(d1 + d2 > 0, d1 ** 2 / np.maximum(d1 ** 2 + d2 ** 2, 1e-9), 0.0)    # poids de c2
     H = np.zeros((nt, ny, nx), np.int16)
     F = np.zeros((nt, ny, nx), np.uint8)
     for t in range(nt):
         hz, fz = [], []
-        for cc in coupes:
-            xq = cc["xf"] + Nn
+        for k_, cc in enumerate(coupes):
+            xq = cc["xf"] + Ns[k_]
             hz.append(np.interp(xq, cc["xr"], cc["topo"][t]))
             col = np.clip(np.round(xq / (cc["xr"][1] - cc["xr"][0]) - 0.5).astype(int), 0, len(cc["xr"]) - 1)
             fz.append(cc["dsurf"][t][col])
         hz, fz = np.array(hz), np.array(fz)
-        ii, jj = np.indices(S.shape)
-        h = (1 - w) * hz[j, ii, jj] + w * hz[j + 1, ii, jj]
-        f = np.where(w < 0.5, fz[j, ii, jj], fz[j + 1, ii, jj])
+        h = (1 - w) * hz[c1, ii, jj] + w * hz[c2, ii, jj]
+        f = fz[c1, ii, jj]
         H[t] = np.round(np.clip(h, -12000, 12000)).astype(np.int16)
         F[t] = f
     os.makedirs(dout, exist_ok=True)
@@ -159,7 +178,7 @@ def main(cfgf, dsim, dout):
                     pas_km=float(coupes[0]["xr"][1] - coupes[0]["xr"][0]) * 2,
                     convergence="Le Breton et al. 2021 : 420 km (84→35 Ma) puis 260 km (35→0 Ma), Europe fixe",
                     hypotheses=[cfg["source"], cfg["arc_source"],
-                                "Géométrie en plan de l'arc fixe (celle d'aujourd'hui) ; convergence normale à l'arc partout égale.",
+                                "Géométrie en plan de l'arc fixe (celle d'aujourd'hui) ; convergence normale à l'arc partout égale ; entre deux traces, altitude pondérée par l'inverse du carré de la distance aux traces.",
                                 "Fragment affiché : la plaque sous un voile de sédiments de la chaîne de moins de 2 km.",
                                 "Niveau de la mer 200 m sous la surface d'un continent de référence de 35 km de croûte (les plaines continentales émergent)."]))
     json.dump(meta, open(os.path.join(dout, "meta.json"), "w"), ensure_ascii=False)

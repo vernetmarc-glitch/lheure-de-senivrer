@@ -314,10 +314,11 @@ jobs:
           fini=$(ls sorties/*.npz 2>/dev/null | grep -vc reprise || true)
           echo "coupes finies : $fini"
           if [ "$fini" = "4" ]; then rm -rf ../donnees && python3 carte.py coupes.json sorties ../donnees; fi
+          mkdir -p calculs && for f in sorties/*.npz; do case "$f" in *reprise*) ;; *) cp "$f" calculs/ ;; esac; done
       - name: Dépôt sur la branche
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/public/labo/orogenese/donnees app/public/labo/orogenese/sim/journaux
+          git add app/public/labo/orogenese/donnees app/public/labo/orogenese/sim/journaux app/public/labo/orogenese/sim/calculs
           git commit -m "Orogenèse : coupes calculées à ${PAS_KM} km, journaux et paquet assemblé (workflow) [skip ci]" || exit 0
           for i in 1 2 3; do git pull --rebase origin chantier/orogenese && git push origin HEAD:chantier/orogenese && break; sleep 5; done
