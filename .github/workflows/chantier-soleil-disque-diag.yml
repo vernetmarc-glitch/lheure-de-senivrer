@@ -135,6 +135,7 @@ jobs:
         with: { name: 'rapport-banc-${{ matrix.variante }}', path: /tmp/d, retention-days: 3 }
 
   instrumente:
+    if: false   # fait le 01/12 0 h (instrumente-disque-etat-6-*.txt)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -171,8 +172,39 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: 'rapport-instrumente-${{ matrix.courant }}', path: /tmp/d, retention-days: 3 }
 
+  voisin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy
+      - uses: actions/download-artifact@v4
+        with: { name: '${{ env.ARTEFACT }}', path: etat, run-id: '${{ env.RUN_SOURCE }}', github-token: '${{ github.token }}' }
+      - name: Phantom instrumenté (voisins profonds des particules lointaines), 6 minutes
+        run: |
+          sudo apt-get install -y -q gfortran > /dev/null
+          git clone -q https://github.com/danieljprice/phantom.git ph
+          (cd ph && git checkout -q "$PHANTOM_SHA")
+          python3 $OUT/courant_paire.py ph/src/main/force.F90
+          python3 $OUT/instrumente_voisin.py ph/src/main/force.F90 12 60
+          (cd ph && make SETUP=dustydisc SYSTEM=gfortran OPENMP=yes > ../make.log 2>&1) || { grep -B2 -A8 -i error make.log | head -60; exit 1; }
+          cd etat/run
+          D=$(ls disque_[0-9][0-9][0-9][0-9][0-9] | sort | tail -1)
+          sed -i -E "s/^( *dumpfile *= *)\S+/\1${D}/" disque.in
+          sed -i -E "s/^( *twallmax *= *)\S+/\1000:00/" disque.in
+          export OMP_NUM_THREADS=$(nproc); ulimit -s unlimited || true
+          timeout 360 ../../ph/bin/phantom disque.in > instr.log 2>&1 || true
+          mkdir -p /tmp/d; F=/tmp/d/voisin-${ARTEFACT}.txt
+          { echo "Phantom instrumenté (Courant des grains à l'échelle de la paire), voisins de rang >= 12 des particules à R > 60 UA, reprise de $D"; tail -3 instr.log;
+            ls -la fort.78; python3 ../../$OUT/lit78.py fort.78; } > $F 2>&1
+          cat $F
+      - uses: actions/upload-artifact@v4
+        with: { name: rapport-voisin, path: /tmp/d, retention-days: 3 }
+
   deposer:
-    needs: [pas, banc, instrumente, halo]
+    needs: [pas, banc, instrumente, halo, voisin]
     if: always()
     runs-on: ubuntu-latest
     steps:
