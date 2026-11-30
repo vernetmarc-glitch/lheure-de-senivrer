@@ -1,0 +1,49 @@
+name: Chantier soleil — voisins à grand noyau du disque (analyse)
+
+# Chantier S1 : qui fixe les pas profonds du disque à planètes ? Recalcule v_sig et dt_C de chaque
+# particule avec tous ses voisins (dans les deux sens), propage les rangs par le limiteur de
+# voisins, et refait le calcul en retirant le gaz égaré (rkill). Rapport dans le journal de la
+# tâche et dans labo/soleil/disque/diagnostic/halo-*.txt.
+
+on:
+  push:
+    branches: [chantier/soleil]
+    paths:
+      - '.github/workflows/chantier-soleil-disque-halo.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  RUN_SOURCE: '46335509931'
+  ARTEFACT: 'disque-etat-6'
+  OUT: app/public/labo/soleil/disque/outils
+
+jobs:
+  halo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install --quiet numpy scipy scikit-learn sarracen
+      - uses: actions/download-artifact@v4
+        with: { name: '${{ env.ARTEFACT }}', path: etat, run-id: '${{ env.RUN_SOURCE }}', github-token: '${{ github.token }}' }
+      - name: Voisins à grand noyau, vitesse de signal, limiteur
+        run: |
+          mkdir -p /tmp/d
+          D=$(ls etat/run/disque_[0-9][0-9][0-9][0-9][0-9] | sort | tail -1)
+          python3 $OUT/halo.py "$D" 0.3 > /tmp/d/halo-${ARTEFACT}.txt 2>&1 || true
+          cat /tmp/d/halo-${ARTEFACT}.txt
+          git config user.name "chantier-soleil (workflow)"; git config user.email "noreply@github.com"
+          for essai in 1 2 3 4 5 6; do
+            git fetch -q origin chantier/soleil && git reset -q --hard origin/chantier/soleil
+            mkdir -p app/public/labo/soleil/disque/diagnostic && cp /tmp/d/*.txt app/public/labo/soleil/disque/diagnostic/
+            git add app/public/labo/soleil/disque/diagnostic
+            git diff --cached --quiet && exit 0
+            git commit -q -m "Soleil : diagnostic des voisins à grand noyau [skip ci]" && git push -q origin HEAD:chantier/soleil && exit 0
+            sleep $((essai * 5 + RANDOM % 7))
+          done
