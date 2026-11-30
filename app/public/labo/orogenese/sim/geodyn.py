@@ -47,6 +47,7 @@ PROP = {
     SERP: dict(rho=3000.0, k=2.5,  H=0.0,    flu=None, C=(1e6, 1e6), phi=(5, 2)),
 }
 ETA_AIR, ETA_MIN, ETA_MAX, ETA_SERP = 1e18, 1e19, 1e24, 1e19   # manteau : 1e20 au moins
+ETA_RIGIDE = 1e24           # intérieur de l'Adria (plaque rigide poussée par le bord droit) ; 1e25 dégrade la résolution du système
 # Manteau lithosphérique appauvri (déplété) : 50 kg/m3 plus léger que l'asthénosphère à même température
 ALPHA = 3e-5
 RHO_ECLOGITE = 3450.0       # croûte océanique éclogitisée au-delà de 1,5 GPa
@@ -177,6 +178,7 @@ class Modele:
         self.eps[zf] = 1.5
         x0 = np.arange(self.Nx) * self.dx
         self.topo = np.array([self.surf0(xk / KM) for xk in x0]) * KM     # profondeur de la surface (m)
+        self.topo_ref = self.topo.copy()
         # marqueurs suivis (croûte supérieure à 8 km sous la surface) : x initial des fragments
         b = self.bornes
         cibles = {"Europe": 200.0, "Adria": self.x6 + 300.0}
@@ -284,6 +286,8 @@ class Modele:
             if not s.any():
                 continue
             r0 = np.full(s.sum(), p["rho"])
+            if code == ML:     # manteau lithosphérique océanique : non appauvri, aussi dense que l'asthénosphère
+                r0 = np.where(self.dom[s] == LIG, PROP[AST]["rho"], r0)
             if code == CO:
                 r0 = np.where(self.ecl[s], RHO_ECLOGITE, r0)
             rho[s] = r0 * (1 - ALPHA * (T[s] - T0K)) if code != AIR else 1.0
@@ -297,10 +301,11 @@ class Modele:
             ep = sy / (2 * e[s])
             pl = ep < ev
             # bandes de 40 km contre les parois : plaques rigides (ni plasticité ni fluage rapide)
-            paroi = ((self.mx[s] < 150 * KM) | self.rig[s]) & (code != AST)   # Europe lointaine, poinçon adriatique
+            paroi = ((self.mx[s] < self.cfg.get("europe_rigide_km", 40) * KM) | self.rig[s]) & (code != AST)   # Europe lointaine, Adria rigide
             pl &= ~paroi
             ev = np.where(paroi, ETA_MAX, ev)
             eta[s] = np.clip(np.where(pl, ep, ev), 1e20 if code in (ML, AST) else ETA_MIN, ETA_MAX)
+            eta[np.where(s)[0][self.rig[s]]] = ETA_RIGIDE
             plast[np.where(s)[0][pl]] = True
         return eta, rho, kk, Hr, plast
 
@@ -515,7 +520,9 @@ class Modele:
         xt2, yt2 = xt + dt * tx, self.topo + dt * ty
         o = np.argsort(xt2)
         self.topo = np.interp(self.x, xt2[o], yt2[o])
-        self.topo[0], self.topo[-1] = self.topo[1], self.topo[-2]      # bords : pente nulle
+        # bords : la surface des plaques lointaines (Europe à gauche, Adria à droite) reste à son
+        # équilibre isostatique initial sur 3 mailles (condition aux limites)
+        self.topo[:3], self.topo[-3:] = self.topo_ref[:3], self.topo_ref[-3:]
         self.topo = np.clip(self.topo, 8 * KM, 60 * KM)                 # surface dans le modèle (≤ 12 km d'altitude)
         self.erosion(dt / AN)
         self.renouvelle(dt, v, hin)
@@ -548,9 +555,7 @@ class Modele:
             X = self.L - self.rng.random(nn) * w
             sa = self.topo[-1]
             Y = sa + self.rng.random(nn) * (hin - sa)
-            ys0 = self.isostasie(self.colonne(10 ** 9)) * KM
-            # cale la colonne injectée sur la surface actuelle du bord droit
-            lit2, dom2, T2, _, _ = self.proprietes(X, Y - (sa - ys0), adria=True)
+            lit2, dom2, T2, _, _ = self.proprietes(X, Y, adria=True)     # colonne adriatique d'équilibre
             self.ajoute(X, Y, lit2, dom2, T2, rig=np.isin(lit2, (SED, CS, CI, ML)))
         # mailles vides
         cx = np.clip((self.mx / self.dx).astype(int), 0, self.Nx - 2)
