@@ -49,7 +49,8 @@ h1 { font-family: var(--f-titre); font-weight: 600; font-size: 16px; letter-spac
 </div>
 <div id="echelle"><div id="barre"></div><span id="barreTxt"></span></div>
 <div id="source">Simulation Phantom (hydrodynamique à particules). Luminosité : Baraffe et al. 2015.
-  Au-delà de la simulation, le disque tourne et se dissipe selon une loi moyenne observée : hypothèse.</div>
+  Couleur : température simulée, ou chauffage par la lumière de l'étoile (équilibre radiatif) ; au-delà de la
+  simulation, le disque tourne et se dissipe selon une loi moyenne observée : hypothèses.</div>
 <div id="bas">
   <div id="ligne">
     <button id="lecture" aria-label="lecture">▶</button>
@@ -76,7 +77,14 @@ const DUREE_LECTURE = 75;         // secondes pour parcourir toute l'échelle
 // chute libre (ρ ∝ r⁻², Σ ∝ r⁻¹), le bord du cadre garde ainsi le même ton à toute
 // échelle, et le cœur qui se condense ressort. Loi fixe, jamais tirée de l'image.
 const SIGMA0 = 3.0e-9, R_EXPO = 10000, DYN = 2.0e4, GAMMA = 0.62;
-const ECLAT_POINT = 40;   // éclat de crête d'un point = 40 × m/h² (densité volumique locale × 40 h) : constante fixe
+// passe « myriade » : chaque particule est aussi un point net, comme une étoile sur une
+// photographie. Éclat de crête = A_PT × (Σ_i / SIGMA_PT)^P_PT, où Σ_i = m/h² (M☉/UA²) est
+// la densité de colonne propre de la particule : loi fixe, indépendante du cadre et de l'image.
+const SIGMA_PT = 1.0e-10, P_PT = 0.3, A_PT = 1.0;
+// chauffage du gaz par la lumière de l'étoile : la simulation (barotrope) garde le gaz peu
+// dense à 10 K ; on y ajoute l'équilibre radiatif d'un grain noir, T = 278 K (L/L☉)^¼ (r/UA)^−½
+// (hypothèse signalée sur la page). La couleur suit max(T simulée, T d'éclairement).
+const T_IRR_1UA = 278.3;
 const R_ETOILE = 3.0;             // R☉, protoétoile en accrétion (hypothèse, comme dans les données)
 
 // ------------------------------------------------------------------ données
@@ -177,7 +185,7 @@ const PAL = `
   }`;
 const pPts = prog(`#version 300 es
   in vec3 q0; in vec3 q1; in float T0; in float T1; in float rang; in float h0; in float h1;
-  uniform float L0, L1, f, dtKep, Msink, sigma, poids, part, lmin, lmax, apres, uaPx, hmin, hmax, smax, avecH, point, poidsPoint;
+  uniform float L0, L1, f, dtKep, Msink, sigma, poids, part, lmin, lmax, apres, uaPx, hmin, hmax, smax, avecH, point, poidsPoint, mSurSig, lEtoile;
   uniform vec3 c0, c1, cam;
   uniform mat3 rot; uniform vec2 res; uniform float demiLarg;
   out vec3 vc; out float vw;
@@ -208,6 +216,10 @@ const pPts = prog(`#version 300 es
     }
     vec3 p = vec3(r * cos(ph), r * sin(ph), z);
     vec3 v = rot * (p - cam);
+    // log10 T : simulée, ou d'éclairement par l'étoile si plus chaude
+    float ltSim = (mix(T0, T1, f) * 255.0 - 1.0) / 254.0 * (lmax - lmin) + lmin;
+    float ltIrr = lEtoile > -8.0 ? ${Math.log10(T_IRR_1UA).toFixed(5)} + 0.25 * lEtoile - 0.5 * log(max(length(p), 0.05)) / 2.302585 : -9.0;
+    vec3 couleurT = palette(clamp((max(ltSim, ltIrr) - 1.0) / 1.6, 0.0, 1.0));
     gl_Position = vec4(v.x / demiLarg, v.y / demiLarg * res.x / res.y, 0.0, 1.0);
     // noyau de largeur physique σ = h/2 (UA) ; dessiné entre sigma et smax pixels ; un noyau
     // plus large que smax est resserré en gardant sa luminance de crête (pas de grains trop vifs)
@@ -224,14 +236,12 @@ const pPts = prog(`#version 300 es
       // densité de colonne locale m/h² (UA, M☉) — indépendant du zoom
       if (avecH < 0.5) { gl_Position = vec4(2.0, 2.0, 0.0, 1.0); gl_PointSize = 0.0; vw = 0.0; vc = vec3(0.0); return; }
       gl_PointSize = sigma * 6.0;
-      float lt2 = mix(T0, T1, f);
-      vc = palette(clamp(((lt2 * 255.0 - 1.0) / 254.0 * (lmax - lmin) + lmin - 1.0) / 1.6, 0.0, 1.0));
-      vw = poidsPoint / (hu * hu);
+      vc = couleurT;
+      vw = poidsPoint * pow(max(mSurSig / (hu * hu), 1e-6), ${P_PT.toFixed(3)});
       return;
     }
     gl_PointSize = sp * 6.0;
-    float lt = mix(T0, T1, f);
-    vc = palette(clamp(((lt * 255.0 - 1.0) / 254.0 * (lmax - lmin) + lmin - 1.0) / 1.6, 0.0, 1.0));
+    vc = couleurT;
     vw = poids * corr / (6.2831853 * sp * sp);
   }`, `#version 300 es
   precision highp float; in vec3 vc; in float vw; out vec4 o;
@@ -245,14 +255,14 @@ const pPts = prog(`#version 300 es
 const pTon = prog(`#version 300 es
   out vec2 uv; void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`,
   `#version 300 es
-  precision highp float; in vec2 uv; uniform sampler2D acc; uniform float lnS1, gam, echelleAcc;
+  precision highp float; in vec2 uv; uniform sampler2D acc, accP; uniform float lnS1, gam, echelleAcc;
   uniform vec2 etoile; uniform float eclat, halo; uniform vec3 couleur; uniform vec2 res; out vec4 o;
   void main() {
     vec4 a = texture(acc, uv);
     float s = a.a * echelleAcc;
     vec3 c = s > 0.0 ? a.rgb / a.a : vec3(0.0);
     float b = pow(clamp(log(1.0 + s) / lnS1, 0.0, 1.0), gam);
-    vec3 col = c * b;
+    vec3 col = c * b + texture(accP, uv).rgb;   // nuée (densité de colonne) + points nets (lumière ajoutée)
     if (eclat > 0.0) {
       float d = length((uv - etoile) * res);
       float coeur = exp(-0.5 * d * d / 2.2);
@@ -260,7 +270,17 @@ const pTon = prog(`#version 300 es
       float aur = eclat * (0.55 * exp(-d / h) + 0.25 * h * h / (h * h + d * d));
       col += vec3(3.0) * coeur + couleur * aur;
     }
-    col = 1.0 - exp(-col * 1.15);  // épaule douce, fixe
+    // épaule douce, fixe, sur la luminance seule (la teinte, donc la température, est gardée) ;
+    // une couleur qui dépasserait 1 sur un canal glisse vers le blanc à luminance égale,
+    // comme une étoile surexposée sur une photographie
+    const vec3 Y3 = vec3(0.2126, 0.7152, 0.0722);
+    float Y = dot(col, Y3);
+    if (Y > 1e-6) {
+      float Yt = 1.0 - exp(-1.15 * Y);
+      col *= Yt / Y;
+      float mx = max(col.r, max(col.g, col.b));
+      if (mx > 1.0) { col /= mx; float yy = dot(col, Y3); col = mix(col, vec3(1.0), clamp((Yt - yy) / max(1.0 - yy, 1e-4), 0.0, 1.0)); }
+    }
     o = vec4(pow(col, vec3(1.0 / 1.1)), 1.0);
   }`);
 
@@ -297,8 +317,8 @@ if (HJ) fetch("donnees/h.bin").then(r => r.arrayBuffer()).then(b => {
 let hPret = false;
 const vao = gl.createVertexArray();
 const LOC = {}; for (const n of ["q0", "q1", "T0", "T1", "rang", "h0", "h1"]) LOC[n] = gl.getAttribLocation(pPts, n);
-const U = {}; for (const n of ["apres", "L0", "L1", "f", "dtKep", "Msink", "sigma", "poids", "part", "lmin", "lmax", "c0", "c1", "cam", "rot", "res", "demiLarg", "uaPx", "hmin", "hmax", "smax", "avecH", "point", "poidsPoint"]) U[n] = gl.getUniformLocation(pPts, n);
-const UT = {}; for (const n of ["acc", "lnS1", "gam", "echelleAcc", "etoile", "eclat", "halo", "couleur", "res"]) UT[n] = gl.getUniformLocation(pTon, n);
+const U = {}; for (const n of ["mSurSig", "lEtoile", "apres", "L0", "L1", "f", "dtKep", "Msink", "sigma", "poids", "part", "lmin", "lmax", "c0", "c1", "cam", "rot", "res", "demiLarg", "uaPx", "hmin", "hmax", "smax", "avecH", "point", "poidsPoint"]) U[n] = gl.getUniformLocation(pPts, n);
+const UT = {}; for (const n of ["accP", "acc", "lnS1", "gam", "echelleAcc", "etoile", "eclat", "halo", "couleur", "res"]) UT[n] = gl.getUniformLocation(pTon, n);
 gl.bindVertexArray(vao);
 gl.bindBuffer(gl.ARRAY_BUFFER, vboR); gl.enableVertexAttribArray(LOC.rang); gl.vertexAttribPointer(LOC.rang, 1, gl.FLOAT, false, 0, 0);
 for (const n of ["q0", "q1", "T0", "T1", "h0", "h1"]) gl.enableVertexAttribArray(LOC[n]);
@@ -314,19 +334,26 @@ async function chargePaquets() {
   }
 }
 
-let fbo = null, texAcc = null, W = 0, H = 0;
+let fbo = null, texAcc = null, fboP = null, texP = null, W = 0, H = 0;
+function cible(tex) {
+  tex = tex || gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  if (flottant) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  return tex;
+}
 function redim() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
   if (w === W && h === H) return;
   W = cv.width = w; H = cv.height = h;
   if (texAcc) gl.deleteTexture(texAcc);
-  texAcc = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texAcc);
-  if (flottant) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null);
-  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  if (texP) gl.deleteTexture(texP);
+  texAcc = cible(); texP = cible();
   if (!fbo) fbo = gl.createFramebuffer();
+  if (!fboP) fboP = gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texAcc, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboP); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texP, 0);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   sale = true;
 }
@@ -410,8 +437,10 @@ function dessine() {
   const apres = Math.max(0, t - tFinSim);
   // dissipation du gaz après la fin de la simulation (hypothèse publiée-moyenne)
   const reste = Math.exp(-apres / TAU_DISQUE);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, W, H);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fboP); gl.viewport(0, 0, W, H);
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.clear(gl.COLOR_BUFFER_BIT);
   if (charge[k] && charge[k + 1] && reste > 1e-4) {
     gl.useProgram(pPts); gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
@@ -444,17 +473,21 @@ function dessine() {
     // poids : masse d'un point / aire d'un pixel, en unités de SIGMA0 ; × reste du gaz
     gl.uniform1f(U.poids, mPoint / (uaParPx * uaParPx) / (SIGMA0 * R_EXPO / e.dl) * reste);
     gl.uniform1f(U.part, part);
+    const Lc = luminosite(age); gl.uniform1f(U.lEtoile, Lc > 0 ? Math.log10(Lc) : -9);
+    gl.uniform1f(U.mSurSig, mPoint / SIGMA_PT);
     gl.uniform1f(U.lmin, meta.codage_T.log_min); gl.uniform1f(U.lmax, meta.codage_T.log_max);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     gl.uniform1f(U.point, 0); gl.drawArrays(gl.POINTS, 0, N);
-    gl.uniform1f(U.point, 1); gl.uniform1f(U.poidsPoint, ECLAT_POINT * mPoint / (SIGMA0 * R_EXPO / e.dl) * reste);
-    gl.uniform1f(U.sigma, 0.6 * Math.min(window.devicePixelRatio || 1, 2));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fboP);
+    gl.uniform1f(U.point, 1); gl.uniform1f(U.poidsPoint, A_PT * reste);
+    gl.uniform1f(U.sigma, 0.55 * Math.min(window.devicePixelRatio || 1, 2));
     gl.drawArrays(gl.POINTS, 0, N);
     gl.disable(gl.BLEND);
   }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
   gl.useProgram(pTon); gl.bindVertexArray(vaoVide);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texAcc); gl.uniform1i(UT.acc, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texP); gl.uniform1i(UT.accP, 1); gl.activeTexture(gl.TEXTURE0);
   gl.uniform1f(UT.lnS1, Math.log(1 + DYN)); gl.uniform1f(UT.gam, GAMMA); gl.uniform1f(UT.echelleAcc, 1.0);
   gl.uniform2f(UT.res, W, H);
   const L = luminosite(age);
