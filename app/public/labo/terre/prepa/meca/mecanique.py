@@ -60,10 +60,10 @@ TAU_RACINE, H_REF = E("TAU", 60.0), 38.0  # Ma, km : effondrement et délaminati
 # les racines ne s'effondrent qu'une fois la convergence finie (effondrement post-orogénique,
 # Dewey 1988) : sous une convergence lissée plus forte que DV_PORTE, la relaxation est suspendue
 DV_PORTE = E("DV_PORTE", 0.005)            # 1/Ma ; 0 : relaxation partout (sans porte)
-H_JUV = E("H_JUV", 35.0)                  # km : croûte juvénile à sa naissance (arcs 20–35 km)
+H_JUV = E("H_JUV", 32.0)                  # km : croûte juvénile à sa naissance (arcs 20–35 km)
 # maturation des arcs (hypothèse) : la croûte juvénile s'épaissit par le magmatisme vers
 # H_MAT en TAU_MAT (0 : pas de maturation)
-H_MAT, TAU_MAT = E("H_MAT", 36.0), E("TAU_MAT", 0.0)
+H_MAT, TAU_MAT = E("H_MAT", 36.0), E("TAU_MAT", 100.0)
 LISSE = E("LISSE", 0.25)                  # rappel de chaque morceau vers le champ d'épaisseur local, par pas
 AIRE_V = 4 * np.pi * R_KM ** 2 / hp.nside2npix(NV)
 
