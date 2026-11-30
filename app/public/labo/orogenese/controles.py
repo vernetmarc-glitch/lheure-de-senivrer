@@ -220,7 +220,7 @@ def controles_page(base, paquet):
         nav = pw.chromium.launch(executable_path="/usr/bin/google-chrome",
                                  args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader",
                                        "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-        page = nav.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)
+        page = nav.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True)
         page.on("console", lambda m: erreurs.append(m.text) if m.type == "error" else None)
         page.on("pageerror", lambda e: erreurs.append(str(e)))
         page.goto(base + "?essai")
@@ -358,8 +358,119 @@ def controles_page(base, paquet):
         page.evaluate(f"{O}.aller(-47.3)")
         dt = page.inner_text("#date")
         ok("P8 date affichée en Ma = temps de la page", "47" in dt and "Ma" in dt, dt)
+        controles_usage(page, meta, O)
         ok("P9 aucune erreur dans la console", not erreurs, "; ".join(erreurs)[:200])
         nav.close()
+
+
+VILLES = {"Lyon": (4.84, 45.76), "Grenoble": (5.72, 45.19), "Turin": (7.68, 45.07), "Milan": (9.19, 45.46),
+          "Zurich": (8.54, 47.37), "Nice": (7.27, 43.70)}
+
+
+def villes_a_leur_place(page, meta, O):
+    """Pour chaque ville : (nom, attendue dans le cadre ?, pastille sur la ville ?, visible ?)."""
+    v = page.evaluate(f"{O}.vue()")
+    r = page.evaluate("""() => { const b = document.getElementById('carte').getBoundingClientRect();
+        const e = [...document.querySelectorAll('.lieu.ville')].map(x => { const q = x.getBoundingClientRect();
+          return [x.textContent.trim(), q.left, q.top, q.right, q.bottom, +getComputedStyle(x).opacity, getComputedStyle(x).display]; });
+        return { c: [b.left, b.top, b.width, b.height], e }; }""")
+    cl, ct, cw, chh = r["c"]
+    o = meta["carte"].get("origine_lonlat", [5.72, 45.19])
+    s = cw / v["largeur_km"]
+    out = []
+    for nom, l, t_, rr, bb, op, disp in r["e"]:
+        lo, la = VILLES.get(nom, (np.nan, np.nan))
+        x = (lo - o[0]) * 111.32 * np.cos(np.radians(o[1])); y = (la - o[1]) * 110.57
+        px = cl + (x - (v["centre_km"][0] - v["largeur_km"] / 2)) * s
+        py = ct + ((v["centre_km"][1] + v["hauteur_km"] / 2) - y) * s
+        dedans = cl + 4 <= px <= cl + cw - 4 and ct + 4 <= py <= ct + chh - 4
+        # vue : opaque et dans le cadre de la carte (le cadre rogne ce qui dépasse)
+        visible = op > 0.2 and disp != "none" and l < cl + cw and rr > cl and t_ < ct + chh and bb > ct
+        # la pastille de la ville est à gauche de l'étiquette : le point de la ville doit y tomber (± 3 px)
+        place = l - 3 <= px <= l + 10 and t_ - 3 <= py <= bb + 3
+        out.append((nom, dedans, place, visible))
+    return out
+
+
+def toucher(page, etapes):
+    """Gestes tactiles réels (CDP Input.dispatchTouchEvent) : etapes = [(type, [(x, y), ...]), ...]."""
+    cdp = page.context.new_cdp_session(page)
+    for typ, pts in etapes:
+        cdp.send("Input.dispatchTouchEvent", {"type": typ, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(pts)]})
+        page.wait_for_timeout(30)
+    cdp.detach()
+
+
+def controles_usage(page, meta, O):
+    """Revue d'usage du 30/11 (passage 4) : ce qu'un visiteur sur téléphone voit en zoomant et en se déplaçant."""
+    # R5 noms des villes à leur place à toute échelle, cachés hors du cadre
+    fautes = []
+    for t in (-84, -30, -6, -1, 0):
+        page.evaluate(f"{O}.aller({t})")
+        page.wait_for_timeout(100)
+        for nom, dedans, place, visible in villes_a_leur_place(page, meta, O):
+            if dedans and not (visible and place):
+                fautes.append(f"{nom} à {t} Ma {'mal placée' if visible else 'cachée'}")
+            if not dedans and visible:
+                fautes.append(f"{nom} à {t} Ma affichée hors du cadre")
+    ok("R5 noms des villes à leur place à toute échelle (pastille sur la ville à ± 3 px, cachés hors du cadre ; 5 époques)",
+       not fautes, "; ".join(fautes[:6]) or "toutes à leur place")
+
+    # R6 la carte réagit au doigt : pincer zoome autour des doigts, glisser déplace, double tap revient
+    page.evaluate(f"{O}.aller(-30)")
+    b = page.evaluate("() => { const r = document.getElementById('carte').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }")
+    cx, cy = b[0] + b[2] / 2, b[1] + b[3] / 2
+    v0 = page.evaluate(f"{O}.vue()")
+    km = lambda v, px, py: (v["centre_km"][0] + (px - (b[0] + b[2] / 2)) * v["largeur_km"] / b[2],
+                            v["centre_km"][1] - (py - (b[1] + b[3] / 2)) * v["largeur_km"] / b[2])
+    p0 = km(v0, cx + 30, cy - 20)
+    gestes = [("touchStart", [(cx - 20, cy - 20), (cx + 80, cy - 20)])]
+    for k in range(1, 11):
+        gestes.append(("touchMove", [(cx - 20 - 6 * k, cy - 20), (cx + 80 + 6 * k, cy - 20)]))
+    gestes.append(("touchEnd", []))
+    toucher(page, gestes)
+    v1 = page.evaluate(f"{O}.vue()")
+    p1 = km(v1, cx + 30, cy - 20)
+    rapport = v0["largeur_km"] / v1["largeur_km"]
+    fixe = float(np.hypot(p1[0] - p0[0], p1[1] - p0[1]))
+    g = [("touchStart", [(cx, cy)])] + [("touchMove", [(cx + 10 * k, cy + 5 * k)]) for k in range(1, 11)] + [("touchEnd", [])]
+    toucher(page, g)
+    v2 = page.evaluate(f"{O}.vue()")
+    dx_att, dy_att = -100 * v1["largeur_km"] / b[2], 50 * v1["largeur_km"] / b[2]
+    dep = (v2["centre_km"][0] - v1["centre_km"][0], v2["centre_km"][1] - v1["centre_km"][1])
+    glisse = abs(dep[0] - dx_att) <= 0.1 * abs(dx_att) + 1 and abs(dep[1] - dy_att) <= 0.1 * abs(dy_att) + 1
+    mal = [n for n, d_, p_, vi in villes_a_leur_place(page, meta, O) if (d_ and not (vi and p_)) or (vi and not d_)]
+    page.wait_for_timeout(400)
+    toucher(page, [("touchStart", [(cx, cy)]), ("touchEnd", []), ("touchStart", [(cx, cy)]), ("touchEnd", [])])
+    page.wait_for_timeout(100)
+    v3 = page.evaluate(f"{O}.vue()")
+    revient = abs(v3["largeur_km"] - v0["largeur_km"]) < 1 and abs(v3["centre_km"][0] - v0["centre_km"][0]) < 1
+    ok("R6 la carte réagit au doigt : pincer zoome (×2 au moins, point sous les doigts fixe à 5 km), glisser déplace (à 10 %), noms suivis, double tap revient",
+       rapport >= 2 and fixe <= 5 and glisse and not mal and revient,
+       f"zoom ×{rapport:.2f}, dérive {fixe:.1f} km ; glissé {dep[0]:.0f}, {dep[1]:.0f} km pour {dx_att:.0f}, {dy_att:.0f} ; "
+       f"villes mal placées {mal or 'aucune'} ; retour {'oui' if revient else 'non'}")
+
+    # R7 échelle de la carte en km, juste, qui suit le zoom
+    err = []
+    for t, pince in ((-84, False), (0, False), (-30, True)):
+        page.evaluate(f"{O}.aller({t})")
+        if pince:
+            toucher(page, [("touchStart", [(cx - 20, cy), (cx + 20, cy)]), ("touchMove", [(cx - 60, cy), (cx + 60, cy)]), ("touchEnd", [])])
+        e = page.evaluate("""() => { const e = document.getElementById('echelle-carte'); if (!e) return null;
+            const t = e.querySelector('.barre').getBoundingClientRect(); return [e.textContent, t.width, document.getElementById('carte').getBoundingClientRect().width]; }""")
+        if not e:
+            err.append(f"{t} Ma : pas d'échelle"); continue
+        v = page.evaluate(f"{O}.vue()")
+        m = re.search(r"(\d[\d\s]*)\s*km", e[0])
+        if not m:
+            err.append(f"{t} Ma : « {e[0]} » sans km"); continue
+        kmx = float(re.sub(r"\s", "", m.group(1)))
+        att = kmx * e[2] / v["largeur_km"]
+        if abs(e[1] / att - 1) > 0.02:
+            err.append(f"{t} Ma : {kmx:g} km sur {e[1]:.0f} px, attendu {att:.0f} px")
+    page.wait_for_timeout(400)
+    toucher(page, [("touchStart", [(cx, cy)]), ("touchEnd", []), ("touchStart", [(cx, cy)]), ("touchEnd", [])])
+    ok("R7 échelle de la carte en km, juste à 2 % (ouverture, aujourd'hui, après un zoom)", not err, "; ".join(err) or "juste")
 
 
 def main():

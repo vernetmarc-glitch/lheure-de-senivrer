@@ -89,7 +89,7 @@ function dessinerCarte() {
   const g = cv.getContext("2d");
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   // cadre courant (zoom vers Grenoble) : rectangle source dans la carte, en pixels de 4 km
-  const v = cadre(etat.t), Hk = v.l * NY / NX;
+  const v = cadreVu(etat.t), Hk = v.l * NY / NX;
   const sx = (v.cx - v.l / 2 - (X0 - PAS / 2)) / PAS, sy = ((Y0 + (NY - 0.5) * PAS) - (v.cy + Hk / 2)) / PAS;
   g.drawImage(petit, sx, sy, v.l / PAS, Hk / PAS, 0, 0, cv.width, cv.height);
   // fin de S7 : le relief réel (Copernicus) drapé de la mosaïque Sentinel-2 prend la place du relief calculé
@@ -108,8 +108,17 @@ function cadre(t) {
   const u = Math.min(1, Math.max(0, (t - Z0) / (Z1 - Z0))), e = u * u * (3 - 2 * u);
   return { l: l0 * Math.pow(REEL_KM / l0, e), cx: cx0 * (1 - e), cy: cy0 * (1 - e) };
 }
+// Ce que le visiteur a fait de la carte (pincer, glisser) : zoom relatif au cadre du temps et décalage du centre (km)
+const vu = { f: 1, ox: 0, oy: 0 };
+function cadreVu(t) {
+  const b = cadre(t), l = b.l / vu.f, h = l * NY / NX;
+  const xa = X0 - PAS / 2, xb = X0 + (NX - 0.5) * PAS, ya = Y0 - PAS / 2, yb = Y0 + (NY - 0.5) * PAS;
+  const cx = Math.min(xb - l / 2, Math.max(xa + l / 2, b.cx + vu.ox)), cy = Math.min(yb - h / 2, Math.max(ya + h / 2, b.cy + vu.oy));
+  return { l, cx, cy };
+}
+function fixerCentre(cx, cy) { const b = cadre(etat.t); vu.ox = cx - b.cx; vu.oy = cy - b.cy; const v = cadreVu(etat.t); vu.ox = v.cx - b.cx; vu.oy = v.cy - b.cy; }
 const partReel = t => Math.min(1, Math.max(0, (t - Z1) / (0 - Z1)));
-const versEcran = (x, y) => { const W = $("carte").clientWidth, v = cadre(etat.t), s = W / v.l; return [(x - (v.cx - v.l / 2)) * s, ((v.cy + v.l * NY / NX / 2) - y) * s]; };
+const versEcran = (x, y) => { const W = $("carte").clientWidth, v = cadreVu(etat.t), s = W / v.l; return [(x - (v.cx - v.l / 2)) * s, ((v.cy + v.l * NY / NX / 2) - y) * s]; };
 const reel = { image: null, charge: false };
 async function chargerReel() {
   // relief réel et mosaïque publiés par S7 (labo/alpes) : même carré, nord en haut
@@ -137,7 +146,11 @@ function placerNoms(kf) {
   if (!noms) {
     noms = {};
     for (const f of meta.fragments) { const e = document.createElement("div"); e.className = "lieu frag"; e.textContent = NOM_COURT[f.nom] ?? f.nom; cadre.appendChild(e); noms[f.id] = e; }
-    for (const [n, lo, la] of VILLES) { const e = document.createElement("div"); e.className = "lieu ville"; e.textContent = n; cadre.appendChild(e); const [x, y] = kmLocal(lo, la); const [a, b] = versEcran(x, y); e.style.left = a + "px"; e.style.top = b + "px"; }
+    noms.villes = VILLES.map(([n, lo, la]) => { const e = document.createElement("div"); e.className = "lieu ville"; e.textContent = n; cadre.appendChild(e); return [e, ...kmLocal(lo, la)]; });
+  }
+  const W = $("carte").clientWidth, Hc = $("carte").clientHeight, dans = (a, b, m = 4) => a >= m && a <= W - m && b >= m && b <= Hc - m;
+  for (const [e, x, y] of noms.villes) {           // la pastille (à gauche de l'étiquette) sur la ville, à toute échelle
+    const [a, b] = versEcran(x, y); e.style.left = a + "px"; e.style.top = b + "px"; e.style.opacity = dans(a, b) ? "" : 0;
   }
   const sx = [], sy = [], nn = [], off = kf * NX * NY;
   for (let i = 0; i < NY; i++) for (let j = 0; j < NX; j++) { const f = F[off + i * NX + j]; sx[f] = (sx[f] || 0) + j; sy[f] = (sy[f] || 0) + i; nn[f] = (nn[f] || 0) + 1; }
@@ -149,13 +162,15 @@ function placerNoms(kf) {
     let best = 1e18, bi = 0, bj = 0;
     for (let i = 0; i < NY; i += 2) for (let j = 0; j < NX; j += 2) if (F[off + i * NX + j] === f.id) { const d = (i - ci) ** 2 + (j - cj) ** 2; if (d < best) { best = d; bi = i; bj = j; } }
     const [a, b] = versEcran(X0 + bj * PAS, Y0 + bi * PAS);
+    if (!dans(a, b, 20)) { e.style.opacity = 0; continue; }
     // jamais sur le nom d'une ville : on décale l'étiquette verticalement si besoin
     e.style.left = a + "px"; e.style.top = b + "px"; e.style.opacity = 1;
-    const villes = [...document.querySelectorAll(".lieu.ville")].map(v => v.getBoundingClientRect());
+    const villes = [...document.querySelectorAll(".lieu.ville")].filter(v => v.style.opacity !== "0").map(v => v.getBoundingClientRect());
     const touche = () => { const r = e.getBoundingClientRect(); return villes.some(v => r.left < v.right && v.left < r.right && r.top < v.bottom && v.top < r.bottom); };
     for (const d of [-14, 14, -28, 28, -42, 42]) { if (!touche()) break; e.style.top = (b + d) + "px"; }
     if (touche()) e.style.opacity = 0;
   }
+  echelleCarte();
   const tr = $("trace");
   if (etat.coupe) {
     const [[xa, ya], [xb, yb]] = [coupe.trace[0], coupe.trace[1]], [a1, b1] = versEcran(xa, ya), [a2, b2] = versEcran(xb, yb);
@@ -259,14 +274,77 @@ $("bcoupe").onclick = () => {
   if (!etat.coupe) coupeInfo = { ...coupeInfo, visible: false };
   dessiner();
 };
-addEventListener("resize", () => { noms && Object.values(noms).forEach(e => e.remove()); document.querySelectorAll(".ville").forEach(e => e.remove()); noms = null; dessiner(); });
+addEventListener("resize", () => { document.querySelectorAll(".lieu").forEach(e => e.remove()); noms = null; dessiner(); });
+
+// ------------------------------------------------------------------ échelle et gestes sur la carte
+function echelleCarte() {
+  const W = $("carte").clientWidth, l = cadreVu(etat.t).l, cible = 0.22 * l, p = 10 ** Math.floor(Math.log10(cible));
+  const km = [1, 2, 5, 10].map(m => m * p).filter(k => k <= cible).pop();
+  const e = $("echelle-carte");
+  e.querySelector(".barre").style.width = (km * W / l) + "px";
+  e.querySelector(".txt").textContent = km.toLocaleString("fr-FR") + " km";
+}
+const doigts = new Map();
+let geste = null, tape = null;
+function pointKm(px, py) {
+  const r = $("carte").getBoundingClientRect(), v = cadreVu(etat.t), s = v.l / r.width;
+  return [v.cx + (px - r.left - r.width / 2) * s, v.cy - (py - r.top - r.height / 2) * s];
+}
+function placer(K, px, py) {        // centre tel que le point K (km) soit sous le pixel (px, py)
+  const r = $("carte").getBoundingClientRect(), s = cadreVu(etat.t).l / r.width;
+  fixerCentre(K[0] - (px - r.left - r.width / 2) * s, K[1] + (py - r.top - r.height / 2) * s);
+}
+function debutGeste() {
+  const p = [...doigts.values()];
+  if (p.length >= 2) {
+    const m = [(p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2];
+    geste = { deux: true, d0: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), f0: vu.f, K: pointKm(...m) };
+  } else if (p.length === 1) geste = { deux: false, K: pointKm(p[0].x, p[0].y) };
+  else geste = null;
+}
+const carteEl = $("cadre");
+carteEl.addEventListener("pointerdown", e => {
+  carteEl.setPointerCapture?.(e.pointerId);
+  doigts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() });
+  debutGeste();
+});
+carteEl.addEventListener("pointermove", e => {
+  const d = doigts.get(e.pointerId); if (!d || !geste) return;
+  d.x = e.clientX; d.y = e.clientY;
+  const p = [...doigts.values()];
+  if (geste.deux && p.length >= 2) {
+    vu.f = Math.min(16, Math.max(1, geste.f0 * Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) / Math.max(geste.d0, 1)));
+    placer(geste.K, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2);
+  } else if (!geste.deux) placer(geste.K, d.x, d.y);
+  dessiner();
+});
+function finDoigt(e) {
+  const d = doigts.get(e.pointerId); if (!d) return;
+  doigts.delete(e.pointerId);
+  // double tap : retour au cadre du temps
+  const court = performance.now() - d.t0 < 300 && Math.hypot(d.x - d.x0, d.y - d.y0) < 10 && !geste?.deux;
+  if (court && doigts.size === 0) {
+    if (tape && performance.now() - tape.t < 350 && Math.hypot(d.x - tape.x, d.y - tape.y) < 30) { vu.f = 1; vu.ox = vu.oy = 0; tape = null; dessiner(); }
+    else tape = { t: performance.now(), x: d.x, y: d.y };
+  }
+  debutGeste();
+}
+carteEl.addEventListener("pointerup", finDoigt);
+carteEl.addEventListener("pointercancel", finDoigt);
+carteEl.addEventListener("wheel", e => {
+  e.preventDefault();
+  const K = pointKm(e.clientX, e.clientY);
+  vu.f = Math.min(16, Math.max(1, vu.f * Math.exp(-e.deltaY * 0.002)));
+  placer(K, e.clientX, e.clientY); dessiner();
+}, { passive: false });
+carteEl.addEventListener("dblclick", () => { vu.f = 1; vu.ox = vu.oy = 0; dessiner(); });
 
 function sonde(x, y) {
   const i = Math.round((y - Y0) / PAS), j = Math.round((x - X0) / PAS);
   const [h, kf] = hauteurs(etat.t);
   return { altitude_m: h[i * NX + j], fragment: F[kf * NX * NY + i * NX + j] };
 }
-function vue() { const v = cadre(etat.t); return { largeur_km: v.l, hauteur_km: v.l * NY / NX, centre_km: [v.cx, v.cy] }; }
+function vue() { const v = cadreVu(etat.t); return { largeur_km: v.l, hauteur_km: v.l * NY / NX, centre_km: [v.cx, v.cy] }; }
 function raccord() { return { charge: reel.charge, part: partReel(etat.t) }; }
 
 window.OROGENESE = { pret: false, aller, lire, pause, temps: () => etat.t, sonde, vue, raccord, compteur, coupeInfo: () => coupeInfo, dessiner };
