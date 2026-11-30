@@ -491,7 +491,7 @@ vec2 grainLn(vec3 Q){
   // niveau de détail fixé par l'échelle de la vue (1 texel = 1 km) : pas de flou du filtrage
   vec2 g = w.x * textureLod(grainFin, p.yz, lodGrain).rg + w.y * textureLod(grainFin, p.zx + .37, lodGrain).rg
          + w.z * textureLod(grainFin, p.xy + .71, lodGrain).rg;
-  return (g * 255. - 128.) / 60.; }
+  return (g * 255. - 128.) / 60. / sqrt(dot(w, w)); }   // mélange de plans à contraste constant
 vec4 fine4(){ return VW.x * fine1(VA[0]) + VW.y * fine1(VA[1]) + VW.z * fine1(VA[2]) + VW.w * fine1(VA[3]); }
 vec2 iciFin(){ int k = 0; float m = VW.x; if (VW.y > m) { m = VW.y; k = 1; } if (VW.z > m) { m = VW.z; k = 2; } if (VW.w > m) k = 3; return VA[k]; }
 // relief fin (vue rapprochée) : mouvement brownien fractionnaire (H = 0,7 : spectre des reliefs
@@ -568,6 +568,7 @@ void main(){
       float ec = max(max(distance(VK[0], VK[1]), distance(VK[0], VK[2])), distance(VK[0], VK[3])) / radians(180. / taille.y);
       vec2 g4 = VW.x * grainLn(versXYZ(VA[0].x, VA[0].y)) + VW.y * grainLn(versXYZ(VA[1].x, VA[1].y))
               + VW.z * grainLn(versXYZ(VA[2].x, VA[2].y)) + VW.w * grainLn(versXYZ(VA[3].x, VA[3].y));
+      g4 /= sqrt(dot(VW, VW));                          // fondu à contraste constant
       gfin = mix(grainLn(VQ), g4, smoothstep(2., 3.5, ec)) * fineW; grain *= 1. - fineW; }
     float gla = ll.x < 0. ? glaceLat : glaceLatN;     // hémisphère des glaces (Gondwana : au sud)
     float fglace = gla < 89. ? smoothstep(gla - 3., gla + 3., abs(ll.x)) : 0.;
@@ -1056,7 +1057,8 @@ function dessinerGlobe() {
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, FIN.atlas || texDetail); gl.uniform1i(u.atlas, 5);
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, FIN.indir || texDetail); gl.uniform1i(u.indir, 6);
   gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, texGrain); gl.uniform1i(u.grainFin, 7);
-  gl.uniform1f(u.fineW, poidsFin()); gl.uniform1f(u.lodGrain, Math.max(0, Math.log2(kmParPoint() / g.dpr / 0.5) - 0.7));   // texels de 0,5 km gl.uniform1f(u.atlasPret, FIN.atlas ? 1 : 0);
+  gl.uniform1f(u.fineW, poidsFin()); gl.uniform1f(u.atlasPret, FIN.atlas ? 1 : 0);
+  gl.uniform1f(u.lodGrain, Math.max(0, Math.log2(kmParPoint() / g.dpr / 0.5) - 0.7));   // texels de 0,5 km
   { const tg = tCalcule ?? etat.t; gl.uniform1f(u.glaceLat, glaces(tg)); gl.uniform1f(u.glaceLatN, glacesNord(tg)); gl.uniform1f(u.finesse, Math.min(Math.max((ZOOM - 3) / 10, 0), 1)); }
   { const tv = tCalcule ?? etat.t;   // photographie d'aujourd'hui : s'efface en ~10 Ma (dérive)
     gl.uniform1f(u.vegetation, vegetation(tv)); gl.uniform1f(u.photoPoids, Math.exp(-tv / 10)); }
@@ -1146,6 +1148,7 @@ async function etatSuivi(t) {
 }
 // tuiles fines : atlas de 9 × 6 cases de 455 px, table d'indirection 72 × 36
 const FIN = { index: null, atlas: null, indir: null, cases: [], parTuile: new Map(), enVol: new Map(), dernier: 0, attente: [] };
+if (TEST) window.FIN = FIN;
 const poidsFin = () => Math.min(Math.max((8 - kmParPoint()) / 4, 0), 1);
 function initFin() {
   FIN.atlas = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, FIN.atlas);

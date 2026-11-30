@@ -4,8 +4,9 @@ Le passé n'a pas de photographie : à moins de 28 km, la page pose sur les coul
 l'époque les variations de luminance de la Terre réelle, prises dans Blue Marble NG à 15″
 (≈ 463 m, juin 2004), rééchantillonnées sur une grille de 0,5 km (moyenne par aires, même pas
 en kilomètres vers l'est et vers le nord), sur des régions sans champs cultivés :
-  nu   : deux bandes de 1 024 × 512 km, déserts de montagne : Kopet-Dagh et plateau iranien
-         (depuis 38° N, 56° E), Lob Nor et Altun Shan (depuis 43° N, 86° E) ;
+  nu   : deux bandes de 1 024 × 512 km, déserts de montagne : Lob Nor et Altun Shan (depuis
+         43° N, 86° E), Kunlun et nord du Tibet (depuis 39° N, 80° E) — le Kopet-Dagh (38° N,
+         56° E), essayé d'abord, était deux fois moins contrasté que la roche nue réelle ;
   vert : forêt claire du miombo, Angola et Zambie (depuis 8° S, 20° E), 1 024 × 1 024 km.
 Chaque région est réduite à son contraste local, ln(Y / Y lissé à σ = 9 km), Y luminance
 linéaire ; lacs et névés écrêtés (ln borné à [-0,5 ; 0,4]) ; rendue raccordable (mélange avec
@@ -67,7 +68,7 @@ def raccord(L):
 
 
 if __name__ == "__main__":
-    sources = {"nu": [(38.0, 56.0), (43.0, 86.0)], "vert": [(-8.0, 20.0)]}
+    sources = {"nu": [(43.0, 86.0), (39.0, 80.0)], "vert": [(-8.0, 20.0)]}
     canaux = []
     for nom, zones in sources.items():
         h = N * KM / len(zones)
