@@ -60,7 +60,11 @@ TAU_RACINE, H_REF = E("TAU", 60.0), 38.0  # Ma, km : effondrement et délaminati
 # les racines ne s'effondrent qu'une fois la convergence finie (effondrement post-orogénique,
 # Dewey 1988) : sous une convergence lissée plus forte que DV_PORTE, la relaxation est suspendue
 DV_PORTE = E("DV_PORTE", 0.005)            # 1/Ma ; 0 : relaxation partout (sans porte)
-H_JUV = E("H_JUV", 32.0)                  # km : croûte juvénile à sa naissance (arcs 20–35 km)
+H_JUV = E("H_JUV", 35.0)                  # km : croûte juvénile à sa naissance (arcs 20–35 km)
+# maturation des arcs (hypothèse) : la croûte juvénile s'épaissit par le magmatisme vers
+# H_MAT en TAU_MAT (0 : pas de maturation)
+H_MAT, TAU_MAT = E("H_MAT", 36.0), E("TAU_MAT", 0.0)
+LISSE = E("LISSE", 0.25)                  # rappel de chaque morceau vers le champ d'épaisseur local, par pas
 AIRE_V = 4 * np.pi * R_KM ** 2 / hp.nside2npix(NV)
 
 
@@ -271,6 +275,9 @@ def main():
         Hc[a] = np.clip(Hc[a] * np.exp(np.clip(-dv * DT, -0.3, 0.3)), H_MIN, H_MAX)
         # les racines des chaînes ne durent pas : effondrement gravitaire, fluage de la croûte
         # inférieure, délamination — la croûte épaissie revient vers 38 km en ~80 Ma
+        if TAU_MAT > 0:
+            jv = a[(debI[a] < T_HAUT) & (Hc[a] < H_MAT)]
+            Hc[jv] += (H_MAT - Hc[jv]) * (1 - np.exp(-DT / TAU_MAT))
         ep = Hc[a] > H_REF
         if DV_PORTE > 0: ep &= dv0 > -DV_PORTE
         Hc[a[ep]] = H_REF + (Hc[a[ep]] - H_REF) * np.exp(-DT / TAU_RACINE)
@@ -284,8 +291,22 @@ def main():
         fixe = ~cont | (e <= 0)
         delta = spl(e, fixe, voisE, dE * 1e3, aireE, K_SPL, M_SPL, DT * 1e6)
         Hn = np.clip(Hs - delta / 1e3, H_MIN, H_MAX)
-        f = np.where(cont & (Hp > 0), Hn / np.maximum(Hp, 1e-6), 1.0)
-        Hc[a] *= f[px]
+        if LISSE > 0:
+            # l'épaisseur est un champ continu : chaque morceau reçoit le changement du champ
+            # (étalement, érosion) interpolé à sa position, puis se rapproche du champ local —
+            # sinon deux morceaux voisins venus d'ailleurs gardent chacun leur histoire et le
+            # relief devient un bruit d'un pixel à l'autre (±150 m)
+            cf = cont.astype(np.float64); den = hp.get_interp_val(cf, th, ph)
+            ok = den > 0.3
+            dHi = hp.get_interp_val(np.where(cont, Hn - Hp, 0.0), th, ph) / np.maximum(den, 1e-6)
+            Hi = hp.get_interp_val(np.where(cont, Hn, 0.0), th, ph) / np.maximum(den, 1e-6)
+            f = np.where(cont & (Hp > 0), Hn / np.maximum(Hp, 1e-6), 1.0)
+            Hc[a] = np.where(ok, Hc[a] + dHi, Hc[a] * f[px])
+            Hc[a] = np.where(ok, Hc[a] + LISSE * (Hi - Hc[a]), Hc[a])
+            Hc[a] = np.clip(Hc[a], H_MIN, H_MAX)
+        else:
+            f = np.where(cont & (Hp > 0), Hn / np.maximum(Hp, 1e-6), 1.0)
+            Hc[a] *= f[px]
         if (t - T_BAS) % PAS_CLE == 0:
             el = np.full(len(I), np.nan); el[a] = ISO * (Hc[a] - H0)
             cles[t] = el.astype(np.float32)
@@ -301,7 +322,7 @@ def main():
     # ---------------------------------------------------------------- paquet de la page
     ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz)
     (OUT / "diagnostic-mecanique.json").write_text(json.dumps(
-        {"parametres": {"K_spl": K_SPL, "m": M_SPL, "n": 2, "tau_racine_Ma": TAU_RACINE, "dv_porte": DV_PORTE, "H_juv_km": H_JUV, "kappa_km2_Ma": KAPPA, "lissage_deg": 5.0, "H0_km": H0,
+        {"parametres": {"K_spl": K_SPL, "m": M_SPL, "n": 2, "tau_racine_Ma": TAU_RACINE, "dv_porte": DV_PORTE, "H_juv_km": H_JUV, "lisse": LISSE, "H_mat_km": H_MAT, "tau_mat_Ma": TAU_MAT, "kappa_km2_Ma": KAPPA, "lissage_deg": 5.0, "H0_km": H0,
                         "iso_m_par_km": ISO, "dt_Ma": DT}, "instants": diag}, ensure_ascii=False, indent=0))
     log("fin")
 

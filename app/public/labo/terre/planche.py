@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from controles import port_libre, servir, etat, URL_PAGE
 
-INSTANTS = [2700, 1600, 900, 600, 300, 0]
+INSTANTS = [1800, 1600, 1070, 900, 600, 0]
 
 
 async def main(sortie):

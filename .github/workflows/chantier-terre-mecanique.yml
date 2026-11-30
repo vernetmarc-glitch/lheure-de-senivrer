@@ -54,7 +54,7 @@ jobs:
         run: |
           V=app/public/labo/terre/prepa/meca/variantes.txt
           [ -s "$V" ] || exit 0
-          D=app/public/labo/terre/donnees
+          export D=app/public/labo/terre/donnees
           grep -v '^#' "$V" | grep -v '^ *$' | while read nom reste; do echo "$nom $reste"; done > /tmp/liste
           lancer() {
             nom=$1; shift

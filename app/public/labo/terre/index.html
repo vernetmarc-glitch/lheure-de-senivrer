@@ -406,11 +406,14 @@ vec3 photo(vec2 ll){   // couleur de Blue Marble (juin) à la position actuelle 
   float lon = (c.r * 255. * 256. + c.g * 255.) / 65535. * 360. - 180.;
   float lat = (c.b * 255. * 256. + c.a * 255.) / 65535. * 180. - 90.;
   return lin(texture(surface, vec2((lon + 180.) / 360., (90. - lat) / 180.)).rgb); }
-vec3 terre(float z, float pente){
-  vec3 c = mix(lin(vec3(.50,.43,.33)), lin(vec3(.60,.51,.39)), smoothstep(0., 600., z));
-  c = mix(c, lin(vec3(.55,.50,.45)), smoothstep(600., 2200., z));
-  c = mix(c, lin(vec3(.70,.67,.63)), smoothstep(2500., 5000., z));
-  return mix(c, lin(vec3(.45,.42,.40)), smoothstep(.04, .18, pente)); }
+vec3 terre(float z, float pente, float lat){
+  // roche nue : plaines basses ocre sombre, plateaux sable, hautes terres de roche grise,
+  // neige au-dessus de la limite des neiges (≈ 5 km sous les tropiques, plus bas vers les pôles)
+  vec3 c = mix(lin(vec3(.42,.33,.24)), lin(vec3(.63,.53,.39)), smoothstep(0., 700., z));
+  c = mix(c, lin(vec3(.56,.50,.44)), smoothstep(900., 2600., z));
+  c = mix(c, lin(vec3(.46,.43,.41)), smoothstep(.10, .45, pente));
+  float neige = 5200. - 3800. * smoothstep(25., 75., abs(lat));
+  return mix(c, lin(vec3(.90,.91,.93)), smoothstep(neige - 500., neige + 400., z) * (1. - .5 * smoothstep(.3, .9, pente))); }
 // couverture végétale du passé (hypothèse climatique simple) : forêts dans la ceinture
 // équatoriale humide et aux latitudes tempérées, steppes et déserts sous les anticyclones
 // subtropicaux (circulation de Hadley) ; la photographie d'aujourd'hui prend le relais
@@ -450,13 +453,13 @@ void main(){
     float jour = smoothstep(-.10, .12, mu);
     vec3 alb, ph = photoPoids > .002 ? photo(ll) : vec3(0.);
     if (z > 0.) {
-      alb = mix(terre(z, pente), couvert(ll.x, z), vegetation);
+      alb = mix(terre(z, pente * E, ll.x), couvert(ll.x, z), vegetation);
       alb = mix(alb, ph, photoPoids); col = alb * (dif * 1.1 * jour + .015); }
     else {
       alb = mix(mer(z), ph, photoPoids);
       vec3 V = vue * vec3(0., 0., 1.);
       vec3 Hh = normalize(S + V);
-      float spec = pow(max(dot(P, Hh), 0.), 180.) * .35 * jour;
+      float spec = pow(max(dot(P, Hh), 0.), 420.) * .22 * jour;   // reflet du Soleil sur la mer, discret
       col = alb * (max(mu, 0.) * 1.1 * jour + .012) + vec3(.9, .85, .7) * spec;
     }
     // voile bleu vers le limbe, côté jour
@@ -776,7 +779,54 @@ function barycentre() {
       x += f * Math.cos(la) * Math.cos(lo); y += f * Math.cos(la) * Math.sin(lo); z += f * Math.sin(la); } }
   return [x, y, z];
 }
+// Caméra (30/11) : parmi les directions à moins de 60° du point subsolaire, celle qui montre le
+// plus de terres éclairées, en préférant une lumière rasante (le relief se lit quand le Soleil
+// n'est pas dans le dos de l'observateur) ; au moins 80 % des terres vues du côté jour ; un
+// léger attachement à la visée courante évite que la caméra saute d'un continent à l'autre.
+const CANDIDATS = (() => {
+  const c = [];
+  for (let la = -30; la <= 60; la += 6) for (let lo = -180; lo < 180; lo += 6) c.push([la, lo]);
+  return c.map(([la, lo]) => { const a = la * Math.PI / 180, o = lo * Math.PI / 180;
+    return { lat: la, lon: lo, v: [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)] }; });
+})();
+function cellulesTerres() {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbReduit); gl.viewport(0, 0, RW, RH);
+  gl.useProgram(pReduit.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texEtat); gl.uniform1i(pReduit.u.etat, 0);
+  gl.uniform1i(pReduit.u.bloc, man.W / RW);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const b = new Uint8Array(RW * RH * 4); gl.readPixels(0, 0, RW, RH, gl.RGBA, gl.UNSIGNED_BYTE, b);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const out = [], s = soleilXYZ();
+  for (let j = 0; j < RH; j++) { const la = (-90 + (j + .5) * 180 / RH) * Math.PI / 180, w = Math.cos(la);
+    for (let i = 0; i < RW; i++) { const f = b[(j * RW + i) * 4] / 255 * w; if (!f) continue;
+      const lo = (-180 + (i + .5) * 360 / RW) * Math.PI / 180;
+      const p = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
+      out.push({ f, p, mu: p[0] * s[0] + p[1] * s[1] + p[2] * s[2] }); } }
+  return out;
+}
 function cibleCamera() {
+  const s = soleilXYZ(), T = cellulesTerres();
+  if (!T.length) return cibleCameraBarycentre();
+  const prec = CAM.cible ? CANDIDATS.reduce((m, c) => { const d = Math.abs(c.lat - CAM.cible.lat) + Math.abs(((c.lon - CAM.cible.lon + 540) % 360) - 180); return d < m.d ? { d, c } : m; }, { d: 1e9, c: null }).c : null;
+  let best = null;
+  for (const c of CANDIDATS) {
+    const cs = c.v[0] * s[0] + c.v[1] * s[1] + c.v[2] * s[2];
+    if (cs < Math.cos(60 * Math.PI / 180)) continue;
+    let vu = 0, jour = 0, sc = 0;
+    for (const t of T) {
+      const z = t.p[0] * c.v[0] + t.p[1] * c.v[1] + t.p[2] * c.v[2]; if (z <= 0.05) continue;
+      const a = t.f * z; vu += a;
+      if (t.mu > 0.12) { jour += a; sc += a * (0.55 + Math.sqrt(1 - t.mu * t.mu)); }
+    }
+    if (vu <= 0 || jour < 0.8 * vu) continue;
+    if (prec) { const d = Math.acos(Math.max(-1, Math.min(1, c.v[0] * prec.v[0] + c.v[1] * prec.v[1] + c.v[2] * prec.v[2])));
+      sc *= 1 - 0.35 * d / Math.PI; }
+    if (!best || sc > best.sc) best = { sc, c };
+  }
+  return best ? { lat: best.c.lat, lon: best.c.lon } : cibleCameraBarycentre();
+}
+function cibleCameraBarycentre() {
   const g = barycentre(), s = soleilXYZ(), n = Math.hypot(...g) || 1;
   // depuis le point subsolaire, on tourne vers les continents d'au plus 30° : la face vue
   // reste presque entièrement de jour, les continents y entrent autant que possible
