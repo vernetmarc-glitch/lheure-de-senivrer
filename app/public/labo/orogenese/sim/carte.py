@@ -20,7 +20,7 @@ FRAGMENTS = [
     {"id": 3, "nom": "Briançonnais", "couleur": "#c98f6b"},
     {"id": 4, "nom": "océan liguro-piémontais", "couleur": "#4f7f6a"},
     {"id": 5, "nom": "Adria", "couleur": "#d7b26c"},
-    {"id": 6, "nom": "sédiments de la chaîne", "couleur": "#e3d6a8"},
+    {"id": 6, "nom": "sédiments de la chaîne", "couleur": "#c9b791"},
     {"id": 7, "nom": "ophiolites", "couleur": "#6f8f7c"},
 ]
 VOILE_KM = 2.0

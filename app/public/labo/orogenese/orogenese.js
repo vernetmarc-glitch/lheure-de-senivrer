@@ -77,9 +77,10 @@ function dessinerCarte() {
     const fc = couleursFrag[F[off + p]] || [120, 120, 120];
     let r, g, b;
     if (z < 0) {
-      const u = Math.min(1, -z / 6000);
-      r = 52 - 40 * u; g = 102 - 70 * u; b = 140 - 80 * u;
-      r = 0.8 * r + 0.2 * fc[0] * (1 - u); g = 0.8 * g + 0.2 * fc[1] * (1 - u); b = 0.8 * b + 0.2 * fc[2] * (1 - u);
+      // mer : teinte de profondeur seule (la couleur des fragments, sous l'eau, dessinait les bandes du raccord),
+      // plateaux clairs, fosses sombres, relief du fond à peine ombré
+      const u = Math.min(1, Math.sqrt(-z / 6000)), s = 0.9 + 0.2 * om;
+      r = (70 - 58 * u) * s; g = (128 - 96 * u) * s; b = (158 - 98 * u) * s;
     } else {
       const u = Math.min(1, z / 4500), s = 0.75 + 0.55 * om;
       r = (fc[0] * (1 - 0.45 * u) + 235 * 0.45 * u) * s; g = (fc[1] * (1 - 0.45 * u) + 232 * 0.45 * u) * s; b = (fc[2] * (1 - 0.45 * u) + 226 * 0.45 * u) * s;
