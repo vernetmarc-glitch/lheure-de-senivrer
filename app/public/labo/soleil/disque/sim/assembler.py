@@ -84,9 +84,7 @@ def main():
             for b in blocs:
                 f.write(b)
     z0 = np.load(fichiers[0])
-    meta = {
-        "version": 1,
-        "source": {
+    src = {
             "code": "Phantom (Price et al. 2018, PASA 35, e031), SPH à deux fluides gaz + poussière (Laibe & Price 2012)",
             "phantom": os.environ.get("PHANTOM_SHA", "?"),
             "modele": "d'après Dipierro et al. 2015 (MNRAS 453, L73), HL Tauri : trois planètes enfouies",
@@ -94,7 +92,11 @@ def main():
             "planetes": "0,36 ; 0,49 ; 1,0 MJ à 13,2 ; 32,3 ; 68,8 UA (rapports de masses de Dipierro et al. 2015)",
             "disque": "gaz 0,005 M☉, Σ ∝ R⁻¹ de 6 à 120 UA, H/R = 0,065 à 10 UA, T ∝ R^−½, α ≈ 0,005",
             "poussiere": (f"galets de {float(z0['taille_grain_cm']) * 10:.1f}".replace('.', ',') + " mm, 1 % de la masse du gaz"),
-        },
+    }
+    meta = {
+        "version": 1,
+        "source": src,
+        **({"source": {**src, **json.loads(os.environ["MODELE_DISQUE"])}} if os.environ.get("MODELE_DISQUE") else {}),
         "unites": {"longueur": "UA", "temps": "an (depuis l'insertion des planètes)", "masse": "M☉"},
         "n_poussiere": n_d, "n_gaz": n_g,
         "m_poussiere": float(z0["m_poussiere"]), "m_gaz_particule": float(z0["m_gaz"]),

@@ -3,7 +3,7 @@
 # (Phantom, Price et al. 2018 ; d'après Dipierro et al. 2015 pour HL Tauri).
 # Lance ou reprend la simulation dans $RUN, extrait les sorties au fil de l'eau.
 #
-#   RUN=run EXTRAIT=extrait NP=50000 NPD=25000 NORB=20 TWALL=005:20 PHANTOM=bin bash lance.sh
+#   RUN=run EXTRAIT=extrait NP=50000 NPD=25000 NORB=20 TWALL=005:20 PHANTOM=bin [MODELE=disque-b.setup] bash lance.sh
 #
 # Les anneaux ne sont pas dessinés : ils naissent (ou non) de la simulation. Les sorties
 # complètes sont extraites puis effacées ; la plus récente reste pour la reprise.
@@ -13,7 +13,7 @@ ICI="$(cd "$(dirname "$0")" && pwd)"
 mkdir -p "$RUN" "$EXTRAIT"; cd "$RUN"
 
 if [ ! -f disque.in ]; then
-  sed -e "s/@NP@/${NP}/" -e "s/@NPD@/${NPD}/" -e "s/@NORB@/${NORB}/" "$ICI/disque.setup" > disque.setup
+  sed -e "s/@NP@/${NP}/" -e "s/@NPD@/${NPD}/" -e "s/@NORB@/${NORB}/" "$ICI/${MODELE:-disque.setup}" > disque.setup
   (yes '' | head -100) | "$PHANTOM/phantomsetup" disque > setup.log 2>&1 || true
   [ -f disque.in ] || { (yes '' | head -100) | "$PHANTOM/phantomsetup" disque >> setup.log 2>&1 || true; }
   tail -20 setup.log

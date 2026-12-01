@@ -3,8 +3,8 @@
 set -uo pipefail
 ETAPE="$1"
 SIM=app/public/labo/soleil/disque/sim
-DON=app/public/labo/soleil/disque/donnees
-DIAG=app/public/labo/soleil/disque/diagnostic
+DON=${DON:-app/public/labo/soleil/disque/donnees}
+DIAG=${DIAG:-app/public/labo/soleil/disque/diagnostic}
 mkdir -p diag
 rm -rf nouv && mkdir nouv
 { echo "assemblage, étape $ETAPE — $(date -u)"
@@ -20,7 +20,7 @@ for essai in 1 2 3 4 5; do
   mkdir -p "$DIAG" && cp diag/* "$DIAG"/
   git add -A "$DIAG"; [ -d "$DON" ] && git add -A "$DON"
   git diff --cached --quiet && { echo "rien de neuf"; exit 0; }
-  git commit -q -m "Soleil : données du disque à planètes, étape $ETAPE ($(sed -n 2p diag/assemblage_$ETAPE.txt | head -c 140)) [skip ci]"
+  git commit -q -m "Soleil : données du ${NOM_DISQUE:-disque à planètes}, étape $ETAPE ($(sed -n 2p diag/assemblage_$ETAPE.txt | head -c 140)) [skip ci]"
   git push -q origin HEAD:chantier/soleil && { echo "déposé"; exit 0; }
   sleep $((essai * 7))
 done

@@ -21,7 +21,7 @@ EOF
 fi
 if [ -f "$ETAT/fini" ]; then echo "simulation déjà terminée : $(cat "$ETAT/fini")"; exit 0; fi
 
-RUN="$ETAT/run" EXTRAIT="$ETAT/extrait" NP="$NP" NPD="$NPD" NORB="$NORB" TWALL="$TWALL" PHANTOM="$PHANTOM" \
+RUN="$ETAT/run" EXTRAIT="$ETAT/extrait" NP="$NP" NPD="$NPD" NORB="$NORB" TWALL="$TWALL" PHANTOM="$PHANTOM" MODELE="${MODELE:-disque.setup}" \
   DTMAX="${DTMAX:-}" RKILL="${RKILL:-}" ECART_AN="${ECART_AN:-0}" bash "$ICI/lance.sh"
 
 python3 - "$ETAT" <<'EOF'

@@ -3,7 +3,7 @@
 # lisible sans compte, puis allège l'état (dernière sortie complète seulement).
 #   bash diag.sh ETAT NOM
 ETAT="$1"; NOM="$2"
-DIAG=app/public/labo/soleil/disque/diagnostic
+DIAG=${DIAG:-app/public/labo/soleil/disque/diagnostic}
 mkdir -p /tmp/diag
 F=/tmp/diag/$NOM.txt
 J="$(ls -t "$ETAT"/run/phantom_*.log 2>/dev/null | head -1)"
