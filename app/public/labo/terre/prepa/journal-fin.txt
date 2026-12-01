@@ -15,6 +15,6 @@ lecture world.200406.3x21600x21600.D1.jpg
 lecture world.200406.3x21600x21600.D2.jpg
 référence australie (8410, 5112, 9829, 6408)
 1302 tuiles, 37.1 Mo
-nu écart type ln(rapport) 0.155 1er/99e c. [-0.477  0.339]
+nu écart type ln(rapport) 0.16 1er/99e c. [-0.499  0.377]
 vert écart type ln(rapport) 0.201 1er/99e c. [-0.501  0.402]
-grain-fin.png 5059 Ko
+grain-fin.png 4993 Ko
