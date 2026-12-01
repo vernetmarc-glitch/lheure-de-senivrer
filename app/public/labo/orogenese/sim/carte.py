@@ -70,6 +70,18 @@ def lisse(A, sig):
     return np.apply_along_axis(lambda v: np.convolve(v, k, "valid"), 1, B)
 
 
+def realisations(configs):
+    """Hypothèse signalée : quelle réalisation du modèle est publiée pour chaque coupe, et pourquoi."""
+    def un(nom, c):
+        kf = c.get("Kf", 4e-6)
+        dep = "érodé déposé dans les bassins de son versant" if c.get("depot_bassins") else "érodé réparti dans les bassins marins"
+        return f"{nom} : Kf {kf * 1e6:.2f} × 10⁻⁶ m^0,2/an, graine {c.get('graine', 0)}, {dep}".replace(".", ",")
+    return ("Réalisations publiées : à 10 km de maille, le calcul dépend fortement du bruit initial des marqueurs (la "
+            "même physique donne des chaînes de 2 à 8 km selon le tirage). Pour chaque coupe, on publie, parmi les "
+            "tirages calculés (plusieurs graines et plusieurs valeurs de l'érodabilité Kf), celui qui respecte le mieux la convergence, la fermeture de "
+            "l'océan et les altitudes publiées — un choix, pas une prédiction. " + " ; ".join(un(n, c) for n, c in configs.items()) + ".")
+
+
 def main(cfgf, dsim, dout):
     cfg = json.load(open(cfgf))
     o = cfg["carte"]["origine"]
@@ -78,7 +90,7 @@ def main(cfgf, dsim, dout):
     nx, ny, pas = c["nx"], c["ny"], c["pas_km"]
     X, Y = np.meshgrid(c["x0_km"] + np.arange(nx) * pas, c["y0_km"] + np.arange(ny) * pas)
     S, Nn = projette(X, Y, ax, ay)
-    coupes, meta_coupes, suivi = [], [], {}
+    coupes, meta_coupes, suivi, configs = [], [], {}, {}
     for cp in cfg["coupes"]:
         d = np.load(os.path.join(dsim, cp["nom"] + ".npz"))
         img, topo, T = d["image"].copy(), d["topo"], d["t"]
@@ -136,6 +148,7 @@ def main(cfgf, dsim, dout):
         meta_coupes.append(dict(nom=cp["nom"], fichier=f"coupe_{len(meta_coupes)}.bin.gz", nx=int(nxr), nz=int(img.shape[1]),
                                 pas_km=p_r, z_haut_km=(20000.0 - float(d["mer_m"]) if "mer_m" in d else 19900.0) / 1000, x_front_km=xf, s_km=float(sk[0]), trace=trace,
                                 facteur_35=cp.get("facteur_35", 1.0), largeur_km=float(nxr * p_r)))
+        configs[cp["nom"]] = json.loads(str(d["config"])) if "config" in d else dict(cp)
         su = json.loads(str(d["suivi"]))
         suivi[cp["nom"]] = {kk: [None if not np.isfinite(v) else round(float(v), 2) for v in vv] for kk, vv in su.items()}
     T = coupes[0]["T"]
@@ -217,9 +230,10 @@ def main(cfgf, dsim, dout):
                     pas_km=float(coupes[0]["xr"][1] - coupes[0]["xr"][0]) * 2,
                     convergence="Le Breton et al. 2021 : 420 km (84→35 Ma) puis 260 km (35→0 Ma), Europe fixe",
                     hypotheses=[cfg["source"], cfg["arc_source"],
-                                "Géométrie en plan de l'arc fixe (celle d'aujourd'hui) ; convergence normale à l'arc partout égale ; entre les traces, altitude pondérée par l'inverse du cube de la distance à chaque trace (Shepard).",
+                                "Géométrie en plan de l'arc fixe (celle d'aujourd'hui) ; convergence normale à l'arc partout égale ; entre deux coupes, altitude interpolée le long de l'arc (bandes en éventail), chaque coupe lue à la même distance de son front ; sur chaque trace et à moins de 20 km, la coupe elle-même.",
                                 "Fragment affiché : la plaque sous un voile de sédiments de la chaîne de moins de 2 km.",
-                                "Niveau de la mer 200 m sous la surface d'un continent de référence de 35 km de croûte (les plaines continentales émergent)."]))
+                                "Niveau de la mer 200 m sous la surface d'un continent de référence de 35 km de croûte (les plaines continentales émergent).",
+                                realisations(configs)]))
     json.dump(meta, open(os.path.join(dout, "meta.json"), "w"), ensure_ascii=False)
     print("paquet :", {f: os.path.getsize(os.path.join(dout, f)) for f in os.listdir(dout)})
 

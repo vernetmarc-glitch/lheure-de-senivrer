@@ -1,0 +1,9 @@
+{
+ "note": "Paquet publié : pour chaque coupe, la réalisation retenue parmi les balayages (essais_coupes), copiée dans calculs/ ; assemblage : python3 carte.py coupes.json calculs ../donnees. Choix par contrôles de données sur toutes les combinaisons des variantes du balayage 7 dont le sommet reste sous 7 000 m (882 combinaisons) : 12/14, échecs D2 (océan < 5 % à −29 Ma) et R1.",
+ "choix": {
+  "Argentera–Ligurie": "H70b_Argentera",
+  "Grenoble–Turin": "H70b_Grenoble",
+  "Valais–Ossola": "H55a_Valais",
+  "Grisons": "H70a_Grisons"
+ }
+}

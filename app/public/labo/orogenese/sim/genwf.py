@@ -10,14 +10,9 @@ h = f'''# Chantier S7b — orogenèse géodynamique : calcule les coupes thermo-
 # pas rattrapé (machine perdue sur Valais–Ossola).
 # Fichier généré par app/public/labo/orogenese/sim/genwf.py (ne pas éditer à la main).
 name: chantier-orogenese
+# Depuis le 01/12, le paquet publié est assemblé à partir des réalisations retenues des balayages
+# (sim/choix.json, sim/calculs/) : ce calcul complet ne part plus qu'à la main (il écraserait le paquet).
 on:
-  push:
-    branches: [chantier/orogenese]
-    paths:
-      - "app/public/labo/orogenese/sim/geodyn.py"
-      - "app/public/labo/orogenese/sim/coupes.json"
-      - "app/public/labo/orogenese/sim/carte.py"
-      - ".github/workflows/chantier-orogenese.yml"
   workflow_dispatch:
     inputs:
       pas_km:
