@@ -19,8 +19,11 @@ assert s.count(ancre) == 1
 ajout = ancre + f"""             if (ibin_old(j) >= {rang} .and. xi*xi + yi*yi > {rmin}**2) then
 !$omp critical (diagvoisin)
                 ndiagvoisin = ndiagvoisin + 1
-                if (ndiagvoisin <= 400000) write(78,'(2(i8,1x),i3,1x,i3,1x,i2,1x,11(es11.4,1x))') i,j,int(ibin_old(j)),int(ibin(j)),iamtypej, &
-                     xi,yi,zi,xyzh(1,j),xyzh(2,j),xyzh(3,j),1./hi1,xyzh(4,j),q2i,q2j,rij2
+                if (ndiagvoisin <= 400000) &
+                   write(78,'(2(i8,1x),i3,1x,i3,1x,i2,1x,11(es11.4,1x))') &
+                     i,j,int(ibin_old(j)),int(ibin(j)),iamtypej, &
+                     xi,yi,zi,xyzh(1,j),xyzh(2,j),xyzh(3,j), &
+                     1./hi1,xyzh(4,j),q2i,q2j,rij2
 !$omp end critical (diagvoisin)
              endif
 """
