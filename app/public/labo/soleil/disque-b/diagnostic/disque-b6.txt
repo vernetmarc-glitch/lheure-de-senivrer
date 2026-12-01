@@ -1,0 +1,53 @@
+disque-b6 — Tue Dec  1 06:39:29 UTC 2026
+/dev/root       145G   60G   85G  42% /
+sorties complètes : 0 ; instants extraits : 0
+80K	/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/etat/run
+4.0K	/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/etat/extrait
+== setup
+ Setting up disc containing    50000 gas particles
+             sig_ref =  0.154566024  ! surface density (g/cm^2) at R=R_ref
+                Qmin =  38.8051525    ! minimum Toomre Q parameter
+                   n =       50000    ! number of particles in the disc
+               T_ref =   81.686629    ! temperature (K) at R=R_ref
+ Setting up disc containing    25000 dust particles
+             sig_ref =  0.154566024  ! surface density (g/cm^2) at R=R_ref
+                Qmin =  38.8051525    ! minimum Toomre Q parameter
+                   n =       25000    ! number of particles in the disc
+     Check output for warnings and errors
+ WARNING: sink            2  has unresolved accretion radius: hmin/racc =    4.5730083617946020     
+ WARNING! initial: warnings during particle setup : warnings = 1
+== bilan (3 dernières lignes)
+== extraction (fin)
+== phantom : pas de temps
+== phantom : fin du journal
+                ieos =           6    ! eqn of state (1=isoth;2=adiab;3=locally iso;8=barotropic)
+                  mu =       2.381    ! mean molecular weight
+               isink =           1    ! sink used as centre of locally isothermal EOS
+
+# options relating to external forces
+      iexternalforce =           0    ! 1=star,2=coro,3=bina,4=prdr,5=toru,6=toys,7=exte,8=spir,9=Lens,10=dens,11=Eins,
+
+# options controlling dust
+               idrag =           1    ! gas/dust drag (0=off,1=Epstein/Stokes,2=const K,3=const ts)
+           grainsize =       0.100    ! Grain size in cm
+           graindens =       3.000    ! Intrinsic grain density in g/cm^3
+      ilimitdustflux =           F    ! limit the dust flux using Ballabio et al. (2018) (one-fluid only)
+              irecon =           1    ! use reconstruction in gas/dust drag (-1=off,0=no slope limiter,1=van leer MC)
+       drag_implicit =           F    ! gas/dust drag implicit scheme (works only with IND_TIMESTEPS=no)
+   icut_backreaction =           0    ! cut the drag on the gas phase (0=no, 1=yes)
+
+# options for injecting/removing particles
+               rkill =        250.    ! deactivate particles outside this radius (<0 is off)
+
+# optional outputs
+               curlv =           F    ! output curl v in dump files
+           track_lum =           F    ! write du/dt to dump files (for a "lightcurve")
+                  gw =           F    ! calculate gravitational wave strain
+
+ >>> reading setup from file: disque_00000.tmp on unit   9
+
+ ERROR! read_dump: error opening file
+
+
+ FATAL ERROR! initial: error reading dumpfile
+== temps simulé
