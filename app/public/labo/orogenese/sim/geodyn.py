@@ -80,6 +80,71 @@ def creep_eta(flu, T, P, e):
     return F2 * A ** (-1 / n) * e ** ((1 - n) / n) * np.exp(np.clip((Ea + np.maximum(P, 0) * Va) / (n * RG * T), 0, 600))
 
 
+def remplir_bassins(h, src, dx, S, iterations=40):
+    """Dépôt de l'érodé dans les bassins de son propre versant (option depot_bassins).
+
+    Chaque nœud draine vers son voisin le plus bas ; un creux (minimum local, hors des deux bords qui
+    exportent) reçoit tout l'érodé de son bassin versant (m², profil 2D). Le bassin se comble par le bas :
+    à plat sous la mer (progradation jusqu'au niveau de la mer), puis en plaine alluviale de pente S
+    remontant depuis le creux (la Molasse, la plaine du Pô : rivières axiales qui sortent du profil
+    latéralement), au plus jusqu'à son col le plus bas ; l'excédent passe le col et recommence dans le
+    bassin voisin (itéré : les petits creux se comblent et se fondent)."""
+    h = h.astype(float).copy()
+    n = h.size
+    x = np.arange(n) * dx
+    src = np.asarray(src, float).copy()
+    for _ in range(iterations):
+        if src.sum() <= 1e-6 * dx:
+            break
+        he = h + 1e-3 * np.arange(n)                # replats : pente infime vers la gauche (routage seulement)
+        hl = np.r_[np.inf, he[:-1]]
+        hr = np.r_[he[1:], np.inf]
+        rec = np.arange(n)
+        gauche = (hl < he) & (hl <= hr)
+        droite = (hr < he) & ~gauche
+        rec[gauche] -= 1
+        rec[droite] += 1
+        rec[0], rec[-1] = 0, n - 1                  # bords : exutoires (le flux sort du profil)
+        puits = np.arange(n)
+        for _k in range(n):
+            q = rec[puits]
+            if (q == puits).all():
+                break
+            puits = q
+        suivant = np.zeros(n)
+        for p in np.unique(puits[src > 0]):
+            if p == 0 or p == n - 1:
+                continue
+            C = np.nonzero(puits == p)[0]
+            v = float(src[C].sum())
+            a, b = C[0], C[-1]
+            ga = h[a - 1] if a > 0 else np.inf
+            gb = h[b + 1] if b < n - 1 else np.inf
+            spill = min(max(h[a], ga if np.isfinite(ga) else h[a]), max(h[b], gb if np.isfinite(gb) else h[b]))
+            spill = min(spill, max(h[a], h[b]))
+            hc = h[C]
+            d = np.abs(x[C] - x[p])
+
+            def remplit(L):
+                return np.minimum(np.where(L >= 0, L + S * d, L), spill)
+
+            vol = lambda L: float(np.maximum(remplit(L) - hc, 0).sum() * dx)
+            if vol(spill) <= v:
+                L, reste = spill, v - vol(spill)
+            else:
+                lo, hi = float(hc.min()), float(spill)
+                for _k in range(50):
+                    mid = 0.5 * (lo + hi)
+                    lo, hi = (mid, hi) if vol(mid) < v else (lo, mid)
+                L, reste = hi, 0.0
+            h[C] = np.maximum(hc, remplit(L))
+            if reste > 0:                             # débord par le col le plus bas vers le bassin voisin
+                j = a - 1 if h[a] <= h[b] else b + 1
+                if 0 <= j < n:
+                    suivant[j] += reste
+        src = suivant
+    return h
+
 class Modele:
     def __init__(self, cfg, pas_km=5.0, seed=0):
         self.cfg = cfg
@@ -500,7 +565,9 @@ class Modele:
         z2 = z - np.minimum(ero, np.maximum(z, 0))
         # conservation des sédiments : l'érodé du pas remplit les bassins marins du profil, au prorata de leur
         # profondeur (avant-pays, fosse : la Molasse et le Flysch), dans la limite du niveau de la mer
-        if self.cfg.get("depot_erode", False):
+        if self.cfg.get("depot_bassins", False):
+            z2 = remplir_bassins(z2, np.maximum(z - z2, 0) * self.dx, self.dx, self.cfg.get("pente_alluviale", 0.002))
+        elif self.cfg.get("depot_erode", False):
             V = float(np.maximum(z - z2, 0).sum()) * self.cfg.get("part_retenue", 1.0)
             D = np.maximum(-z2, 0.0)
             if V > 0 and D.sum() > 0:
