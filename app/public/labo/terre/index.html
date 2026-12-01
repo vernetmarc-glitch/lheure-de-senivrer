@@ -1058,7 +1058,7 @@ function dessinerGlobe() {
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, FIN.indir || texDetail); gl.uniform1i(u.indir, 6);
   gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, texGrain); gl.uniform1i(u.grainFin, 7);
   gl.uniform1f(u.fineW, poidsFin()); gl.uniform1f(u.atlasPret, FIN.atlas ? 1 : 0);
-  gl.uniform1f(u.lodGrain, Math.max(0, Math.log2(kmParPoint() / g.dpr / 0.5) - 0.7));   // texels de 0,5 km
+  gl.uniform1f(u.lodGrain, Math.max(0, Math.log2(kmParPoint() / g.dpr / 0.5) - 1));   // texels de 0,5 km : niveau 0 jusqu'à 1 km par point
   { const tg = tCalcule ?? etat.t; gl.uniform1f(u.glaceLat, glaces(tg)); gl.uniform1f(u.glaceLatN, glacesNord(tg)); gl.uniform1f(u.finesse, Math.min(Math.max((ZOOM - 3) / 10, 0), 1)); }
   { const tv = tCalcule ?? etat.t;   // photographie d'aujourd'hui : s'efface en ~10 Ma (dérive)
     gl.uniform1f(u.vegetation, vegetation(tv)); gl.uniform1f(u.photoPoids, Math.exp(-tv / 10)); }

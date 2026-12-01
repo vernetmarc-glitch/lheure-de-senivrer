@@ -895,8 +895,7 @@ async def main():
         # ---- C24 vue rapprochée stable, qui suit la croûte en lecture
         if veut("C24"):
             det24, ok24 = [], True
-            terre300 = await pg.evaluate("async () => { const r = await terre.vueRapprochee({t: 300, kmParPx: 1, rang: 2}); await terre.vueRapprochee(null); return r; }")
-            await zoom_doigt(pg, 300.0, (terre300["lat"], terre300["lon"]))   # une terre de 300 Ma, au doigt
+            await zoom_doigt(pg, 300.0, None)                    # caméra automatique, puis zoom au doigt
             bb = await pg.locator("#globe").bounding_box()       # on fait glisser la vue (60 points)
             x0, y0 = bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] / 2
             await pg.mouse.move(x0, y0); await pg.mouse.down()
@@ -906,7 +905,10 @@ async def main():
             v1 = await pg.evaluate("terre.etat()")
             d = km_entre(v0["lat"], v0["lon"], v1["lat"], v1["lon"]); ok24 &= d < 2
             det24.append(f"zoomé {await km_par_px(pg):.2f} km/point, 10 s sans toucher : centre déplacé de {d:.1f} km" + ("" if d < 2 else " ✗"))
-            a0 = await croute_centre(pg)
+            await dezoom(pg)
+            terre300 = await pg.evaluate("async () => { const r = await terre.vueRapprochee({t: 300, kmParPx: 1, rang: 2}); await terre.vueRapprochee(null); return r; }")
+            await zoom_doigt(pg, 300.0, (terre300["lat"], terre300["lon"]))   # une terre de 300 Ma, au doigt
+            a0 = await croute_centre(pg); v1 = await pg.evaluate("terre.etat()")
             await pg.click("#lecture"); await pg.wait_for_timeout(1000); await pg.click("#lecture")
             await pg.evaluate("terre.regler({})"); a1 = await croute_centre(pg); v2 = await pg.evaluate("terre.etat()")
             d = km_entre(a0[0], a0[1], a1[0], a1[1]); dt = max(v1["t"] - v2["t"], 1e-3); ok24 &= d / dt < 1 and dt > 1

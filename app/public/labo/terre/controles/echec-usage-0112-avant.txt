@@ -1,4 +1,9 @@
-Contrôles de la revue d'usage sur téléphone (390 × 844), 01/12/2026, montrés en échec sur la page de 9017d5e (données du détail fin déposées par le run 46533877441, pas encore lues par la page) :
+Contrôles de la revue d'usage sur téléphone (390 × 844), 01/12/2026, dans leur version finale, montrés en échec sur la page de 9017d5e (données du détail fin présentes, que cette page ne lit pas) :
+ÉCHEC C24  zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 52.7 km ✗ ; lecture de 300 à 221 Ma : la croûte au centre a glissé de 3728 km (46.9 km/Ma) ✗
+ÉCHEC C25  « temps arrêté » sur la neige : texte 0.84, fond médian 0.53, contraste 1.5 (seuil 4,5)
+ÉCHEC C26  énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : aujourd'hui (même lieu) : volga 0.02 ✗, ontario 0.05 ✗, hoggar 0.12 ✗, alpes 0.01 ✗ ; 300 Ma 0.06 / 0.07 ✗ ; 445 Ma 0.12 / 0.18 ✗ ; 540 Ma 0.15 / 0.12 ✗ (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à 4.4)
+
+Première version (métrique en luminance sRGB, rapportée à la médiane des lieux réels), même page :
 ÉCHEC C24  zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 51.2 km ✗ ; lecture de 300 à 147 Ma : la croûte au centre a glissé de 5143 km (33.6 km/Ma) ✗
 ÉCHEC C25  « temps arrêté » sur la neige : texte 0.84, fond médian 0.53, contraste 1.5 (seuil 4,5)
 ÉCHEC C26  énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : aujourd'hui : volga 0.02 ✗, ontario 0.06 ✗, hoggar 0.11 ✗, alpes 0.01 ✗ ; 300 Ma 0.03 / 0.07 ✗ ; 445 Ma 0.17 / 0.23 ✗ ; 540 Ma 0.12 / 0.16 ✗ (fourchette 0,6–3)
