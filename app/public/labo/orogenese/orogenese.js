@@ -64,40 +64,62 @@ function hauteurs(t) {
   for (let i = 0; i < n; i++) h[i] = H[o0 + i] * (1 - w) + H[o1 + i] * w;
   return [h, w < 0.5 ? k : k + 1];
 }
+let omb, fr_, fg_, fb_;
 function dessinerCarte() {
-  const [h, kf] = hauteurs(etat.t), off = kf * NX * NY;
-  if (!img) { petit.width = NX; petit.height = NY; img = petit.getContext("2d").createImageData(NX, NY); }
-  const d = img.data, ex = 3 / (PAS * 1000);          // ombrage : soleil au nord-ouest, relief exagéré ×3
+  const [h, kf] = hauteurs(etat.t), off = kf * NX * NY, n = NX * NY;
+  if (!omb) { omb = new Float32Array(n); fr_ = new Float32Array(n); fg_ = new Float32Array(n); fb_ = new Float32Array(n); }
+  const ex = 3 / (PAS * 1000);                        // ombrage : soleil au nord-ouest, relief exagéré ×3
   const lx = -0.5, ly = 0.5, lz = 0.707;
   for (let i = 0; i < NY; i++) for (let j = 0; j < NX; j++) {
-    const p = i * NX + j, z = h[p];
+    const p = i * NX + j;
     const zx = (h[i * NX + Math.min(NX - 1, j + 1)] - h[i * NX + Math.max(0, j - 1)]) * 0.5 * ex;
     const zy = (h[Math.min(NY - 1, i + 1) * NX + j] - h[Math.max(0, i - 1) * NX + j]) * 0.5 * ex;
-    const nl = Math.hypot(zx, zy, 1), om = Math.max(0, (-zx * lx - zy * ly + lz) / nl);
+    omb[p] = Math.max(0, (-zx * lx - zy * ly + lz) / Math.hypot(zx, zy, 1));
     const fc = couleursFrag[F[off + p]] || [120, 120, 120];
-    let r, g, b;
-    if (z < 0) {
-      // mer : teinte de profondeur seule (la couleur des fragments, sous l'eau, dessinait les bandes du raccord),
-      // plateaux clairs, fosses sombres, relief du fond à peine ombré
-      const u = Math.min(1, Math.sqrt(-z / 6000)), s = 0.9 + 0.2 * om;
-      r = (70 - 58 * u) * s; g = (128 - 96 * u) * s; b = (158 - 98 * u) * s;
-    } else {
-      const u = Math.min(1, z / 4500), s = 0.75 + 0.55 * om;
-      r = (fc[0] * (1 - 0.45 * u) + 235 * 0.45 * u) * s; g = (fc[1] * (1 - 0.45 * u) + 232 * 0.45 * u) * s; b = (fc[2] * (1 - 0.45 * u) + 226 * 0.45 * u) * s;
-    }
-    const q = ((NY - 1 - i) * NX + j) * 4;              // nord en haut
-    d[q] = r; d[q + 1] = g; d[q + 2] = b; d[q + 3] = 255;
+    fr_[p] = fc[0]; fg_[p] = fc[1]; fb_[p] = fc[2];
   }
-  petit.getContext("2d").putImageData(img, 0, 0);
-  const cv = $("carte"), W = cv.clientWidth, dpr = Math.min(2, devicePixelRatio || 1);
-  cv.width = Math.round(W * dpr); cv.height = Math.round(W * NY / NX * dpr);
+  // dessin à la résolution de l'écran : altitude, ombrage et teinte des fragments interpolés (bilinéaire) entre
+  // les nœuds de 4 km — le rivage est le zéro de l'altitude interpolée, sans marches de maille (R10)
+  // pendant la lecture, un pixel de carte par point CSS (fluidité sur téléphone) ; à l'arrêt, pleine définition
+  const cv = $("carte"), W = cv.clientWidth, dpr = etat.lecture ? 1 : Math.min(2, devicePixelRatio || 1);
+  const cw = Math.round(W * dpr), ch = Math.round(W * NY / NX * dpr);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; img = null; }
   cv.style.height = (W * NY / NX) + "px";
   const g = cv.getContext("2d");
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-  // cadre courant (zoom vers Grenoble) : rectangle source dans la carte, en pixels de 4 km
-  const v = cadreVu(etat.t), Hk = v.l * NY / NX;
-  const sx = (v.cx - v.l / 2 - (X0 - PAS / 2)) / PAS, sy = ((Y0 + (NY - 0.5) * PAS) - (v.cy + Hk / 2)) / PAS;
-  g.drawImage(petit, sx, sy, v.l / PAS, Hk / PAS, 0, 0, cv.width, cv.height);
+  if (!img) img = g.createImageData(cw, ch);
+  const d = img.data, v = cadreVu(etat.t), Hk = v.l * NY / NX, kmpx = v.l / cw;
+  const xg = v.cx - v.l / 2, yh = v.cy + Hk / 2;
+  const J0 = new Int32Array(cw), A = new Float32Array(cw);
+  for (let c = 0; c < cw; c++) {
+    const fj = Math.min(NX - 1.0001, Math.max(0, (xg + (c + 0.5) * kmpx - X0) / PAS));
+    J0[c] = fj | 0; A[c] = fj - J0[c];
+  }
+  for (let r = 0; r < ch; r++) {
+    const fi = Math.min(NY - 1.0001, Math.max(0, (yh - (r + 0.5) * kmpx - Y0) / PAS)), i0 = fi | 0, b = fi - i0;
+    const l0 = i0 * NX, l1 = l0 + NX;
+    for (let c = 0; c < cw; c++) {
+      const j = J0[c], a = A[c], p00 = l0 + j, p01 = p00 + 1, p10 = l1 + j, p11 = p10 + 1;
+      const w00 = (1 - a) * (1 - b), w01 = a * (1 - b), w10 = (1 - a) * b, w11 = a * b;
+      const z = h[p00] * w00 + h[p01] * w01 + h[p10] * w10 + h[p11] * w11;
+      const om = omb[p00] * w00 + omb[p01] * w01 + omb[p10] * w10 + omb[p11] * w11;
+      let R, G, B;
+      if (z < 0) {
+        // mer : teinte de profondeur seule (la couleur des fragments, sous l'eau, dessinait les bandes du raccord),
+        // plateaux clairs, fosses sombres, relief du fond à peine ombré
+        const u = Math.min(1, Math.sqrt(-z / 6000)), s = 0.9 + 0.2 * om;
+        R = (70 - 58 * u) * s; G = (128 - 96 * u) * s; B = (158 - 98 * u) * s;
+      } else {
+        const u = Math.min(1, z / 4500), s = 0.75 + 0.55 * om;
+        const fr = fr_[p00] * w00 + fr_[p01] * w01 + fr_[p10] * w10 + fr_[p11] * w11;
+        const fg = fg_[p00] * w00 + fg_[p01] * w01 + fg_[p10] * w10 + fg_[p11] * w11;
+        const fb = fb_[p00] * w00 + fb_[p01] * w01 + fb_[p10] * w10 + fb_[p11] * w11;
+        R = (fr * (1 - 0.45 * u) + 235 * 0.45 * u) * s; G = (fg * (1 - 0.45 * u) + 232 * 0.45 * u) * s; B = (fb * (1 - 0.45 * u) + 226 * 0.45 * u) * s;
+      }
+      const q = (r * cw + c) * 4;
+      d[q] = R; d[q + 1] = G; d[q + 2] = B; d[q + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
   // fin de S7 : le relief réel (Copernicus) drapé de la mosaïque Sentinel-2 prend la place du relief calculé
   const part = partReel(etat.t);
   if (part > 0 && reel.image) {
@@ -271,7 +293,7 @@ function lire() {
   etat.lecture = true; $("blire").textContent = "❚❚"; compteur.vitesse(ALLURE * 1e6, 1);
   precedent = null; requestAnimationFrame(boucle);
 }
-function pause() { etat.lecture = false; $("blire").textContent = "▶"; compteur.vitesse(0, 0); }
+function pause() { etat.lecture = false; $("blire").textContent = "▶"; compteur.vitesse(0, 0); dessiner(); }
 
 $("blire").onclick = () => etat.lecture ? pause() : lire();
 $("barre").oninput = e => { pause(); aller(e.target.value); };

@@ -384,6 +384,7 @@ def controles_page(base, paquet):
         caches = [n for n, v in r8 if not v]
         ok("R8 légende de la coupe entièrement visible au-dessus des commandes", len(r8) >= 5 and not caches,
            f"cachées : {caches or 'aucune'}")
+        controles_zoom(page, meta, O, h)
         ok("P9 aucune erreur dans la console", not erreurs, "; ".join(erreurs)[:200])
         nav.close()
 
@@ -496,6 +497,66 @@ def controles_usage(page, meta, O):
     page.wait_for_timeout(400)
     toucher(page, [("touchStart", [(cx, cy)]), ("touchEnd", []), ("touchStart", [(cx, cy)]), ("touchEnd", [])])
     ok("R7 échelle de la carte en km, juste à 2 % (ouverture, aujourd'hui, après un zoom)", not err, "; ".join(err) or "juste")
+
+
+def controles_zoom(page, meta, O, paquet_h):
+    """Revue d'usage du 01/12 (passage 5) : le cadre resserré sur Grenoble avant le relief réel."""
+    from PIL import Image
+    # R9 dans les vues resserrées (−6 à −2 Ma), Grenoble est à terre, et Lyon tant qu'il est dans le cadre :
+    # la page montrait Grenoble au fond d'une mer à −4 Ma
+    o = meta["carte"].get("origine_lonlat", [5.72, 45.19])
+    lyon = ((4.84 - o[0]) * 111.32 * np.cos(np.radians(o[1])), (45.76 - o[1]) * 110.57)
+    alt = []
+    for t in (-6, -4, -2):
+        page.evaluate(f"{O}.aller({t})")
+        v = page.evaluate(f"{O}.vue()")
+        a = {"Grenoble": page.evaluate(f"{O}.sonde(0, 0).altitude_m")}
+        if abs(lyon[0] - v["centre_km"][0]) < v["largeur_km"] / 2 and abs(lyon[1] - v["centre_km"][1]) < v["hauteur_km"] / 2:
+            a["Lyon"] = page.evaluate(f"{O}.sonde({lyon[0]}, {lyon[1]}).altitude_m")
+        alt.append((t, a))
+    ok("R9 vues resserrées (−6, −4, −2 Ma) : Grenoble à terre, et Lyon quand il est dans le cadre (altitude > 0)",
+       all(x > 0 for _, a in alt for x in a.values()),
+       " ; ".join(f"{t} Ma : " + ", ".join(f"{k} {x:.0f} m" for k, x in a.items()) for t, a in alt))
+
+    # R10 cadre resserré sans marches de maille : le rivage dessiné suit le zéro de l'altitude interpolée
+    # (bilinéaire entre les nœuds de 4 km), pas les bords des mailles. Écart moyen = aire mal coloriée / longueur
+    # du rivage ≤ 0,5 km (une marche d'escalier de 4 km donne ≈ 1 km).
+    ec = []
+    h_, T_ = paquet_h, np.array(meta["temps_ma"], float)
+    c = meta["carte"]
+    for t in (-6, -4):
+        page.evaluate(f"{O}.aller({t})")
+        page.wait_for_timeout(300)
+        v = page.evaluate(f"{O}.vue()")
+        im = np.asarray(Image.open(io.BytesIO(page.locator("#carte").screenshot())).convert("RGB"), float)
+        mer = im[..., 2] > im[..., 0] + 20                      # bleu de la mer, du plateau à la fosse
+        ny_, nx_ = mer.shape
+        s_ = nx_ / v["largeur_km"]
+        X = v["centre_km"][0] - v["largeur_km"] / 2 + (np.arange(nx_) + 0.5) / s_
+        Y = v["centre_km"][1] + v["hauteur_km"] / 2 - (np.arange(ny_) + 0.5) / s_
+        fj = np.clip((X - c["x0_km"]) / c["pas_km"], 0, c["nx"] - 1.001)
+        fi = np.clip((Y - c["y0_km"]) / c["pas_km"], 0, c["ny"] - 1.001)
+        j0, i0_ = fj.astype(int), fi.astype(int)
+        a, b = fj - j0, fi - i0_
+        H = h_[int(np.argmin(abs(T_ - t)))]
+        z = ((H[i0_][:, j0] * (1 - a) + H[i0_][:, j0 + 1] * a) * (1 - b)[:, None]
+             + (H[i0_ + 1][:, j0] * (1 - a) + H[i0_ + 1][:, j0 + 1] * a) * b[:, None])
+        vrai = z < 0
+        m = np.ones_like(vrai); m[:8] = m[-8:] = False; m[:, :8] = m[:, -8:] = False
+        lieux = page.evaluate(f"""() => {{ const c = document.getElementById('carte').getBoundingClientRect();
+            const es = [...document.querySelectorAll('.lieu, #echelle-carte, #trace *')].filter(e => getComputedStyle(e).opacity > 0.2);
+            es.push({O}.compteur.element);                    // le compteur et son libellé débordent sur la carte
+            return es.map(e => {{ const r = e.getBoundingClientRect(); return [r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top]; }}); }}""")
+        k_ = nx_ / page.evaluate("document.getElementById('carte').getBoundingClientRect().width")
+        for l, t_, r, bb in lieux:                               # étiquettes : hors mesure
+            m[max(0, int(t_ * k_) - 4): int(bb * k_) + 4, max(0, int(l * k_) - 4): int(r * k_) + 4] = False
+        long_km = (np.abs(np.diff(vrai.astype(int), axis=1))[:, :-0 or None][m[:, 1:]].sum()
+                   + np.abs(np.diff(vrai.astype(int), axis=0))[m[1:]].sum()) / s_ * (np.pi / 4)
+        faux_km2 = float((mer != vrai)[m].sum()) / s_ ** 2
+        if long_km > 50:
+            ec.append(faux_km2 / long_km)
+    ok("R10 cadre resserré (−6 et −4 Ma) sans marches de la maille de 4 km : rivage dessiné à ≤ 0,5 km en moyenne du zéro de l'altitude interpolée",
+       len(ec) > 0 and max(ec) <= 0.5, ", ".join(f"{x:.2f} km" for x in ec) or "aucun rivage")
 
 
 def main():
