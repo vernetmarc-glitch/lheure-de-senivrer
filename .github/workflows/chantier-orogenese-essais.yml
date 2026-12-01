@@ -59,9 +59,15 @@ jobs:
         with: { pattern: essai-*, path: essais }
       - name: Mesures déposées sur la branche
         run: |
-          python3 -c "import json,glob; json.dump([json.load(open(f)) for f in sorted(glob.glob('essais/*/mesures.json'))], open('app/public/labo/orogenese/sim/essais_resultats.json','w'), ensure_ascii=False, indent=1)"
+          # mesures et coupes des balayages successifs cumulées (une variante de même nom est remplacée)
+          python3 -c "
+          import json, glob, os
+          f = 'app/public/labo/orogenese/sim/essais_resultats.json'
+          r = {x['nom']: x for x in (json.load(open(f)) if os.path.exists(f) else [])}
+          r.update({x['nom']: x for x in (json.load(open(g)) for g in sorted(glob.glob('essais/*/mesures.json')))})
+          json.dump(sorted(r.values(), key=lambda x: x['nom']), open(f, 'w'), ensure_ascii=False, indent=1)"
           # coupes calculées du balayage, déposées aussi (les artefacts ne sont pas joignables depuis le bac à sable)
-          D=app/public/labo/orogenese/sim/essais_coupes; rm -rf $D; mkdir -p $D
+          D=app/public/labo/orogenese/sim/essais_coupes; mkdir -p $D
           for f in essais/*/*.npz; do case "$f" in *reprise*) ;; *) cp "$f" $D/ ;; esac; done
           for f in essais/*/journal.txt; do n=$(basename $(dirname "$f")); cp "$f" "$D/${n#essai-}.journal"; done
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
