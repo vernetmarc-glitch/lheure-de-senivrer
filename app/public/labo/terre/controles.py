@@ -31,7 +31,9 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
       aujourd'hui, sur le globe rendu (zone éclairée à moins de 32° du point subsolaire),
       couleur médiane des terres et des mers à ΔE ≤ 10 du composite de juin aux mêmes
       lieux ; mers plus sombres que terres
-  C11 compteur de vitesse du temps (N28) : présent, lisible (≥ 56 px), hors du globe ;
+  C11 compteur de vitesse du temps (N28) : présent, lisible (≥ 56 px), hors du globe, à l'arrêt
+      et en lecture (revue d'usage du 01/12 : la vitesse en clair, sur quatre lignes, mordait de
+      19 px sur le globe) ;
       aiguille sur la butée à l'arrêt ; en lecture, angle = vitesse réelle du curseur
       (échelle log, à 1° près après amortissement) ; lecture chiffrée en clair
   C12 caméra : la vue par défaut montre des continents éclairés à toutes les époques — au
@@ -647,10 +649,18 @@ async def main():
                     await new Promise(r => setTimeout(r, 600)); const b = [performance.now(), terre.etat().t];
                     const c = terre.compteur(); return {v: (a[1] - b[1]) * 1e6 / ((b[0] - a[0]) / 1000), ...c,
                     attendu: terre.angleVitesse((a[1] - b[1]) * 1e6 / ((b[0] - a[0]) / 1000)),
-                    txt: document.querySelector('.compteur-temps').textContent}; }""")
+                    txt: document.querySelector('.compteur-temps').textContent,
+                    boite: (r => [r.left, r.top, r.width, r.height])(document.querySelector('.compteur-temps').getBoundingClientRect()),
+                    geo: terre.disque()}; }""")
                 await p2.click("#lecture")
                 ok11 &= abs(m["angle"] - m["attendu"]) <= 1 and "par seconde" in m["txt"]
                 det11.append(f"lecture : {m['v']:.3g} ans/s -> attendu {m['attendu']:.1f}°, aiguille {m['angle']:.1f}° ; « {m['txt'].strip()[-45:]} »")
+                # revue d'usage (01/12) : en lecture, la vitesse s'écrit sur plusieurs lignes ; la
+                # boîte du compteur ne doit pas davantage mordre sur le globe
+                bx, gl_ = m["boite"], m["geo"]; cx2, cy2, R2 = gb["x"] + gl_["cx"], gb["y"] + gl_["cy"], gl_["r"] * 1.03
+                nx = min(max(cx2, bx[0]), bx[0] + bx[2]); ny = min(max(cy2, bx[1]), bx[1] + bx[3])
+                marge = float(np.hypot(nx - cx2, ny - cy2) - R2); ok11 &= marge > 0
+                det11.append(f"en lecture, boîte de {bx[3]:.0f} px de haut, à {marge:.1f} px du globe" + ("" if marge > 0 else " ✗"))
                 note("C11", ok11, " ; ".join(det11))
             await p2.close()
 

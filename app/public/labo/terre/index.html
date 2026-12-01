@@ -205,7 +205,8 @@ void main(){
   vc = vec3((l.y / 180. * .5 + .5) * taille.x, (l.x / 90. * .5 + .5) * taille.y, etire);
   gl_PointSize = min(tailleMax, ceil(etire) + 1.); }`;
 const FS_PORTER = COMMUN + `
-flat in float vh; flat in vec2 vpd; flat in vec3 vc; flat in float vfond; layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
+flat in float vh; flat in vec2 vpd; flat in vec3 vc; flat in float vfond;
+layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
 vec2 c16(float x){ float c = floor(clamp(x, 0., 1.) * 65535. + .5); return vec2(floor(c / 256.), mod(c, 256.)) / 255.; }
 void main(){
   vec2 d = gl_FragCoord.xy - vc.xy;
@@ -333,7 +334,7 @@ uniform sampler2D detail; uniform float kDetail;
 // aujourd'hui : il voyage avec sa plaque ; éteint à aujourd'hui (le relief y est déjà le vrai)
 float detailReel(float lat, float lon){
   float c = texture(detail, vec2((lon + 180.) / 360., (90. - lat) / 180.)).r * 255.;
-  return (c - 128.) * 10. * .45 * kDetail; }
+  return (c - 128.) * 10. * .30 * kDetail; }
 
 layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
 float dec(float r){ float c = floor(r * 255. + .5);
@@ -394,7 +395,7 @@ uniform sampler2D detail; uniform float kDetail;
 // aujourd'hui : il voyage avec sa plaque ; éteint à aujourd'hui (le relief y est déjà le vrai)
 float detailReel(float lat, float lon){
   float c = texture(detail, vec2((lon + 180.) / 360., (90. - lat) / 180.)).r * 255.;
-  return (c - 128.) * 10. * .45 * kDetail; }
+  return (c - 128.) * 10. * .30 * kDetail; }
 
 layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
 float hh(vec4 c){ return (c.r * 255. * 256. + c.g * 255.) / 65535. * (${HMAX}. - (${HMIN}.)) + (${HMIN}.); }
@@ -423,9 +424,37 @@ void main(){
   float c = floor(clamp((h - (${HMIN}.)) / (${HMAX}. - (${HMIN}.)), 0., 1.) * 65535. + .5);
   o = vec4(floor(c / 256.) / 255., mod(c, 256.) / 255., 0., 1.); }`;
 
+// Couvert végétal de l'époque (01/12, prepa/humidite.py), calculé une fois par état sur une grille
+// de 1° : la part verte qu'a aujourd'hui un lieu de même latitude et de même part de mer à ≈ 640
+// et 1 600 km (Blue Marble, juin), appliquée au relief de l'époque (hypothèse : mêmes ceintures
+// de pluie qu'aujourd'hui) ; l'intérieur d'un supercontinent est plus sec que ses côtes
+const FS_COUVERT = COMMUN + `
+uniform sampler2D etat; uniform vec2 taille; uniform float couv[198]; out vec4 o;
+float h(vec2 ll){
+  float x = (ll.y + 180.) / 360. * taille.x - .5, y = (ll.x + 90.) / 180. * taille.y - .5;
+  float x0 = floor(x), y0 = floor(y); vec2 f = vec2(x - x0, y - y0);
+  int W = int(taille.x), H = int(taille.y);
+  int i0 = (int(x0) % W + W) % W, i1 = (i0 + 1) % W;
+  int j0 = clamp(int(y0), 0, H - 1), j1 = clamp(int(y0) + 1, 0, H - 1);
+  vec4 A = texelFetch(etat, ivec2(i0, j0), 0), B = texelFetch(etat, ivec2(i1, j0), 0);
+  vec4 C = texelFetch(etat, ivec2(i0, j1), 0), D = texelFetch(etat, ivec2(i1, j1), 0);
+  vec4 r = vec4(A.r, B.r, C.r, D.r) * 255. * 256. + vec4(A.g, B.g, C.g, D.g) * 255.;
+  r = r / 65535. * (${HMAX}. - ${HMIN}.) + ${HMIN}.;
+  return mix(mix(r.x, r.y, f.x), mix(r.z, r.w, f.x), f.y); }
+void main(){
+  vec2 ll = vec2(-90. + gl_FragCoord.y, -180. + gl_FragCoord.x);   // grille de 1°, sud en bas
+  vec3 P = versXYZ(ll.x, ll.y), est = normalize(vec3(-P.y, P.x, 0.) + 1e-6), nord = cross(P, est);
+  float mar = 0.;
+  for (int k = 0; k < 8; k++) {
+    float a = float(k) * .7853982 + .39; vec3 dir = cos(a) * est + sin(a) * nord;
+    mar += .6 * step(h(latLon(normalize(P + .10 * dir))), 0.) + .4 * step(h(latLon(normalize(P + .25 * dir))), 0.); }
+  float fl = clamp(abs(ll.x) / 5., 0., 16.999), fm = clamp(mar / 8. * 10., 0., 9.999);
+  int il = int(fl), im = int(fm); float u = fl - float(il), v = fm - float(im);
+  float c = mix(mix(couv[il * 11 + im], couv[il * 11 + im + 1], v), mix(couv[il * 11 + 11 + im], couv[il * 11 + 12 + im], v), u);
+  o = vec4(c, 0., 0., 1.); }`;
 // Passe globe : vue lointaine (quasi orthographique), relief éclairé, mer teintée, atmosphère.
 const FS_GLOBE = COMMUN + `
-uniform sampler2D etat, actuel, surface, solNu, solVert, atlas, indir, grainFin; uniform float vegetation, photoPoids, glaceLat, glaceLatN, finesse, fineW, atlasPret, lodGrain; uniform vec2 taille, ecran; uniform float rayon; uniform mat3 vue; uniform vec3 soleil;
+uniform sampler2D etat, actuel, surface, solNu, solVert, atlas, indir, grainFin, couvTex; uniform float vegetation, photoPoids, glaceLat, glaceLatN, finesse, fineW, atlasPret, lodGrain; uniform vec2 taille, ecran; uniform float rayon, decal; uniform mat3 vue; uniform vec3 soleil;
 in vec2 uv; out vec4 o;
 float h(vec2 ll){   // ll = (lat, lon) degrés -> élévation (m), bilinéaire
   float x = (ll.y + 180.) / 360. * taille.x - .5, y = (ll.x + 90.) / 180. * taille.y - .5;
@@ -522,7 +551,7 @@ vec3 mer(float z){
   c = mix(c, lin(vec3(.03,.11,.24)), smoothstep(-260., -2500., z));
   return mix(c, lin(vec3(.015,.06,.15)), smoothstep(-2500., -6000., z)); }
 void main(){
-  vec2 px = (uv - .5) * ecran / rayon;             // en rayons terrestres, y vers le haut
+  vec2 px = ((uv - .5) * ecran + vec2(0., decal)) / rayon;   // en rayons terrestres, y vers le haut
   float r2 = dot(px, px);
   vec3 S = soleil;
   vec3 col;
@@ -532,6 +561,18 @@ void main(){
     vec2 ll = latLon(P);
     float d = 180. / taille.y;                      // pas de la texture (degrés)
     float z = h(ll);
+    // anticrénelage des côtes (01/12) : la part de terre et la couleur de la mer sont prises sur
+    // quatre points du pixel ; un golfe plus petit qu'un point ne clignote plus en glissant
+    float lf = step(0., z); vec3 merMoy = mer(min(z, -1.)); float wMer = 0.;
+    if (abs(z) < 400. && finesse < 1.) { float zs[4]; float zm = 0.; lf = 0.; merMoy = vec3(0.);
+      for (int k = 0; k < 4; k++) {
+        vec2 q = px + (vec2(k % 2, k / 2) - .5) * .5 / rayon; float rq = dot(q, q);
+        zs[k] = rq < 1. ? h(latLon(vue * vec3(q, sqrt(1. - rq)))) : z; zm += zs[k] * .25; }
+      float w = 1.;
+      for (int k = 0; k < 4; k++) w = max(w, 2. * abs(zs[k] - zm));
+      for (int k = 0; k < 4; k++) { float sk = clamp(.5 + zs[k] / w, 0., 1.); lf += .25 * sk;
+        merMoy += (1. - sk) * mer(min(zs[k], -1.)); wMer += 1. - sk; }
+      merMoy /= max(wMer, 1e-6); }
     float cl = max(cos(radians(ll.x)), .02);
     float m = 6371000. * radians(d);                // mètres par pas en latitude
     float dzn = (h(ll + vec2(d, 0.)) - h(ll - vec2(d, 0.))) / (2. * m);
@@ -573,27 +614,41 @@ void main(){
     float gla = ll.x < 0. ? glaceLat : glaceLatN;     // hémisphère des glaces (Gondwana : au sud)
     float fglace = gla < 89. ? smoothstep(gla - 3., gla + 3., abs(ll.x)) : 0.;
     vec3 glace = lin(vec3(.90,.93,.97));
-    if (z > 0.) {
+    vec3 colT = vec3(0.), colM = vec3(0.);
+    if (lf > 0.) {
+      float zv = z; z = max(z, 1.);
       // sol nu : couleurs des déserts et roches d'aujourd'hui, portées avec la croûte ; relief
       // et neige des sommets ; végétation : verts d'aujourd'hui, selon les ceintures humides
       vec3 nu = lire4(solNu), ve = vegetation > 0. ? lire4(solVert) : nu;
       vec3 rel = terre(z, pente * E, ll.x), base = lin(vec3(.60,.51,.38));
       alb = mix(nu, rel, smoothstep(2800., 4800., z) * .7);   // roche et neige des très hauts reliefs
-      float al = abs(ll.x), humide = clamp(exp(-pow(ll.x / 13., 2.)) + .85 * exp(-pow((al - 52.) / 13., 2.)), 0., 1.)
-                 * (1. - smoothstep(66., 80., al)) * (1. - smoothstep(1800., 3500., z));
-      float kv = vegetation * (.35 + .65 * humide);
+      // couvert végétal de l'époque (passe FS_COUVERT, grille de 1°)
+      float kv = 0.;
+      if (vegetation > 0. && photoPoids < .999) {
+        float c = texture(couvTex, vec2((ll.y + 180.) / 360., (ll.x + 90.) / 180.)).r;
+        c *= 1. - smoothstep(1800., 3500., z);                                     // hautes terres dénudées
+        // biomes : un lieu est forêt ou terre sèche selon un champ lisse porté par la croûte
+        // (≈ 600 km, trois octaves tournées : pas de quadrillage), avec la part c ; transitions
+        // larges et douces (savanes, steppes), pas de taches à l'échelle du point
+        vec3 qb = VQ * (6371. / 600.);
+        float nb = .62 * bruit(qb + 2.1) + .28 * bruit(mat3(.36, .48, -.8, -.8, .6, 0., .48, .64, .6) * qb * 2.3 + 5.7)
+                 + .10 * bruit(mat3(.6, -.8, 0., .48, .36, -.8, .64, .48, .6) * qb * 5.1 + 1.3);
+        float uT = .42 + .5 * nb;
+        c *= vegetation;                       // l'avancée des plantes terrestres étend les forêts (pas un voile)
+        kv = smoothstep(uT - .15, uT + .15, c) * min(c * 20., 1.); }
       // grain de la roche et de la végétation mêlés à contraste constant (deux champs indépendants)
       alb = mix(alb, ve, kv) * exp(mix(gfin.x, gfin.y, kv) / sqrt(kv * kv + (1. - kv) * (1. - kv)) * (1. - photoPoids));
       alb = mix(alb, glace * (.93 + .07 * nu / max(dot(nu, vec3(.33)), 1e-3) * .33), fglace);
-      alb = mix(alb, ph, photoPoids) * (1. + .22 * grain); col = alb * (dif * 1.1 * jour + .015); }
-    else {
-      alb = mix(mer(z), ph, photoPoids);
+      alb = mix(alb, ph, photoPoids) * (1. + .22 * grain); colT = alb * (dif * 1.1 * jour + .015); z = zv; }
+    if (lf < 1.) {
+      alb = mix(merMoy, ph, photoPoids);
       alb = mix(alb, glace * .92, glaceLat < 1. ? fglace : 0.);      // « boule de neige » : la mer gèle aussi
       vec3 V = vue * vec3(0., 0., 1.);
       vec3 Hh = normalize(S + V);
       float spec = pow(max(dot(P, Hh), 0.), 420.) * .22 * jour;   // reflet du Soleil sur la mer, discret
-      col = alb * (max(mu, 0.) * 1.1 * jour + .012) + vec3(.9, .85, .7) * spec;
+      colM = alb * (max(mu, 0.) * 1.1 * jour + .012) + vec3(.9, .85, .7) * spec;
     }
+    col = mix(colM, colT, lf);
     // voile bleu vers le limbe, côté jour
     float limbe = pow(1. - n0.z, 2.2);
     col = mix(col, lin(vec3(.36,.56,.92)) * (jour * .9 + .02), clamp(limbe * .85, 0., .85) * (.25 + .75 * jour));
@@ -621,6 +676,7 @@ function prog(fs, vs = VS) {
 }
 
 // ------------------------------------------------------------------ données
+let pCouvert, texCouvert, fbCouvert, tCouvert = null, couvPret = false;
 let man, pEtat, pGlobe, pPorter, pFondM, pPointsM, pCumulM, pResoluM, cumul = null, pCumulP, pEtatC, cumulP = null, texM = [], texEtat, texActuel, texSurface, fbEtat, rotTex = {}, porte = [], vaoVide, vaoPlein, pointMax = 64;
 const cles = { P: [], M: [] };          // par segment : [{t, f, blob, tex, usage}]
 let horloge = 0;
@@ -1039,13 +1095,41 @@ function geometrie() {
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
-  return { dpr, w, h, r: Math.min(w * 0.37, h * 0.36) * ZOOM };   // place pour le compteur dans le coin
+  const r0 = Math.min(w * 0.37, h * 0.36);   // place pour le compteur dans le coin
+  return { dpr, w, h, r: r0 * ZOOM, oy: decalage(w, h, r0) };
+}
+// Revue d'usage (01/12) : en lecture, la vitesse en clair s'écrit sous le cadran sur quatre
+// lignes ; sur un téléphone, le globe descend juste assez pour que le compteur ne le morde jamais
+let COIN = null;           // [gauche, bas maximal] du compteur, en points CSS, relatifs au globe
+function decalage(w, h, r0) {
+  if (!COIN) return 0;
+  const R = r0 * 1.03 + 3, dx = COIN[0] - w / 2;
+  if (dx >= R) return 0;
+  const besoin = COIN[1] + Math.sqrt(R * R - dx * dx) - h / 2;
+  return Math.max(0, Math.min(besoin, h / 2 - R));
+}
+function mesurerCoin() {
+  const e = document.querySelector(".compteur-temps"); if (!e) return;
+  const c = canvas.getBoundingClientRect(), b = e.getBoundingClientRect(), cad = e.querySelector("svg");
+  const hCad = cad ? cad.getBoundingClientRect().height : 64;
+  // cadran, puis au plus quatre lignes de vitesse et une ligne de sens, sur leurs fonds (mesuré :
+  // 96 points sous le cadran en lecture, « 15 millions d'années par seconde », « le temps remonte »)
+  COIN = [b.left - c.left, b.top - c.top + hCad + 100]; sale = true;
 }
 function soleilXYZ() {
   const a = OBLIQUITE * Math.PI / 180, o = LON_SOLEIL * Math.PI / 180;
   return [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)];
 }
+function majCouvert() {           // une fois par état calculé (grille de 1°, 16 lectures par case)
+  if (!couvPret || tCouvert === tCalcule || vegetation(tCalcule ?? 0) <= 0) return;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbCouvert); gl.viewport(0, 0, 360, 180);
+  gl.useProgram(pCouvert.p); gl.bindVertexArray(vaoPlein);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texEtat); gl.uniform1i(pCouvert.u.etat, 0);
+  gl.uniform2f(pCouvert.u.taille, man.W, man.H);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); tCouvert = tCalcule;
+}
 function dessinerGlobe() {
+  majCouvert();
   const g = geometrie();
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.useProgram(pGlobe.p); const u = pGlobe.u;
@@ -1057,13 +1141,14 @@ function dessinerGlobe() {
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, FIN.atlas || texDetail); gl.uniform1i(u.atlas, 5);
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, FIN.indir || texDetail); gl.uniform1i(u.indir, 6);
   gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, texGrain); gl.uniform1i(u.grainFin, 7);
+  gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, texCouvert); gl.uniform1i(u.couvTex, 8);
   gl.uniform1f(u.fineW, poidsFin()); gl.uniform1f(u.atlasPret, FIN.atlas ? 1 : 0);
   gl.uniform1f(u.lodGrain, Math.max(0, Math.log2(kmParPoint() / g.dpr / 0.5) - 1));   // texels de 0,5 km : niveau 0 jusqu'à 1 km par point
   { const tg = tCalcule ?? etat.t; gl.uniform1f(u.glaceLat, glaces(tg)); gl.uniform1f(u.glaceLatN, glacesNord(tg)); gl.uniform1f(u.finesse, Math.min(Math.max((ZOOM - 3) / 10, 0), 1)); }
   { const tv = tCalcule ?? etat.t;   // photographie d'aujourd'hui : s'efface en ~10 Ma (dérive)
     gl.uniform1f(u.vegetation, vegetation(tv)); gl.uniform1f(u.photoPoids, Math.exp(-tv / 10)); }
   gl.uniform2f(u.taille, man.W, man.H); gl.uniform2f(u.ecran, canvas.width, canvas.height);
-  gl.uniform1f(u.rayon, g.r * g.dpr); gl.uniformMatrix3fv(u.vue, false, matVue());
+  gl.uniform1f(u.rayon, g.r * g.dpr); gl.uniform1f(u.decal, g.oy * g.dpr); gl.uniformMatrix3fv(u.vue, false, matVue());
   gl.uniform3fv(u.soleil, soleilXYZ());
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -1362,7 +1447,7 @@ async function demarrer() {
   SEGM = man.segments.C ? "C" : "M";
   T_PUB = man.publie || 540;
   for (const s of ["P", SEGM]) { (cles[s] || []).sort((a, b) => a.t - b.t); man.segments[s].rot = "donnees/" + man.segments[s].rot; }
-  pEtat = prog(FS_ETAT); pGlobe = prog(FS_GLOBE); pPorter = prog(FS_PORTER, VS_PORTER);
+  pEtat = prog(FS_ETAT); pGlobe = prog(FS_GLOBE); pCouvert = prog(FS_COUVERT); pPorter = prog(FS_PORTER, VS_PORTER);
   pReduit = prog(FS_REDUIT);
   texReduit = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texReduit);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, RW, RH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -1433,6 +1518,14 @@ async function demarrer() {
   gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
   texSurface = await chargerSurface();
   try { DLON = await (await fetch("donnees/longitude-reference.json")).json(); } catch (e) { DLON = null; }
+  texCouvert = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texCouvert);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 360, 180, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  fbCouvert = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbCouvert);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texCouvert, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  try { const ct = await (await fetch("donnees/couvert-table.json")).json();
+    gl.useProgram(pCouvert.p); gl.uniform1fv(pCouvert.u["couv[0]"], new Float32Array(ct.table.flat())); couvPret = true; } catch (e) { console.warn("couvert", e.message); }
   try { FIN.index = new Set((await (await fetch("donnees/fin/index.json")).json()).tuiles.map(([r, c]) => r + "-" + c)); } catch (e) { FIN.index = null; }
   [texDetail, texNu, texVert] = await Promise.all([chargerImage("detail-relief.png", false),
     chargerImage("sol-nu.jpg", true), chargerImage("sol-vert.jpg", true)]);
@@ -1450,6 +1543,7 @@ async function demarrer() {
   const C = await import("../../commun/compteur.js");
   angleVitesse = C.angleVitesse; ANGLE_BUTEE = C.ANGLE_BUTEE;
   compteur = C.creeCompteur($("#scene"), { coin: "haut-droite", marge: 6, taille: "64px" });
+  mesurerCoin(); window.addEventListener("resize", mesurerCoin);
   await rendre();
   suivreCamera(performance.now(), true); dessinerGlobe();
   $("#attente").style.opacity = 0;
@@ -1501,7 +1595,7 @@ window.terre = {
   },
   soleil: () => ({ lat: OBLIQUITE, lon: LON_SOLEIL }),
   forcerPoids(w) { poidsForce = w; tCalcule = null; },   // diagnostic : un seul état clé porté
-  disque() { const g = geometrie(); return { cx: g.w / 2, cy: g.h / 2, r: g.r }; },
+  disque() { const g = geometrie(); return { cx: g.w / 2, cy: g.h / 2 + g.oy, r: g.r }; },
   bornesPangee: () => PANGEE.slice(),
   rubanVie: () => VIE ? VIE.points.map(p => p.slice()) : null,
   actuelEquirect() {
@@ -1513,6 +1607,8 @@ window.terre = {
     return { w: man.W, h: man.H, rgba: btoa(s), basEnHaut: true };
   },
   plage: () => [T_PUB, 0],
+  // vue rapprochée au lieu courant : kmParPx au centre (contrôle C27) ; 0 : vue d'ensemble
+  async zoomer(kp) { ZOOM = 1; if (kp > 0) { ZOOM = 6371 / (kp * geometrie().r); CAM.auto = false; } await this.regler({}); },
   // vue rapprochée (contrôle C19) : kmParPx au centre, sur une terre éclairée de l'état —
   // rang 0 la plus basse, 1 la plus haute, 2 la médiane ; null : retour à la vue d'ensemble
   async vueRapprochee(o) {
