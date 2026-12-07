@@ -1,1475 +1,1682 @@
 [
  {
   "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "H70a_Grisons"
-  ],
-  "verts": 11,
-  "total": 11,
-  "rouges": [],
-  "_ferme": -31.0,
-  "_moy": 2438,
-  "_som": 6117,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 1444,
-   "Zurich": 269
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1123
-   ],
-   "-4": [
-    93,
-    1396
-   ],
-   "-2": [
-    242,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "S10k70g52_Grisons"
-  ],
-  "verts": 11,
-  "total": 11,
-  "rouges": [],
-  "_ferme": -31.0,
-  "_moy": 2227,
-  "_som": 6117,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 1532,
-   "Zurich": 483
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1123
-   ],
-   "-4": [
-    93,
-    1396
-   ],
-   "-2": [
-    242,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
    "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k55g96_Valais",
-   "S11k70g107_Grisons"
+   "S13Ag162_Grenoble",
+   "S13Dg162_Valais",
+   "S13Dg140_Grisons"
   ],
   "verts": 11,
-  "total": 11,
-  "rouges": [],
-  "_ferme": -30.0,
-  "_moy": 1937,
-  "_som": 6296,
-  "_villes": {
-   "Lyon": 277,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1054,
-   "Zurich": 327
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1290
-   ],
-   "-4": [
-    207,
-    1215
-   ],
-   "-2": [
-    373,
-    1328
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "H70a_Grisons"
-  ],
-  "verts": 11,
-  "total": 11,
-  "rouges": [],
-  "_ferme": -30.0,
-  "_moy": 2583,
-  "_som": 5958,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1444,
-   "Zurich": 269
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1123
-   ],
-   "-4": [
-    207,
-    1396
-   ],
-   "-2": [
-    373,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "S10k70g52_Grisons"
-  ],
-  "verts": 11,
-  "total": 11,
-  "rouges": [],
-  "_ferme": -30.0,
-  "_moy": 2372,
-  "_som": 5958,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1532,
-   "Zurich": 483
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1123
-   ],
-   "-4": [
-    207,
-    1396
-   ],
-   "-2": [
-    373,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 11,
-  "total": 11,
-  "rouges": [],
-  "_ferme": -30.0,
-  "_moy": 2215,
-  "_som": 5958,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1823,
-   "Zurich": 1524
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1123
-   ],
-   "-4": [
-    207,
-    1396
-   ],
-   "-2": [
-    373,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 11,
-  "total": 11,
-  "rouges": [],
-  "_ferme": -30.0,
-  "_moy": 2070,
-  "_som": 6117,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 1823,
-   "Zurich": 1524
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1123
-   ],
-   "-4": [
-    93,
-    1396
-   ],
-   "-2": [
-    242,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "S9k55g0_Grisons"
-  ],
-  "verts": 11,
-  "total": 11,
-  "rouges": [],
-  "_ferme": -30.0,
-  "_moy": 2039,
-  "_som": 6117,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 1684,
-   "Zurich": 277
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1123
-   ],
-   "-4": [
-    93,
-    1396
-   ],
-   "-2": [
-    242,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S10k70g85_Valais",
-   "H70a_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
+  "total": 13,
   "rouges": [
-   "R4"
+   "R9",
+   "R17"
   ],
   "_ferme": -31.0,
-  "_moy": 2410,
-  "_som": 6117,
+  "_moy": 2644,
+  "_som": 6307,
   "_villes": {
-   "Lyon": 643,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 1688,
-   "Zurich": 293
+   "Lyon": 545,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1233,
+   "Zurich": 63
   },
   "_r9": {
    "-6": [
-    176,
-    1288
+    229,
+    215
    ],
    "-4": [
-    93,
-    1357
+    -14,
+    -68
    ],
    "-2": [
-    242,
-    1379
+    2013,
+    1443
    ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S10k70g85_Valais",
-   "S10k70g52_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -31.0,
-  "_moy": 2199,
-  "_som": 6117,
-  "_villes": {
-   "Lyon": 643,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 1776,
-   "Zurich": 507
   },
-  "_r9": {
-   "-6": [
-    176,
-    1288
-   ],
-   "-4": [
-    93,
-    1357
-   ],
-   "-2": [
-    242,
-    1379
-   ]
-  }
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
  },
  {
   "combo": [
-   "S9k55g41_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "H70a_Grisons"
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "H42b_Grisons"
   ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -31.0,
-  "_moy": 2589,
-  "_som": 5958,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 802,
-   "Turin": 1899,
-   "Milan": 1444,
-   "Zurich": 269
-  },
-  "_r9": {
-   "-6": [
-    614,
-    1123
-   ],
-   "-4": [
-    197,
-    1396
-   ],
-   "-2": [
-    143,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S9k55g41_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "S10k70g52_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -31.0,
-  "_moy": 2378,
-  "_som": 5958,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 802,
-   "Turin": 1899,
-   "Milan": 1532,
-   "Zurich": 483
-  },
-  "_r9": {
-   "-6": [
-    614,
-    1123
-   ],
-   "-4": [
-    197,
-    1396
-   ],
-   "-2": [
-    143,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "H42a_Valais",
-   "S10k70g52_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D5"
-  ],
-  "_ferme": -30.0,
-  "_moy": 2280,
-  "_som": 6583,
-  "_villes": {
-   "Lyon": 685,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 4051,
-   "Zurich": 1086
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1026
-   ],
-   "-4": [
-    207,
-    1150
-   ],
-   "-2": [
-    373,
-    1272
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "H42a_Valais",
-   "S9k55g0_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D5"
-  ],
-  "_ferme": -30.0,
-  "_moy": 2091,
-  "_som": 6583,
-  "_villes": {
-   "Lyon": 685,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 4203,
-   "Zurich": 880
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1026
-   ],
-   "-4": [
-    207,
-    1150
-   ],
-   "-2": [
-    373,
-    1272
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "H55a_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D5"
-  ],
-  "_ferme": -30.0,
-  "_moy": 1579,
-  "_som": 5860,
-  "_villes": {
-   "Lyon": 641,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1426,
-   "Zurich": 902
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1228
-   ],
-   "-4": [
-    207,
-    1237
-   ],
-   "-2": [
-    373,
-    1278
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S10k70g85_Valais",
-   "H70a_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -30.0,
-  "_moy": 2555,
-  "_som": 5979,
-  "_villes": {
-   "Lyon": 643,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1688,
-   "Zurich": 293
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1288
-   ],
-   "-4": [
-    207,
-    1357
-   ],
-   "-2": [
-    373,
-    1379
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S10k70g85_Valais",
-   "S10k70g52_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -30.0,
-  "_moy": 2344,
-  "_som": 5979,
-  "_villes": {
-   "Lyon": 643,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1776,
-   "Zurich": 507
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1288
-   ],
-   "-4": [
-    207,
-    1357
-   ],
-   "-2": [
-    373,
-    1379
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S10k70g85_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -30.0,
-  "_moy": 2187,
-  "_som": 5979,
-  "_villes": {
-   "Lyon": 643,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 2068,
-   "Zurich": 1548
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1288
-   ],
-   "-4": [
-    207,
-    1357
-   ],
-   "-2": [
-    373,
-    1379
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S10k70g85_Valais",
-   "S9k55g0_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -30.0,
-  "_moy": 2155,
-  "_som": 5979,
-  "_villes": {
-   "Lyon": 643,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1928,
-   "Zurich": 301
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1288
-   ],
-   "-4": [
-    207,
-    1357
-   ],
-   "-2": [
-    373,
-    1379
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "S9k55g0_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -30.0,
-  "_moy": 2184,
-  "_som": 5958,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1684,
-   "Zurich": 277
-  },
-  "_r9": {
-   "-6": [
-    400,
-    1123
-   ],
-   "-4": [
-    207,
-    1396
-   ],
-   "-2": [
-    373,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "H55a_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D5"
-  ],
-  "_ferme": -30.0,
-  "_moy": 1434,
-  "_som": 6117,
-  "_villes": {
-   "Lyon": 641,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 1426,
-   "Zurich": 902
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1228
-   ],
-   "-4": [
-    93,
-    1237
-   ],
-   "-2": [
-    242,
-    1278
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S10k70g85_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -30.0,
-  "_moy": 2042,
-  "_som": 6117,
-  "_villes": {
-   "Lyon": 643,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 2068,
-   "Zurich": 1548
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1288
-   ],
-   "-4": [
-    93,
-    1357
-   ],
-   "-2": [
-    242,
-    1379
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S10k70g85_Valais",
-   "S9k55g0_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -30.0,
-  "_moy": 2010,
-  "_som": 6117,
-  "_villes": {
-   "Lyon": 643,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 1928,
-   "Zurich": 301
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1288
-   ],
-   "-4": [
-    93,
-    1357
-   ],
-   "-2": [
-    242,
-    1379
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k55g96_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D5"
-  ],
-  "_ferme": -30.0,
-  "_moy": 1792,
-  "_som": 6296,
-  "_villes": {
-   "Lyon": 277,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 1054,
-   "Zurich": 327
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1290
-   ],
-   "-4": [
-    93,
-    1215
-   ],
-   "-2": [
-    242,
-    1328
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g96_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D5"
-  ],
-  "_ferme": -30.0,
-  "_moy": 1594,
-  "_som": 6117,
-  "_villes": {
-   "Lyon": 475,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 1353,
-   "Zurich": 787
-  },
-  "_r9": {
-   "-6": [
-    176,
-    822
-   ],
-   "-4": [
-    93,
-    1047
-   ],
-   "-2": [
-    242,
-    1203
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "S9k55g41_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D5"
-  ],
-  "_ferme": -30.0,
-  "_moy": 1622,
-  "_som": 6117,
-  "_villes": {
-   "Lyon": 707,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 884,
-   "Zurich": 789
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1256
-   ],
-   "-4": [
-    93,
-    1371
-   ],
-   "-2": [
-    242,
-    1321
-   ]
-  }
- },
- {
-  "combo": [
-   "S9k55g41_Argentera",
-   "S10k70g85_Grenoble",
-   "S10k70g85_Valais",
-   "H70a_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "R4"
-  ],
-  "_ferme": -30.0,
-  "_moy": 2561,
-  "_som": 5979,
-  "_villes": {
-   "Lyon": 643,
-   "Grenoble": 802,
-   "Turin": 1899,
-   "Milan": 1688,
-   "Zurich": 293
-  },
-  "_r9": {
-   "-6": [
-    614,
-    1288
-   ],
-   "-4": [
-    197,
-    1357
-   ],
-   "-2": [
-    143,
-    1379
-   ]
-  }
- },
- {
-  "combo": [
-   "S9k55g41_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k55g96_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D2"
-  ],
-  "_ferme": -29.0,
-  "_moy": 1943,
-  "_som": 6296,
-  "_villes": {
-   "Lyon": 277,
-   "Grenoble": 802,
-   "Turin": 1899,
-   "Milan": 1054,
-   "Zurich": 327
-  },
-  "_r9": {
-   "-6": [
-    614,
-    1290
-   ],
-   "-4": [
-    197,
-    1215
-   ],
-   "-2": [
-    143,
-    1328
-   ]
-  }
- },
- {
-  "combo": [
-   "S10k70g52_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "H70a_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D2"
-  ],
-  "_ferme": -28.0,
-  "_moy": 2365,
-  "_som": 6010,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 551,
-   "Turin": 1455,
-   "Milan": 1444,
-   "Zurich": 269
-  },
-  "_r9": {
-   "-6": [
-    387,
-    1123
-   ],
-   "-4": [
-    231,
-    1396
-   ],
-   "-2": [
-    455,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S10k70g52_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "S10k70g52_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D2"
-  ],
-  "_ferme": -28.0,
-  "_moy": 2154,
-  "_som": 6010,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 551,
-   "Turin": 1455,
-   "Milan": 1532,
-   "Zurich": 483
-  },
-  "_r9": {
-   "-6": [
-    387,
-    1123
-   ],
-   "-4": [
-    231,
-    1396
-   ],
-   "-2": [
-    455,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S10k70g52_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g107_Valais",
-   "S11k70g107_Grisons"
-  ],
-  "verts": 10,
-  "total": 11,
-  "rouges": [
-   "D2"
-  ],
-  "_ferme": -28.0,
-  "_moy": 1997,
-  "_som": 6010,
-  "_villes": {
-   "Lyon": 667,
-   "Grenoble": 551,
-   "Turin": 1455,
-   "Milan": 1823,
-   "Zurich": 1524
-  },
-  "_r9": {
-   "-6": [
-    387,
-    1123
-   ],
-   "-4": [
-    231,
-    1396
-   ],
-   "-2": [
-    455,
-    1410
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "H42a_Valais",
-   "H70a_Grisons"
-  ],
-  "verts": 9,
-  "total": 11,
+  "verts": 11,
+  "total": 13,
   "rouges": [
    "D5",
-   "D8"
-  ],
-  "_ferme": -31.0,
-  "_moy": 2346,
-  "_som": 6583,
-  "_villes": {
-   "Lyon": 685,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 3963,
-   "Zurich": 872
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1026
-   ],
-   "-4": [
-    93,
-    1150
-   ],
-   "-2": [
-    242,
-    1272
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "H42a_Valais",
-   "S10k70g52_Grisons"
-  ],
-  "verts": 9,
-  "total": 11,
-  "rouges": [
-   "D5",
-   "D8"
-  ],
-  "_ferme": -31.0,
-  "_moy": 2135,
-  "_som": 6583,
-  "_villes": {
-   "Lyon": 685,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 4051,
-   "Zurich": 1086
-  },
-  "_r9": {
-   "-6": [
-    176,
-    1026
-   ],
-   "-4": [
-    93,
-    1150
-   ],
-   "-2": [
-    242,
-    1272
-   ]
-  }
- },
- {
-  "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "H42a_Valais",
-   "H70a_Grisons"
-  ],
-  "verts": 9,
-  "total": 11,
-  "rouges": [
-   "D5",
-   "R4"
+   "R17"
   ],
   "_ferme": -30.0,
-  "_moy": 2491,
-  "_som": 6583,
+  "_moy": 2687,
+  "_som": 6804,
   "_villes": {
-   "Lyon": 685,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 3963,
-   "Zurich": 872
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 1898,
+   "Zurich": 236
   },
   "_r9": {
    "-6": [
-    400,
-    1026
+    165,
+    194
    ],
    "-4": [
-    207,
-    1150
+    144,
+    71
    ],
    "-2": [
-    373,
-    1272
+    2015,
+    1569
    ]
-  }
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
  },
  {
   "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "H42a_Valais",
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "H70a_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 3077,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2137,
+   "Zurich": 2224
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S10k55g63_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2747,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2760,
+   "Zurich": 585
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S10k55g74_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2862,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2269,
+   "Zurich": 198
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S10k70g52_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2866,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2225,
+   "Zurich": 2438
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
    "S10k70g85_Grisons"
   ],
-  "verts": 9,
-  "total": 11,
+  "verts": 11,
+  "total": 13,
   "rouges": [
    "D5",
-   "R4"
+   "R17"
   ],
   "_ferme": -30.0,
-  "_moy": 2720,
-  "_som": 6583,
+  "_moy": 3306,
+  "_som": 6804,
   "_villes": {
-   "Lyon": 685,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 3906,
-   "Zurich": 179
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2081,
+   "Zurich": 1531
   },
   "_r9": {
    "-6": [
-    400,
-    1026
+    165,
+    194
    ],
    "-4": [
-    207,
-    1150
+    144,
+    71
    ],
    "-2": [
-    373,
-    1272
+    2015,
+    1569
    ]
-  }
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
  },
  {
   "combo": [
-   "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "H42a_Valais",
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S11k55g129_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2948,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2241,
+   "Zurich": 399
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
    "S11k70g107_Grisons"
   ],
-  "verts": 9,
-  "total": 11,
+  "verts": 11,
+  "total": 13,
   "rouges": [
    "D5",
-   "R4"
+   "R17"
   ],
   "_ferme": -30.0,
-  "_moy": 2123,
-  "_som": 6583,
+  "_moy": 2709,
+  "_som": 6804,
   "_villes": {
-   "Lyon": 685,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 4342,
-   "Zurich": 2127
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2517,
+   "Zurich": 3479
   },
   "_r9": {
    "-6": [
-    400,
-    1026
+    165,
+    194
    ],
    "-4": [
-    207,
-    1150
+    144,
+    71
    ],
    "-2": [
-    373,
-    1272
+    2015,
+    1569
    ]
-  }
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S13Ag151_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2997,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2497,
+   "Zurich": 1556
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S13Ag162_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 3071,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2633,
+   "Zurich": 3244
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S13Bg140_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2893,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2329,
+   "Zurich": 1989
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S13Bg151_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2926,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2073,
+   "Zurich": 1871
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S13Cg162_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 3029,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2549,
+   "Zurich": 915
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S13Dg140_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 3174,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2200,
+   "Zurich": 2022
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S13Dg151_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2911,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2698,
+   "Zurich": 2487
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S13Dg162_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 3316,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2577,
+   "Zurich": 2563
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
+ },
+ {
+  "combo": [
+   "H55b_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg162_Valais",
+   "S9k55g0_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "D5",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2677,
+  "_som": 6804,
+  "_villes": {
+   "Lyon": 593,
+   "Grenoble": 1051,
+   "Turin": 1688,
+   "Milan": 2377,
+   "Zurich": 2232
+  },
+  "_r9": {
+   "-6": [
+    165,
+    194
+   ],
+   "-4": [
+    144,
+    71
+   ],
+   "-2": [
+    2015,
+    1569
+   ]
+  },
+  "_chaine": 261,
+  "_se": 90,
+  "_subalpins": -33,
+  "_sud": -150
  },
  {
   "combo": [
    "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "H55a_Valais",
+   "S13Ag162_Grenoble",
+   "S10k70g85_Valais",
    "S10k70g52_Grisons"
   ],
-  "verts": 9,
-  "total": 11,
+  "verts": 11,
+  "total": 13,
   "rouges": [
-   "D5",
-   "R1"
+   "R9",
+   "R17"
   ],
   "_ferme": -30.0,
-  "_moy": 1736,
-  "_som": 5860,
+  "_moy": 2840,
+  "_som": 6307,
   "_villes": {
-   "Lyon": 641,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1135,
-   "Zurich": -139
+   "Lyon": 535,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1776,
+   "Zurich": 507
   },
   "_r9": {
    "-6": [
-    400,
-    1228
+    229,
+    206
    ],
    "-4": [
-    207,
-    1237
+    -14,
+    -5
    ],
    "-2": [
-    373,
-    1278
+    2013,
+    1546
    ]
-  }
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
  },
  {
   "combo": [
    "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S11k70g96_Valais",
+   "S13Ag162_Grenoble",
+   "S10k70g85_Valais",
    "S11k70g107_Grisons"
   ],
-  "verts": 9,
-  "total": 11,
+  "verts": 11,
+  "total": 13,
   "rouges": [
-   "D5",
-   "R4"
+   "R9",
+   "R17"
   ],
   "_ferme": -30.0,
-  "_moy": 1739,
-  "_som": 5860,
+  "_moy": 2683,
+  "_som": 6307,
   "_villes": {
-   "Lyon": 475,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 1353,
-   "Zurich": 787
+   "Lyon": 535,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 2068,
+   "Zurich": 1548
   },
   "_r9": {
    "-6": [
-    400,
-    822
+    229,
+    206
    ],
    "-4": [
-    207,
-    1047
+    -14,
+    -5
    ],
    "-2": [
-    373,
-    1203
+    2013,
+    1546
    ]
-  }
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
  },
  {
   "combo": [
    "S11k70g118_Argentera",
-   "S10k70g85_Grenoble",
-   "S9k55g41_Valais",
-   "S11k70g107_Grisons"
+   "S13Ag162_Grenoble",
+   "S10k70g85_Valais",
+   "S13Cg140_Grisons"
   ],
-  "verts": 9,
-  "total": 11,
+  "verts": 11,
+  "total": 13,
   "rouges": [
-   "D5",
-   "R4"
+   "R9",
+   "R17"
   ],
   "_ferme": -30.0,
-  "_moy": 1767,
-  "_som": 5860,
+  "_moy": 2718,
+  "_som": 6307,
   "_villes": {
-   "Lyon": 707,
-   "Grenoble": 750,
-   "Turin": 1871,
-   "Milan": 884,
-   "Zurich": 789
+   "Lyon": 535,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1921,
+   "Zurich": 348
   },
   "_r9": {
    "-6": [
-    400,
-    1256
+    229,
+    206
    ],
    "-4": [
-    207,
-    1371
+    -14,
+    -5
    ],
    "-2": [
-    373,
-    1321
+    2013,
+    1546
    ]
-  }
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
  },
  {
   "combo": [
-   "S11k70g129_Argentera",
-   "S10k70g85_Grenoble",
-   "H42a_Valais",
-   "S11k70g107_Grisons"
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S10k70g85_Valais",
+   "S9k55g0_Grisons"
   ],
-  "verts": 9,
-  "total": 11,
+  "verts": 11,
+  "total": 13,
   "rouges": [
-   "D5",
-   "D8"
+   "R9",
+   "R17"
   ],
   "_ferme": -30.0,
-  "_moy": 1978,
-  "_som": 6583,
+  "_moy": 2652,
+  "_som": 6307,
   "_villes": {
-   "Lyon": 685,
-   "Grenoble": 987,
-   "Turin": 1604,
-   "Milan": 4342,
-   "Zurich": 2127
+   "Lyon": 535,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1928,
+   "Zurich": 301
   },
   "_r9": {
    "-6": [
-    176,
-    1026
+    229,
+    206
    ],
    "-4": [
-    93,
-    1150
+    -14,
+    -5
    ],
    "-2": [
-    242,
-    1272
+    2013,
+    1546
    ]
-  }
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S11k70g107_Valais",
+   "S11k70g107_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2712,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 558,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1823,
+   "Zurich": 1524
+  },
+  "_r9": {
+   "-6": [
+    229,
+    -16
+   ],
+   "-4": [
+    -14,
+    39
+   ],
+   "-2": [
+    2013,
+    1576
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S11k70g107_Valais",
+   "S13Cg140_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2746,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 558,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1677,
+   "Zurich": 324
+  },
+  "_r9": {
+   "-6": [
+    229,
+    -16
+   ],
+   "-4": [
+    -14,
+    39
+   ],
+   "-2": [
+    2013,
+    1576
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S11k70g107_Valais",
+   "S9k55g0_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2680,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 558,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1684,
+   "Zurich": 277
+  },
+  "_r9": {
+   "-6": [
+    229,
+    -16
+   ],
+   "-4": [
+    -14,
+    39
+   ],
+   "-2": [
+    2013,
+    1576
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S12Bg140_Valais",
+   "S10k70g52_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2840,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 423,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1119,
+   "Zurich": 412
+  },
+  "_r9": {
+   "-6": [
+    229,
+    258
+   ],
+   "-4": [
+    -14,
+    -89
+   ],
+   "-2": [
+    2013,
+    1329
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S12Bg140_Valais",
+   "S11k70g107_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2683,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 423,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1410,
+   "Zurich": 1453
+  },
+  "_r9": {
+   "-6": [
+    229,
+    258
+   ],
+   "-4": [
+    -14,
+    -89
+   ],
+   "-2": [
+    2013,
+    1329
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S12Bg140_Valais",
+   "S13Cg140_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2718,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 423,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1264,
+   "Zurich": 253
+  },
+  "_r9": {
+   "-6": [
+    229,
+    258
+   ],
+   "-4": [
+    -14,
+    -89
+   ],
+   "-2": [
+    2013,
+    1329
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S12Bg140_Valais",
+   "S9k55g0_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2652,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 423,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1271,
+   "Zurich": 206
+  },
+  "_r9": {
+   "-6": [
+    229,
+    258
+   ],
+   "-4": [
+    -14,
+    -89
+   ],
+   "-2": [
+    2013,
+    1329
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Ag140_Valais",
+   "S10k70g52_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2673,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 570,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 2250,
+   "Zurich": 573
+  },
+  "_r9": {
+   "-6": [
+    229,
+    177
+   ],
+   "-4": [
+    -14,
+    -117
+   ],
+   "-2": [
+    2013,
+    1516
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Ag140_Valais",
+   "S11k70g107_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2516,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 570,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 2541,
+   "Zurich": 1614
+  },
+  "_r9": {
+   "-6": [
+    229,
+    177
+   ],
+   "-4": [
+    -14,
+    -117
+   ],
+   "-2": [
+    2013,
+    1516
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Ag140_Valais",
+   "S13Bg151_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2733,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 570,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 2097,
+   "Zurich": 6
+  },
+  "_r9": {
+   "-6": [
+    229,
+    177
+   ],
+   "-4": [
+    -14,
+    -117
+   ],
+   "-2": [
+    2013,
+    1516
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Ag140_Valais",
+   "S13Cg140_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2550,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 570,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 2395,
+   "Zurich": 414
+  },
+  "_r9": {
+   "-6": [
+    229,
+    177
+   ],
+   "-4": [
+    -14,
+    -117
+   ],
+   "-2": [
+    2013,
+    1516
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Ag140_Valais",
+   "S9k55g0_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2484,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 570,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 2402,
+   "Zurich": 368
+  },
+  "_r9": {
+   "-6": [
+    229,
+    177
+   ],
+   "-4": [
+    -14,
+    -117
+   ],
+   "-2": [
+    2013,
+    1516
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg151_Valais",
+   "H70a_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2721,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 606,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1177,
+   "Zurich": 621
+  },
+  "_r9": {
+   "-6": [
+    229,
+    210
+   ],
+   "-4": [
+    -14,
+    -32
+   ],
+   "-2": [
+    2013,
+    1531
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg151_Valais",
+   "S10k70g52_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2510,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 606,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1264,
+   "Zurich": 835
+  },
+  "_r9": {
+   "-6": [
+    229,
+    210
+   ],
+   "-4": [
+    -14,
+    -32
+   ],
+   "-2": [
+    2013,
+    1531
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg151_Valais",
+   "S11k70g107_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2353,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 606,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1556,
+   "Zurich": 1876
+  },
+  "_r9": {
+   "-6": [
+    229,
+    210
+   ],
+   "-4": [
+    -14,
+    -32
+   ],
+   "-2": [
+    2013,
+    1531
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg151_Valais",
+   "S13Bg151_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2570,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 606,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1112,
+   "Zurich": 268
+  },
+  "_r9": {
+   "-6": [
+    229,
+    210
+   ],
+   "-4": [
+    -14,
+    -32
+   ],
+   "-2": [
+    2013,
+    1531
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg151_Valais",
+   "S13Cg140_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2387,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 606,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1410,
+   "Zurich": 676
+  },
+  "_r9": {
+   "-6": [
+    229,
+    210
+   ],
+   "-4": [
+    -14,
+    -32
+   ],
+   "-2": [
+    2013,
+    1531
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
+ },
+ {
+  "combo": [
+   "S11k70g118_Argentera",
+   "S13Ag162_Grenoble",
+   "S13Bg151_Valais",
+   "S13Dg140_Grisons"
+  ],
+  "verts": 11,
+  "total": 13,
+  "rouges": [
+   "R9",
+   "R17"
+  ],
+  "_ferme": -30.0,
+  "_moy": 2818,
+  "_som": 6307,
+  "_villes": {
+   "Lyon": 606,
+   "Grenoble": 995,
+   "Turin": 1913,
+   "Milan": 1240,
+   "Zurich": 419
+  },
+  "_r9": {
+   "-6": [
+    229,
+    210
+   ],
+   "-4": [
+    -14,
+    -32
+   ],
+   "-2": [
+    2013,
+    1531
+   ]
+  },
+  "_chaine": 175,
+  "_se": 7,
+  "_subalpins": -86,
+  "_sud": -69
  }
 ]

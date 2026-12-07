@@ -613,8 +613,20 @@ class Modele:
             idx = np.arange(z2.size)
             d = np.abs(idx[:, None] - idx[terre][None, :]).min(axis=1) * self.dx
             taux = ap * np.exp(-d / (self.cfg.get("apport_l_km", 80.0) * KM))
-            sous = z2 < 0
-            z2[sous] += np.minimum(-z2[sous], taux[sous] * dt_an)
+            # Plaine européenne (option plaine_europe_m, à partir de plaine_debut_ma ; balayage 14) : après la fin de
+            # la Molasse marine (Langhien–Serravallien, ≈ 14 Ma ; Kuhlemann & Kempf 2002, Kalifi et al. 2021), l'avant-
+            # pays européen est une plaine alluviale drainée le long de l'axe (Molasse d'eau douce supérieure, plateaux
+            # du Bas-Dauphiné), dont le niveau de base est celui du fleuve axial, au-dessus de la mer, et non la mer :
+            # une coupe 2D, sans drainage axial, y laissait une mer fermée de quelques centaines de mètres. Côté
+            # européen du Briançonnais seulement : le golfe padan, lui, est resté marin jusqu'au Pléistocène.
+            cible = np.zeros_like(z2)
+            B = self.cfg.get("plaine_europe_m", 0.0)
+            ib = self.suivis.get("Briançonnais", [])
+            if B > 0 and self.t >= self.cfg.get("plaine_debut_ma", 0.0) and len(ib) >= 5:
+                xb = float(np.median(self.mx[ib]))
+                cible = np.where(self.x[: z2.size] < xb, B, 0.0)
+            sous = z2 < cible
+            z2[sous] += np.minimum(cible[sous] - z2[sous], taux[sous] * dt_an)
         mer = z2 < 0
         z2[mer] += np.minimum(-z2[mer], self.cfg.get("sedim_m_an", 3e-5) * dt_an)
         self.topo = self.topo - (z2 - z)
