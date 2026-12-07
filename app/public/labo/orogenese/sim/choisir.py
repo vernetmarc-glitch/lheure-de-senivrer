@@ -21,7 +21,9 @@ VILLES = {"Lyon": (4.84, 45.76), "Grenoble": (5.72, 45.19), "Turin": (7.68, 45.0
 CHAINE = {"Belledonne": (5.989, 45.166), "Pelvoux": (6.360, 44.922), "Beaufortain": (6.589, 45.636),
           "Mont-Blanc": (6.865, 45.833), "Vanoise": (6.828, 45.405), "Briançonnais": (6.643, 44.899),
           "Viso": (7.090, 44.667), "Grand Paradis": (7.266, 45.517)}
-POINTS = {**VILLES, **CHAINE}
+# R17 : chaînes subalpines émergées depuis −6 Ma
+SUBALPINS = {"Chartreuse": (5.787, 45.288), "Vercors": (5.524, 44.867), "Bauges": (6.207, 45.677), "Dévoluy": (5.857, 44.765)}
+POINTS = {**VILLES, **CHAINE, **SUBALPINS}
 CFG = json.load(open(os.path.join(ICI, "coupes.json")))
 CACHE = {}
 
@@ -129,6 +131,13 @@ def evaluer(combo):
     mse = float(min(H[k][np.ix_(ise, jse)].min() for k in ks))
     r["R14"] = bool(mch > 0 and mse > 0)
     r["_chaine"], r["_se"] = round(mch), round(mse)
+    # R17 : chaînes subalpines et sud de Grenoble (−30 à +60 km, 60 km au sud) émergés de −6 Ma à aujourd'hui
+    ks6 = [it(t) for t in range(-6, 1)]
+    msa = min(alt(v, k, SUBALPINS) for v in SUBALPINS for k in ks6)
+    js = [int(round((x - c["x0_km"]) / pas)) for x in np.arange(-28, 61, pas)]
+    msu = float(min(H[k][np.ix_(ise, js)].min() for k in ks6))
+    r["R17"] = bool(msa > 0 and msu > 0)
+    r["_subalpins"], r["_sud"] = round(msa), round(msu)
     n = sum(v for k, v in r.items() if not k.startswith("_"))
     return dict(combo=list(combo), verts=int(n), total=sum(1 for k in r if not k.startswith("_")),
                 rouges=[k for k, v in r.items() if not k.startswith("_") and not v], **{k: v for k, v in r.items() if k.startswith("_")})
@@ -188,7 +197,8 @@ def main():
         nv[v] = float(carte.projette(np.array([x]), np.array([y]), ax, ay)[1][0])
     T = CACHE[un[0]][0]["T"]; it = lambda t: int(np.argmin(abs(T - t)))
     besoins = ([(v, len(T) - 1) for v in VILLES] + [(v, it(t)) for t in (-6, -4, -2) for v in ("Grenoble", "Lyon")]
-               + [(v, it(t)) for t in range(-12, 1) for v in CHAINE])          # R14
+               + [(v, it(t)) for t in range(-12, 1) for v in CHAINE]           # R14
+               + [(v, it(t)) for t in range(-6, 1) for v in SUBALPINS])        # R17
     alt = {n: {(v, k): float(np.interp(CACHE[n][0]["xf_t"][k] + nv[v], CACHE[n][0]["xr"], CACHE[n][0]["topo"][k])) for v, k in besoins}
            for s in SECTIONS for n in par[s]}
     garde = lambda cb: all(sum(W[n.split("_")[1]][v] / 1000.0 * alt[n][(v, k)] for n in cb) > -150 for v, k in besoins)

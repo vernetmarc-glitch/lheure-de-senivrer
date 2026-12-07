@@ -305,8 +305,11 @@ def controles_page(base, paquet):
             k = int(np.argmin(abs(T - t)))
             page.evaluate(f"{O}.aller({T[k]})"); page.wait_for_timeout(200)
             f0, f1 = page.evaluate(f"{O}.coupeInfo().fenetre_km")
-            loc = page.locator("#coupe"); wc = loc.evaluate("e => e.clientWidth")
-            im = np.asarray(Image.open(io.BytesIO(loc.screenshot())).convert("RGB"), int)
+            # contenu du canevas seul (sans le filet du bord haut), découpé dans la capture de l'écran
+            bx = page.evaluate("""() => { const e = document.getElementById('coupe'), r = e.getBoundingClientRect();
+                return [r.left + e.clientLeft, r.top + e.clientTop, e.clientWidth, e.clientHeight]; }""")
+            wc = bx[2]
+            im = np.asarray(Image.open(io.BytesIO(page.screenshot(clip=dict(x=bx[0], y=bx[1], width=bx[2], height=bx[3])))).convert("RGB"), int)
             sc = im.shape[1] / wc
             p_ = cps[ic]["pas_km"]; zh = cps[ic]["z_haut_km"]; i0 = max(0, int(np.floor((zh - 6) / p_)))
             kmpx = wc / (f1 - f0)

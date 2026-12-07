@@ -218,23 +218,33 @@ function placerNoms(kf) {
   // étiquettes posées de la plus grande à la plus petite aire : une étiquette ne recouvre ni une ville ni une
   // étiquette déjà posée (R2, R13) ; sinon décalée verticalement, ou cachée
   const poses = [];
+  // toutes les villes, même cachées hors du cadre (R2 les compte toutes)
+  const villes = [...document.querySelectorAll(".lieu.ville")].map(v => v.getBoundingClientRect());
+  const surVille = r => villes.some(v => r.left < v.right && v.left < r.right && r.top < v.bottom && v.top < r.bottom);
+  // une étiquette qu'on cache s'efface en fondu, à sa place d'avant ; si, le cadre ayant bougé, cette place est
+  // sur le nom d'une ville, elle disparaît d'un coup (R2 : jamais un nom de fragment sur une ville, même en fondu)
+  const cacher = e => {
+    if (+getComputedStyle(e).opacity > 0 && surVille(e.getBoundingClientRect())) { e.style.transition = "none"; e.style.opacity = 0; void e.offsetWidth; e.style.transition = ""; }
+    else e.style.opacity = 0;
+  };
   for (const f of [...meta.fragments].sort((p, q) => (nn[q.id] || 0) - (nn[p.id] || 0))) {
     const e = noms[f.id], aire = (nn[f.id] || 0) * PAS * PAS;
-    if (aire < 4000 || !e.textContent || partReel(etat.t) > 0.3) { e.style.opacity = 0; continue; }
+    if (aire < 4000 || !e.textContent || partReel(etat.t) > 0.3) { cacher(e); continue; }
     // étiquette posée sur le pixel du fragment le plus proche de son centre de gravité
     const cj = sx[f.id] / nn[f.id], ci = sy[f.id] / nn[f.id];
     let best = 1e18, bi = 0, bj = 0;
     for (let i = 0; i < NY; i += 2) for (let j = 0; j < NX; j += 2) if (F[off + i * NX + j] === f.id) { const d = (i - ci) ** 2 + (j - cj) ** 2; if (d < best) { best = d; bi = i; bj = j; } }
     const [a, b] = versEcran(X0 + bj * PAS, Y0 + bi * PAS);
-    if (!dans(a, b, 20)) { e.style.opacity = 0; continue; }
+    if (!dans(a, b, 20)) { cacher(e); continue; }
     // jamais sur le nom d'une ville : on décale l'étiquette verticalement si besoin
-    e.style.left = a + "px"; e.style.top = b + "px"; e.style.opacity = 1;
-    const villes = [...document.querySelectorAll(".lieu.ville")].filter(v => v.style.opacity !== "0").map(v => v.getBoundingClientRect());
+    const avant = [e.style.left, e.style.top, e.style.opacity];
+    e.style.left = a + "px"; e.style.top = b + "px";
     const touche = () => { const r = e.getBoundingClientRect();
-      return villes.some(v => r.left < v.right && v.left < r.right && r.top < v.bottom && v.top < r.bottom)
+      return surVille(r)
         || poses.some(v => r.left < v.right + 3 && v.left < r.right + 3 && r.top < v.bottom + 3 && v.top < r.bottom + 3); };
     for (const d of [-14, 14, -28, 28, -42, 42]) { if (!touche()) break; e.style.top = (b + d) + "px"; }
-    if (touche()) e.style.opacity = 0; else poses.push(e.getBoundingClientRect());
+    if (touche()) { e.style.left = avant[0]; e.style.top = avant[1]; cacher(e); }
+    else { e.style.opacity = 1; poses.push(e.getBoundingClientRect()); }
   }
   echelleCarte();
   const tr = $("trace");
@@ -281,21 +291,35 @@ function dessinerCoupe() {
   pc.width = j1 - j0; pc.height = i1 - i0;
   const im = pc.getContext("2d").createImageData(pc.width, pc.height), d = im.data, off = kf * nz * nx;
   const vus = new Set();
-  for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) {
-    const c = cp.mat[off + i * nx + j], l = c % 8, q = ((i - i0) * pc.width + (j - j0)) * 4;
-    const col = l === 0 || c === 255 ? [4, 5, 10] : couleursLit[l];
-    if (l) vus.add(l);
-    d[q] = col[0]; d[q + 1] = col[1]; d[q + 2] = col[2]; d[q + 3] = 255;
+  // la coupe s'arrête à la surface calculée (R18) : une case d'air (ou sans marqueur) qui descend sous la surface
+  // prend la roche de la première case pleine au-dessous ; ce qui dépasse au-dessus est recouvert par le fond
+  for (let j = j0; j < j1; j++) {
+    const zs = cp.topo[kf * nx + j] / 1000;
+    let dessous = null;
+    for (let i = i1 - 1; i >= i0; i--) {
+      const c = cp.mat[off + i * nx + j], l = c === 255 ? 0 : c % 8, q = ((i - i0) * pc.width + (j - j0)) * 4;
+      const zbas = cp.z_haut_km - (i + 1) * p;
+      let col;
+      if (l) { col = couleursLit[l]; dessous = col; vus.add(l); }
+      else col = zbas < zs && dessous ? dessous : [4, 5, 10];
+      d[q] = col[0]; d[q + 1] = col[1]; d[q + 2] = col[2]; d[q + 3] = 255;
+    }
   }
   pc.getContext("2d").putImageData(im, 0, 0);
   g.imageSmoothingEnabled = false;
   g.drawImage(pc, 0, 0, cv.width, cv.height);
+  const surf = [];
+  for (let j = j0; j < j1; j++) {
+    const z = cp.topo[kf * nx + j] / 1000;
+    surf.push([(j - j0 + 0.5) * p * kmpx * dpr, (cp.z_haut_km - z - i0 * p) * kmpx * EXAG * dpr]);
+  }
+  surf.unshift([0, surf[0][1]]); surf.push([cv.width, surf[surf.length - 1][1]]);
+  g.fillStyle = "rgb(4,5,10)"; g.beginPath(); g.moveTo(0, 0);
+  for (const [X, Y] of surf) g.lineTo(X, Y);
+  g.lineTo(cv.width, 0); g.closePath(); g.fill();
   // surface calculée
   g.strokeStyle = "#ffffffcc"; g.lineWidth = 1 * dpr; g.beginPath();
-  for (let j = j0; j < j1; j++) {
-    const z = cp.topo[kf * nx + j] / 1000, X = (j - j0 + 0.5) * p * kmpx * dpr, Y = (cp.z_haut_km - z - i0 * p) * kmpx * EXAG * dpr;
-    j === j0 ? g.moveTo(X, Y) : g.lineTo(X, Y);
-  }
+  surf.forEach(([X, Y], n) => n ? g.lineTo(X, Y) : g.moveTo(X, Y));
   g.stroke();
   const ech = `${Math.round(FEN[1] - FEN[0])} km de large · ${Math.round(ZH - ZB)} km de haut · exagération verticale ×${EXAG} · coupe ${cp.nom}`;
   $("echelle").textContent = ech;
