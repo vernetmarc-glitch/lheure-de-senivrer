@@ -296,6 +296,29 @@ def controles_page(base, paquet):
             marge.append(min(xm - f0, f1 - xm))
         ok("R3 coupe centrée sur la chaîne (sommet lissé à ≥ 100 km des bords de la fenêtre, à −40, −20 et 0 Ma quand la chaîne dépasse 500 m)",
            len(marge) > 0 and min(marge) >= 100, ", ".join(f"{m_:.0f} km" for m_ in marge) or "aucune chaîne > 500 m")
+        # R18 revue d'usage du 07/12 (13 h) : la coupe montrait des cases de roche de 5 km dressées au-dessus de la
+        # surface calculée (ligne blanche) et des cases d'air sous elle. Mesure sur l'image affichée : au-dessus de la
+        # surface (à plus de 3 px), rien que le fond ; au-dessous (à plus de 3 px), aucun pixel du fond. Surface
+        # recalculée ici à partir du paquet publié (topo de la coupe, fenêtre affichée, constantes de la page).
+        r18 = []
+        for t in (-35, -15, -5, 0):
+            k = int(np.argmin(abs(T - t)))
+            page.evaluate(f"{O}.aller({T[k]})"); page.wait_for_timeout(200)
+            f0, f1 = page.evaluate(f"{O}.coupeInfo().fenetre_km")
+            loc = page.locator("#coupe"); wc = loc.evaluate("e => e.clientWidth")
+            im = np.asarray(Image.open(io.BytesIO(loc.screenshot())).convert("RGB"), int)
+            sc = im.shape[1] / wc
+            p_ = cps[ic]["pas_km"]; zh = cps[ic]["z_haut_km"]; i0 = max(0, int(np.floor((zh - 6) / p_)))
+            kmpx = wc / (f1 - f0)
+            z = coupes[ic][1][k] / 1000.0; xr = (np.arange(z.size) + 0.5) * p_
+            xs = (np.arange(im.shape[1]) + 0.5) / sc / kmpx + f0
+            ys = (zh - np.interp(xs, xr, z) - i0 * p_) * kmpx * 2 * sc
+            fond = (np.abs(im - np.array([4, 5, 10])).sum(-1) <= 12)
+            Y = np.arange(im.shape[0])[:, None]
+            dessus = Y < ys[None, :] - 3 * sc; dessous = (Y > ys[None, :] + 3 * sc)
+            r18.append((t, int((dessus & ~fond).sum()), int((dessous & fond).sum())))
+        ok("R18 coupe bornée par sa surface calculée : aucune roche au-dessus, aucun trou d'air dessous (à −35, −15, −5 et 0 Ma, à 3 px près)",
+           all(a == 0 and b == 0 for _, a, b in r18), " ; ".join(f"{t} Ma : {a} px de roche au-dessus, {b} px de fond dessous" for t, a, b in r18))
         # R2 étiquettes des fragments : jamais sur le nom d'une ville
         chev = []
         for t in (-84, -60, -42, -30, -15, 0):
