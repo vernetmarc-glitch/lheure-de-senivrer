@@ -1,0 +1,29 @@
+Théia, variante c (N=1e5, angle 52.5°, 1.0 v_esc) — Mon Dec  7 13:31:21 UTC 2026
+d144003b588af8254955a3d313c4ac40f9f779eb Sat Dec 5 14:39:17 2026 +0100
+Traceback (most recent call last):
+  File "/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/planetes/sim/theia/assembler.py", line 131, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/planetes/sim/theia/assembler.py", line 60, in main
+    with open(os.path.join(run, "corps.json")) as f:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/travail/corps.json'
+assemblage impossible
+--- impact.log (fin)
+--- assise_cible.log (fin)
+--- configure (fin)
+   Threadpool debugging        : no
+   Debugging checks            : no
+   Interaction debugging       : no
+   Stars interaction debugging : no
+   Naive interactions          : no
+   Naive stars interactions    : no
+   Gravity checks              : no
+   Custom icbrtf               : no
+   Planetary fixed entropy     : no
+   Ghost statistics            : no
+
+   Continuous Sim. Data Stream : no
+
+ ------------------------
+
