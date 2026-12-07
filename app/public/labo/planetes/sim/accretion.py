@@ -76,6 +76,7 @@ def main():
     f = o.grossi
     evts = []
     T, ELEM = [], []
+    prec_E0 = None
 
     if o.reprise and os.path.exists(arch):
         sa = rebound.Simulationarchive(arch)
@@ -83,10 +84,15 @@ def main():
         with open(os.path.join(o.sortie, "evenements.json")) as fh:
             prec = json.load(fh)
         evts = prec["evenements"]
+        prec_E0 = prec.get("E0")
         z = np.load(os.path.join(o.sortie, "etat.npz"))
         T, ELEM = list(z["t"]), list(z["elem"])
         n_emb = prec["n_embryons"]
         m0 = prec["m_embryons_initiale"]
+        # l'archive fait foi : on oublie ce qui a été noté après son dernier instantané
+        garde = [k for k, t in enumerate(T) if t <= sim.t + 1e-6]
+        T, ELEM = [T[k] for k in garde], [ELEM[k] for k in garde]
+        evts = [e for e in evts if e["t"] <= sim.t + 1e-6]
     else:
         if os.path.exists(arch):
             os.remove(arch)
@@ -126,7 +132,6 @@ def main():
         return 2 if j == col.p2 else 1
 
     sim.collision_resolve = fusion
-    sim.save_to_file(arch, interval=2e4, delete_file=False)
 
     def note():
         # éléments héliocentriques de chaque corps, rangés par identifiant
@@ -145,14 +150,15 @@ def main():
         ELEM.append(e)
 
     def sauve():
+        sim.save_to_file(arch)          # instantané de reprise, au même instant que les sorties
         np.savez_compressed(os.path.join(o.sortie, "etat.npz"), t=np.array(T), elem=np.array(ELEM))
         with open(os.path.join(o.sortie, "evenements.json"), "w") as fh:
             json.dump({"graine": o.graine, "grossi": f, "n_embryons": n_emb,
                        "m_embryons_initiale": m0, "t": sim.t, "N": sim.N,
-                       "erreur_energie": abs(sim.energy() / E0 - 1) if E0 else None,
+                       "erreur_energie": abs(sim.energy() / E0 - 1) if E0 else None, "E0": E0,
                        "evenements": evts}, fh)
 
-    E0 = sim.energy()
+    E0 = prec_E0 if o.reprise and prec_E0 else sim.energy()
     if not T:
         note()
     debut = time.time()
