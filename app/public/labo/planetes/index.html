@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Planètes et Lune — L'Heure de s'enivrer (labo)</title>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -675,34 +676,46 @@ function duree(x) {
   const j = x * 365.25; if (j >= 2) return `${nb(j)} jours`;
   const h = x * 8766; return h >= 1 ? `${nb(h)} heure${h >= 2 ? "s" : ""}` : `${nb(h * 60)} minutes`;
 }
-function hm(h) { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return mm === 60 ? `${hh + 1} h` : `${hh} h ${String(mm).padStart(2, "0")}`; }
-const sat = TH ? TH.instants.filter(i => i.h > 0 && i.h <= 24 && i.satellite && i.satellite.masse_lunes >= 0.1) : [];
-const satH = sat.length ? sat[0].h : null;
+function hm(h) { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (hh === 0 && mm < 60) return `${mm} min`; return mm === 60 ? `${hh + 1} h` : `${hh} h ${String(mm).padStart(2, "0")}`; }
+// récit tiré des données : rien n'y est affirmé que les calculs publiés ne montrent
+const apresContact = TH ? TH.instants.filter(i => i.h > 0 && i.h <= 24) : [];
+const brasI = apresContact.find(i => i.hors_roche_lunes >= 1);                       // débris au-delà de la limite de Roche
+const satI = apresContact.filter(i => i.satellite && i.satellite.masse_lunes > 0)
+  .reduce((b, i) => !b || i.satellite.masse_lunes > b.satellite.masse_lunes ? i : b, null);   // le plus gros amas détaché
+const brasH = brasI ? brasI.h : 1.2, satH = satI && (!brasI || satI.h > brasI.h) ? satI.h : null;
+const nEject = ACC.evenements.filter(e => e.type === "ejection").length, nSoleil = ACC.evenements.filter(e => e.type === "soleil").length;
+const aMenage = nEject && nSoleil ? "est jeté au loin, ou vers le Soleil" : nEject ? "est jeté hors du Système solaire" : nSoleil ? "tombe dans le Soleil" : "voit son orbite chahutée";
+const fracTerre46 = (() => { let k = 0; while (k < KI - 1 && AGES[k + 1] <= 4.6e7) k++; const m = ELEM[(k * NID + ID_T) * NC]; return m / ACC.terre.m_finale; })();
+const nVivants = x => { let n = 0; for (let i = 10; i < NID; i++) { let k = 0; while (k < KI - 1 && AGES[k + 1] <= x) k++; if (ELEM[(k * NID + i) * NC] > 0) n++; } return n; };
+const n46 = nVivants(4.6e7), nFin = ACC.planetes.length;
+const enLettres = n => ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"][n] ?? String(n);
 const mTh = ACC.terre.theia.m;
 const RECITS = [
   [1, T_DEBUT, "Autour du jeune Soleil, le gaz tourne encore. Dans ses replis, des dizaines de mondes naissants, de la taille de la Lune à celle de Mars."],
   [1, 2.4e6, "La lumière du Soleil évapore le gaz, de l'intérieur vers le dehors. Il ne restera que la roche."],
   [1, GAZ_FIN, "Plus rien ne freine les orbites. Elles s'étirent, se croisent ; les mondes se heurtent et se fondent."],
-  [1, 9e6, "Jupiter fait le ménage : ce qui s'aventure trop près est jeté au loin, ou vers le Soleil."],
+  [1, 9e6, `Jupiter fait le ménage : ce qui s'aventure trop près de lui ${aMenage}.`],
   [1, 2.2e7, "Entre deux chocs, des millions d'années. Chaque éclair est une collision de planètes."],
-  [1, 4.6e7, "Il ne reste que quelques planètes. La Terre a presque toute sa masse."],
-  [1, tc - 2e6, `Un dernier monde vient vers la Terre : Théia, de la taille de Mars.`],
-  [2, tA, "Une heure avant le choc. Théia arrive de biais, à neuf kilomètres par seconde."],
+  [1, 4.6e7, n46 <= 8
+    ? `Il ne reste que ${enLettres(n46)} planètes rocheuses. ${fracTerre46 >= 0.85 ? "La Terre a presque toute sa masse." : "La Terre grandit encore."}`
+    : `Encore ${n46} mondes rocheux ; la Terre grandit.`],
+  [1, tc - 2e6, "Un dernier monde vient vers la Terre : Théia, de la taille de Mars."],
+  [2, tA, `${AVANT_CONTACT_H < 0.9 ? "Quarante minutes" : "Une heure"} avant le choc. Théia arrive de biais, à neuf kilomètres par seconde.`],
   [2, tc, "Les deux mondes se touchent. Le choc fond leurs manteaux."],
-  [2, tc + 1.2 * H_AN, "Un bras de roche en fusion se déroule dans l'espace, fait de la Terre et de Théia mêlées."],
-  [2, tc + (satH ?? 6) * H_AN, satH ? "Le bras se brise. Un amas échappe à la Terre qui l'aurait déchiré : la Lune est là, en quelques heures." : "Le bras se brise en amas ; un disque de débris entoure la Terre."],
-  [3, tc + 2 * D_B, "La Lune est née, toute proche. Le jour dure cinq heures."],
+  [2, tc + brasH * H_AN, "Un bras de roche en fusion se déroule dans l'espace : Théia surtout, un peu de la Terre arrachée."],
+  ...(satH ? [[2, tc + satH * H_AN, "Le bras se brise en amas. Au-delà de la limite où la Terre les déchirerait, ils survivent : les germes de la Lune."]] : []),
+  [3, tc + 2 * D_B, "La Lune s'assemble, toute proche. Le jour ne dure que quelques heures."],
   [3, tc + 3e5, "Les marées freinent la Terre et poussent la Lune au loin."],
   [3, AGE_SS - 2.46e9, "Chaque année, la Lune gagne un peu de distance ; chaque jour s'allonge d'un rien."],
   [3, AGE_SS - 1.5e9, "Il y a 1,4 milliard d'années, le jour durait dix-huit heures et demie."],
   [3, AGE_SS - 1.2e9, "La Lune recule toujours ; le jour s'allonge encore, de deux millièmes de seconde par siècle."],
   [3, AGE_SS - 2e8, "Aujourd'hui : 384 400 kilomètres. La Lune s'éloigne encore de 3,8 centimètres par an, comme poussent nos ongles."],
-];
+].sort((a, b) => a[1] - b[1]);
 const SOURCES = {
-  1: "Accrétion : calcul à N corps (REBOUND), Jupiter et Saturne. Gaz : Hartmann et al. 1998, parti à 3,8 Ma (Wang et al. 2017). " +
+  1: `Accrétion : calcul à N corps (REBOUND), Jupiter et Saturne, ${ACC.n_embryons} embryons. Gaz : Hartmann et al. 1998, parti à 3,8 Ma (Wang et al. 2017). ` +
      "Couleur : d'où vient la matière, de l'orangé (près du Soleil) au bleu. Hypothèses : rayons grossis et calendrier recalé, orbites tournées pour être vues.",
-  2: "Impact : hydrodynamique SPH (SWIFT, WoMa), scénario de Kegerreis et al. 2022. Bleu : manteau de la Terre ; orangé : Théia ; " +
-     "blanc et rouge : leurs noyaux de fer.",
+  2: `Impact : hydrodynamique SPH (SWIFT, WoMa), ${nb(TH ? (TH.n_particules_calcul || TH.n_particules) : 0)} particules, scénario de Kegerreis et al. 2022 ` +
+     `(Théia ${TH ? vf(TH.impact.M_theia / 5.972e24, 2) : "0,13"} masse terrestre, calculée à part du calcul à N corps). Bleu : manteau de la Terre ; orangé : Théia ; blanc et rouge : leurs noyaux de fer.`,
   3: "Distance et jour : modèle de marées recalé sur les tirs laser et la cyclostratigraphie (Meyers & Malinverno 2018 ; Lantink et al. 2022). " +
      "Hypothèses : Terre et Lune agrandies sous un point, tours de la Lune réduits.",
 };
@@ -730,6 +743,10 @@ function etiquettes(V, hSph) {
   const s = sDeT(t);
   $("poignee").style.left = `${100 * s}%`; $("fait").style.width = `${100 * s}%`;
 }
+function kmLisible(km) {
+  if (km >= 1e6) { const m = km / 1e6; return `${m < 10 ? vf(m, 1) : nb(m)} million${m >= 2 ? "s" : ""} de km`; }
+  return `${nb(km)} km`;
+}
 function barre(V) {
   const cw = cv.clientWidth, parPx = 2 * V.dl / cw, cible = 90 * parPx;
   const p = Math.pow(10, Math.floor(Math.log10(cible)));
@@ -737,7 +754,7 @@ function barre(V) {
   $("barre").style.width = `${v / parPx}px`;
   if (V.unite === "UA" && v * UA < 2e6) { const km = 2 * V.dl * UA / cw * 90, pk = Math.pow(10, Math.floor(Math.log10(km))), vk = [1, 2, 5, 10].map(x => x * pk).filter(x => x <= km * 1.3).pop() || pk;
     $("barre").style.width = `${vk / (UA * parPx)}px`; $("barreTxt").textContent = `${nb(vk)} km — ${vf(vk / R_T, 1)} rayons de la Terre`; }
-  else if (V.unite === "UA") $("barreTxt").textContent = v >= 1 ? `${vf(v, 1)} UA — distance Terre–Soleil × ${vf(v, 1)}` : `${vf(v, 2)} UA (${nb(v * UA)} km)`;
+  else if (V.unite === "UA") $("barreTxt").textContent = v >= 1 ? `${vf(v, 1)} UA — distance Terre–Soleil × ${vf(v, 1)}` : `${vf(v, 2)} UA — ${kmLisible(v * UA)}`;
   else $("barreTxt").textContent = `${nb(v)} km — ${vf(v / R_T, 1)} rayon${v / R_T >= 2 ? "s" : ""} de la Terre`;
 }
 
@@ -813,6 +830,8 @@ S.ecranLune = () => { const s = sDeT(t), V = vue(t, s); return V.ch === 3 ? vers
 S.corpsDessines = x => etatAccretion(x, Math.min(sDeT(x), S_A));
 S.masseTerre = x => { etatAccretion(x, Math.min(sDeT(x), S_A)); return ETAT[12 * ID_T + 8] > 0 ? ETAT[12 * ID_T] : 0; };
 S.tDeS = tDeS; S.sDeT = sDeT;
+S.recits = () => RECITS.map(r => [r[0], r[1], r[2]]);
+S.theiaInstants = () => TH ? TH.instants : [];
 
 $("source").textContent = SOURCES[1];
 redim();

@@ -38,6 +38,13 @@ Seuils fixés le 07/12/2026, avant toute construction (PLAN.md, S2 ; référence
       masse de la Terre de la page = donnée publiée ;
   P09 aujourd'hui, la distance Terre–Lune mesurée à l'écran (pixels × km/pixel de la page)
       vaut 384 400 km à 1 %.
+Ajoutés le 07/12/2026 au soir, après la revue d'usage sur téléphone (MAITRE.md : ce qui surprend
+devient un contrôle avant correction) :
+  P10 le récit dit ce que montrent les données : chaque récit de l'impact est lu à l'écran, dans
+      l'ordre du temps (aucun n'est sauté) ; le récit du « bras » vient au premier instant où le
+      calcul SPH a ≥ 1 masse lunaire au-delà de la limite de Roche ; un nombre de planètes dit
+      par le récit (« quelques », « trois »…) est celui que la page compte à cet instant ;
+  P11 les nombres affichés se lisent : au plus 4 chiffres significatifs (pas de « 74 798 935 km »).
 """
 import functools
 import http.server
@@ -448,6 +455,70 @@ def controles_page():
         except Exception as e:  # noqa: BLE001
             note("S2-P09", "N6", False, f"exception : {e}")
 
+
+        # P10 — le récit dit ce que montrent les données
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            rec = page.evaluate(f"{P}.recits ? {P}.recits() : null")
+            if rec is None:
+                raise RuntimeError("la page n'expose pas ses récits (window.__planetes.recits)")
+            th = page.evaluate(f"{P}.theia()")
+            pb = []
+            ch2 = sorted([r for r in rec if r[0] == 2], key=lambda r: r[1])
+            vus2 = []
+            for k, (c, t0, x) in enumerate(ch2):
+                t1 = ch2[k + 1][1] if k + 1 < len(ch2) else cal["contact"] + max(th["instants_h"]) / 8766
+                page.evaluate(f"{P}.regle({(t0 + t1) / 2})"); page.wait_for_timeout(60)
+                lu = page.locator("#recit").inner_text().strip()
+                vus2.append(lu == x)
+                if lu != x:
+                    pb.append(f"récit « {x[:40]}… » jamais lu (on lit « {lu[:40]}… »)")
+            hors = page.evaluate(f"{P}.theiaInstants().map(i => [i.h, i.hors_roche_lunes])")
+            hb = next((h for h, m in hors if 0 < h <= 24 and m >= 1), None)
+            if hb is not None:
+                page.evaluate(f"{P}.regle({cal['contact']} + {hb} / 8766 + 1e-9)"); page.wait_for_timeout(60)
+                lu = page.locator("#recit").inner_text()
+                if "bras" not in lu or "brise" in lu:
+                    pb.append(f"à {hb} h (premier débris au-delà de Roche) on lit « {lu[:50]}… »")
+            mots = {"deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8, "neuf": 9, "dix": 10}
+            for c, t0, x in rec:
+                if c != 1 or not re.search(r"planètes|mondes", x):
+                    continue
+                page.evaluate(f"{P}.regle({t0} + 1)"); page.wait_for_timeout(60)
+                lu = page.locator("#recit").inner_text()
+                n = page.evaluate(f"{P}.corpsDessines({t0} + 1)")
+                m = re.search(r"(?:que|Encore)\s+(\d+|" + "|".join(mots) + r")\b", lu)
+                if "quelques planètes" in lu and n > 8:
+                    pb.append(f"« quelques planètes » alors que la page en compte {n}")
+                if m:
+                    dit = int(m.group(1)) if m.group(1).isdigit() else mots[m.group(1)]
+                    if dit != n:
+                        pb.append(f"le récit dit {dit}, la page compte {n}")
+            note("S2-P10", "N5", not pb and len(ch2) >= 3 and all(vus2),
+                 f"{len(ch2)} récits de l'impact, {sum(vus2)} lus dans l'ordre ; bras au premier débris ({hb} h) ; "
+                 + ("aucun écart" if not pb else " ; ".join(pb[:3])))
+        except Exception as e:  # noqa: BLE001
+            note("S2-P10", "N5", False, f"exception : {e}")
+
+        # P11 — nombres lisibles
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            trop = []
+            for t in [cal["debut"], 4e6, 2e7, 4.6e7, page.evaluate(f"{P}.tDeS(0.405)"), cal["contact"] + 3 / 8766,
+                      cal["contact"] + 1e3, AGE_SS - 2.46e9, AGE_SS - 1.4e9, cal["aujourdhui"]]:
+                page.evaluate(f"{P}.regle({t})"); page.wait_for_timeout(60)
+                for q in ("#barreTxt", "#jour", "#temps", "#age", "#recit"):
+                    x = page.locator(q).inner_text()
+                    for nombre in re.findall(r"\d[\d   ]*(?:,\d+)?", x):
+                        chiffres = re.sub(r"[^\d,]", "", nombre).strip(",")
+                        ent, _, dec = chiffres.partition(",")
+                        sig = len((ent + dec).lstrip("0")) if dec else len(ent.lstrip("0").rstrip("0"))
+                        if sig > 4 and nombre.replace(" ", "").replace(" ", "") not in ("384400",):
+                            trop.append(f"{q} « {nombre.strip()} »")
+            note("S2-P11", "N20", not trop, "nombres à plus de 4 chiffres significatifs : " + (", ".join(sorted(set(trop))[:4]) or "aucun"))
+        except Exception as e:  # noqa: BLE001
+            note("S2-P11", "N20", False, f"exception : {e}")
+
         page.wait_for_timeout(200)
         note("S2-P01", "N20", gl2 and not erreurs, f"WebGL2 {gl2} ; erreurs JavaScript : {erreurs[:3] or 'aucune'}")
         nav.close()
@@ -469,7 +540,8 @@ def main():
     except Exception as e:  # noqa: BLE001
         note("S2-P01", "N20", False, f"page non contrôlable : {e}")
     attendus = ["S2-D01", "S2-D02", "S2-D03", "S2-D04", "S2-D05", "S2-D06", "S2-D07",
-                "S2-P01", "S2-P02", "S2-P03", "S2-P04", "S2-P05", "S2-P06", "S2-P07", "S2-P08", "S2-P09"]
+                "S2-P01", "S2-P02", "S2-P03", "S2-P04", "S2-P05", "S2-P06", "S2-P07", "S2-P08", "S2-P09",
+                "S2-P10", "S2-P11"]
     vus = {r[0]: r for r in RES}
     for c in attendus:
         if c not in vus:
