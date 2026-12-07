@@ -1,0 +1,66 @@
+name: Chantier planètes — Théia (SPH, SWIFT + WoMa)
+
+# Chantier S2 (labo/planetes), N5 : la collision qui donne la Lune. Impact géant d'une Théia
+# de 0,133 M⊕ sur une proto-Terre de 0,887 M⊕ (scénario de Kegerreis et al. 2022, ANEOS),
+# hydrodynamique SPH avec SWIFT, corps construits avec WoMa/SEAGen, d'après les exemples
+# planétaires de SWIFT. Trois variantes en parallèle (résolution, angle) : la page montre
+# celle qui passe la signature de la référence (bras de débris, satellite, deux matières).
+# Rien n'est peint : les points de la page sont les particules du calcul.
+
+on:
+  push:
+    branches: [chantier/planetes]
+    paths:
+      - '.github/workflows/chantier-planetes-theia.yml'
+      - 'app/public/labo/planetes/sim/theia/*.py'
+      - 'app/public/labo/planetes/sim/theia/*.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chantier-planetes-theia
+  cancel-in-progress: false
+
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { variante: a, n: '1e5', angle: '45', vitesse: '1.0', eps: '0.16' }
+          - { variante: b, n: '3.16e5', angle: '45', vitesse: '1.0', eps: '0.11' }
+          - { variante: c, n: '1e5', angle: '52.5', vitesse: '1.0', eps: '0.16' }
+    env:
+      VARIANTE: ${{ matrix.variante }}
+      N: ${{ matrix.n }}
+      ANGLE: ${{ matrix.angle }}
+      VITESSE: ${{ matrix.vitesse }}
+      EPS: ${{ matrix.eps }}
+      HEURES: '4.6'
+      FILS: '4'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q libhdf5-dev hdf5-helpers libgsl-dev libfftw3-dev autoconf automake libtool > /dev/null
+          pip install --quiet "woma<1.5" h5py numpy scipy
+      - name: Calcul (SWIFT compilé, corps assis, impact)
+        run: TRAV=$PWD/travail bash app/public/labo/planetes/sim/theia/calcul.sh
+      - name: Assembler et déposer
+        if: always()
+        run: TRAV=$PWD/travail bash app/public/labo/planetes/sim/theia/publie.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: theia-${{ matrix.variante }}
+          path: |
+            travail/*.log
+            travail/*.yml
+            travail/corps.json
+            travail/snapshots/impact_00[0-9]0.hdf5
+          retention-days: 7

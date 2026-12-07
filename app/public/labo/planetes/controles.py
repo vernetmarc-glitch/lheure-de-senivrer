@@ -1,0 +1,484 @@
+#!/usr/bin/env python3
+"""Contrôles du chantier S2 — Planètes, grand ménage, Théia, Lune (labo/planetes).
+
+Mesure ce qui est PUBLIÉ : les fichiers de `donnees/` tels qu'ils sont servis, et la page
+`index.html` servie localement (Playwright + Chrome sans écran, 390 × 844).
+
+    python3 app/public/labo/planetes/controles.py
+
+Un seul échec bloque la publication (règle 0). Chaque contrôle porte l'exigence qu'il protège
+(N4 : la périphérie se nettoie à mesure que les planètes se forment ; N5 : la Terre se forme
+par accrétion, puis la collision qui donne la Lune ; N6 : la Lune s'éloigne ; N20 : même
+esthétique, fluide sur téléphone ; N25 : signature de la référence visuelle ; N28 : compteur).
+
+Seuils fixés le 07/12/2026, avant toute construction (PLAN.md, S2 ; références visuelles) :
+  D01 données présentes ; volume publié de la page ≤ 25 Mo ;
+  D02 la Terre de la simulation d'accrétion : 0,9–1,1 M⊕, à 0,85–1,15 UA ;
+  D03 accrétion en calcul réel (REBOUND) : de ≥ 40 corps à ≤ 6 corps telluriques ; masse
+      conservée (vivants + absorbés par le Soleil + éjectés) à 1e-6 ; énergie à 1e-3 ;
+  D04 grand ménage : au-delà de 2 UA, il reste ≤ 20 % de la masse initiale d'embryons ;
+  D05 calendrier recalé : dernier impact géant sur la Terre (Théia) à 4,51 Ga ± 10 Ma
+      (Barboni et al. 2017) ; gaz du disque dissipé à 3,8 Ma (Wang et al. 2017) ;
+  D06 Lune : 384 400 km aujourd'hui à 1 %, éloignement 3,8 cm/an à 0,1 cm/an près ;
+  D07 jour de 18 à 20 h à 1,4 Ga (Meyers & Malinverno 2018), lu sur la page ;
+  P01 WebGL2, aucune erreur JavaScript ;
+  P02 signature de la référence (simulations SPH de Durham, Kegerreis et al. 2022) : dans les
+      24 premières heures après le contact, un bras de débris (matière brillante étendue au-delà
+      de 4 rayons terrestres du centre), un satellite (amas brillant détaché, au-delà de la
+      limite de Roche, 2,9 R⊕), deux matières distinguables (Théia et la Terre : ΔE ≥ 20) ;
+      ≥ 1e5 particules SPH publiées ;
+  P03 compteur de vitesse du temps (S1-P10) : aiguille = vitesse réelle du curseur à 1°,
+      butée à l'arrêt, cadran ≤ 150 px, ne masque ni la Terre, ni la Lune, ni le Soleil ;
+  P04 chaque texte lisible sur le fond réel à cinq instants (WCAG ≥ 4,5 sur 90 % des pixels) ;
+  P05 fluidité : calcul d'une image côté page ≤ 16 ms ;
+  P06 matière en points lumineux sur fond noir : au stade de l'accrétion, ≥ 60 % de noir et
+      ≥ 200 pixels brillants ; ton à bornes fixes (moitié des points → image plus sombre) ;
+  P07 curseur et lecture : la lecture avance, le curseur aux 3/4 mène au-delà de Théia ;
+  P08 accrétion vue sur la page : corps dessinés ≥ 40 au début, ≤ 6 à 150 Ma ; masse de la
+      Terre dessinée = donnée publiée ;
+  P09 aujourd'hui, la distance Terre–Lune mesurée à l'écran (pixels × km/pixel de la page)
+      vaut 384 400 km à 1 %.
+"""
+import functools
+import http.server
+import io
+import json
+import math
+import os
+import re
+import socket
+import sys
+import threading
+
+import numpy as np
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+DON = os.path.join(ICI, "donnees")
+RES = []
+M_TERRE = 3.0035e-6
+AGE_SS = 4.5673e9           # âge du Système solaire (Connelly et al. 2012), ans
+
+
+def note(cle, exigence, ok, detail):
+    RES.append((cle, exigence, bool(ok), detail))
+    print(f"[{'OK ' if ok else 'ÉCHEC'}] {cle} ({exigence}) — {detail}", flush=True)
+
+
+def garde(cle, exigence):
+    def deco(f):
+        @functools.wraps(f)
+        def g(*a, **k):
+            try:
+                return f(*a, **k)
+            except Exception as e:  # noqa: BLE001
+                note(cle, exigence, False, f"exception : {type(e).__name__}: {e}")
+        return g
+    return deco
+
+
+def charge(nom):
+    with open(os.path.join(DON, nom), encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ---------------------------------------------------------------- données publiées
+@garde("S2-D01", "N20")
+def d01_volume():
+    attendus = ["accretion.json", "accretion.bin", "lune.json", "theia.json"]
+    manque = [f for f in attendus if not os.path.exists(os.path.join(DON, f))]
+    total = 0
+    for racine, _, fichiers in os.walk(ICI):
+        if "donnees" in os.path.relpath(racine, ICI).split(os.sep):
+            total += sum(os.path.getsize(os.path.join(racine, f)) for f in fichiers)
+    note("S2-D01", "N20", not manque and total <= 25e6,
+         f"{total/1e6:.1f} Mo de données servies (≤ 25 Mo) ; manquants : {manque or 'aucun'}")
+
+
+def etat_final(acc):
+    with open(os.path.join(DON, acc["fichier"]), "rb") as f:
+        b = f.read()
+    K, NID, NC = len(acc["instants"]), acc["n_id"], acc["n_champs"]
+    E = np.frombuffer(b, dtype="<f4", count=K * NID * NC).reshape(K, NID, NC)
+    return E
+
+
+@garde("S2-D02", "N5")
+def d02_terre(acc):
+    E = etat_final(acc)
+    i = acc["terre"]["id"]
+    m, a = float(E[-1, i, 0]), float(E[-1, i, 1])
+    note("S2-D02", "N5", 0.9 <= m <= 1.1 and 0.85 <= a <= 1.15,
+         f"Terre (corps {i}) à la fin du calcul : {m:.3f} M⊕ (0,9–1,1) à {a:.3f} UA (0,85–1,15)")
+
+
+@garde("S2-D03", "N5")
+def d03_accretion(acc):
+    E = etat_final(acc)
+    vivants = lambda k: int(np.sum(E[k, 10:, 0] > 0))
+    n0, n1 = vivants(0), vivants(-1)
+    m0 = acc["m_embryons_initiale"]
+    ev = acc["evenements"]
+    soleil = sum(e["m_absorbe"] for e in ev if e["type"] == "soleil")
+    ejecte = sum(e["m_absorbe"] for e in ev if e["type"] == "ejection")
+    vit = float(np.sum(E[-1, 10:, 0]))
+    ecart = abs(vit + soleil + ejecte - m0) / m0
+    eE = acc["erreur_energie"]
+    note("S2-D03", "N5", n0 >= 40 and n1 <= 6 and ecart <= 1e-6 and eE is not None and eE <= 1e-3,
+         f"REBOUND (graine {acc['graine']}, rayons × {acc['grossi']:g}) : {n0} → {n1} corps (≥ 40 → ≤ 6) ; "
+         f"masse vivants {vit:.4f} + Soleil {soleil:.4f} + éjectés {ejecte:.4f} = {m0:.4f} M⊕ "
+         f"(écart {ecart:.1e} ≤ 1e-6) ; énergie {eE:.1e} (≤ 1e-3)")
+
+
+@garde("S2-D04", "N4")
+def d04_menage(acc):
+    E = etat_final(acc)
+    m0 = float(np.sum(np.where(E[0, 10:, 1] > 2.0, E[0, 10:, 0], 0)))
+    m1 = float(np.sum(np.where((E[-1, 10:, 1] > 2.0) & (E[-1, 10:, 0] > 0), E[-1, 10:, 0], 0)))
+    note("S2-D04", "N4", m0 > 0 and m1 <= 0.2 * m0,
+         f"au-delà de 2 UA : {m0:.3f} M⊕ d'embryons au départ, {m1:.3f} M⊕ à la fin "
+         f"({100*m1/max(m0,1e-9):.0f} %, ≤ 20 %)")
+
+
+# ---------------------------------------------------------------- page servie
+class Silence(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def serveur():
+    for port in range(8850, 8870):
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", port)) != 0:
+                break
+    else:
+        raise RuntimeError("aucun port libre entre 8850 et 8869")
+    h = functools.partial(Silence, directory=os.path.dirname(os.path.dirname(ICI)))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), h)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, port
+
+
+def luma(img):
+    a = img[..., :3].astype(np.float64) / 255.0
+    return 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
+
+
+def capture(page):
+    from PIL import Image
+    import base64
+    url = page.evaluate("document.getElementById('ciel').toDataURL('image/png')")
+    img = Image.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1]))).convert("RGB")
+    w = page.evaluate("document.getElementById('ciel').clientWidth")
+    if img.width != w:
+        img = img.resize((w, round(img.height * w / img.width)), Image.BILINEAR)
+    return np.array(img)
+
+
+def lab(rgb):
+    c = np.asarray(rgb, float) / 255.0
+    c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+    xyz = c @ M.T / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+
+def composantes(masque):
+    """Étiquetage 8-connexe (sans scipy obligatoire)."""
+    try:
+        from scipy import ndimage
+        lab_, n = ndimage.label(masque, structure=np.ones((3, 3)))
+        return lab_, n
+    except ImportError:  # pragma: no cover
+        raise
+
+
+def controles_page():
+    from playwright.sync_api import sync_playwright
+    srv, port = serveur()
+    erreurs = []
+    with sync_playwright() as p:
+        nav = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True,
+                                args=["--no-sandbox", "--use-gl=angle", "--use-angle=swiftshader",
+                                      "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
+        ctx = nav.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=1,
+                              has_touch=True, is_mobile=True)
+        page = ctx.new_page()
+        page.route(re.compile(r"https://fonts\.(googleapis|gstatic)\.com/.*"),
+                   lambda r: r.fulfill(status=200, body="", content_type="text/css"))
+        page.on("pageerror", lambda e: erreurs.append(str(e)))
+        page.on("console", lambda m: m.type == "error" and erreurs.append(m.text))
+        page.goto(f"http://127.0.0.1:{port}/labo/planetes/index.html")
+        try:
+            page.wait_for_function("window.__planetes && window.__planetes.pret === true", timeout=120000)
+            pret = True
+        except Exception as e:  # noqa: BLE001
+            pret = False
+            erreurs.append(f"page jamais prête : {e}")
+        gl2 = page.evaluate("!!document.createElement('canvas').getContext('webgl2')")
+        if not pret:
+            note("S2-P01", "N20", False, f"WebGL2 {gl2} ; erreurs : {erreurs[:3]}")
+            nav.close(); srv.shutdown(); return
+        P = "window.__planetes"
+        page.evaluate(f"{P}.joue(false)")
+        cal = page.evaluate(f"{P}.calendrier()")   # {gaz_fin, theia, contact, aujourdhui, debut, fin}
+
+        # D05 — calendrier recalé (lu sur la page)
+        try:
+            age_theia = (AGE_SS - cal["theia"]) / 1e9
+            gaz = page.evaluate(f"[{P}.poidsGaz({cal['gaz_fin']} - 2e5), {P}.poidsGaz({cal['gaz_fin']} + 1e4)]")
+            ok = abs(AGE_SS - cal["theia"] - 4.51e9) <= 1e7 and abs(cal["gaz_fin"] - 3.8e6) <= 1e5 and gaz[0] > 0 and gaz[1] == 0
+            note("S2-D05", "N5", ok, f"Théia il y a {age_theia:.3f} Ga (4,51 ± 0,01) ; gaz dissipé à "
+                 f"{cal['gaz_fin']/1e6:.2f} Ma (3,8 ± 0,1) ; poids du gaz avant/après {gaz[0]:.2f}/{gaz[1]:.2f}")
+        except Exception as e:  # noqa: BLE001
+            note("S2-D05", "N5", False, f"exception : {e}")
+
+        # D06 — Lune aujourd'hui (page)
+        try:
+            tj = cal["aujourdhui"]
+            a0 = page.evaluate(f"{P}.distanceLune({tj})")
+            v = page.evaluate(f"({P}.distanceLune({tj}) - {P}.distanceLune({tj} - 1e5)) / 1e5 * 1e5")  # cm/an
+            note("S2-D06", "N6", abs(a0 / 384400 - 1) <= 0.01 and abs(v - 3.8) <= 0.1,
+                 f"distance aujourd'hui {a0:,.0f} km (384 400 à 1 %) ; éloignement {v:.2f} cm/an (3,8 ± 0,1)")
+        except Exception as e:  # noqa: BLE001
+            note("S2-D06", "N6", False, f"exception : {e}")
+
+        # D07 — jour à 1,4 Ga, lu sur la page (fonction et texte affiché)
+        try:
+            t14 = AGE_SS - 1.4e9
+            j = page.evaluate(f"{P}.jour({t14})")
+            page.evaluate(f"{P}.regle({t14})"); page.wait_for_timeout(300)
+            txt = page.locator("#jour").inner_text()
+            m = re.search(r"(\d+)\s*h\s*(\d+)?", txt)
+            jt = int(m.group(1)) + (int(m.group(2)) / 60 if m and m.group(2) else 0) if m else None
+            note("S2-D07", "N6", 18 <= j <= 20 and jt is not None and 18 <= jt <= 20,
+                 f"jour à 1,4 Ga : {j:.2f} h (18–20) ; affiché « {txt} »")
+        except Exception as e:  # noqa: BLE001
+            note("S2-D07", "N6", False, f"exception : {e}")
+
+        # P02 — signature Kegerreis : bras, satellite, deux matières
+        try:
+            th = page.evaluate(f"{P}.theia()")   # {n_particules, contact, t_ref_h, rT_km}
+            meilleur = None
+            for h in th["instants_h"]:
+                if h > 24:
+                    continue
+                page.evaluate(f"{P}.vueParDefaut()")
+                page.evaluate(f"{P}.regle({th['contact']} + {h} / 8766)"); page.wait_for_timeout(500)
+                img = capture(page)
+                y = luma(img)
+                c = page.evaluate(f"{P}.ecranTerre()")
+                kmpx = page.evaluate(f"{P}.kmParPx()")
+                H, W = y.shape
+                jj, ii = np.meshgrid(np.arange(W), np.arange(H))
+                d = np.hypot(jj - c[0], ii - c[1]) * kmpx / 6371.0   # en rayons terrestres
+                br = y > 0.12
+                bras = float(d[br].max()) if br.any() else 0.0
+                lab_, n = composantes(br)
+                sat = 0
+                for k in range(1, n + 1):
+                    m = lab_ == k
+                    if m.sum() >= 6 and d[m].min() > 2.9:
+                        sat = max(sat, int(m.sum()))
+                # couleurs des deux matières : rendu « Théia seule » puis « Terre seule »
+                cols = []
+                for qui in ("theia", "terre"):
+                    page.evaluate(f"{P}.seule('{qui}')"); page.wait_for_timeout(250)
+                    im = capture(page); yy = luma(im)
+                    cols.append(np.median(lab(im[yy > 0.12]), axis=0) if (yy > 0.12).any() else np.array([0, 0, 0.0]))
+                page.evaluate(f"{P}.seule(null)")
+                dE = float(np.linalg.norm(cols[0] - cols[1]))
+                r = (bras >= 4.0 and sat > 0 and dE >= 20, h, bras, sat, dE)
+                if meilleur is None or (r[0] and not meilleur[0]):
+                    meilleur = r
+                if r[0]:
+                    break
+            ok, h, bras, sat, dE = meilleur
+            note("S2-P02", "N25", ok and th["n_particules"] >= 1e5,
+                 f"{th['n_particules']:,} particules SPH (≥ 1e5) ; à {h:g} h après le contact : bras jusqu'à {bras:.1f} R⊕ (≥ 4), "
+                 f"satellite détaché au-delà de 2,9 R⊕ : {sat} px ; Théia/Terre ΔE {dE:.0f} (≥ 20)")
+        except Exception as e:  # noqa: BLE001
+            note("S2-P02", "N25", False, f"exception : {e}")
+
+        # P03 — compteur
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            page.evaluate(f"{P}.regle({cal['debut']})")
+            page.evaluate(f"{P}.joue(true)"); page.wait_for_timeout(1500)
+            r = page.evaluate("""() => { const s = window.__planetes, c = s.compteur;
+                return { cible: c.etat().cible, attendu: c.angleCible(s.vitesseCurseur()), v: s.vitesseCurseur() }; }""")
+            page.evaluate(f"{P}.joue(false)")
+            page.evaluate(f"{P}.vitesseImposee = 1e6"); page.wait_for_timeout(2500)
+            r["a"] = page.evaluate(f"{P}.compteur.angle()")
+            r["a_cible"] = page.evaluate(f"{P}.compteur.angleCible(1e6)")
+            page.evaluate(f"{P}.vitesseImposee = null"); page.wait_for_timeout(1500)
+            arret = page.evaluate(f"{P}.compteur.angle()")
+            butee = page.evaluate(f"{P}.compteur.angleCible(0)")
+            bb = page.evaluate(f"(() => {{ const b = {P}.compteur.boite(); return [b.left, b.top, b.width, b.height]; }})()")
+            libres = []
+            for t in [cal["debut"], 3e7, cal["contact"] + 5 / 8766, cal["aujourdhui"] - 3e9, cal["aujourdhui"]]:
+                page.evaluate(f"{P}.regle({t})"); page.wait_for_timeout(100)
+                for nom in ("ecranSoleil", "ecranTerre", "ecranLune"):
+                    q = page.evaluate(f"{P}.{nom}()")
+                    if q is not None:
+                        libres.append(not (bb[0] - 8 <= q[0] <= bb[0] + bb[2] + 8 and bb[1] - 8 <= q[1] <= bb[1] + bb[3] + 8))
+            ok = (abs(r["cible"] - r["attendu"]) <= 1.0 and abs(r["a"] - r["a_cible"]) <= 1.0 and r["v"] > 0
+                  and abs(arret - butee) <= 1.0 and bb[2] <= 150 and bb[0] + bb[2] <= 390 and all(libres) and libres)
+            note("S2-P03", "N28", ok, f"lecture : {r['v']:.3g} ans/s, cible {r['cible']:.1f}° pour {r['attendu']:.1f}° ; "
+                 f"à 1 Ma/s : {r['a']:.1f}° pour {r['a_cible']:.1f}° ; arrêt {arret:.1f}° (butée {butee:.1f}°) ; "
+                 f"cadran {bb[2]:.0f} px ; Soleil, Terre, Lune hors du cadran : {all(libres)} ({len(libres)} positions)")
+        except Exception as e:  # noqa: BLE001
+            note("S2-P03", "N28", False, f"exception : {e}")
+
+        # P04 — lisibilité des textes
+        try:
+            from PIL import Image
+            sel = ["h1", "#recit", "#source", "#barreTxt", "#temps", "#age", "#jour"]
+            css = ",".join(sel) + "{color:transparent !important;text-shadow:none !important}"
+
+            def lum_rel(c):
+                c = np.asarray(c, float) / 255.0
+                c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+                return 0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2]
+            pires, ok = [], True
+            page.evaluate(f"{P}.vueParDefaut()")
+            for nom, t in [("disque", cal["debut"]), ("accrétion", 2e7), ("Théia", cal["contact"] + 6 / 8766),
+                           ("1,4 Ga", AGE_SS - 1.4e9), ("aujourd'hui", cal["aujourdhui"])]:
+                page.evaluate(f"{P}.regle({t})"); page.wait_for_timeout(400)
+                boites = page.evaluate("""s => s.map(q => { const e = document.querySelector(q); if (!e) return [q,0,0,0,0,0,0,0,1,0]; const b = e.getBoundingClientRect();
+                    const c = getComputedStyle(e).color.match(/[0-9.]+/g).map(Number);
+                    const vis = getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none' && +getComputedStyle(e).opacity > 0.05;
+                    return [q, b.left, b.top, b.width, b.height, c[0], c[1], c[2], c.length > 3 ? c[3] : 1, vis ? e.textContent.trim().length : 0]; })""", sel)
+                h = page.add_style_tag(content=css); page.wait_for_timeout(100)
+                fond = np.array(Image.open(io.BytesIO(page.screenshot())).convert("RGB")).astype(float)
+                h.evaluate("e => e.remove()")
+                for q, x, y, w, hh, r_, g, b, a, n in boites:
+                    if n == 0 or w < 2 or hh < 2:
+                        continue
+                    B = fond[max(int(y), 0):int(y + hh), max(int(x), 0):int(x + w)]
+                    T = a * np.array([r_, g, b]) + (1 - a) * B
+                    lt, lb = lum_rel(T), lum_rel(B)
+                    k = (np.maximum(lt, lb) + 0.05) / (np.minimum(lt, lb) + 0.05)
+                    p10 = float(np.percentile(k, 10))
+                    pires.append((p10, nom, q))
+                    ok &= p10 >= 4.5
+            pires.sort()
+            note("S2-P04", "N20", ok and len(pires) >= 25,
+                 f"{len(pires)} textes × instants mesurés ; pires (10e centile) : "
+                 + " ; ".join(f"{q} à {nom} {p:.2f}" for p, nom, q in pires[:4]) + " (≥ 4,5)")
+        except Exception as e:  # noqa: BLE001
+            note("S2-P04", "N20", False, f"exception : {e}")
+
+        # P05 — fluidité
+        try:
+            page.evaluate(f"{P}.regle({cal['debut']})")
+            page.evaluate(f"{P}.joue(true)")
+            page.evaluate("""() => new Promise(res => { let n = 0; function f() { if (++n < 90) requestAnimationFrame(f); else res(); } requestAnimationFrame(f); })""")
+            cpu1 = page.evaluate(f"{P}.dureeImage()")
+            page.evaluate(f"{P}.joue(false)")
+            mes = [cpu1]
+            for t in [3e7, cal["contact"] + 8 / 8766, cal["aujourdhui"] - 2e9]:
+                page.evaluate(f"{P}.regle({t})")
+                page.evaluate(f"{P}.mesureImages(30)")
+                mes.append(page.evaluate(f"{P}.dureeImage()"))
+            note("S2-P05", "N20", max(mes) <= 16.0,
+                 "temps de calcul d'une image côté page : " + ", ".join(f"{x:.1f}" for x in mes) + " ms (≤ 16 ms)")
+        except Exception as e:  # noqa: BLE001
+            note("S2-P05", "N20", False, f"exception : {e}")
+
+        # P06 — points lumineux sur fond noir, ton à bornes fixes
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            page.evaluate(f"{P}.regle(2e7)"); page.wait_for_timeout(400)
+            y = luma(capture(page))
+            noir, brill = float(np.mean(y < 0.03)), int(np.sum(y >= 0.5))
+            a = float(y.mean())
+            page.evaluate(f"{P}.masque(0.5)"); page.wait_for_timeout(300)
+            b = float(luma(capture(page)).mean())
+            page.evaluate(f"{P}.masque(1.0)")
+            note("S2-P06", "N20", noir >= 0.6 and brill >= 200 and a > 0 and b / a < 0.9,
+                 f"accrétion (20 Ma) : {100*noir:.0f} % de noir (≥ 60), {brill} pixels brillants (≥ 200) ; "
+                 f"luminance moyenne {a:.4f} → {b:.4f} avec la moitié des points (rapport {b/max(a,1e-9):.2f} < 0,9)")
+        except Exception as e:  # noqa: BLE001
+            note("S2-P06", "N20", False, f"exception : {e}")
+
+        # P07 — curseur et lecture
+        try:
+            page.evaluate(f"{P}.regle({cal['debut']})")
+            t0 = page.evaluate(f"{P}.t")
+            page.locator("#lecture").click(); page.wait_for_timeout(1500)
+            t1 = page.evaluate(f"{P}.t")
+            page.locator("#lecture").click()
+            bb = page.locator("#curseur").bounding_box()
+            page.mouse.click(bb["x"] + bb["width"] * 0.75, bb["y"] + bb["height"] / 2)
+            page.wait_for_timeout(300)
+            t2 = page.evaluate(f"{P}.t")
+            txt = page.locator("#temps").inner_text()
+            note("S2-P07", "N5", t1 > t0 and t2 > cal["contact"] and len(txt) > 3,
+                 f"lecture : {t0:.4g} → {t1:.4g} ans ; curseur aux 3/4 : {t2:.4g} ans (après Théia) ; « {txt} »")
+        except Exception as e:  # noqa: BLE001
+            note("S2-P07", "N5", False, f"exception : {e}")
+
+        # P08 — accrétion vue sur la page
+        try:
+            n0 = page.evaluate(f"{P}.corpsDessines({cal['gaz_fin']})")
+            n1 = page.evaluate(f"{P}.corpsDessines(1.5e8)")
+            mt = page.evaluate(f"{P}.masseTerre(1.5e8)")
+            md = page.evaluate(f"{P}.meta.terre.m_finale")
+            note("S2-P08", "N5", n0 >= 40 and n1 <= 6 and abs(mt - md) <= 1e-3,
+                 f"corps dessinés : {n0} à la fin du gaz (≥ 40), {n1} à 150 Ma (≤ 6) ; Terre dessinée {mt:.3f} M⊕ "
+                 f"(donnée {md:.3f})")
+        except Exception as e:  # noqa: BLE001
+            note("S2-P08", "N5", False, f"exception : {e}")
+
+        # P09 — distance Terre–Lune mesurée à l'écran, aujourd'hui
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            page.evaluate(f"{P}.regle({cal['aujourdhui']})"); page.wait_for_timeout(400)
+            T = page.evaluate(f"{P}.ecranTerre()"); L = page.evaluate(f"{P}.ecranLune()")
+            kmpx = page.evaluate(f"{P}.kmParPx()")
+            d = math.hypot(T[0] - L[0], T[1] - L[1]) * kmpx
+            # la Lune doit être réellement dessinée là : pixel brillant près de sa position
+            y = luma(capture(page))
+            i, j = int(round(L[1])), int(round(L[0]))
+            vu = float(y[max(i - 3, 0):i + 4, max(j - 3, 0):j + 4].max()) if 0 <= i < y.shape[0] and 0 <= j < y.shape[1] else 0.0
+            note("S2-P09", "N6", abs(d / 384400 - 1) <= 0.01 and vu >= 0.3,
+                 f"aujourd'hui, Terre–Lune à l'écran : {math.hypot(T[0]-L[0], T[1]-L[1]):.1f} px × {kmpx:.1f} km/px = "
+                 f"{d:,.0f} km (384 400 à 1 %) ; éclat de la Lune {vu:.2f} (≥ 0,3)")
+        except Exception as e:  # noqa: BLE001
+            note("S2-P09", "N6", False, f"exception : {e}")
+
+        page.wait_for_timeout(200)
+        note("S2-P01", "N20", gl2 and not erreurs, f"WebGL2 {gl2} ; erreurs JavaScript : {erreurs[:3] or 'aucune'}")
+        nav.close()
+    srv.shutdown()
+
+
+def main():
+    d01_volume()
+    try:
+        acc = charge("accretion.json")
+    except Exception as e:  # noqa: BLE001
+        acc = None
+        for c, x in (("S2-D02", "N5"), ("S2-D03", "N5"), ("S2-D04", "N4")):
+            note(c, x, False, f"données d'accrétion illisibles : {e}")
+    if acc is not None:
+        d02_terre(acc); d03_accretion(acc); d04_menage(acc)
+    try:
+        controles_page()
+    except Exception as e:  # noqa: BLE001
+        note("S2-P01", "N20", False, f"page non contrôlable : {e}")
+    attendus = ["S2-D01", "S2-D02", "S2-D03", "S2-D04", "S2-D05", "S2-D06", "S2-D07",
+                "S2-P01", "S2-P02", "S2-P03", "S2-P04", "S2-P05", "S2-P06", "S2-P07", "S2-P08", "S2-P09"]
+    vus = {r[0]: r for r in RES}
+    for c in attendus:
+        if c not in vus:
+            note(c, "—", False, "non exécuté")
+    vus = {r[0]: r for r in RES}
+    n_ok = sum(1 for c in attendus if vus[c][2])
+    print(f"\n{n_ok} contrôles passés, {len(attendus) - n_ok} en échec (sur {len(attendus)})")
+    sys.exit(0 if n_ok == len(attendus) else 1)
+
+
+if __name__ == "__main__":
+    main()
