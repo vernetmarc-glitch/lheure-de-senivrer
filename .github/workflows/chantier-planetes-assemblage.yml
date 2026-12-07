@@ -1,0 +1,45 @@
+name: Chantier planètes — assemblage de l'ensemble REBOUND
+
+# Chantier S2 (labo/planetes). Reprend les états finaux de l'ensemble REBOUND (artefacts
+# acc-3-* d'un calcul déjà fait), choisit le calcul retenu (Terre 0,9–1,1 M⊕ à 1 UA, ≤ 6
+# corps, ménage ≥ 80 %, énergie à 1e-3 ; puis Vénus et Mars les plus proches des vraies),
+# l'assemble et le dépose (sim/ensemble/ ; et donnees/ s'il passe les critères).
+
+on:
+  push:
+    branches: [chantier/planetes]
+    paths:
+      - '.github/workflows/chantier-planetes-assemblage.yml'
+      - 'app/public/labo/planetes/sim/assembler.py'
+      - 'app/public/labo/planetes/sim/publie_ensemble.sh'
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "calcul REBOUND dont on reprend les artefacts", required: false, default: '' }
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: chantier-planetes-assemblage
+  cancel-in-progress: true
+
+env:
+  SIM: app/public/labo/planetes/sim
+  RUN_ID: ${{ inputs.run_id || '47831846145' }}
+
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'acc-3-*'
+          merge-multiple: true
+          path: runs
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+      - run: ls runs; ls runs/g11 || true
+      - run: ETAPE=3 PROMEUT=1 bash $SIM/publie_ensemble.sh

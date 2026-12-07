@@ -49,12 +49,17 @@ def analyse(run):
     mars = max(exterieurs, key=lambda i: fin[i, 0]) if exterieurs else None
     m0 = float(np.sum(np.where(E[0, 10:, 1] > 2.0, E[0, 10:, 0], 0)))
     m1 = float(np.sum(np.where((fin[10:, 1] > 2.0) & (fin[10:, 0] > 0), fin[10:, 0], 0)))
+    eE = ev.get("erreur_energie")
     ecart = 0.0
     ecart += abs(fin[venus, 0] - 0.815) + abs(fin[venus, 1] - 0.723) if venus is not None else 2.0
     ecart += 2 * abs(fin[mars, 0] - 0.107) + abs(fin[mars, 1] - 1.524) if mars is not None else 1.0
     return {"run": run, "terre": terre, "mT": mT, "aT": aT, "n_final": len(vivants), "menage": m1 / max(m0, 1e-9),
             "venus": venus, "mars": mars, "ecart": ecart, "t_fin": float(T[-1]),
-            "ok": 0.9 <= mT <= 1.1 and 0.85 <= aT <= 1.15 and len(vivants) <= 6 and m1 <= 0.2 * m0}
+            "eE": eE, "venus_m": float(fin[venus, 0]) if venus is not None else None,
+            "venus_a": float(fin[venus, 1]) if venus is not None else None,
+            "mars_m": float(fin[mars, 0]) if mars is not None else None, "mars_a": float(fin[mars, 1]) if mars is not None else None,
+            "ok": 0.9 <= mT <= 1.1 and 0.85 <= aT <= 1.15 and len(vivants) <= 6 and m1 <= 0.2 * m0
+                  and eE is not None and eE <= 1e-3}
 
 
 def origines(E, ev, T):
@@ -156,14 +161,15 @@ def main():
         res = [r for r in (analyse(x) for x in runs) if r is not None]
         for r in sorted(res, key=lambda r: (not r["ok"], r["ecart"])):
             print(f"{r['run']}: Terre {r['mT']:.3f} M⊕ à {r['aT']:.3f} UA, {r['n_final']} corps, ménage {100*r['menage']:.0f} %, "
-                  f"écart {r['ecart']:.2f}, t {r['t_fin']:,.0f} ans, {'retenu possible' if r['ok'] else 'non'}")
+                  f"écart {r['ecart']:.2f}, énergie {r['eE']:.1e}, Vénus {r['venus_m']} M⊕ à {r['venus_a']} UA, Mars {r['mars_m']} M⊕ à {r['mars_a']} UA, "
+              f"t {r['t_fin']:,.0f} ans, {'retenu possible' if r['ok'] else 'non'}")
         bons = sorted(res, key=lambda r: (not r["ok"], r["ecart"]))
         if not bons:
             sys.exit(1)
         b = bons[0]
         assemble(b["run"], sortie, choix={"run": os.path.basename(b["run"].rstrip("/")),
                                           "ensemble": [os.path.basename(r["run"].rstrip("/")) for r in res],
-                                          "critere": "Terre 0,9–1,1 M⊕ à 0,85–1,15 UA ; ≤ 6 corps ; ménage ≥ 80 % ; puis Vénus et Mars les plus proches des vraies"})
+                                          "critere": "Terre 0,9–1,1 M⊕ à 0,85–1,15 UA ; ≤ 6 corps ; ménage ≥ 80 % ; énergie à 1e-3 ; puis Vénus et Mars les plus proches des vraies"})
     else:
         assemble(sys.argv[1], sys.argv[2])
 
