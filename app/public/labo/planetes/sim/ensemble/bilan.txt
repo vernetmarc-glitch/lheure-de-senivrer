@@ -1,0 +1,29 @@
+Accrétion, ensemble REBOUND, étape 1 — Mon Dec  7 16:09:26 UTC 2026
+runs/g11.log : t = 17,555,500 ans, 3 corps, 61 événements, 7957 s
+runs/g12.log : t = 9,999,500 ans, 3 corps, 61 événements, 6630 s
+runs/g13.log : t = 29,557,500 ans, 4 corps, 60 événements, 9159 s
+runs/g14.log : t = 27,307,500 ans, 3 corps, 61 événements, 7831 s
+runs/g15.log : t = 21,852,000 ans, 2 corps, 62 événements, 5659 s
+runs/g16.log : t = 20,972,500 ans, 3 corps, 61 événements, 5657 s
+runs/g17.log : t = 11,630,000 ans, 3 corps, 61 événements, 3974 s
+runs/g18.log : t = 19,321,500 ans, 3 corps, 61 événements, 5298 s
+Traceback (most recent call last):
+  File "/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/planetes/sim/assembler.py", line 172, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/planetes/sim/assembler.py", line 156, in main
+    res = [r for r in (analyse(x) for x in runs) if r is not None]
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/planetes/sim/assembler.py", line 156, in <genexpr>
+    res = [r for r in (analyse(x) for x in runs) if r is not None]
+                       ~~~~~~~^^^
+  File "/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/planetes/sim/assembler.py", line 38, in analyse
+    T, E, ev = charge(run)
+               ~~~~~~^^^^^
+  File "/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/planetes/sim/assembler.py", line 31, in charge
+    z = np.load(os.path.join(run, "etat.npz"))
+  File "/home/runner/.local/lib/python3.14/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+NotADirectoryError: [Errno 20] Not a directory: 'runs/g11.log/etat.npz'
+aucun calcul assemblable
