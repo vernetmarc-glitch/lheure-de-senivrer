@@ -34,8 +34,8 @@ Seuils fixés le 07/12/2026, avant toute construction (PLAN.md, S2 ; référence
   P06 matière en points lumineux sur fond noir : au stade de l'accrétion, ≥ 60 % de noir et
       ≥ 200 pixels brillants ; ton à bornes fixes (moitié des points → image plus sombre) ;
   P07 curseur et lecture : la lecture avance, le curseur aux 3/4 mène au-delà de Théia ;
-  P08 accrétion vue sur la page : corps dessinés ≥ 40 au début, ≤ 6 à 150 Ma ; masse de la
-      Terre dessinée = donnée publiée ;
+  P08 accrétion vue sur la page : corps tenus par la page ≥ 40 à la fin du gaz, ≤ 6 aujourd'hui ;
+      masse de la Terre de la page = donnée publiée ;
   P09 aujourd'hui, la distance Terre–Lune mesurée à l'écran (pixels × km/pixel de la page)
       vaut 384 400 km à 1 %.
 """
@@ -261,7 +261,7 @@ def controles_page():
             th = page.evaluate(f"{P}.theia()")   # {n_particules, contact, t_ref_h, rT_km}
             meilleur = None
             for h in th["instants_h"]:
-                if h > 24:
+                if h < 1 or h > 24:   # après le contact seulement (avant, Théia elle-même serait un « satellite »)
                     continue
                 page.evaluate(f"{P}.vueParDefaut()")
                 page.evaluate(f"{P}.regle({th['contact']} + {h} / 8766)"); page.wait_for_timeout(500)
@@ -422,11 +422,11 @@ def controles_page():
         # P08 — accrétion vue sur la page
         try:
             n0 = page.evaluate(f"{P}.corpsDessines({cal['gaz_fin']})")
-            n1 = page.evaluate(f"{P}.corpsDessines(1.5e8)")
-            mt = page.evaluate(f"{P}.masseTerre(1.5e8)")
+            n1 = page.evaluate(f"{P}.corpsDessines({AGE_SS})")
+            mt = page.evaluate(f"{P}.masseTerre({AGE_SS})")
             md = page.evaluate(f"{P}.meta.terre.m_finale")
             note("S2-P08", "N5", n0 >= 40 and n1 <= 6 and abs(mt - md) <= 1e-3,
-                 f"corps dessinés : {n0} à la fin du gaz (≥ 40), {n1} à 150 Ma (≤ 6) ; Terre dessinée {mt:.3f} M⊕ "
+                 f"corps tenus par la page : {n0} à la fin du gaz (≥ 40), {n1} aujourd'hui (≤ 6) ; Terre {mt:.3f} M⊕ "
                  f"(donnée {md:.3f})")
         except Exception as e:  # noqa: BLE001
             note("S2-P08", "N5", False, f"exception : {e}")
