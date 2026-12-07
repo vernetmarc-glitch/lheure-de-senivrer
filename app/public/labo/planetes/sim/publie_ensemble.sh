@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Accrétion : bilan de l'ensemble après l'étape $ETAPE, assemblage du meilleur calcul, dépôt.
+# Accrétion : bilan de l'ensemble après l'étape $ETAPE, assemblage du meilleur calcul, dépôt (et promotion dans donnees/ si PROMEUT).
 set -uo pipefail
 SIM=app/public/labo/planetes/sim
 DEST=$SIM/ensemble
