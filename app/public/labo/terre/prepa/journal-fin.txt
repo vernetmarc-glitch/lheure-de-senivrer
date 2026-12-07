@@ -1,0 +1,20 @@
+lecture world.200406.3x21600x21600.A1.jpg
+lecture world.200406.3x21600x21600.A2.jpg
+lecture world.200406.3x21600x21600.B1.jpg
+référence ontario (1985, 10127, 3822, 11424)
+référence bretagne (19569, 9360, 21518, 10656)
+lecture world.200406.3x21600x21600.B2.jpg
+lecture world.200406.3x21600x21600.C1.jpg
+référence volga (9182, 7488, 11505, 8784)
+référence hoggar (614, 15360, 2025, 16656)
+référence alpes (748, 9936, 2611, 11232)
+référence tibesti (3745, 15912, 5134, 17208)
+référence arabie (10090, 15192, 11509, 16488)
+lecture world.200406.3x21600x21600.C2.jpg
+lecture world.200406.3x21600x21600.D1.jpg
+lecture world.200406.3x21600x21600.D2.jpg
+référence australie (8410, 5112, 9829, 6408)
+1302 tuiles, 37.1 Mo
+nu écart type ln(rapport) 0.196 1er/99e c. [-0.505  0.394]
+vert écart type ln(rapport) 0.201 1er/99e c. [-0.501  0.402]
+grain-fin.png 5295 Ko

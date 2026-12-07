@@ -30,12 +30,12 @@
        border:1px solid rgba(232,230,223,.22); border-right:none; font-size:10px; letter-spacing:.12em;
        color:var(--doux); display:flex; align-items:center; justify-content:center; text-transform:uppercase; }
   #frise .publie { flex:0 0 calc(100% * 540 / 4540); height:100%; background:rgba(207,230,255,.55); }
-  .reunions { position:relative; height:24px; font-size:9.5px; color:#cfd2d8; letter-spacing:.02em; }
+  .reunions { position:relative; height:30px; font-size:9.5px; color:#cfd2d8; letter-spacing:.02em; }
   .reunions span { position:absolute; bottom:0; transform:translateX(-50%); white-space:nowrap; line-height:1;
        padding-bottom:4px; border-bottom:1px solid rgba(232,230,223,.0); }
   .reunions span::after { content:""; position:absolute; left:50%; bottom:-2px; width:1px; height:5px; background:rgba(232,230,223,.6); }
-  .reunions span.haut { bottom:11px; }
-  .reunions span.haut::after { height:16px; bottom:-13px; }
+  .reunions span.haut { bottom:15px; }
+  .reunions span.haut::after { height:20px; bottom:-17px; }
   .reunions span[data-statut="hypothèse"], .reunions span[data-statut="débattue"] { color:var(--doux); font-style:italic; }
   #ruban-vie { display:block; width:100%; height:16px; margin-top:2px; overflow:visible; }
   .legende-vie { font-size:9.5px; color:#7fc8b0; margin-top:1px; height:12px; position:relative; }
@@ -58,6 +58,9 @@
   #temps::-moz-range-thumb { width:20px; height:20px; border-radius:50%; background:var(--texte); border:none; }
   .bornes { display:flex; justify-content:space-between; font-size:11px; color:var(--doux); margin:-2px 58px 0 58px; }
   .sources { font-size:10px; color:#6f7480; margin-top:8px; line-height:1.4; }
+  /* compteur lisible sur la neige et les déserts clairs de la vue rapprochée (C25) */
+  #scene .compteur-temps .lecture, #scene .compteur-temps .sens:not(:empty) { background:rgba(4,5,10,.66);
+       border-radius:7px; padding:1px 7px; }
   #attente { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
        color:var(--doux); font-size:13px; letter-spacing:.1em; pointer-events:none; transition:opacity .8s; }
 </style>
@@ -102,7 +105,8 @@
     <div class="bornes"><span id="borne-pub">il y a 540 millions d'années</span><span>aujourd'hui</span></div>
     <p class="sources" id="sources">Plaques : PALEOMAP, Scotese 2016. Relief : PaleoDEM, Scotese &amp; Wright 2018.
       Avant 540 Ma : à venir (mécanique des roches, plaques de Cao et al. 2024).
-      Soleil du solstice de juin, sans nuages.</p>
+      Surface : NASA Blue Marble NG, juin 2004 (500 m en vue rapprochée) ; dans le passé, couleurs et grain
+      de la Terre actuelle portés par la croûte (hypothèse). Soleil du solstice de juin, sans nuages.</p>
   </footer>
 </main>
 <div id="attente">chargement…</div>
@@ -110,7 +114,7 @@
 "use strict";
 (() => {
 const TEST = new URLSearchParams(location.search).has("test");
-let SEGM = "M", T_PUB = 540;
+let SEGM = "M", T_PUB = 540, ZOOM = 1;
 const T_TERRE = 4540,             // plage publiée : 540 Ma -> aujourd'hui
       PANGEE = [380, 175];           // chaîne hercynienne (≈ 380 Ma) -> fin de la Pangée (≈ 175 Ma)
 const OBLIQUITE = 23.44, LON_SOLEIL = -10;            // solstice de juin : Soleil au zénith du tropique du Cancer
@@ -123,14 +127,16 @@ const RECITS = [
   [900,  "Rodinia. Presque toutes les terres serrées en un seul bloc, nues, sans une herbe."],
   [760,  "Rodinia se fend. Des océans naissent dans ses fêlures."],
   [640,  "Le froid s'en mêle ; au sud, le Gondwana s'assemble pièce à pièce."],
-  [540,  "Il y a 540 millions d'années. Dans les mers, la vie explose ; sur les terres, rien encore que la pierre nue."],
+  [540,  "Dans les mers, la vie explose ; sur les terres, rien encore que la pierre nue."],
+  [450,  "Le Gondwana glisse sur le pôle Sud : un froid bref, des glaces, et dans les mers la première grande extinction."],
   [440,  "Laurentia, Baltica, Avalonia : les petits continents du nord se rapprochent."],
   [380,  "Le Gondwana remonte et heurte le nord : la chaîne hercynienne se lève, haute comme l'Himalaya."],
-  [330,  "La Pangée. Toutes les terres d'un seul tenant, d'un pôle à l'autre."],
+  [330,  "La Pangée. Toutes les terres d'un seul tenant, d'un pôle à l'autre ; au sud, les glaces du Gondwana."],
   [250,  "Un seul continent, un seul océan, Panthalassa. Le cœur des terres est un désert."],
   [175,  "La Pangée se déchire. L'Atlantique s'ouvre comme une fermeture éclair."],
   [100,  "L'Atlantique Sud s'élargit ; l'Inde file vers le nord."],
   [55,   "L'Inde heurte l'Asie. L'Himalaya, puis les Alpes, se soulèvent."],
+  [34,   "L'Antarctique, seul au pôle Sud, se couvre de glace. L'Himalaya et les Alpes montent encore."],
   [15,   "La Terre prend le visage que nous lui connaissons."],
   [0.4,  "Aujourd'hui. Ces 540 millions d'années ne sont qu'un huitième de l'histoire de la Terre."],
 ];
@@ -165,7 +171,7 @@ float bruit(vec3 x){   // bruit de valeur 3D lisse, dans [-1, 1]
 // le déplacement peut être grand (plaques rapides du Néoprotérozoïque), rien ne se perd.
 const VS_PORTER = COMMUN + `
 uniform sampler2D cle; uniform sampler2D rot;
-uniform int rotCols, rotLarg; uniform float seg0, tk, t; uniform vec2 taille; uniform float tailleMax;
+uniform int rotCols, rotLarg; uniform float seg0, tk, t; uniform vec2 taille; uniform float tailleMax, dLon;
 uniform vec2 codeT, codeM;
 flat out float vh; flat out vec2 vpd; flat out vec3 vc; flat out float vfond; flat out float vw; flat out vec3 vq;
 vec4 Qf(int row, int c){ int k = row * rotCols + c; return texelFetch(rot, ivec2(k % rotLarg, k / rotLarg), 0); }
@@ -188,7 +194,7 @@ void main(){
   vec3 pd = p;                                   // position actuelle du même morceau de croûte
   if (row > 0) { pd = normalize(qr(qc(Q(row, tk)), p)); p = normalize(qr(Q(row, t), pd)); }
   vpd = latLon(pd); vq = pd; vw = row > 0 ? 1. : 1e-5;   // fonds immobiles : presque sans poids
-  vec2 l = latLon(p);
+  vec2 l = latLon(p); l.y = mod(l.y + dLon + 540., 360.) - 180.;   // longitude de référence de l'époque
   gl_Position = vec4(l.y / 180., l.x / 90., 0., 1.);
   // l'écart entre deux points voisins (un pas de grille, d'arc au plus) peut arriver dans
   // n'importe quelle direction : en longitude il couvre 1/cos(lat) pixels
@@ -199,7 +205,8 @@ void main(){
   vc = vec3((l.y / 180. * .5 + .5) * taille.x, (l.x / 90. * .5 + .5) * taille.y, etire);
   gl_PointSize = min(tailleMax, ceil(etire) + 1.); }`;
 const FS_PORTER = COMMUN + `
-flat in float vh; flat in vec2 vpd; flat in vec3 vc; flat in float vfond; layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
+flat in float vh; flat in vec2 vpd; flat in vec3 vc; flat in float vfond;
+layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
 vec2 c16(float x){ float c = floor(clamp(x, 0., 1.) * 65535. + .5); return vec2(floor(c / 256.), mod(c, 256.)) / 255.; }
 void main(){
   vec2 d = gl_FragCoord.xy - vc.xy;
@@ -215,7 +222,7 @@ void main(){
 // calculée à chaque instant (relief de 540 Ma qui s'efface vers un relief générique).
 const VS_POINTS_M = COMMUN + `
 uniform sampler2D m1, m2; uniform sampler2D rot;
-uniform int rotCols, rotLarg; uniform float seg0, t; uniform vec2 taille; uniform float tailleMax, pasDebut;
+uniform int rotCols, rotLarg; uniform float seg0, t; uniform vec2 taille; uniform float tailleMax, pasDebut, dLon;
 uniform vec2 codeT, codeM, eff;
 uniform sampler2D mecaA, mecaB; uniform int chA, chB; uniform float wMeca, avecMeca, rotPas;
 flat out float vh; flat out vec2 vpd; flat out vec3 vc; flat out float vfond; flat out float vw;
@@ -234,7 +241,15 @@ void main(){
   vec4 a1 = texelFetch(m1, ivec2(i, j), 0), a2 = texelFetch(m2, ivec2(i, j), 0);
   int dr = int(a1.b * 255. + .5);
   bool typeA = (dr & 1) != 0, croute = (dr & 2) != 0, point = (dr & 4) != 0;
-  float a = smoothstep(0., 1., clamp((t - eff.x) / (eff.y - eff.x), 0., 1.));
+  // points rangés par couches de H rangées (la seconde porte les terres du PaleoDEM de 540 Ma
+  // qu'aucun point de la première n'atteint) : même grille de positions actuelles
+  float lat0 = 90. - (float(j % int(taille.y)) + .5) * 180. / taille.y, lon0 = -180. + (float(i) + .5) * 360. / taille.x;
+  vec3 q = versXYZ(lat0, lon0); vpd = vec2(lat0, lon0);
+  // passage du relief de 540 Ma (PaleoDEM) à celui de la mécanique : pas partout au même
+  // instant (les plaines basses du monde entier se noieraient ensemble) — chaque région
+  // (~1 000 km) passe en 30 Ma, son début étalé sur les 70 premiers Ma de la fenêtre
+  float dl = clamp(.5 + 1.1 * (.7 * bruit(q * 6. + 3.) + .3 * bruit(q * 19. + 11.)), 0., 1.), lw = .3 * (eff.y - eff.x);
+  float a = smoothstep(0., 1., clamp((t - eff.x - (eff.y - eff.x - lw) * dl) / lw, 0., 1.));
   // la croûte de Merdith apparaît (en remontant le temps : disparaît) à sa date de début ;
   // on l'étale sur ± 20 Ma (une croûte se forme en dizaines de Ma) au lieu d'un saut
   float vie = croute ? smoothstep(0., 1., clamp((a2.b * 255. * pasDebut - t) / 40. + .5, 0., 1.)) : 0.;
@@ -255,10 +270,8 @@ void main(){
   // priorité : PaleoDEM porté vivant > croûte seule > PaleoDEM porté qui s'enfonce
   // entre croûte seule et PaleoDEM qui s'enfonce : le plus haut l'emporte (continu dans le temps)
   vh = h; vfond = typeA && vie > 0. ? 0. : .5 + .45 * (1. - clamp((h + 3000.) / 8000., 0., 1.));
-  float lat0 = 90. - (float(j) + .5) * 180. / taille.y, lon0 = -180. + (float(i) + .5) * 360. / taille.x;
-  vec3 q = versXYZ(lat0, lon0); vpd = vec2(lat0, lon0);
   int row = int(a2.r * 255. + .5) + 256 * int(a2.g * 255. + .5);
-  vec2 l = latLon(normalize(qr(Q(row, t), q)));
+  vec2 l = latLon(normalize(qr(Q(row, t), q))); l.y = mod(l.y + dLon + 540., 360.) - 180.;
   gl_Position = existe ? vec4(l.y / 180., l.x / 90., 0., 1.) : vec4(9., 9., 9., 1.);
   // l'écart entre deux points voisins (un pas de grille, d'arc au plus) peut arriver dans
   // n'importe quelle direction : en longitude il couvre 1/cos(lat) pixels
@@ -315,15 +328,22 @@ void main(){
   if (k <= 1e-9) discard;
   o = vec4(k * vh / 10000., k, 0., 0.); o2 = vec4(k * versXYZ(vpd.x, vpd.y), 0.); }`;
 const FS_RESOLU_M = COMMUN + `
-uniform sampler2D cumul, cumul2, fond, cumulP540; uniform vec2 taille, codeT, codeM, eff; uniform float t, wP;
+uniform sampler2D cumul, cumul2, fond, cumulP540; uniform vec2 taille, codeT, codeM, eff; uniform float t, wP, dLon;
+uniform sampler2D detail; uniform float kDetail;
+// détail réel du relief d'aujourd'hui (passe-haut, < 80 km), lu là où ce morceau de croûte est
+// aujourd'hui : il voyage avec sa plaque ; éteint à aujourd'hui (le relief y est déjà le vrai)
+float detailReel(float lat, float lon){
+  float c = texture(detail, vec2((lon + 180.) / 360., (90. - lat) / 180.)).r * 255.;
+  return (c - 128.) * 10. * .30 * kDetail; }
+
 layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
 float dec(float r){ float c = floor(r * 255. + .5);
   return c >= 128. ? 10. + codeT.x * pow((c - 128.) / 127., 2.)
                    : -10. - codeM.x * pow((127. - c) / 127., codeM.y); }
 vec2 c16(float x){ float c = floor(clamp(x, 0., 1.) * 65535. + .5); return vec2(floor(c / 256.), mod(c, 256.)) / 255.; }
 void main(){
-  ivec2 ij = ivec2(gl_FragCoord.xy);
-  float h540 = dec(texelFetch(fond, ivec2(ij.x, int(taille.y) - 1 - ij.y), 0).r);
+  ivec2 ij = ivec2(gl_FragCoord.xy); int W_ = int(taille.x), di = int(floor(dLon / 360. * taille.x + .5));
+  float h540 = dec(texelFetch(fond, ivec2(((ij.x - di) % W_ + W_) % W_, int(taille.y) - 1 - ij.y), 0).r);
   float a = smoothstep(0., 1., clamp((t - eff.x) / (eff.y - eff.x), 0., 1.));
   float hb = mix(min(h540, -1000.), -4200., a), wb = 1e-7;   // fond immobile, presque sans poids
   vec4 c = texelFetch(cumul, ij, 0);
@@ -333,25 +353,35 @@ void main(){
   vec4 p = texelFetch(cumulP540, ij, 0);
   if (wP > 0. && p.g > 1e-5) h = max(h, p.r / p.g * 10000. - 1500. * (1. - wP) * (1. - wP));   // réunion qui s'enfonce
   float lat = -90. + (float(ij.y) + .5) * 180. / taille.y, lon = -180. + (float(ij.x) + .5) * 360. / taille.x;
-  o = vec4(c16((h - (${HMIN}.)) / (${HMAX}. - (${HMIN}.))), 0., 1.);
   vec3 q = texelFetch(cumul2, ij, 0).xyz;
+  // même micro-relief de ±25 m que le segment PALEOMAP (attaché à la position actuelle du
+  // morceau de croûte, continu à 540 Ma) : les plaines basses ne se noient pas toutes au
+  // même instant quand le relief de 540 Ma cède la place à celui de la mécanique
+  if (c.g > 1e-5 && dot(q, q) > 1e-12 && abs(h) < 80.) {
+    vec3 qn = normalize(q);
+    h += 25. * (.65 * bruit(qn * 24.) + .35 * bruit(qn * 61. + 7.)) * (1. - smoothstep(0., 80., abs(h)));
+  }
+  o = vec4(c16((h - (${HMIN}.)) / (${HMAX}. - (${HMIN}.))), 0., 1.);
   vec2 l = (c.g > 1e-5 && dot(q, q) > 1e-12) ? latLon(normalize(q)) : vec2(lat, lon);
+  if (c.g > 1e-5 && dot(q, q) > 1e-12) {
+    h += detailReel(l.x, l.y);
+    o = vec4(c16((h - (${HMIN}.)) / (${HMAX}. - (${HMIN}.))), 0., 1.); }
   o2 = vec4(c16((l.y + 180.) / 360.), c16((l.x + 90.) / 180.)); }`;
 // fond immobile du segment M : les océans du PaleoDEM de 540 Ma, qui s'approfondissent
 const FS_FOND_M = COMMUN + `
-uniform sampler2D fond; uniform vec2 taille, codeT, codeM, eff; uniform float t;
+uniform sampler2D fond; uniform vec2 taille, codeT, codeM, eff; uniform float t, dLon;
 layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
 float dec(float r){ float c = floor(r * 255. + .5);
   return c >= 128. ? 10. + codeT.x * pow((c - 128.) / 127., 2.)
                    : -10. - codeM.x * pow((127. - c) / 127., codeM.y); }
 vec2 c16(float x){ float c = floor(clamp(x, 0., 1.) * 65535. + .5); return vec2(floor(c / 256.), mod(c, 256.)) / 255.; }
 void main(){
-  ivec2 ij = ivec2(gl_FragCoord.xy);
-  float h540 = dec(texelFetch(fond, ivec2(ij.x, int(taille.y) - 1 - ij.y), 0).r);
+  ivec2 ij = ivec2(gl_FragCoord.xy); int W_ = int(taille.x), di = int(floor(dLon / 360. * taille.x + .5));
+  float h540 = dec(texelFetch(fond, ivec2(((ij.x - di) % W_ + W_) % W_, int(taille.y) - 1 - ij.y), 0).r);
   float a = smoothstep(0., 1., clamp((t - eff.x) / (eff.y - eff.x), 0., 1.));
   float h = mix(min(h540, -1000.), -4200., a);
   gl_FragDepth = .999;
-  float lat = -90. + (float(ij.y) + .5) * 180. / taille.y, lon = -180. + (float(ij.x) + .5) * 360. / taille.x;
+  float lat = -90. + (float(ij.y) + .5) * 180. / taille.y, lon = mod(-180. + (float(ij.x) + .5) * 360. / taille.x - dLon + 540., 360.) - 180.;
   o = vec4(c16((h - (${HMIN}.)) / (${HMAX}. - (${HMIN}.))), 1., 1.);
   o2 = vec4(c16((lon + 180.) / 360.), c16((lat + 90.) / 180.)); }`;
 
@@ -360,6 +390,13 @@ void main(){
 // continent), on prend celui qui couvre.
 const FS_ETAT = COMMUN + `
 uniform sampler2D A, B, A2, B2; uniform float wB; in vec2 uv;
+uniform sampler2D detail; uniform float kDetail;
+// détail réel du relief d'aujourd'hui (passe-haut, < 80 km), lu là où ce morceau de croûte est
+// aujourd'hui : il voyage avec sa plaque ; éteint à aujourd'hui (le relief y est déjà le vrai)
+float detailReel(float lat, float lon){
+  float c = texture(detail, vec2((lon + 180.) / 360., (90. - lat) / 180.)).r * 255.;
+  return (c - 128.) * 10. * .30 * kDetail; }
+
 layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
 float hh(vec4 c){ return (c.r * 255. * 256. + c.g * 255.) / 65535. * (${HMAX}. - (${HMIN}.)) + (${HMIN}.); }
 void main(){
@@ -378,12 +415,46 @@ void main(){
     vec3 q = versXYZ(lat, lon);
     h += 25. * (.65 * bruit(q * 24.) + .35 * bruit(q * 61. + 7.)) * (1. - smoothstep(0., 80., abs(h)));
   }
+  if (ca + cb > 0.) {      // détail des deux états portés, mêlé comme leurs élévations (pas de bascule)
+    vec4 pa = texelFetch(A2, ij, 0), pb = texelFetch(B2, ij, 0);
+    float da = detailReel((pa.b * 255. * 256. + pa.a * 255.) / 65535. * 180. - 90., (pa.r * 255. * 256. + pa.g * 255.) / 65535. * 360. - 180.);
+    float db = detailReel((pb.b * 255. * 256. + pb.a * 255.) / 65535. * 180. - 90., (pb.r * 255. * 256. + pb.g * 255.) / 65535. * 360. - 180.);
+    h += ca * cb > 0. ? mix(da, db, wB) : ca > 0. ? da : db;
+  }
   float c = floor(clamp((h - (${HMIN}.)) / (${HMAX}. - (${HMIN}.)), 0., 1.) * 65535. + .5);
   o = vec4(floor(c / 256.) / 255., mod(c, 256.) / 255., 0., 1.); }`;
 
+// Couvert végétal de l'époque (01/12, prepa/humidite.py), calculé une fois par état sur une grille
+// de 1° : la part verte qu'a aujourd'hui un lieu de même latitude et de même part de mer à ≈ 640
+// et 1 600 km (Blue Marble, juin), appliquée au relief de l'époque (hypothèse : mêmes ceintures
+// de pluie qu'aujourd'hui) ; l'intérieur d'un supercontinent est plus sec que ses côtes
+const FS_COUVERT = COMMUN + `
+uniform sampler2D etat; uniform vec2 taille; uniform float couv[198]; out vec4 o;
+float h(vec2 ll){
+  float x = (ll.y + 180.) / 360. * taille.x - .5, y = (ll.x + 90.) / 180. * taille.y - .5;
+  float x0 = floor(x), y0 = floor(y); vec2 f = vec2(x - x0, y - y0);
+  int W = int(taille.x), H = int(taille.y);
+  int i0 = (int(x0) % W + W) % W, i1 = (i0 + 1) % W;
+  int j0 = clamp(int(y0), 0, H - 1), j1 = clamp(int(y0) + 1, 0, H - 1);
+  vec4 A = texelFetch(etat, ivec2(i0, j0), 0), B = texelFetch(etat, ivec2(i1, j0), 0);
+  vec4 C = texelFetch(etat, ivec2(i0, j1), 0), D = texelFetch(etat, ivec2(i1, j1), 0);
+  vec4 r = vec4(A.r, B.r, C.r, D.r) * 255. * 256. + vec4(A.g, B.g, C.g, D.g) * 255.;
+  r = r / 65535. * (${HMAX}. - ${HMIN}.) + ${HMIN}.;
+  return mix(mix(r.x, r.y, f.x), mix(r.z, r.w, f.x), f.y); }
+void main(){
+  vec2 ll = vec2(-90. + gl_FragCoord.y, -180. + gl_FragCoord.x);   // grille de 1°, sud en bas
+  vec3 P = versXYZ(ll.x, ll.y), est = normalize(vec3(-P.y, P.x, 0.) + 1e-6), nord = cross(P, est);
+  float mar = 0.;
+  for (int k = 0; k < 8; k++) {
+    float a = float(k) * .7853982 + .39; vec3 dir = cos(a) * est + sin(a) * nord;
+    mar += .6 * step(h(latLon(normalize(P + .10 * dir))), 0.) + .4 * step(h(latLon(normalize(P + .25 * dir))), 0.); }
+  float fl = clamp(abs(ll.x) / 5., 0., 16.999), fm = clamp(mar / 8. * 10., 0., 9.999);
+  int il = int(fl), im = int(fm); float u = fl - float(il), v = fm - float(im);
+  float c = mix(mix(couv[il * 11 + im], couv[il * 11 + im + 1], v), mix(couv[il * 11 + 11 + im], couv[il * 11 + 12 + im], v), u);
+  o = vec4(c, 0., 0., 1.); }`;
 // Passe globe : vue lointaine (quasi orthographique), relief éclairé, mer teintée, atmosphère.
 const FS_GLOBE = COMMUN + `
-uniform sampler2D etat, actuel, surface; uniform float vegetation, photoPoids; uniform vec2 taille, ecran; uniform float rayon; uniform mat3 vue; uniform vec3 soleil;
+uniform sampler2D etat, actuel, surface, solNu, solVert, atlas, indir, grainFin, couvTex; uniform float vegetation, photoPoids, glaceLat, glaceLatN, finesse, fineW, atlasPret, lodGrain, lodSol; uniform vec2 taille, ecran; uniform float rayon, decal; uniform mat3 vue; uniform vec3 soleil;
 in vec2 uv; out vec4 o;
 float h(vec2 ll){   // ll = (lat, lon) degrés -> élévation (m), bilinéaire
   float x = (ll.y + 180.) / 360. * taille.x - .5, y = (ll.x + 90.) / 180. * taille.y - .5;
@@ -404,11 +475,67 @@ vec3 photo(vec2 ll){   // couleur de Blue Marble (juin) à la position actuelle 
   float lon = (c.r * 255. * 256. + c.g * 255.) / 65535. * 360. - 180.;
   float lat = (c.b * 255. * 256. + c.a * 255.) / 65535. * 180. - 90.;
   return lin(texture(surface, vec2((lon + 180.) / 360., (90. - lat) / 180.)).rgb); }
-vec3 terre(float z, float pente){
-  vec3 c = mix(lin(vec3(.50,.43,.33)), lin(vec3(.60,.51,.39)), smoothstep(0., 600., z));
-  c = mix(c, lin(vec3(.55,.50,.45)), smoothstep(600., 2200., z));
-  c = mix(c, lin(vec3(.70,.67,.63)), smoothstep(2500., 5000., z));
-  return mix(c, lin(vec3(.45,.42,.40)), smoothstep(.04, .18, pente)); }
+vec2 ici(vec2 ll){   // position actuelle (lat, lon) du morceau de croûte vu en ll
+  ivec2 ij = ivec2(clamp(floor((ll.y + 180.) / 360. * taille.x), 0., taille.x - 1.),
+                   clamp(floor((ll.x + 90.) / 180. * taille.y), 0., taille.y - 1.));
+  vec4 c = texelFetch(actuel, ij, 0);
+  return vec2((c.b * 255. * 256. + c.a * 255.) / 65535. * 180. - 90., (c.r * 255. * 256. + c.g * 255.) / 65535. * 360. - 180.); }
+// couleurs de la surface (0,25°, ≈ 28 km) : niveau de détail fixé par l'échelle de la vue (revue du
+// 07/12, C4) — sans pyramide, un texel plus petit qu'un point scintillait quand la plaque glissait
+vec3 lire(sampler2D s, vec2 a){ return lin(textureLod(s, vec2((a.y + 180.) / 360., (90. - a.x) / 180.), lodSol).rgb); }
+// Couleur continue, portée par la croûte (30/11) : les quatre texels voisins de l'état donnent
+// chacun la position actuelle de leur morceau de croûte, prolongée du décalage sous-texel ;
+// leurs couleurs sont fondues en bilinéaire (plus de carreaux de 28 km en vue rapprochée, et la
+// photographie glisse avec sa plaque au lieu de sauter d'un texel à l'autre).
+vec2 VA[4]; vec4 VW; vec3 VQ, VK[4]; vec2 VJ = vec2(0.);   // VJ : décalage (en texels) du choix des quatre voisins
+void voisins(vec2 ll){
+  float x = (ll.y + 180.) / 360. * taille.x - .5 + VJ.x, y = (ll.x + 90.) / 180. * taille.y - .5 + VJ.y;
+  float x0 = floor(x), y0 = floor(y); vec2 f = vec2(x - x0, y - y0);
+  int W = int(taille.x), H = int(taille.y);
+  VW = vec4((1. - f.x) * (1. - f.y), f.x * (1. - f.y), (1. - f.x) * f.y, f.x * f.y); VQ = vec3(0.);
+  for (int k = 0; k < 4; k++) {
+    int i = ((int(x0) + k % 2) % W + W) % W, j = clamp(int(y0) + k / 2, 0, H - 1);
+    vec4 c = texelFetch(actuel, ivec2(i, j), 0);
+    vec2 ak = vec2((c.b * 255. * 256. + c.a * 255.) / 65535. * 180. - 90., (c.r * 255. * 256. + c.g * 255.) / 65535. * 360. - 180.);
+    vec2 ck = vec2(-90. + (float(j) + .5) * 180. / taille.y, -180. + (float(i) + .5) * 360. / taille.x);
+    vec2 d = ll - ck; d.y = mod(d.y + 540., 360.) - 180.;
+    d.y *= cos(radians(ck.x)) / max(cos(radians(ak.x)), .05);
+    VA[k] = vec2(clamp(ak.x + d.x, -89.99, 89.99), ak.y + d.y); VK[k] = versXYZ(ak.x, ak.y); VQ += VW[k] * VK[k]; }
+  VQ = normalize(VQ + 1e-9); }
+vec3 lire4(sampler2D s){ return VW.x * lire(s, VA[0]) + VW.y * lire(s, VA[1]) + VW.z * lire(s, VA[2]) + VW.w * lire(s, VA[3]); }
+// détail fin (vue rapprochée) : Blue Marble NG à 1/90° (≈ 1,2 km), tuiles de 5° chargées à la
+// demande dans un atlas ; indir donne la case de l'atlas de chaque tuile (0 : pas chargée)
+const float CASE = 455., TUILE = 450.;
+vec4 fine1(vec2 a){
+  float x = (a.y + 180.) / 5., y = (90. - a.x) / 5.;
+  float c = floor(mod(x, 72.)), r = clamp(floor(y), 0., 35.);
+  float k = floor(texelFetch(indir, ivec2(int(c), int(r)), 0).r * 255. + .5);
+  if (k < .5) return vec4(0.);
+  k -= 1.; vec2 sl = vec2(mod(k, 9.), floor(k / 9.));
+  vec2 f = clamp(vec2(fract(x), y - r) * TUILE, vec2(.5), vec2(TUILE - .5));
+  return vec4(lin(texture(atlas, (sl * CASE + f) / vec2(textureSize(atlas, 0))).rgb), 1.); }
+// grain fin du passé (prepa/fin_texture.py) : ln du contraste local de la Terre réelle (Hoggar
+// pour la roche nue, Congo pour la végétation), période 1 024 km, plaqué en triplanaire sur la
+// position actuelle du morceau de croûte (il voyage avec elle)
+vec2 grainLn(vec3 Q){
+  vec3 p = Q * 6371. / 1024., w = pow(abs(Q), vec3(12.)); w /= w.x + w.y + w.z;   // un seul plan presque partout (pas de moyenne qui éteint le grain)
+  // niveau de détail fixé par l'échelle de la vue (1 texel = 1 km) : pas de flou du filtrage
+  vec2 g = w.x * textureLod(grainFin, p.yz, lodGrain).rg + w.y * textureLod(grainFin, p.zx + .37, lodGrain).rg
+         + w.z * textureLod(grainFin, p.xy + .71, lodGrain).rg;
+  return (g * 255. - 128.) / 60. / sqrt(dot(w, w)); }   // mélange de plans à contraste constant
+vec4 fine4(){ return VW.x * fine1(VA[0]) + VW.y * fine1(VA[1]) + VW.z * fine1(VA[2]) + VW.w * fine1(VA[3]); }
+vec2 iciFin(){ int k = 0; float m = VW.x; if (VW.y > m) { m = VW.y; k = 1; } if (VW.z > m) { m = VW.z; k = 2; } if (VW.w > m) k = 3; return VA[k]; }
+// relief fin (vue rapprochée) : mouvement brownien fractionnaire (H = 0,7 : spectre des reliefs
+// réels, Huang & Turcotte 1989), d'amplitude proportionnelle à la rugosité locale
+float fbm(vec3 p){ float a = .5, s = 0.; for (int i = 0; i < 6; i++) { s += a * bruit(p); p = p * 2.03 + 1.7; a *= .616; } return s; }
+vec3 terre(float z, float pente, float lat){
+  // roche nue : plaines basses ocre sombre, plateaux sable, hautes terres de roche grise,
+  // neige au-dessus de la limite des neiges (≈ 5 km sous les tropiques, plus bas vers les pôles)
+  vec3 c = mix(lin(vec3(.42,.33,.24)), lin(vec3(.63,.53,.39)), smoothstep(0., 700., z));
+  c = mix(c, lin(vec3(.56,.50,.44)), smoothstep(900., 2600., z));
+  c = mix(c, lin(vec3(.46,.43,.41)), smoothstep(.10, .45, pente));
+  float neige = 5200. - 3800. * smoothstep(25., 75., abs(lat));
+  return mix(c, lin(vec3(.90,.91,.93)), smoothstep(neige - 500., neige + 400., z) * (1. - .5 * smoothstep(.3, .9, pente))); }
 // couverture végétale du passé (hypothèse climatique simple) : forêts dans la ceinture
 // équatoriale humide et aux latitudes tempérées, steppes et déserts sous les anticyclones
 // subtropicaux (circulation de Hadley) ; la photographie d'aujourd'hui prend le relais
@@ -426,7 +553,7 @@ vec3 mer(float z){
   c = mix(c, lin(vec3(.03,.11,.24)), smoothstep(-260., -2500., z));
   return mix(c, lin(vec3(.015,.06,.15)), smoothstep(-2500., -6000., z)); }
 void main(){
-  vec2 px = (uv - .5) * ecran / rayon;             // en rayons terrestres, y vers le haut
+  vec2 px = ((uv - .5) * ecran + vec2(0., decal)) / rayon;   // en rayons terrestres, y vers le haut
   float r2 = dot(px, px);
   vec3 S = soleil;
   vec3 col;
@@ -434,29 +561,109 @@ void main(){
     vec3 n0 = vec3(px, sqrt(1. - r2));             // repère de vue
     vec3 P = vue * n0;                              // repère terrestre
     vec2 ll = latLon(P);
+    // vue rapprochée du passé (revue d'usage du 07/12, C28) : la grille de l'état (0,25°) et le
+    // relief source (≈ 1°) se lisaient en carreaux (fonds marins, côtes) et les coutures de plaques
+    // en marches d'escalier. Le relief est lu en un lieu déplacé d'un champ fractal (≈ 150 km,
+    // ≈ 10 km d'écart type) ; le choix des quatre texels dont la croûte donne sa couleur est
+    // décalé d'un autre (≈ 60 km, ≈ 0,4 texel) : les coutures suivent un tracé irrégulier. Les
+    // couleurs restent lues au lieu vrai de la croûte. Nul aujourd'hui (photographie réelle).
+    vec2 dW = vec2(0.);
+    float kW = finesse * (1. - photoPoids);
+    if (kW > 0.) {
+      vec3 Pw = P * (6371. / 150.), Pj = P * (6371. / 60.);
+      dW = vec2(fbm(Pw + 11.3), fbm(Pw + 27.9)) * .30 * kW; dW.y /= max(cos(radians(ll.x)), .05);
+      VJ = vec2(fbm(Pj + 3.1), fbm(Pj + 8.7)) * 1.2 * kW; }
+    vec2 llv = ll; ll += dW;                        // llv : lieu vrai (couleurs portées) ; ll : lieu du relief
     float d = 180. / taille.y;                      // pas de la texture (degrés)
     float z = h(ll);
+    // anticrénelage des côtes (01/12) : la part de terre et la couleur de la mer sont prises sur
+    // quatre points du pixel ; un golfe plus petit qu'un point ne clignote plus en glissant
+    float lf = step(0., z); vec3 merMoy = mer(min(z, -1.)); float wMer = 0.;
+    if (abs(z) < 400. && finesse < 1.) { float zs[4]; float zm = 0.; lf = 0.; merMoy = vec3(0.);
+      for (int k = 0; k < 4; k++) {
+        vec2 q = px + (vec2(k % 2, k / 2) - .5) * .5 / rayon; float rq = dot(q, q);
+        zs[k] = rq < 1. ? h(latLon(vue * vec3(q, sqrt(1. - rq))) + dW) : z; zm += zs[k] * .25; }
+      float w = 1.;
+      for (int k = 0; k < 4; k++) w = max(w, 2. * abs(zs[k] - zm));
+      for (int k = 0; k < 4; k++) { float sk = clamp(.5 + zs[k] / w, 0., 1.); lf += .25 * sk;
+        merMoy += (1. - sk) * mer(min(zs[k], -1.)); wMer += 1. - sk; }
+      merMoy /= max(wMer, 1e-6); }
     float cl = max(cos(radians(ll.x)), .02);
     float m = 6371000. * radians(d);                // mètres par pas en latitude
     float dzn = (h(ll + vec2(d, 0.)) - h(ll - vec2(d, 0.))) / (2. * m);
     float dze = (h(ll + vec2(0., d / cl)) - h(ll - vec2(0., d / cl))) / (2. * m);
     vec3 est = normalize(vec3(-P.y, P.x, 0.) + 1e-6), nord = cross(P, est);
-    float E = z > 0. ? 9. : 2.5;                    // exagération du relief (terres, fonds)
+    float E = z > 0. ? 6. : 2.5;                    // exagération du relief (terres, fonds)
+    voisins(llv);
+    float grain = 0.;
+    if (finesse > 0. && z > -200.) {
+      // relief fin, de 1 à 40 km (vue rapprochée), attaché à la croûte (position actuelle
+      // continue) : son amplitude suit le relief local des terres réelles, ≈ 150 m en plaine,
+      // davantage avec l'altitude et la pente du relief de l'époque (hypothèse statistique)
+      vec3 Q = VQ;          // position actuelle continue d'un texel à l'autre (pas de carreaux)
+      vec3 estQ = normalize(vec3(-Q.y, Q.x, 0.) + 1e-6), nordQ = cross(Q, estQ);
+      float k = 6371. / 40., e = 1. / (6371. * 1.2);
+      float amp = (150. + .30 * max(z, 0.) + 4000. * length(vec2(dze, dzn))) * finesse;
+      float f0 = fbm(Q * k);
+      dze += amp * (fbm((Q + estQ * e) * k) - f0) / 1200.; dzn += amp * (fbm((Q + nordQ * e) * k) - f0) / 1200.;
+      grain = fbm(Q * k * 3.1 + 5.3) * finesse;      // grain de la surface (roches, sols, couvert)
+    }
     vec3 N = normalize(P - E * (dze * est + dzn * nord));
     float pente = length(vec2(dze, dzn));
     float mu = dot(P, S), dif = max(dot(N, S), 0.);
     float jour = smoothstep(-.10, .12, mu);
-    vec3 alb, ph = photoPoids > .002 ? photo(ll) : vec3(0.);
-    if (z > 0.) {
-      alb = mix(terre(z, pente), couvert(ll.x, z), vegetation);
-      alb = mix(alb, ph, photoPoids); col = alb * (dif * 1.1 * jour + .015); }
-    else {
-      alb = mix(mer(z), ph, photoPoids);
+    vec3 alb, ph = photoPoids > .002 ? lire4(surface) : vec3(0.);
+    // détail fin de la Terre réelle, au lieu où ce morceau de croûte est aujourd'hui : la
+    // photographie elle-même aujourd'hui ; dans le passé, ses variations de luminance (au-dessous de
+    // 28 km) portées par la croûte, sur les couleurs de l'époque (hypothèse, comme le relief fin)
+    vec2 gfin = vec2(0.);
+    if (fineW > 0.) {
+      if (photoPoids > .002 && atlasPret > .5) { vec4 fq = fine4(); float ok = fq.a * fineW; if (ok > 0.) ph = mix(ph, fq.rgb / fq.a, ok); }
+      // à la couture de deux plaques (texels voisins venus de lieux éloignés), la position
+      // interpolée balaierait la texture : on y fond plutôt les grains des quatre texels
+      float ec = max(max(distance(VK[0], VK[1]), distance(VK[0], VK[2])), distance(VK[0], VK[3])) / radians(180. / taille.y);
+      vec2 g4 = VW.x * grainLn(versXYZ(VA[0].x, VA[0].y)) + VW.y * grainLn(versXYZ(VA[1].x, VA[1].y))
+              + VW.z * grainLn(versXYZ(VA[2].x, VA[2].y)) + VW.w * grainLn(versXYZ(VA[3].x, VA[3].y));
+      g4 /= sqrt(dot(VW, VW));                          // fondu à contraste constant
+      gfin = mix(grainLn(VQ), g4, smoothstep(2., 3.5, ec)) * fineW; grain *= 1. - fineW; }
+    float gla = ll.x < 0. ? glaceLat : glaceLatN;     // hémisphère des glaces (Gondwana : au sud)
+    float fglace = gla < 89. ? smoothstep(gla - 3., gla + 3., abs(ll.x)) : 0.;
+    vec3 glace = lin(vec3(.90,.93,.97));
+    vec3 colT = vec3(0.), colM = vec3(0.);
+    if (lf > 0.) {
+      float zv = z; z = max(z, 1.);
+      // sol nu : couleurs des déserts et roches d'aujourd'hui, portées avec la croûte ; relief
+      // et neige des sommets ; végétation : verts d'aujourd'hui, selon les ceintures humides
+      vec3 nu = lire4(solNu), ve = vegetation > 0. ? lire4(solVert) : nu;
+      vec3 rel = terre(z, pente * E, ll.x), base = lin(vec3(.60,.51,.38));
+      alb = mix(nu, rel, smoothstep(2800., 4800., z) * .7);   // roche et neige des très hauts reliefs
+      // couvert végétal de l'époque (passe FS_COUVERT, grille de 1°)
+      float kv = 0.;
+      if (vegetation > 0. && photoPoids < .999) {
+        float c = texture(couvTex, vec2((ll.y + 180.) / 360., (ll.x + 90.) / 180.)).r;
+        c *= 1. - smoothstep(1800., 3500., z);                                     // hautes terres dénudées
+        // biomes : un lieu est forêt ou terre sèche selon un champ lisse porté par la croûte
+        // (≈ 600 km, trois octaves tournées : pas de quadrillage), avec la part c ; transitions
+        // larges et douces (savanes, steppes), pas de taches à l'échelle du point
+        vec3 qb = VQ * (6371. / 600.);
+        float nb = .62 * bruit(qb + 2.1) + .28 * bruit(mat3(.36, .48, -.8, -.8, .6, 0., .48, .64, .6) * qb * 2.3 + 5.7)
+                 + .10 * bruit(mat3(.6, -.8, 0., .48, .36, -.8, .64, .48, .6) * qb * 5.1 + 1.3);
+        float uT = .42 + .5 * nb;
+        c *= vegetation;                       // l'avancée des plantes terrestres étend les forêts (pas un voile)
+        kv = smoothstep(uT - .15, uT + .15, c) * min(c * 20., 1.); }
+      // grain de la roche et de la végétation mêlés à contraste constant (deux champs indépendants)
+      alb = mix(alb, ve, kv) * exp(mix(gfin.x, gfin.y, kv) / sqrt(kv * kv + (1. - kv) * (1. - kv)) * (1. - photoPoids));
+      alb = mix(alb, glace * (.93 + .07 * nu / max(dot(nu, vec3(.33)), 1e-3) * .33), fglace);
+      alb = mix(alb, ph, photoPoids) * (1. + .22 * grain); colT = alb * (dif * 1.1 * jour + .015); z = zv; }
+    if (lf < 1.) {
+      alb = mix(merMoy, ph, photoPoids);
+      alb = mix(alb, glace * .92, glaceLat < 1. ? fglace : 0.);      // « boule de neige » : la mer gèle aussi
       vec3 V = vue * vec3(0., 0., 1.);
       vec3 Hh = normalize(S + V);
-      float spec = pow(max(dot(P, Hh), 0.), 180.) * .35 * jour;
-      col = alb * (max(mu, 0.) * 1.1 * jour + .012) + vec3(.9, .85, .7) * spec;
+      float spec = pow(max(dot(P, Hh), 0.), 420.) * .22 * jour;   // reflet du Soleil sur la mer, discret
+      colM = alb * (max(mu, 0.) * 1.1 * jour + .012) + vec3(.9, .85, .7) * spec;
     }
+    col = mix(colM, colT, lf);
     // voile bleu vers le limbe, côté jour
     float limbe = pow(1. - n0.z, 2.2);
     col = mix(col, lin(vec3(.36,.56,.92)) * (jour * .9 + .02), clamp(limbe * .85, 0., .85) * (.25 + .75 * jour));
@@ -484,6 +691,7 @@ function prog(fs, vs = VS) {
 }
 
 // ------------------------------------------------------------------ données
+let pCouvert, texCouvert, fbCouvert, tCouvert = null, couvPret = false;
 let man, pEtat, pGlobe, pPorter, pFondM, pPointsM, pCumulM, pResoluM, cumul = null, pCumulP, pEtatC, cumulP = null, texM = [], texEtat, texActuel, texSurface, fbEtat, rotTex = {}, porte = [], vaoVide, vaoPlein, pointMax = 64;
 const cles = { P: [], M: [] };          // par segment : [{t, f, blob, tex, usage}]
 let horloge = 0;
@@ -494,10 +702,57 @@ let horloge = 0;
 // terrestres, cryptospores de l'Ordovicien moyen) ; mousses à peine visibles jusqu'à 420 Ma ;
 // verdissement net de 420 à 300 Ma (plantes vasculaires, premières forêts au Dévonien, forêts
 // houillères du Carbonifère) ; la couverture actuelle est atteinte peu à peu ensuite.
+// Grandes glaciations (latitude des glaces sur les terres, en degrés ; 90 = aucune) :
+// Sturtien 717–660 Ma et Marinoen 650–635 Ma, « boule de neige » jusqu'à l'équateur
+// (Hoffman et al. 2017) ; Hirnantien ≈ 445–443 Ma ; âge de glace de la fin du Paléozoïque
+// ≈ 340–260 Ma, au plus fort vers 300 Ma ; inlandsis cénozoïques depuis 34 Ma.
+function glaces(t) {
+  const c = (a, b, x) => Math.min(Math.max((x - a) / (b - a), 0), 1);
+  if (t >= 655 && t <= 722) return 90 * (1 - c(722, 712, t) * c(655, 665, t));
+  if (t >= 630 && t <= 655) return 90 * (1 - c(655, 649, t) * c(630, 636, t));
+  if (t >= 438 && t <= 450) return 90 - 35 * c(450, 445, t) * c(438, 442, t);
+  if (t >= 250 && t <= 350) return 90 - 45 * Math.sin(Math.PI * c(350, 250, t)) ** 0.6;
+  if (t <= 34) return 90 - 22 * c(34, 30, t);
+  return 90;
+}
+// Hémisphère nord : les « boules de neige » prennent toute la Terre ; l'Hirnantien et l'âge de
+// glace de la fin du Paléozoïque sont des glaciations du Gondwana, au pôle Sud ; au Cénozoïque,
+// l'Antarctique gèle vers 34 Ma, le Groenland et les inlandsis du Nord vers 2,7 Ma.
+function glacesNord(t) {
+  if (t >= 630 && t <= 722) return glaces(t);
+  if (t <= 3.2) return 90 - 22 * Math.min(Math.max((3.2 - t) / 0.5, 0), 1);
+  return 90;
+}
+// Longitude de référence (30/11) : le paléomagnétisme fixe la latitude des continents, pas leur
+// longitude ; celle des reconstructions est une convention. On fait tourner chaque époque autour
+// de l'axe des pôles pour que le barycentre de ses terres fasse face au Soleil de midi comme
+// celui d'aujourd'hui (≈ 29° E) : δ(0) = 0, δ lissé sur 40 Ma (prepa/longitude.py). Sans cela,
+// de 420 à 540 Ma, les continents restaient dans la nuit de juin (Soleil fixe à 10° O).
+let DLON = null;
+function dLon(t) {
+  if (!DLON || new URLSearchParams(location.search).has("brut")) return 0;
+  const f = Math.min(Math.max(t / DLON.pas, 0), DLON.d.length - 1), k = Math.min(Math.floor(f), DLON.d.length - 2);
+  return DLON.d[k] + (DLON.d[k + 1] - DLON.d[k]) * (f - k);
+}
 function vegetation(t) {
   const s = (a, b, x) => { const u = Math.min(Math.max((x - a) / (b - a), 0), 1); return u * u * (3 - 2 * u); };
   if (t >= 470) return 0;
   return 0.06 * s(470, 420, t) + 0.76 * s(420, 300, t) + 0.18 * s(300, 0, t);
+}
+let texDetail = null, texNu = null, texVert = null, texGrain = null, tDetail = 0;
+async function chargerImage(f, lisse) {
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  const bm = await createImageBitmap(await (await fetch("donnees/" + f)).blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+  gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bm); bm.close && bm.close();
+  const filtre = lisse ? gl.LINEAR : gl.NEAREST;
+  if (lisse === "pyramide") gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lisse === "pyramide" ? gl.LINEAR_MIPMAP_LINEAR : filtre); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filtre);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
+}
+function lierDetail(u) {
+  gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, texDetail); gl.uniform1i(u.detail, 7);
+  const r = Math.min(tDetail / 20, 1); gl.uniform1f(u.kDetail, r * r * (3 - 2 * r));   // éteint à aujourd'hui (relief déjà réel), sans à-coup
 }
 async function chargerSurface() {
   const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -507,7 +762,8 @@ async function chargerSurface() {
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bm); bm.close && bm.close();
   }
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -607,11 +863,11 @@ async function calculerEtatM(t) {
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texM[1]); gl.uniform1i(u.m2, 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, R.tex); gl.uniform1i(u.rot, 2);
   gl.uniform1i(u.rotCols, R.cols); gl.uniform1i(u.rotLarg, R.larg); gl.uniform1f(u.seg0, R.t0);
-  gl.uniform1f(u.t, t); gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.tailleMax, pointMax);
+  gl.uniform1f(u.t, t); gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.tailleMax, pointMax); gl.uniform1f(u.dLon, dLon(t));
   gl.uniform1f(u.pasDebut, S.pasDebut); gl.uniform2f(u.eff, S.effacement[0], S.effacement[1]);
   uniformsMeca(u, t, S);
   gl.uniform2f(u.codeT, man.codage.terre[0], 0); gl.uniform2f(u.codeM, man.codage.mer[0], man.codage.mer[1]);
-  gl.drawArrays(gl.POINTS, 0, man.W * man.H);
+  gl.drawArrays(gl.POINTS, 0, man.W * man.H * (S.couches || 1));
   const wP = 0;   // (raccord par réunion : désactivé, le noyau étroit suffit)
   if (wP > 0) {                       // PaleoDEM de 540 Ma porté jusqu'à t, pour le raccord
     gl.useProgram(pCumulP.p); const v = pCumulP.u, RP = rotTex.P;
@@ -619,14 +875,14 @@ async function calculerEtatM(t) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fond); gl.uniform1i(v.cle, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, RP.tex); gl.uniform1i(v.rot, 1);
     gl.uniform1i(v.rotCols, RP.cols); gl.uniform1i(v.rotLarg, RP.larg); gl.uniform1f(v.seg0, RP.t0);
-    gl.uniform1f(v.t, 540); gl.uniform1f(v.tk, 540); gl.uniform2f(v.taille, man.W, man.H); gl.uniform1f(v.tailleMax, pointMax);
+    gl.uniform1f(v.t, 540); gl.uniform1f(v.tk, 540); gl.uniform2f(v.taille, man.W, man.H); gl.uniform1f(v.tailleMax, pointMax); gl.uniform1f(v.dLon, dLon(t));
     gl.uniform2f(v.codeT, man.codage.terre[0], 0); gl.uniform2f(v.codeM, man.codage.mer[0], man.codage.mer[1]);
     gl.drawArrays(gl.POINTS, 0, man.W * man.H);
   }
   gl.bindVertexArray(vaoPlein);
   gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbEtat); gl.viewport(0, 0, man.W, man.H);
-  gl.useProgram(pResoluM.p); u = pResoluM.u;
+  gl.useProgram(pResoluM.p); u = pResoluM.u; lierDetail(u); gl.uniform1f(u.dLon, dLon(t));
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, cumulP ? cumulP[1].tex : cumul.tex); gl.uniform1i(u.cumulP540, 2);
   gl.uniform1f(u.wP, wP);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cumul.tex); gl.uniform1i(u.cumul, 0);
@@ -647,7 +903,7 @@ async function calculerEtatMProfondeur(t) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, porte[0].fb);
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS);
-  gl.useProgram(pFondM.p); let u = pFondM.u;
+  gl.useProgram(pFondM.p); let u = pFondM.u; gl.uniform1f(u.dLon, dLon(t));
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fond); gl.uniform1i(u.fond, 0);
   gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.t, t); gl.uniform2f(u.eff, S.effacement[0], S.effacement[1]);
   gl.uniform2f(u.codeT, man.codage.terre[0], 0); gl.uniform2f(u.codeM, man.codage.mer[0], man.codage.mer[1]);
@@ -658,11 +914,11 @@ async function calculerEtatMProfondeur(t) {
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texM[1]); gl.uniform1i(u.m2, 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, R.tex); gl.uniform1i(u.rot, 2);
   gl.uniform1i(u.rotCols, R.cols); gl.uniform1i(u.rotLarg, R.larg); gl.uniform1f(u.seg0, R.t0);
-  gl.uniform1f(u.t, t); gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.tailleMax, pointMax);
+  gl.uniform1f(u.t, t); gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.tailleMax, pointMax); gl.uniform1f(u.dLon, dLon(t));
   gl.uniform1f(u.pasDebut, S.pasDebut); gl.uniform2f(u.eff, S.effacement[0], S.effacement[1]);
   uniformsMeca(u, t, S);
   gl.uniform2f(u.codeT, man.codage.terre[0], 0); gl.uniform2f(u.codeM, man.codage.mer[0], man.codage.mer[1]);
-  gl.drawArrays(gl.POINTS, 0, man.W * man.H);
+  gl.drawArrays(gl.POINTS, 0, man.W * man.H * (S.couches || 1));
   gl.bindVertexArray(vaoPlein);
   gl.disable(gl.DEPTH_TEST);
   melanger(0);
@@ -670,7 +926,7 @@ async function calculerEtatMProfondeur(t) {
 }
 function melanger(wB) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbEtat); gl.viewport(0, 0, man.W, man.H);
-  gl.useProgram(pEtat.p);
+  gl.useProgram(pEtat.p); lierDetail(pEtat.u);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, porte[0].tex); gl.uniform1i(pEtat.u.A, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, porte[1].tex); gl.uniform1i(pEtat.u.B, 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, porte[0].tex2); gl.uniform1i(pEtat.u.A2, 2);
@@ -680,6 +936,7 @@ function melanger(wB) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 }
 async function calculerEtat(t) {
+  tDetail = t;
   if (t > 540) return calculerEtatM(t);
   // (calculerEtatP, cumul pondéré du segment P : gardé en réserve, le test de profondeur
   //  au plus proche y est plus juste)
@@ -692,7 +949,7 @@ async function calculerEtat(t) {
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, R.tex); gl.uniform1i(u.rot, 1);
   gl.uniform1i(u.rotCols, R.cols); gl.uniform1i(u.rotLarg, R.larg); gl.uniform1f(u.seg0, R.t0);
-  gl.uniform1f(u.t, t); gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.tailleMax, pointMax);
+  gl.uniform1f(u.t, t); gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.tailleMax, pointMax); gl.uniform1f(u.dLon, dLon(t));
   gl.uniform2f(u.codeT, man.codage.terre[0], 0); gl.uniform2f(u.codeM, man.codage.mer[0], man.codage.mer[1]);
   const paires = e.wB <= 0 ? [[ta, e.A.t, 0]] : e.wB >= 1 ? [[tb, e.B.t, 1]] : [[ta, e.A.t, 0], [tb, e.B.t, 1]];
   for (let k = 0; k < 2; k++) {
@@ -709,7 +966,7 @@ async function calculerEtat(t) {
   gl.bindVertexArray(vaoPlein);
   // 2. mélange des élévations co-localisées
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbEtat); gl.viewport(0, 0, man.W, man.H);
-  gl.useProgram(pEtat.p);
+  gl.useProgram(pEtat.p); lierDetail(pEtat.u);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, porte[0].tex); gl.uniform1i(pEtat.u.A, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, porte[1].tex); gl.uniform1i(pEtat.u.B, 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, porte[0].tex2); gl.uniform1i(pEtat.u.A2, 2);
@@ -727,7 +984,7 @@ async function calculerEtatP(t) {
   gl.bindVertexArray(vaoVide);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, R.tex); gl.uniform1i(u.rot, 1);
   gl.uniform1i(u.rotCols, R.cols); gl.uniform1i(u.rotLarg, R.larg); gl.uniform1f(u.seg0, R.t0);
-  gl.uniform1f(u.t, t); gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.tailleMax, pointMax);
+  gl.uniform1f(u.t, t); gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.tailleMax, pointMax); gl.uniform1f(u.dLon, dLon(t));
   gl.uniform2f(u.codeT, man.codage.terre[0], 0); gl.uniform2f(u.codeM, man.codage.mer[0], man.codage.mer[1]);
   const paires = e.wB <= 0 ? [[ta, e.A.t, 0]] : e.wB >= 1 ? [[tb, e.B.t, 1]] : [[ta, e.A.t, 0], [tb, e.B.t, 1]];
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
@@ -774,7 +1031,54 @@ function barycentre() {
       x += f * Math.cos(la) * Math.cos(lo); y += f * Math.cos(la) * Math.sin(lo); z += f * Math.sin(la); } }
   return [x, y, z];
 }
+// Caméra (30/11) : parmi les directions à moins de 60° du point subsolaire, celle qui montre le
+// plus de terres éclairées, en préférant une lumière rasante (le relief se lit quand le Soleil
+// n'est pas dans le dos de l'observateur) ; au moins 80 % des terres vues du côté jour ; un
+// léger attachement à la visée courante évite que la caméra saute d'un continent à l'autre.
+const CANDIDATS = (() => {
+  const c = [];
+  for (let la = -30; la <= 60; la += 6) for (let lo = -180; lo < 180; lo += 6) c.push([la, lo]);
+  return c.map(([la, lo]) => { const a = la * Math.PI / 180, o = lo * Math.PI / 180;
+    return { lat: la, lon: lo, v: [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)] }; });
+})();
+function cellulesTerres() {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbReduit); gl.viewport(0, 0, RW, RH);
+  gl.useProgram(pReduit.p);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texEtat); gl.uniform1i(pReduit.u.etat, 0);
+  gl.uniform1i(pReduit.u.bloc, man.W / RW);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const b = new Uint8Array(RW * RH * 4); gl.readPixels(0, 0, RW, RH, gl.RGBA, gl.UNSIGNED_BYTE, b);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const out = [], s = soleilXYZ();
+  for (let j = 0; j < RH; j++) { const la = (-90 + (j + .5) * 180 / RH) * Math.PI / 180, w = Math.cos(la);
+    for (let i = 0; i < RW; i++) { const f = b[(j * RW + i) * 4] / 255 * w; if (!f) continue;
+      const lo = (-180 + (i + .5) * 360 / RW) * Math.PI / 180;
+      const p = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
+      out.push({ f, p, mu: p[0] * s[0] + p[1] * s[1] + p[2] * s[2] }); } }
+  return out;
+}
 function cibleCamera() {
+  const s = soleilXYZ(), T = cellulesTerres();
+  if (!T.length) return cibleCameraBarycentre();
+  const prec = CAM.cible ? CANDIDATS.reduce((m, c) => { const d = Math.abs(c.lat - CAM.cible.lat) + Math.abs(((c.lon - CAM.cible.lon + 540) % 360) - 180); return d < m.d ? { d, c } : m; }, { d: 1e9, c: null }).c : null;
+  let best = null;
+  for (const c of CANDIDATS) {
+    const cs = c.v[0] * s[0] + c.v[1] * s[1] + c.v[2] * s[2];
+    if (cs < Math.cos(60 * Math.PI / 180)) continue;
+    let vu = 0, jour = 0, sc = 0;
+    for (const t of T) {
+      const z = t.p[0] * c.v[0] + t.p[1] * c.v[1] + t.p[2] * c.v[2]; if (z <= 0.05) continue;
+      const a = t.f * z; vu += a;
+      if (t.mu > 0.12) { jour += a; sc += a * (0.8 + 0.35 * Math.sqrt(1 - t.mu * t.mu)); }   // lumière plutôt de face (couleurs), un peu rasante (relief)
+    }
+    if (vu <= 0 || jour < 0.8 * vu) continue;
+    if (prec) { const d = Math.acos(Math.max(-1, Math.min(1, c.v[0] * prec.v[0] + c.v[1] * prec.v[1] + c.v[2] * prec.v[2])));
+      sc *= 1 - 0.35 * d / Math.PI; }
+    if (!best || sc > best.sc) best = { sc, c };
+  }
+  return best ? { lat: best.c.lat, lon: best.c.lon } : cibleCameraBarycentre();
+}
+function cibleCameraBarycentre() {
   const g = barycentre(), s = soleilXYZ(), n = Math.hypot(...g) || 1;
   // depuis le point subsolaire, on tourne vers les continents d'au plus 30° : la face vue
   // reste presque entièrement de jour, les continents y entrent autant que possible
@@ -786,7 +1090,7 @@ function cibleCamera() {
   return { lat: Math.max(-20, Math.min(55, lat)), lon };
 }
 function suivreCamera(now, immediat) {
-  if (!CAM.auto || now < CAM.libreJusqua || tCalcule === null) return;
+  if (!CAM.auto || now < CAM.libreJusqua || tCalcule === null || zoome()) return;
   if (immediat || now - CAM.dernier > 300) { CAM.cible = cibleCamera(); CAM.dernier = now; }
   if (!CAM.cible) return;
   const k = immediat ? 1 : 0.06;
@@ -801,29 +1105,68 @@ function matVue() {
   const n = [-Math.sin(la) * Math.cos(lo), -Math.sin(la) * Math.sin(lo), Math.cos(la)];
   return new Float32Array([...e, ...n, ...c]);       // colonnes : est, nord, centre
 }
+function geometrieBase() { const z = ZOOM; ZOOM = 1; const g = geometrie(); ZOOM = z; return g; }
 function geometrie() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
   }
-  return { dpr, w, h, r: Math.min(w * 0.37, h * 0.36) };   // place pour le compteur dans le coin
+  const r0 = Math.min(w * 0.37, h * 0.36);   // place pour le compteur dans le coin
+  return { dpr, w, h, r: r0 * ZOOM, oy: decalage(w, h, r0) };
+}
+// Revue d'usage (01/12) : en lecture, la vitesse en clair s'écrit sous le cadran sur quatre
+// lignes ; sur un téléphone, le globe descend juste assez pour que le compteur ne le morde jamais
+let COIN = null;           // [gauche, bas maximal] du compteur, en points CSS, relatifs au globe
+function decalage(w, h, r0) {
+  if (!COIN) return 0;
+  const R = r0 * 1.03 + 3, dx = COIN[0] - w / 2;
+  if (dx >= R) return 0;
+  const besoin = COIN[1] + Math.sqrt(R * R - dx * dx) - h / 2;
+  return Math.max(0, Math.min(besoin, h / 2 - R));
+}
+function mesurerCoin() {
+  const e = document.querySelector(".compteur-temps"); if (!e) return;
+  const c = canvas.getBoundingClientRect(), b = e.getBoundingClientRect(), cad = e.querySelector("svg");
+  const hCad = cad ? cad.getBoundingClientRect().height : 64;
+  // cadran, puis au plus quatre lignes de vitesse et une ligne de sens, sur leurs fonds (mesuré :
+  // 96 points sous le cadran en lecture, « 15 millions d'années par seconde », « le temps remonte »)
+  COIN = [b.left - c.left, b.top - c.top + hCad + 100]; sale = true;
 }
 function soleilXYZ() {
   const a = OBLIQUITE * Math.PI / 180, o = LON_SOLEIL * Math.PI / 180;
   return [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)];
 }
+function majCouvert() {           // une fois par état calculé (grille de 1°, 16 lectures par case)
+  if (!couvPret || tCouvert === tCalcule || vegetation(tCalcule ?? 0) <= 0) return;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbCouvert); gl.viewport(0, 0, 360, 180);
+  gl.useProgram(pCouvert.p); gl.bindVertexArray(vaoPlein);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texEtat); gl.uniform1i(pCouvert.u.etat, 0);
+  gl.uniform2f(pCouvert.u.taille, man.W, man.H);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); tCouvert = tCalcule;
+}
 function dessinerGlobe() {
+  majCouvert();
   const g = geometrie();
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.useProgram(pGlobe.p); const u = pGlobe.u;
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texEtat); gl.uniform1i(u.etat, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texActuel); gl.uniform1i(u.actuel, 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texSurface); gl.uniform1i(u.surface, 2);
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, texNu); gl.uniform1i(u.solNu, 3);
+  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, texVert); gl.uniform1i(u.solVert, 4);
+  gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, FIN.atlas || texDetail); gl.uniform1i(u.atlas, 5);
+  gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, FIN.indir || texDetail); gl.uniform1i(u.indir, 6);
+  gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, texGrain); gl.uniform1i(u.grainFin, 7);
+  gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, texCouvert); gl.uniform1i(u.couvTex, 8);
+  gl.uniform1f(u.fineW, poidsFin()); gl.uniform1f(u.atlasPret, FIN.atlas ? 1 : 0);
+  gl.uniform1f(u.lodGrain, Math.max(0, Math.log2(kmParPoint() / g.dpr / 0.5) - 1));
+  gl.uniform1f(u.lodSol, Math.max(0, Math.log2(kmParPoint() / g.dpr / 27.8) + LOD_SOL));   // texels de 0,25°   // texels de 0,5 km : niveau 0 jusqu'à 1 km par point
+  { const tg = tCalcule ?? etat.t; gl.uniform1f(u.glaceLat, glaces(tg)); gl.uniform1f(u.glaceLatN, glacesNord(tg)); gl.uniform1f(u.finesse, Math.min(Math.max((ZOOM - 3) / 10, 0), 1)); }
   { const tv = tCalcule ?? etat.t;   // photographie d'aujourd'hui : s'efface en ~10 Ma (dérive)
     gl.uniform1f(u.vegetation, vegetation(tv)); gl.uniform1f(u.photoPoids, Math.exp(-tv / 10)); }
   gl.uniform2f(u.taille, man.W, man.H); gl.uniform2f(u.ecran, canvas.width, canvas.height);
-  gl.uniform1f(u.rayon, g.r * g.dpr); gl.uniformMatrix3fv(u.vue, false, matVue());
+  gl.uniform1f(u.rayon, g.r * g.dpr); gl.uniform1f(u.decal, g.oy * g.dpr); gl.uniformMatrix3fv(u.vue, false, matVue());
   gl.uniform3fv(u.soleil, soleilXYZ());
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
@@ -832,9 +1175,155 @@ async function rendre() {
   if (calculEnAttente) return;
   if (tCalcule !== etat.t) {
     calculEnAttente = true;
-    try { await calculerEtat(etat.t); } finally { calculEnAttente = false; }
+    try { await etatSuivi(etat.t); } finally { calculEnAttente = false; }
   }
+  if (zoome()) majFines();
   dessinerGlobe(); sale = false;
+}
+
+// ------------------------------------------------------------------ vue rapprochée
+// En vue rapprochée (revue d'usage, 01/12) : la caméra automatique se tait, et quand le temps
+// passe la vue suit le morceau de croûte qu'elle regarde (repéré par sa position actuelle) au
+// lieu de laisser défiler les plaques à des centaines de km par seconde de lecture.
+const zoome = () => ZOOM > 1.5;
+const kmParPoint = () => 6371 / geometrie().r;
+let LOD_SOL = 0.5;
+function lireActuel(i0, j0, w, h) {        // texels [i0, i0+w[ × [j0, j0+h[ de la position actuelle (raccord en longitude)
+  const W = man.W, out = new Uint8Array(w * h * 4);
+  j0 = Math.max(0, j0); h = Math.min(man.H - j0, h); if (h <= 0) return { out, i0, j0, w, h: 0 };
+  i0 = ((i0 % W) + W) % W;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbEtat); gl.readBuffer(gl.COLOR_ATTACHMENT1);
+  const w1 = Math.min(w, W - i0);
+  const lire = (x, larg, dx) => { const b = new Uint8Array(larg * h * 4); gl.readPixels(x, j0, larg, h, gl.RGBA, gl.UNSIGNED_BYTE, b);
+    for (let j = 0; j < h; j++) out.set(b.subarray(j * larg * 4, (j + 1) * larg * 4), (j * w + dx) * 4); };
+  lire(i0, w1, 0); if (w1 < w) lire(0, w - w1, w1);
+  gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { out, i0, j0, w, h };
+}
+const decAct = (b, k) => [(b[k + 2] * 256 + b[k + 3]) / 65535 * 180 - 90, (b[k] * 256 + b[k + 1]) / 65535 * 360 - 180];
+const versV = (la, lo) => { const a = la * Math.PI / 180, o = lo * Math.PI / 180; return [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)]; };
+function ancre() {                          // position actuelle du morceau de croûte au centre de la vue
+  const x = (etat.lon + 180) / 360 * man.W - .5, y = (etat.lat + 90) / 180 * man.H - .5;
+  const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, r = lireActuel(i, j, 2, 2);
+  if (r.h < 2) return null;
+  const v = [0, 0, 0], Q = [], P = [[0, 0, (1 - fx) * (1 - fy)], [1, 0, fx * (1 - fy)], [0, 1, (1 - fx) * fy], [1, 1, fx * fy]];
+  P.forEach(([di, dj, w]) => { const q = versV(...decAct(r.out, (dj * 2 + di) * 4)); Q.push([q, w]); for (let k = 0; k < 3; k++) v[k] += w * q[k]; });
+  // à la couture de deux plaques, la moyenne ne serait la position d'aucune croûte : texel le plus proche
+  const ec = Math.max(...Q.map(([q]) => Math.acos(Math.min(1, dot3(q, Q[0][0])))));
+  if (ec > 2.5 * Math.PI / man.H) return Q.reduce((a, b) => b[1] > a[1] ? b : a)[0];
+  const n = Math.hypot(...v); return v.map(x => x / n);
+}
+function suivreCroute(dt, partout) {        // déplace la vue là où est maintenant la croûte ancrée
+  // fenêtre de recherche : 8 texels (220 km) par Ma écoulé ; au-delà (image très lente, saut du
+  // curseur), tout le globe
+  const R = Math.ceil(6 + 8 * Math.abs(dt));
+  if (R > 140 && !partout) return suivreCroute(dt, true);
+  const ci = Math.floor((etat.lon + 180) / 360 * man.W), cj = Math.floor((etat.lat + 90) / 180 * man.H);
+  const r = partout ? lireActuel(0, 0, man.W, man.H) : lireActuel(ci - R, cj - R, 2 * R + 1, 2 * R + 1); if (!r.h) return false;
+  const c = CAM.suivi; let best = -2, bi = 0, bj = 0;
+  // les fonds océaniques immobiles (sans plaque) ont pour position actuelle leur propre place :
+  // ils ne sont pas la croûte suivie (sinon la vue sauterait au lieu actuel de celle-ci)
+  const dl = dLon(tCalcule), fixe = tCalcule > 2;
+  for (let j = 0; j < r.h; j++) for (let i = 0; i < r.w; i++) {
+    const a = decAct(r.out, (j * r.w + i) * 4);
+    if (fixe) { const la = -90 + (r.j0 + j + .5) * 180 / man.H, lo = -180 + (r.i0 + i + .5) * 360 / man.W - dl;
+      if (Math.abs(a[0] - la) < .06 && Math.abs(((a[1] - lo + 540) % 360) - 180) < .06 / Math.max(Math.cos(la * Math.PI / 180), .05)) continue; }
+    const q = versV(...a), d = q[0] * c[0] + q[1] * c[1] + q[2] * c[2];
+    if (d > best) { best = d; bi = i; bj = j; } }
+  if (best < Math.cos(60 / 6371)) return partout ? false : suivreCroute(dt, true);   // croûte disparue : la vue reste
+  // affinage sous le texel : position actuelle linéaire entre voisins (plan tangent à la cible)
+  const at = (i, j) => versV(...decAct(r.out, (Math.min(Math.max(j, 0), r.h - 1) * r.w + Math.min(Math.max(i, 0), r.w - 1)) * 4));
+  const p0 = at(bi, bj), px = at(bi + 1, bj), py = at(bi, bj + 1), mx = at(bi - 1, bj), my = at(bi, bj - 1);
+  const ax = [0, 1, 2].map(k => (px[k] - mx[k]) / 2), ay = [0, 1, 2].map(k => (py[k] - my[k]) / 2), e = [0, 1, 2].map(k => c[k] - p0[k]);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const a11 = dot(ax, ax), a12 = dot(ax, ay), a22 = dot(ay, ay), b1 = dot(ax, e), b2 = dot(ay, e), det = a11 * a22 - a12 * a12;
+  let di = 0, dj = 0;
+  if (det > 1e-18) { di = Math.max(-1, Math.min(1, (a22 * b1 - a12 * b2) / det)); dj = Math.max(-1, Math.min(1, (a11 * b2 - a12 * b1) / det)); }
+  const I = r.i0 + bi + .5 + di, J = r.j0 + bj + .5 + dj;
+  etat.lon = ((I / man.W * 360 - 180) + 540) % 360 - 180; etat.lat = Math.max(-85, Math.min(85, J / man.H * 180 - 90));
+  return true;
+}
+async function etatSuivi(t) {
+  const avant = tCalcule;
+  if (zoome() && avant !== null && t !== avant && !CAM.suivi) CAM.suivi = ancre();
+  await calculerEtat(t);
+  if (zoome() && CAM.suivi && avant !== null && t !== avant && !suivreCroute(t - avant))
+    CAM.suivi = null;              // croûte disparue (plongée, recouverte) : on suivra celle qui est là
+}
+// tuiles fines : atlas de 9 × 6 cases de 455 px, table d'indirection 72 × 36
+const FIN = { index: null, atlas: null, indir: null, cases: [], parTuile: new Map(), enVol: new Map(), dernier: 0, attente: [] };
+if (TEST) window.FIN = FIN;
+const poidsFin = () => Math.min(Math.max((8 - kmParPoint()) / 4, 0), 1);
+function initFin() {
+  FIN.atlas = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, FIN.atlas);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 9 * 455, 6 * 455, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.LINEAR);
+  for (const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, gl.CLAMP_TO_EDGE);
+  FIN.indir = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, FIN.indir);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 72, 36, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(72 * 36 * 4));
+  for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.NEAREST);
+  for (let k = 0; k < 54; k++) FIN.cases.push({ k, tuile: null, usage: 0 });
+}
+function indirection(id, v) {
+  const [r, c] = id.split("-").map(Number);
+  gl.bindTexture(gl.TEXTURE_2D, FIN.indir);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, c, r, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([v, 0, 0, 255]));
+}
+function tuilesVues() {                     // tuiles (position actuelle) de la croûte visible, centre d'abord
+  const g = geometrie(), M = matVue(), kp = 6371 / g.r, out = new Map();
+  const demi = Math.min(Math.hypot(g.w, g.h) / 2 * kp / 6371, 1.2);           // rayon angulaire de la vue
+  const R = Math.ceil(demi * 180 / Math.PI / (180 / man.H) / Math.max(Math.cos(etat.lat * Math.PI / 180), .2)) + 2;
+  const ci = Math.floor((etat.lon + 180) / 360 * man.W), cj = Math.floor((etat.lat + 90) / 180 * man.H);
+  const Rj = Math.ceil(demi * 180 / Math.PI / (180 / man.H)) + 2;
+  const r = lireActuel(ci - R, cj - Rj, 2 * R + 1, 2 * Rj + 1); if (!r.h) return [];
+  const pas = Math.max(1, Math.floor(Math.min(r.w, r.h) / 24)), c = versV(etat.lat, etat.lon);
+  for (let j = 0; j < r.h; j += pas) for (let i = 0; i < r.w; i += pas) {
+    const la = -90 + (r.j0 + j + .5) * 180 / man.H, lo = -180 + (r.i0 + i + .5) * 360 / man.W;
+    const d = Math.acos(Math.max(-1, Math.min(1, dot3(versV(la, lo), c)))); if (d > demi) continue;
+    const [a, b] = decAct(r.out, (j * r.w + i) * 4);
+    const id = Math.min(35, Math.floor((90 - a) / 5)) + "-" + (Math.floor((b + 180) / 5) % 72);
+    if (FIN.index.has(id) && (!out.has(id) || out.get(id) > d)) out.set(id, d); }
+  return [...out.entries()].sort((x, y) => x[1] - y[1]).map(x => x[0]);
+}
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+let grainCharge = null;
+function chargerGrain() {                   // grain fin du passé (2 048², 0,5 km), au premier zoom
+  return grainCharge || (grainCharge = chargerImage("grain-fin.png", true).then(t => {
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.generateMipmap(gl.TEXTURE_2D);
+    texGrain = t; sale = true; }).catch(e => console.warn("grain fin", e.message)));
+}
+function majFines(force) {                  // au plus toutes les 250 ms ; charge ce qui manque
+  if (poidsFin() > 0) chargerGrain();
+  if (!FIN.index || poidsFin() <= 0 || Math.exp(-(tCalcule ?? etat.t) / 10) <= .002) return;   // la photographie n'est vue que près d'aujourd'hui
+  const now = performance.now(); if (!force && now - FIN.dernier < 250) return; FIN.dernier = now;
+  if (!FIN.atlas) initFin();
+  const vues = tuilesVues().slice(0, 48), garde = new Set(vues);
+  for (const id of vues) { const k = FIN.parTuile.get(id); if (k !== undefined) FIN.cases[k].usage = now; }
+  for (const id of vues) {
+    if (FIN.parTuile.has(id) || FIN.enVol.has(id) || FIN.enVol.size >= 6) continue;
+    const libre = FIN.cases.filter(c => !c.tuile || !garde.has(c.tuile)).sort((a, b) => a.usage - b.usage)[0]; if (!libre) break;
+    if (libre.tuile) { indirection(libre.tuile, 0); FIN.parTuile.delete(libre.tuile); }
+    libre.tuile = id; libre.usage = now;
+    const pr = (async () => {
+      try {
+        const bm = await createImageBitmap(await (await fetch("donnees/fin/" + id + ".webp")).blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+        if (libre.tuile !== id) return;
+        gl.bindTexture(gl.TEXTURE_2D, FIN.atlas);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, (libre.k % 9) * 455, Math.floor(libre.k / 9) * 455, gl.RGBA, gl.UNSIGNED_BYTE, bm);
+        bm.close && bm.close();
+        indirection(id, libre.k + 1); FIN.parTuile.set(id, libre.k); sale = true;
+      } catch (e) { console.warn("tuile fine", id, e.message); libre.tuile = null; }
+      finally { FIN.enVol.delete(id); } })();
+    FIN.enVol.set(id, pr);
+  }
+}
+async function finesPretes() {              // (contrôles) attend que les tuiles de la vue soient chargées
+  if (poidsFin() > 0) await chargerGrain();
+  for (let n = 0; n < 12 && FIN.index && poidsFin() > 0 && Math.exp(-(tCalcule ?? etat.t) / 10) > .002; n++) {
+    majFines(true); if (!FIN.enVol.size) break;
+    await Promise.all([...FIN.enVol.values()]);
+  }
 }
 
 // ------------------------------------------------------------------ textes et frise
@@ -876,12 +1365,14 @@ function reglerPlage() {
   $("#frise .publie").style.flex = `0 0 calc(100% * ${T_PUB} / ${T_TERRE})`;
   const r = $("#rep-pub"); r.style.left = `calc(100% * ${T_TERRE - T_PUB} / ${T_TERRE})`;
   r.textContent = T_PUB >= 1000 ? (T_PUB / 1000).toLocaleString("fr-FR") + " Ga" : T_PUB + " Ma";
+  r.style.display = T_PUB / T_TERRE < 0.2 ? "none" : "";   // trop près de « aujourd'hui » : la borne le dit déjà
   $("#borne-pub").textContent = "il y a " + (T_PUB >= 1000 ? (T_PUB / 1000).toLocaleString("fr-FR") + " milliard d'années"
                                                            : T_PUB + " millions d'années");
   if (SEGM === "C" && T_PUB > 540) $("#sources").innerHTML = "Plaques : Cao et al. 2024 (1,8 Ga → 540 Ma), PALEOMAP, Scotese 2016 " +
     "(540 Ma → aujourd'hui). Relief : avant 540 Ma, mécanique des roches (couche mince visqueuse, isostasie, érosion " +
     "FastScape ; modèle grossier, épaisseurs initiales en hypothèse) ; ensuite PaleoDEM, Scotese &amp; Wright 2018. " +
-    "Vie : Paleobiology Database. Soleil du solstice de juin, sans nuages.";
+    "Vie : Paleobiology Database. Surface : NASA Blue Marble NG, juin 2004 (500 m en vue rapprochée) ; dans le passé, " +
+    "couleurs et grain de la Terre actuelle portés par la croûte (hypothèse). Soleil du solstice de juin, sans nuages.";
 }
 function placerFrise() {
   const pg = $("#frise .pangee");
@@ -901,10 +1392,20 @@ function interaction() {
     const r = geometrie().r, k = 180 / Math.PI / r;
     etat.lon -= (e.clientX - glisse.x) * k / Math.max(Math.cos(etat.lat * Math.PI / 180), .3);
     etat.lat = Math.max(-85, Math.min(85, etat.lat + (e.clientY - glisse.y) * k));
-    glisse = { x: e.clientX, y: e.clientY }; sale = true; CAM.libreJusqua = performance.now() + 8000;
+    glisse = { x: e.clientX, y: e.clientY }; sale = true; CAM.libreJusqua = performance.now() + 8000; CAM.suivi = null;
   });
   const fin = () => glisse = null;
   canvas.addEventListener("pointerup", fin); canvas.addEventListener("pointercancel", fin);
+  // zoom : molette, ou deux doigts écartés (jusqu'à ~1 km par point d'écran)
+  const zoomer = f => { ZOOM = Math.min(Math.max(ZOOM * f, 1), 6371 / geometrieBase().r); sale = true; CAM.libreJusqua = performance.now() + 8000; CAM.suivi = null; };
+  canvas.addEventListener("wheel", e => { e.preventDefault(); zoomer(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+  const doigts = new Map(); let ecart = null;
+  canvas.addEventListener("pointerdown", e => doigts.set(e.pointerId, [e.clientX, e.clientY]));
+  canvas.addEventListener("pointermove", e => { if (!doigts.has(e.pointerId)) return; doigts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (doigts.size === 2) { const [a, b] = [...doigts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (ecart) zoomer(d / ecart); ecart = d; glisse = null; } });
+  const lever = e => { doigts.delete(e.pointerId); if (doigts.size < 2) ecart = null; };
+  canvas.addEventListener("pointerup", lever); canvas.addEventListener("pointercancel", lever);
   $("#temps").addEventListener("input", e => { if (etat.lecture) lancer(false); etat.t = T_PUB - Number(e.target.value); majTextes(); sale = true; });
   $("#lecture").addEventListener("click", () => lancer(!etat.lecture));
   window.addEventListener("resize", () => sale = true);
@@ -965,7 +1466,7 @@ async function demarrer() {
   SEGM = man.segments.C ? "C" : "M";
   T_PUB = man.publie || 540;
   for (const s of ["P", SEGM]) { (cles[s] || []).sort((a, b) => a.t - b.t); man.segments[s].rot = "donnees/" + man.segments[s].rot; }
-  pEtat = prog(FS_ETAT); pGlobe = prog(FS_GLOBE); pPorter = prog(FS_PORTER, VS_PORTER);
+  pEtat = prog(FS_ETAT); pGlobe = prog(FS_GLOBE); pCouvert = prog(FS_COUVERT); pPorter = prog(FS_PORTER, VS_PORTER);
   pReduit = prog(FS_REDUIT);
   texReduit = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texReduit);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, RW, RH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
@@ -1035,6 +1536,20 @@ async function demarrer() {
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, texActuel, 0);
   gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
   texSurface = await chargerSurface();
+  try { DLON = await (await fetch("donnees/longitude-reference.json")).json(); } catch (e) { DLON = null; }
+  texCouvert = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texCouvert);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 360, 180, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  fbCouvert = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbCouvert);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texCouvert, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  try { const ct = await (await fetch("donnees/couvert-table.json")).json();
+    gl.useProgram(pCouvert.p); gl.uniform1fv(pCouvert.u["couv[0]"], new Float32Array(ct.table.flat())); couvPret = true; } catch (e) { console.warn("couvert", e.message); }
+  try { FIN.index = new Set((await (await fetch("donnees/fin/index.json")).json()).tuiles.map(([r, c]) => r + "-" + c)); } catch (e) { FIN.index = null; }
+  [texDetail, texNu, texVert] = await Promise.all([chargerImage("detail-relief.png", false),
+    chargerImage("sol-nu.jpg", "pyramide"), chargerImage("sol-vert.jpg", "pyramide")]);
+  texGrain = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texGrain);       // neutre jusqu'au premier zoom
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   await Promise.all([texRot("P"), texRot(SEGM)]);
   texM = await Promise.all(man.segments[SEGM].points.map(async f => {
@@ -1047,6 +1562,7 @@ async function demarrer() {
   const C = await import("../../commun/compteur.js");
   angleVitesse = C.angleVitesse; ANGLE_BUTEE = C.ANGLE_BUTEE;
   compteur = C.creeCompteur($("#scene"), { coin: "haut-droite", marge: 6, taille: "64px" });
+  mesurerCoin(); window.addEventListener("resize", mesurerCoin);
   await rendre();
   suivreCamera(performance.now(), true); dessinerGlobe();
   $("#attente").style.opacity = 0;
@@ -1060,13 +1576,14 @@ window.terre = {
   pret: false,
   async regler(o) {
     if (o.t !== undefined) { etat.t = Math.min(T_PUB, Math.max(0, o.t)); lect.t0 = etat.t; lect.debut = performance.now(); }
-    if (o.lon !== undefined) { etat.lon = o.lon; CAM.auto = false; }
-    if (o.lat !== undefined) { etat.lat = o.lat; CAM.auto = false; }
+    if (o.lon !== undefined) { etat.lon = o.lon; CAM.auto = false; CAM.suivi = null; }
+    if (o.lat !== undefined) { etat.lat = o.lat; CAM.auto = false; CAM.suivi = null; }
     if (o.auto) CAM.auto = true;
     majTextes();
     while (calculEnAttente) await new Promise(r => setTimeout(r, 5));
-    if (tCalcule !== etat.t) await calculerEtat(etat.t);
+    if (tCalcule !== etat.t) await etatSuivi(etat.t);
     if (CAM.auto) { CAM.libreJusqua = 0; suivreCamera(performance.now(), true); }
+    await finesPretes();
     dessinerGlobe(); sale = false; gl.finish();
     await new Promise(r => requestAnimationFrame(() => r()));
   },
@@ -1097,7 +1614,7 @@ window.terre = {
   },
   soleil: () => ({ lat: OBLIQUITE, lon: LON_SOLEIL }),
   forcerPoids(w) { poidsForce = w; tCalcule = null; },   // diagnostic : un seul état clé porté
-  disque() { const g = geometrie(); return { cx: g.w / 2, cy: g.h / 2, r: g.r }; },
+  disque() { const g = geometrie(); return { cx: g.w / 2, cy: g.h / 2 + g.oy, r: g.r }; },
   bornesPangee: () => PANGEE.slice(),
   rubanVie: () => VIE ? VIE.points.map(p => p.slice()) : null,
   actuelEquirect() {
@@ -1109,6 +1626,34 @@ window.terre = {
     return { w: man.W, h: man.H, rgba: btoa(s), basEnHaut: true };
   },
   plage: () => [T_PUB, 0],
+  // vue rapprochée au lieu courant : kmParPx au centre (contrôle C27) ; 0 : vue d'ensemble
+  async zoomer(kp) { ZOOM = 1; if (kp > 0) { ZOOM = 6371 / (kp * geometrie().r); CAM.auto = false; } await this.regler({}); },
+  // vue rapprochée (contrôle C19) : kmParPx au centre, sur une terre éclairée de l'état —
+  // rang 0 la plus basse, 1 la plus haute, 2 la médiane ; null : retour à la vue d'ensemble
+  async vueRapprochee(o) {
+    if (!o) { ZOOM = 1; CAM.auto = true; await this.regler({ auto: true }); return null; }
+    await this.regler({ t: o.t });
+    const b = this.lirePixels(), S = soleilXYZ(), cand = [];
+    for (let j = 8; j < man.H - 8; j += 4) for (let i = 0; i < man.W; i += 4) {
+      const k = (j * man.W + i) * 4, h = (b[k] * 256 + b[k + 1]) / 65535 * (HMAX - HMIN) + HMIN;
+      const lat = -90 + (j + .5) * 180 / man.H, lon = -180 + (i + .5) * 360 / man.W;
+      const la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+      const mu = Math.cos(la) * Math.cos(lo) * S[0] + Math.cos(la) * Math.sin(lo) * S[1] + Math.sin(la) * S[2];
+      if (!(h > 50 && mu > 0.5)) continue;
+      // une terre entière autour (± 150 km) : la vue rapprochée montre des terres, pas une côte
+      let entiere = true;
+      for (let dj = -6; dj <= 6 && entiere; dj += 3) for (let di = -6; di <= 6; di += 3) {
+        const kk = ((j + dj) * man.W + ((i + di + man.W) % man.W)) * 4;
+        if ((b[kk] * 256 + b[kk + 1]) / 65535 * (HMAX - HMIN) + HMIN <= 0) { entiere = false; break; } }
+      if (entiere) cand.push([h, lat, lon]);
+    }
+    if (!cand.length) return null;
+    cand.sort((a, b) => a[0] - b[0]);
+    const c = cand[[Math.floor(cand.length * .1), cand.length - 1 - Math.floor(cand.length * .02), Math.floor(cand.length / 2)][o.rang || 0]];
+    ZOOM = 1; ZOOM = 6371 / (o.kmParPx * geometrie().r);
+    await this.regler({ lat: c[1], lon: c[2] });
+    return { h: c[0], lat: c[1], lon: c[2], zoom: ZOOM };
+  },
 };
 demarrer().catch(e => { console.error(e); $("#attente").textContent = "erreur : " + e.message; });
 })();

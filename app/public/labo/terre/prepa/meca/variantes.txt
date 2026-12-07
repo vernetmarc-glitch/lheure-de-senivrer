@@ -1,0 +1,1 @@
+# balayage (diagnostic) : nom puis variables MECA_* ; vide = pas de balayage

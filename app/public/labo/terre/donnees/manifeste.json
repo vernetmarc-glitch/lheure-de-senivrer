@@ -41,12 +41,14 @@
 ]
 },
 "C": {
+"_raccord_Ma": 160.0,
 "t0": 540,
 "t1": 1800,
 "rot": "rot-C.bin",
-"rangees": 778,
+"rangees": 811,
 "cols": 631,
 "pasRot": 2,
+"couches": 2,
 "points": [
 "C-points-1.png",
 "C-points-2.png"
@@ -55,7 +57,7 @@
 "pasDebut": 8,
 "raccord": [
 540,
-620
+700
 ],
 "effacement": [
 540,
