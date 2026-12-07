@@ -78,6 +78,14 @@ def realisations(configs):
         dep = "érodé déposé dans les bassins de son versant" if c.get("depot_bassins") else "érodé réparti dans les bassins marins"
         if c.get("kd_mer"):
             dep += f", transport sous la mer {c['kd_mer']:g} m²/an"
+        if c.get("apport_m_an"):
+            dep += (f", apport axial de sédiments {c['apport_m_an'] * 1000:g} mm/an dans les bassins"
+                    + (f" à partir de {-c['apport_debut_ma']:g} Ma" if c.get("apport_debut_ma") is not None else ""))
+        if c.get("plaine_europe_m"):
+            dep += (f", avant-pays européen comblé jusqu'à {c['plaine_europe_m']:g} m (niveau de base du fleuve axial) "
+                    f"après {-c.get('plaine_debut_ma', 0):g} Ma (hypothèse)")
+        if c.get("phi_sed") and c["phi_sed"][1] < 10:
+            dep += f", décollement faible dans la couverture ({c['phi_sed'][0]:g}° → {c['phi_sed'][1]:g}°)"
         return f"{nom} : Kf {kf * 1e6:.2f} × 10⁻⁶ m^0,2/an, graine {c.get('graine', 0)}, {dep}".replace(".", ",")
     return ("Réalisations publiées : à 10 km de maille, le calcul dépend fortement du bruit initial des marqueurs (la "
             "même physique donne des chaînes de 2 à 8 km selon le tirage). Pour chaque coupe, on publie, parmi les "
