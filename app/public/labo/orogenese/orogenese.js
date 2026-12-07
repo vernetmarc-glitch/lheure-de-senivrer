@@ -14,6 +14,8 @@ const RECIT = [
   [-24, "Une chaîne neuve se dresse ; la pluie l'attaque aussitôt. Ces montagnes-là n'existent plus."],
   [-12, "Le front avance vers l'Europe. Les reliefs se déplacent, s'usent, renaissent un peu plus loin."],
   [-4, "La chaîne s'use presque aussi vite qu'elle monte. Bientôt, le froid ; bientôt, les glaciers."],
+  [-2.6, "Le froid est venu. Les glaciers descendent des sommets et creusent, cycle après cycle, les vallées que l'on connaît."],
+  [-0.3, "Aujourd'hui : Grenoble au pied de Belledonne. Les roches de l'océan disparu affleurent là-haut, dans les cimes."],
 ];
 const VILLES = [["Grenoble", 5.72, 45.19], ["Turin", 7.68, 45.07], ["Milan", 9.19, 45.46], ["Zurich", 8.54, 47.37], ["Nice", 7.27, 43.70], ["Lyon", 4.84, 45.76]];
 const NOM_COURT = { "océan liguro-piémontais": "Téthys", "sédiments de la chaîne": "", "ophiolites": "restes de l’océan" };
@@ -65,6 +67,9 @@ function hauteurs(t) {
   return [h, w < 0.5 ? k : k + 1];
 }
 let omb, fr_, fg_, fb_;
+// poids de la B-spline cubique uniforme pour une position fractionnaire a ∈ [0, 1) (nœuds j−1, j, j+1, j+2)
+const bspline = a => { const a2 = a * a, a3 = a2 * a, b = 1 - a;
+  return [b * b * b / 6, (3 * a3 - 6 * a2 + 4) / 6, (-3 * a3 + 3 * a2 + 3 * a + 1) / 6, a3 / 6]; };
 function dessinerCarte() {
   const [h, kf] = hauteurs(etat.t), off = kf * NX * NY, n = NX * NY;
   if (!omb) { omb = new Float32Array(n); fr_ = new Float32Array(n); fg_ = new Float32Array(n); fb_ = new Float32Array(n); }
@@ -94,25 +99,53 @@ function dessinerCarte() {
     const fj = Math.min(NX - 1.0001, Math.max(0, (xg + (c + 0.5) * kmpx - X0) / PAS));
     J0[c] = fj | 0; A[c] = fj - J0[c];
   }
+  // à l'arrêt, teintes, ombrage et profondeur lissés par B-spline cubique (4 × 4 nœuds) : la maille de 4 km ne se
+  // voit plus (limites des fragments sans escalier, R11) ; le rivage reste le zéro de l'altitude bilinéaire (R10).
+  // Pendant la lecture, bilinéaire seul (fluidité).
+  const lisse = !etat.lecture, champs = [h, omb, fr_, fg_, fb_];
+  let JB, WB, ligne;
+  if (lisse) {
+    JB = new Int32Array(4 * cw); WB = new Float32Array(4 * cw); ligne = champs.map(() => new Float32Array(NX));
+    for (let c = 0; c < cw; c++) {
+      const fj = Math.min(NX - 1, Math.max(0, (xg + (c + 0.5) * kmpx - X0) / PAS)), j = Math.floor(fj), w = bspline(fj - j);
+      for (let k = 0; k < 4; k++) { JB[4 * c + k] = Math.min(NX - 1, Math.max(0, j - 1 + k)); WB[4 * c + k] = w[k]; }
+    }
+  }
   for (let r = 0; r < ch; r++) {
     const fi = Math.min(NY - 1.0001, Math.max(0, (yh - (r + 0.5) * kmpx - Y0) / PAS)), i0 = fi | 0, b = fi - i0;
     const l0 = i0 * NX, l1 = l0 + NX;
+    if (lisse) {                                       // rangée lissée en y, une fois par rangée de pixels
+      const fy = Math.min(NY - 1, Math.max(0, (yh - (r + 0.5) * kmpx - Y0) / PAS)), iy = Math.floor(fy), wy = bspline(fy - iy);
+      const L0 = Math.max(0, iy - 1) * NX, L1 = iy * NX, L2 = Math.min(NY - 1, iy + 1) * NX, L3 = Math.min(NY - 1, iy + 2) * NX;
+      for (let q = 0; q < champs.length; q++) {
+        const F_ = champs[q], o = ligne[q];
+        for (let j = 0; j < NX; j++) o[j] = F_[L0 + j] * wy[0] + F_[L1 + j] * wy[1] + F_[L2 + j] * wy[2] + F_[L3 + j] * wy[3];
+      }
+    }
     for (let c = 0; c < cw; c++) {
       const j = J0[c], a = A[c], p00 = l0 + j, p01 = p00 + 1, p10 = l1 + j, p11 = p10 + 1;
       const w00 = (1 - a) * (1 - b), w01 = a * (1 - b), w10 = (1 - a) * b, w11 = a * b;
       const z = h[p00] * w00 + h[p01] * w01 + h[p10] * w10 + h[p11] * w11;
-      const om = omb[p00] * w00 + omb[p01] * w01 + omb[p10] * w10 + omb[p11] * w11;
+      let zs, om, fr, fg, fb;
+      if (lisse) {
+        const c4 = 4 * c, j0 = JB[c4], j1 = JB[c4 + 1], j2 = JB[c4 + 2], j3 = JB[c4 + 3];
+        const x0 = WB[c4], x1 = WB[c4 + 1], x2 = WB[c4 + 2], x3 = WB[c4 + 3];
+        const s4 = o => o[j0] * x0 + o[j1] * x1 + o[j2] * x2 + o[j3] * x3;
+        zs = s4(ligne[0]); om = s4(ligne[1]); fr = s4(ligne[2]); fg = s4(ligne[3]); fb = s4(ligne[4]);
+      } else {
+        zs = z; om = omb[p00] * w00 + omb[p01] * w01 + omb[p10] * w10 + omb[p11] * w11;
+        fr = fr_[p00] * w00 + fr_[p01] * w01 + fr_[p10] * w10 + fr_[p11] * w11;
+        fg = fg_[p00] * w00 + fg_[p01] * w01 + fg_[p10] * w10 + fg_[p11] * w11;
+        fb = fb_[p00] * w00 + fb_[p01] * w01 + fb_[p10] * w10 + fb_[p11] * w11;
+      }
       let R, G, B;
       if (z < 0) {
         // mer : teinte de profondeur seule (la couleur des fragments, sous l'eau, dessinait les bandes du raccord),
         // plateaux clairs, fosses sombres, relief du fond à peine ombré
-        const u = Math.min(1, Math.sqrt(-z / 6000)), s = 0.9 + 0.2 * om;
+        const u = Math.min(1, Math.sqrt(Math.max(0, -zs) / 6000)), s = 0.9 + 0.2 * om;
         R = (70 - 58 * u) * s; G = (128 - 96 * u) * s; B = (158 - 98 * u) * s;
       } else {
-        const u = Math.min(1, z / 4500), s = 0.75 + 0.55 * om;
-        const fr = fr_[p00] * w00 + fr_[p01] * w01 + fr_[p10] * w10 + fr_[p11] * w11;
-        const fg = fg_[p00] * w00 + fg_[p01] * w01 + fg_[p10] * w10 + fg_[p11] * w11;
-        const fb = fb_[p00] * w00 + fb_[p01] * w01 + fb_[p10] * w10 + fb_[p11] * w11;
+        const u = Math.min(1, Math.max(0, zs) / 4500), s = 0.75 + 0.55 * om;
         R = (fr * (1 - 0.45 * u) + 235 * 0.45 * u) * s; G = (fg * (1 - 0.45 * u) + 232 * 0.45 * u) * s; B = (fb * (1 - 0.45 * u) + 226 * 0.45 * u) * s;
       }
       const q = (r * cw + c) * 4;

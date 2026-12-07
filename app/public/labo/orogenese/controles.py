@@ -558,6 +558,54 @@ def controles_zoom(page, meta, O, paquet_h):
     ok("R10 cadre resserré (−6 et −4 Ma) sans marches de la maille de 4 km : rivage dessiné à ≤ 0,5 km en moyenne du zéro de l'altitude interpolée",
        len(ec) > 0 and max(ec) <= 0.5, ", ".join(f"{x:.2f} km" for x in ec) or "aucun rivage")
 
+    # R11 revue d'usage du 07/12 : dans le cadre resserré, à l'arrêt, la maille de 4 km se voyait encore (limites
+    # des fragments en escalier, ombrage à facettes). Une interpolation bilinéaire casse la pente de l'image sur
+    # chaque ligne de nœuds : on compare la dérivée seconde de la luminance sur les lignes de nœuds et entre elles
+    # (rapport 1 : la maille ne se voit pas). Hors étiquettes et bords.
+    rap = []
+    for t in (-6, -4):
+        page.evaluate(f"{O}.aller({t})")
+        page.wait_for_timeout(300)
+        v = page.evaluate(f"{O}.vue()")
+        im = np.asarray(Image.open(io.BytesIO(page.locator("#carte").screenshot())).convert("L"), float)
+        ny_, nx_ = im.shape
+        s_ = nx_ / v["largeur_km"]
+        m = np.ones_like(im, bool); m[:8] = m[-8:] = False; m[:, :8] = m[:, -8:] = False
+        lieux = page.evaluate(f"""() => {{ const c = document.getElementById('carte').getBoundingClientRect();
+            const es = [...document.querySelectorAll('.lieu, #echelle-carte, #trace *')].filter(e => getComputedStyle(e).opacity > 0.2);
+            es.push({O}.compteur.element);
+            return es.map(e => {{ const r = e.getBoundingClientRect(); return [r.left - c.left, r.top - c.top, r.right - c.left, r.bottom - c.top]; }}); }}""")
+        k_ = nx_ / page.evaluate("document.getElementById('carte').getBoundingClientRect().width")
+        for l, t_, r, bb in lieux:
+            m[max(0, int(t_ * k_) - 6): int(bb * k_) + 6, max(0, int(l * k_) - 6): int(r * k_) + 6] = False
+        # distance (px) de chaque colonne / rangée de pixels à la ligne de nœuds la plus proche
+        X = v["centre_km"][0] - v["largeur_km"] / 2 + (np.arange(nx_) + 0.5) / s_
+        Y = v["centre_km"][1] + v["hauteur_km"] / 2 - (np.arange(ny_) + 0.5) / s_
+        dX = np.abs(((X - c["x0_km"]) / c["pas_km"] + 0.5) % 1 - 0.5) * c["pas_km"] * s_
+        dY = np.abs(((Y - c["y0_km"]) / c["pas_km"] + 0.5) % 1 - 0.5) * c["pas_km"] * s_
+        d2x = np.zeros_like(im); d2x[:, 1:-1] = np.abs(im[:, 2:] - 2 * im[:, 1:-1] + im[:, :-2])
+        d2y = np.zeros_like(im); d2y[1:-1] = np.abs(im[2:] - 2 * im[1:-1] + im[:-2])
+        mx = m.copy(); mx[:, :1] = mx[:, -1:] = False
+        my = m.copy(); my[:1] = my[-1:] = False
+        prs, loin = (dX <= 0.75)[None, :] & mx, (dX >= 1.5)[None, :] & mx
+        rx = d2x[prs].mean() / max(d2x[loin].mean(), 1e-6)
+        prs, loin = (dY <= 0.75)[:, None] & my, (dY >= 1.5)[:, None] & my
+        ry = d2y[prs].mean() / max(d2y[loin].mean(), 1e-6)
+        rap.append((t, rx, ry))
+    ok("R11 cadre resserré (−6 et −4 Ma), à l'arrêt : la maille de 4 km ne se voit pas (dérivée seconde de la luminance sur les lignes de nœuds ≤ 1,3 fois celle entre les lignes)",
+       all(max(rx, ry) <= 1.3 for _, rx, ry in rap), " ; ".join(f"{t} Ma : {rx:.2f} en x, {ry:.2f} en y" for t, rx, ry in rap))
+
+    # R12 revue d'usage du 07/12 : aujourd'hui, le récit disait encore « Bientôt, le froid ; bientôt, les glaciers ».
+    # Le récit suit le temps jusqu'au bout : un texte pour les glaciations (−2,6 Ma → 0) et un pour aujourd'hui,
+    # chacun différent de celui de −4 Ma, sans futur annonçant ce qui est déjà là
+    tx = {}
+    for t in (-4, -1.5, 0):
+        page.evaluate(f"{O}.aller({t})")
+        tx[t] = page.inner_text("#recit").strip()
+    ok("R12 récit jusqu'à aujourd'hui : un texte des glaciations (−1,5 Ma) et un texte d'aujourd'hui, distincts de celui de −4 Ma, sans « bientôt »",
+       tx[-1.5] != tx[-4] and tx[0] != tx[-4] and tx[0] != tx[-1.5] and "bientôt" not in (tx[-1.5] + tx[0]).lower(),
+       " | ".join(f"{t} Ma : « {x[:60]}… »" for t, x in tx.items()))
+
 
 def main():
     srv, base = servir()
