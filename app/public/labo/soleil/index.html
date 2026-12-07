@@ -55,7 +55,7 @@ h1 { font-family: var(--f-titre); font-weight: 600; font-size: 16px; letter-spac
 </div>
 <div id="echelle"><div id="barre"></div><span id="barreTxt"></span></div>
 <div id="source">Simulations : effondrement (Phantom) ; disque à planètes (FARGO3D), d'après Dipierro et al. 2015.
-  Luminosité : Baraffe et al. 2015. Chauffage par l'étoile, raccord des simulations, épaisseur du disque, dissipation : hypothèses.</div>
+  Luminosité : Baraffe et al. 2015. Chauffage par l'étoile, raccord et stade des simulations, épaisseur du disque, dissipation : hypothèses.</div>
 <div id="bas">
   <div id="ligne">
     <button id="lecture" aria-label="lecture">▶</button>
@@ -344,9 +344,16 @@ const K_GAZ_DISQUE = 0.25;
 const K_PT_DISQUE = K_POUSSIERE, F_PT_DISQUE = 0.12; // le gaz du disque, discret, pour le contexte (le continu d'ALMA est la poussière)
 let DQ = null;
 const DOSSIER_DISQUE = "disque-c/donnees/";
+// instant montré : un temps de simulation fixé d'avance, et non « le dernier déposé ». À
+// 8,0e4 ans, la planète extérieure a tourné 140 fois : les trois planètes ont ouvert leurs
+// sillons et la poussière s'est rangée en anneaux. Au-delà, un modèle plan à grains de taille
+// fixe continue de la resserrer en filets toujours plus minces, plus contrastés que ce qu'ALMA
+// voit de HL Tauri : on s'arrête à ce stade (choix d'instant du calcul, hypothèse signalée).
+const T_STADE_DISQUE = 8.0e4;
 async function chargeDisque() { try {
   const dm = await (await fetch(DOSSIER_DISQUE + "disque.json")).json();
-  const ins = dm.instants[dm.instants.length - 1];
+  const ins = dm.instants.reduce((a, b) =>
+    Math.abs(b.t - T_STADE_DISQUE) < Math.abs(a.t - T_STADE_DISQUE) ? b : a);
   const buf = await (await fetch(DOSSIER_DISQUE + ins.fichier)).arrayBuffer();
   const Nd = dm.n_poussiere, Ng = dm.n_gaz;
   const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
