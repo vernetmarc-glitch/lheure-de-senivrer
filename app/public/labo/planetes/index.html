@@ -81,7 +81,6 @@ const DUREE_LECTURE = 80;         // secondes pour parcourir toute l'échelle
 // curseur s ∈ [0, 1] : I accrétion (log du temps), II impact (heures, linéaire),
 // III Lune (log du temps depuis le choc jusqu'à 100 Ma, puis linéaire jusqu'à aujourd'hui)
 const S_A = 0.42, S_B = 0.62, S_C = 0.80;
-const AVANT_CONTACT_H = 1, APRES_CONTACT_H = 36;
 const K_TOURS = 40;               // tours visuels à 1 UA sur tout le curseur (orbites « tournées pour être vues »)
 const TOURS_LUNE = 12;            // tours visuels de la Lune sur le chapitre III
 
@@ -93,6 +92,8 @@ const [ACC, LUNE] = await Promise.all([
 S.meta = ACC; S.lune = LUNE;
 let TH = null;
 try { TH = await (await fetch("donnees/theia/theia.json")).json(); } catch (e) { TH = null; }
+// chapitre II : de l'arrivée de Théia au dernier instant publié du calcul SPH (heures autour du contact)
+const AVANT_CONTACT_H = TH ? -TH.instants[0].h : 1, APRES_CONTACT_H = TH ? TH.instants[TH.instants.length - 1].h : 10;
 const NID = ACC.n_id, NC = ACC.n_champs, KI = ACC.instants.length;
 const ELEM = new Float32Array(await (await fetch("donnees/" + ACC.fichier)).arrayBuffer());
 const AGES = ACC.ages;

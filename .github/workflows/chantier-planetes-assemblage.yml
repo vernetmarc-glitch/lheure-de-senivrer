@@ -4,6 +4,7 @@ name: Chantier planètes — assemblage de l'ensemble REBOUND
 # acc-3-* d'un calcul déjà fait), choisit le calcul retenu (Terre 0,9–1,1 M⊕ à 1 UA, ≤ 6
 # corps, ménage ≥ 80 %, énergie à 1e-3 ; puis Vénus et Mars les plus proches des vraies),
 # l'assemble et le dépose (sim/ensemble/ ; et donnees/ s'il passe les critères).
+# (Déclenché par push sur ce fichier, sur assembler.py ou publie_ensemble.sh.)
 
 on:
   push:

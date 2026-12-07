@@ -27,8 +27,19 @@ garde = np.arange(0, N, k)
 shutil.rmtree(dst, ignore_errors=True)
 os.makedirs(dst)
 np.fromfile(os.path.join(src, "theia_mat.bin"), dtype=np.uint8)[garde].tofile(os.path.join(dst, "theia_mat.bin"))
+# SWIFT retire les particules sorties de sa boîte : un instantané plus court n'est plus aligné
+# par identifiant (l'assembleur trie par identifiant sans combler les trous). On ne publie que
+# les instants complets, consécutifs depuis le premier.
+gardes = []
 for ins in meta["instants"]:
-    np.fromfile(os.path.join(src, ins["fichier"]), dtype="<u4")[garde].tofile(os.path.join(dst, ins["fichier"]))
+    q = np.fromfile(os.path.join(src, ins["fichier"]), dtype="<u4")
+    if len(q) != N:
+        print(f"{ins['h']} h : {N - len(q)} particules sorties de la boîte du calcul — instants suivants écartés")
+        break
+    q[garde].tofile(os.path.join(dst, ins["fichier"]))
+    gardes.append(ins)
+meta["instants_calcules"] = len(meta["instants"])
+meta["instants"] = gardes
 meta["n_particules_calcul"] = N
 meta["n_particules"] = int(len(garde))
 meta["variante"] = v
