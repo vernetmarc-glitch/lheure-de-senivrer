@@ -110,12 +110,24 @@ propres. Reflet du Soleil sur la mer à 540/445 Ma : jugé juste, gardé.
   vers 575 Ma (raccord des rotations) ; C5 saut de 7,4 % vers 1 788,5 Ma (naissance de
   croûte au début du modèle) ; C13 Rodinia 58 % (Nuna 80 % : vert) ; C14 Grenville monte à
   4 749 m mais ne s'abaisse que de 615 m en 150 Ma (seuil 800).
+- Relevé du 07/12 soir (essai local `publie: 1800`, non poussé ; page 454f204) : **C5 vert**
+  (0,94 %, le saut de 1 788,5 Ma a disparu depuis l'essai) ; **C4 toujours rouge** : 0,396 % à
+  575 Ma (5 passes identiques). Profil des fantômes (vue lon 10°, lat 15°) : 552 Ma 0,16 %,
+  565 0,29 %, 575 0,40 %, 600 0,75 %, 620 0,49 %, 640 0,07 %, 660 0,46 %, 680 0,11 %, 700 et
+  720 0,02 % : confinés à la fenêtre du raccord des rotations Cao → PALEOMAP (540–700 Ma), où la
+  rotation médiane des morceaux monte à 0,7–1,5°/Ma (0,39 à 541 Ma, 0,23 à 701 Ma). Les points
+  isolés sont dans les intérieurs : les couleurs, lues à la position actuelle moyennée des points
+  déposés, scintillent quand les morceaux glissent vite sur la grille. Essai écarté : donner la
+  position actuelle au point le plus proche (poids k⁸) aggrave (575 : 0,58 %, 600 : 0,96 %).
+  Pistes : raccord étalé sur 260 Ma (vitesse du raccord ÷ 1,6 au pic, ÷ 3,5 à 575 Ma ;
+  `RACCORD` et `t <= 750` dans `prepa/meca/mecanique.py`, workflow ≈ 30 min) ; ou retirer du
+  raccord sa part commune (rotation d'ensemble ajustée sur les terres) et n'étaler que le reste.
 - Avant 1,8 Ga (Vaalbara, Ur, Kenorland, Archéen immergé) : pas commencé ; frise « à venir ».
 - Planche `chantiers/planches/terre-3.png` : page en essai à 1,8 Ga (2,7 Ga montre la borne
   1,8 Ga) ; les continents protérozoïques, au limbe et sans relief lisible, ne sont pas
   encore beaux.
 
-Prochaine étape : publier 454f204 (labo/terre, 31/31) ; puis l'étape 2 : C5 (naissance de croûte à 1,8 Ga), C4 (raccord 620–540 Ma), Rodinia
+Prochaine étape : publier 454f204 (labo/terre, 31/31) ; puis l'étape 2 : C4 (raccord 700–540 Ma, pistes ci-dessus), Rodinia
 (croûte immergée qui coupe le bloc : épaisseur initiale, croûte juvénile), relaxation un
 peu plus rapide pour Grenville ; puis la caméra et le relief lisible ; puis l'avant-1,8 Ga.
 
