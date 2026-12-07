@@ -48,7 +48,7 @@ jobs:
         run: |
           sudo apt-get update -q > /dev/null
           sudo apt-get install -y -q libhdf5-dev hdf5-helpers libgsl-dev libfftw3-dev autoconf automake libtool > /dev/null
-          pip install --quiet "woma<1.5" h5py numpy scipy
+          pip install --quiet "woma<1.5" h5py numpy scipy matplotlib
       - name: Calcul (SWIFT compilé, corps assis, impact)
         run: TRAV=$PWD/travail bash app/public/labo/planetes/sim/theia/calcul.sh
       - name: Assembler et déposer
