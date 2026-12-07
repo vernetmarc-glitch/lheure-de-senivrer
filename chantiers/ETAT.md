@@ -52,21 +52,35 @@ Prochaine étape : S3b (Cao 2024, couche mince + FastScape) sur ce globe ; si l'
 Merdith d'ici là, combler les terres du PaleoDEM de 540 Ma non atteintes par le nuage.
 
 ## S3b — Terre en mécanique des roches (branche `chantier/terre-mecanique`)
-**Étape 1 publiable, commit 5cadbeb** : page `labo/terre` bornée à 540 Ma → aujourd'hui
-(curseur, lecture, `terre.regler` ; frise : 4,54 Ga → 540 Ma hachuré « à venir »), 12/12
-contrôles verts sur toute la plage affichée (C4, C5, C6, C9, C12 lisent `terre.plage()`).
-Corrigé en route : C5 échouait aussi dans le segment PALEOMAP (2,2 % vers 6,5 Ma : plaines
-codées sur 8 bits à une seule altitude, noyées d'un coup) -> micro-relief de ±25 m attaché à
-la croûte, éteint au-delà de 80 m ; lecture à 15 Ma/s (C11 n'avait plus le temps de mesurer).
+**Passage 5 (07/12, maître de secours) : page publiable, commit 3c5ebe3, 28/28 contrôles verts**
+sur la page servie, plage 540 Ma → aujourd'hui (`controles/dernier-resultat.json`). Planche
+`chantiers/planches/terre-5.png` (540 Ma vue d'ouverture, 445 Ma, aujourd'hui, Bretagne à 1 km,
+300 Ma, 300 Ma à 1 km, fonds marins de 66 Ma à 1 km). Meilleure que la page publiée le 24/11
+(57fa02e, 17/17) : tout le passage 4 (retour de Marc du 30/11 : C18–C26) plus la revue du 07/12.
 
-**Publiable aussi, commit 57fa02e** (meilleur que 5cadbeb, même plage 540 Ma → aujourd'hui) :
-17/17 contrôles verts — les 12 de S3 et les 5 de S3b sur cette plage : C13 Gondwana 72 %,
-Pangée 100 % ; C14 calédonien, hercynien (s'abaissent ensuite), Himalaya, Andes, Alpes ;
-C15 roche nue jusqu'à 470 Ma, 22 % des terres éclairées vertes à 300 Ma (couvert zonal :
-forêts équatoriales et tempérées, steppes subtropicales ; photo d'aujourd'hui au Cénozoïque) ;
-C16 frise des 7 réunions (Vaalbara, Ur, Kenorland « hypothèse », Pannotia « débattue ») et
-ruban de la vie (genres marins, PBDB : 161 à l'Édiacarien, 833 à 520 Ma) ; C17 hors plage.
-Les 5 contrôles S3b ont été montrés en échec d'abord (`controles/echec-s3b-avant.txt`).
+Passage 4 (30/11–01/12, section non tenue alors) : côtes fractales (C18), relief 2–20 km en vue
+rapprochée (C19), sol nu aux couleurs des déserts actuels (C20), végétation Blue Marble (C21),
+neige et glaces des glaciations (C22), frise et récits sans chevauchement (C23), vue rapprochée
+stable qui suit la croûte en lecture (C24), compteur lisible sur la neige (C25), finesse de la
+Terre réelle à ≈ 1 km par tuiles Blue Marble 500 m (C26, workflow `chantier-terre-fin.yml`).
+Au relancement, 25/26 : C4 rouge (0,249 % vers 252,5 Ma).
+
+Passage 5 (revue d'usage sur téléphone 390 × 844), montré en échec d'abord
+(`controles/echec-usage-0712-avant.txt`) :
+- C4 : le scintillement venait des couleurs de surface (textures de 0,25°, sans pyramide, plus
+  fines qu'un point du globe) → pyramides et niveau de détail fixé par l'échelle de la vue : 0,136 %.
+- C27 (nouveau) : éventails de rayons sur la croûte aujourd'hui polaire (Antarctique, Groenland :
+  patchwork équirectangulaire étiré près du pôle), très visibles sur la vue d'ouverture à 540 Ma →
+  patchwork relu dans un repère tourné au-delà de 42° (`prepa/sols.py`) : alignement +0,14 → -0,03.
+- C28 (nouveau) : en vue rapprochée du passé, fonds marins et côtes en carreaux de la grille,
+  coutures de plaques en marches d'escalier → relief lu en un lieu déplacé d'un champ fractal porté
+  par le globe (≈ 150 km, ≈ 10 km d'écart type), choix des texels de couleur décalé (≈ 60 km) ;
+  nul aujourd'hui (photographie réelle intacte). 66 Ma : 0,346 → 0,173 (seuil 0,27).
+
+Ce qui manque encore (vu à la revue, pas encore contrôlé) : quelques carreaux pâles subsistent
+dans les mers peu profondes à 445 Ma en vue rapprochée ; dans le patchwork des sols, quelques
+fenêtres rouges répétées en motif régulier ; brume blanchâtre dans certains verts de la vue
+rapprochée (sol-vert à 28 km).
 
 Étape 2 (1,8 Ga → 540 Ma, mécanique des roches) : construite, **pas encore publiable**.
 - Workflow `chantier-terre-mecanique.yml` : Cao et al. 2024 (Zenodo 13628813) lu par
@@ -86,7 +100,7 @@ Les 5 contrôles S3b ont été montrés en échec d'abord (`controles/echec-s3b-
   1,8 Ga) ; les continents protérozoïques, au limbe et sans relief lisible, ne sont pas
   encore beaux.
 
-Prochaine étape : C5 (naissance de croûte à 1,8 Ga), C4 (raccord 620–540 Ma), Rodinia
+Prochaine étape : publier 3c5ebe3 (labo/terre) ; puis l'étape 2 : C5 (naissance de croûte à 1,8 Ga), C4 (raccord 620–540 Ma), Rodinia
 (croûte immergée qui coupe le bloc : épaisseur initiale, croûte juvénile), relaxation un
 peu plus rapide pour Grenville ; puis la caméra et le relief lisible ; puis l'avant-1,8 Ga.
 
