@@ -98,9 +98,11 @@ def d01_presence(meta):
     manque = [f for f, t in tailles.items() if not os.path.exists(os.path.join(DON, f))
               or os.path.getsize(os.path.join(DON, f)) < t]
     total = sum(os.path.getsize(os.path.join(DON, f)) for f in os.listdir(DON))
-    DQ = os.path.join(ICI, "disque", "donnees")   # le disque à planètes compte aussi (page entière ≤ 40 Mo)
-    if os.path.isdir(DQ):
-        total += sum(os.path.getsize(os.path.join(DQ, f)) for f in os.listdir(DQ))
+    # tout dossier de données servi avec la page compte (disques à planètes A, C… : page entière ≤ 40 Mo)
+    for d in sorted(os.listdir(ICI)):
+        DQ = os.path.join(ICI, d, "donnees")
+        if os.path.isdir(DQ):
+            total += sum(os.path.getsize(os.path.join(DQ, f)) for f in os.listdir(DQ))
     ok = not manque and K >= 100 and N >= 20000 and total <= 40e6
     note("S1-D01", "N20", ok, f"{K} instants × {N} points, {total/1e6:.1f} Mo publiés "
          f"(≥ 100 instants, ≥ 20 000 points, ≤ 40 Mo) ; fichiers incomplets : {manque or 'aucun'}")

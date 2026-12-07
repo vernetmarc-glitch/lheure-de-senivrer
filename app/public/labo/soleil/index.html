@@ -341,10 +341,11 @@ const K_GAZ_DISQUE = 0.25;
 // points nets du disque : éclat de la masse réelle de chaque particule (sans le facteur de la poussière), atténué
 const K_PT_DISQUE = K_POUSSIERE, F_PT_DISQUE = 0.12; // le gaz du disque, discret, pour le contexte (le continu d'ALMA est la poussière)
 let DQ = null;
+const DOSSIER_DISQUE = "disque/donnees/";
 async function chargeDisque() { try {
-  const dm = await (await fetch("disque/donnees/disque.json")).json();
+  const dm = await (await fetch(DOSSIER_DISQUE + "disque.json")).json();
   const ins = dm.instants[dm.instants.length - 1];
-  const buf = await (await fetch("disque/donnees/" + ins.fichier)).arrayBuffer();
+  const buf = await (await fetch(DOSSIER_DISQUE + ins.fichier)).arrayBuffer();
   const Nd = dm.n_poussiere, Ng = dm.n_gaz;
   const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
   gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, ins.octet, 7 * (Nd + Ng)), gl.STATIC_DRAW);
