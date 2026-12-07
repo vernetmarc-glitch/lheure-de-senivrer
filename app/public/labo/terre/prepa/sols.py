@@ -36,7 +36,7 @@ def lab(rgb):
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
 
-def patchwork(src, ok, H, W, T=32, recouvre=10, frac=0.97, latmax=50, graine=GRAINE, K=160):
+def patchwork(src, ok, H, W, T=32, recouvre=10, frac=0.97, latmax=50, graine=GRAINE, K=160, amax=None):
     """Image H × W tissée de fenêtres T × T de src dont au moins frac des pixels sont ok
     (« image quilting », Efros & Freeman 2001) : chaque fenêtre est choisie parmi K tirées au
     hasard, celle qui prolonge le mieux ce qui est déjà posé sur la bande de recouvrement ;
@@ -50,6 +50,14 @@ def patchwork(src, ok, H, W, T=32, recouvre=10, frac=0.97, latmax=50, graine=GRA
     jj, ii = np.nonzero(somme >= frac * T * T)
     lat = 90 - (jj + T / 2) * 180 / h
     sel = np.abs(lat) < latmax
+    if amax is not None:
+        # revue d'usage du 07/12 (C30) : les fenêtres rouges (dunes rouges du centre de l'Australie,
+        # quelques ergs) sont si reconnaissables qu'une fois copiées elles se lisaient en motif répété ;
+        # elles restent à leur vraie place et ne sont plus tissées ailleurs
+        A_ = ndimage.uniform_filter(lab(src)[..., 1], T, mode="wrap")
+        sel &= A_[np.clip(jj + T // 2, 0, h - 1), np.clip(ii + T // 2, 0, w - 1)] < amax
+        Amax_ = ndimage.maximum_filter(ndimage.uniform_filter(lab(src)[..., 1], 6, mode="wrap"), T, mode="wrap")
+        sel &= Amax_[np.clip(jj + T // 2, 0, h - 1), np.clip(ii + T // 2, 0, w - 1)] < amax + 2
     jj, ii = jj[sel], ii[sel]
     if len(jj) == 0:
         raise SystemExit("aucune fenêtre source")
@@ -137,16 +145,22 @@ def main():
     lat = 90 - (np.arange(H) + .5) * 180 / H
     LAT = np.repeat(lat[:, None], W, 1)
     glace = terre & (((L[..., 0] > 72) & (np.hypot(L[..., 1], L[..., 2]) < 14)) | (LAT < -60))
-    vert = terre & ~glace & (L[..., 1] < -2) & (L[..., 0] > 12) & (L[..., 0] < 62) & (L[..., 2] > 2)   # ni lacs ni neige
+    # revue d'usage du 07/12 (C31) : neige ou nuage mêlés à la végétation dans un texel de 28 km
+    # (Scandinavie, Rocheuses, Alaska, Alpes en juin) — un vert voilé de gris-blanc, la « brume
+    # blanchâtre » des verts en vue rapprochée : ni source du patchwork vert, ni gardé tel quel
+    from scipy import ndimage
+    gris = terre & ~glace & (L[..., 0] > 35) & (L[..., 2] < 0.3 * L[..., 0])
+    gris &= (ndimage.median_filter(L[..., 1], 7, mode="wrap") < -1) | (np.abs(LAT) > 50)   # parmi les verts, pas dans les déserts gris
+    vert = terre & ~glace & ~gris & (L[..., 1] < -2) & (L[..., 0] > 12) & (L[..., 0] < 62) & (L[..., 2] > 2)   # ni lacs ni neige
     nu = terre & ~glace & ~vert & (L[..., 2] > 8) & (L[..., 0] > 30) & (L[..., 0] < 85)
     print(f"terres {terre.mean()*100:.1f} % ; nues {nu.sum()} px ; vertes {vert.sum()} px ; glaces {glace.sum()} px")
     from scipy import ndimage
     nu_coeur = ndimage.binary_erosion(nu, iterations=1)
-    pn = sans_eventail(patchwork(bm, nu_coeur, H, W, graine=GRAINE))
+    pn = sans_eventail(patchwork(bm, nu_coeur, H, W, graine=GRAINE, amax=8.))
     k = fondu(nu, 3)[..., None]
     sol_nu = k * bm + (1 - k) * pn
-    terre_vive = terre & ~glace
-    pv = sans_eventail(patchwork(bm, ndimage.binary_erosion(vert, iterations=1), H, W, frac=0.9, latmax=60, graine=GRAINE + 1))
+    terre_vive = terre & ~glace & ~ndimage.binary_dilation(gris, iterations=1)
+    pv = sans_eventail(patchwork(bm, ndimage.binary_erosion(vert, iterations=1), H, W, frac=0.97, latmax=60, graine=GRAINE + 1))
     k = fondu(terre_vive, 3)[..., None]
     sol_vert = k * bm + (1 - k) * pv
     for nom, im in (("sol-nu.jpg", sol_nu), ("sol-vert.jpg", sol_vert)):

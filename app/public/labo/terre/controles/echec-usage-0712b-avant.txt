@@ -1,0 +1,8 @@
+Contrôles C29–C31 (revue d'usage du 07/12, suite), dans leur forme finale, lancés sur la page de 46ada17 (shader, sol-nu.jpg et sol-vert.jpg de 46ada17) :
+plage publiée : 540 Ma -> aujourd'hui
+ÉCHEC C29  mers peu profondes, courbure de la couleur sur les lignes de la grille de l'état / au cœur des mailles : 66 Ma (8 km 1.36 ✗, 4 km 1.51 ✗, 2 km 1.18) ; 150 Ma (8 km 1.54 ✗, 4 km 1.37 ✗, 2 km 1.10) ; 250 Ma (8 km 1.47 ✗, 4 km 1.55 ✗, 2 km 1.19) ; 300 Ma (8 km 1.60 ✗, 4 km 1.30 ✗, 2 km 1.05) ; 445 Ma (8 km 1.89 ✗, 4 km 1.86 ✗, 2 km 1.19) ; 540 Ma (8 km 1.61 ✗, 4 km 1.59 ✗, 2 km 1.12) (seuil 1,2 ; sans grille : 1 ; mer d'aujourd'hui, photographie : 1,02–1,06)
+ÉCHEC C30  copies presque identiques (corrélation ≥ 0,9, quarts de tour et retournements compris) à moins de 3 000 km : sol-nu.jpg 40/184 blocs rouges doublés (22 %) ✗ ; sol-vert.jpg 2/79 blocs rouges doublés (3 %) (seuil 5 % ; Blue Marble de juin : 2/87, 2 %)
+ÉCHEC C31  verts voilés de gris-blanc sur la croûte aujourd'hui enneigée en juin, vue rapprochée (8 et 2 km par point) : 66 Ma Norvège 2 km 2.4 %, 66 Ma Alpes 2 km 7.1 % ✗, 66 Ma Rocheuses 2 km 10.4 % ✗, 66 Ma Alaska 8 km 11.6 % ✗, 100 Ma Norvège 2 km 2.5 %, 100 Ma Alpes 2 km 1.6 %, 100 Ma Rocheuses 8 km 5.2 % ✗, 100 Ma Rocheuses 2 km 16.6 % ✗, 100 Ma Alaska 8 km 8.8 % ✗, 100 Ma Alaska 2 km 2.8 %, 200 Ma Norvège 2 km 1.5 %, 200 Ma Alpes 2 km 4.7 % ✗, 200 Ma Rocheuses 8 km 11.6 % ✗, 200 Ma Alaska 8 km 5.7 % ✗, 200 Ma Alaska 2 km 7.3 % ✗ (seuil 4 % ; verts réels aujourd'hui, plaines et forêts tempérées et tropicales : 0–3 %)
+OK    C1  WebGL2 True ; 0 erreur(s) 
+
+1/4 contrôles passés

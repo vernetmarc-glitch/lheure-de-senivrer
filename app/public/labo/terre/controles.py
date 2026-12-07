@@ -121,6 +121,22 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
       (≥ 5 000 points de mer). Premières formes écartées : sur toute l'image rapportée à la vue
       d'aujourd'hui, ou au centre de la caméra automatique (lieu qui dépendait de l'ordre des mesures)
 
+  Revue d'usage du 07/12 (suite), montrée en échec sur 46ada17 (controles/echec-usage-0712b-avant.txt) :
+  C29 mers peu profondes sans carreaux : en vue rapprochée (8, 4 et 2 km par point), au lieu éclairé le plus
+      entouré de mers peu profondes (-250 à -1 m), la courbure de la couleur (|laplacien| de L*a*b*) sur les
+      lignes de la grille de l'état (lieu où le relief est lu, déplacement fractal compris) n'excède pas 1,2
+      fois celle du cœur des mailles (une interpolation bilinéaire plie la couleur sur ces lignes : carreaux
+      pâles ; sans grille : 1 ; mer d'aujourd'hui, photographie : 1,02–1,06), à 66, 150, 250, 300, 445, 540 Ma
+  C30 pas de fenêtre rouge répétée : dans les couleurs de sol que la page charge (sol-nu, sol-vert), part des
+      blocs rouges de 3,5° (a* > 10, texturés) qui ont une copie presque identique (corrélation de la
+      luminance ≥ 0,9, à tout décalage, quarts de tour et retournements compris) à moins de 3 000 km ≤ 5 %
+      (Blue Marble de juin : 2 %)
+  C31 pas de brume blanchâtre dans les verts : en vue rapprochée (8 et 2 km par point), sur la croûte qui
+      porte aujourd'hui neige ou glace partielle en juin (Norvège, Alpes, Rocheuses, Alaska), à 66, 100 et
+      200 Ma, au cœur des terres vertes (médiane locale a* < -3, à 2 points de leur lisière), part des points gris-blanc (réflectance
+      L* > 35 et b* < 0,3 L*) ≤ 4 % (verts réels d'aujourd'hui, plaines et forêts tempérées et tropicales :
+      0–3 %)
+
 Usage : python3 app/public/labo/terre/controles.py   (code de sortie 0 si tout passe)
 """
 import asyncio, base64, functools, http.server, json, math, socket, sys, threading, pathlib
@@ -420,6 +436,147 @@ def srgb(x):
     return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.clip(x, 0, None) ** (1 / 2.4) - 0.055)
 
 
+# ---- C29 : le bruit de valeur et le champ fractal du shader, refaits à l'identique (float32), pour
+# savoir en quel lieu chaque point de l'écran lit le relief (C28 : lieu déplacé d'un champ fractal)
+_f32 = np.float32
+
+
+def _hash3(p):
+    p = (p * _f32(.1031)); p = (p - np.floor(p)).astype(_f32)
+    p = (p + (p * (p[..., ::-1] + _f32(31.32))).sum(-1, keepdims=True)).astype(_f32)
+    x = (p[..., 0] + p[..., 1]) * p[..., 2]
+    return (x - np.floor(x)).astype(_f32)
+
+
+def _bruit(x):
+    i = np.floor(x).astype(_f32); f = (x - i).astype(_f32); f = f * f * (3 - 2 * f)
+    h = lambda a, b, c: _hash3(i + np.array([a, b, c], _f32))
+    L = lambda a, b, t: a + (b - a) * t
+    fx, fy, fz = f[..., 0], f[..., 1], f[..., 2]
+    n = L(L(L(h(0, 0, 0), h(1, 0, 0), fx), L(h(0, 1, 0), h(1, 1, 0), fx), fy),
+          L(L(h(0, 0, 1), h(1, 0, 1), fx), L(h(0, 1, 1), h(1, 1, 1), fx), fy), fz)
+    return n * 2 - 1
+
+
+def _fbm(p):
+    a, s, p = .5, 0., p.astype(_f32)
+    for _ in range(6):
+        s = s + a * _bruit(p); p = (p * _f32(2.03) + _f32(1.7)).astype(_f32); a *= .616
+    return s
+
+
+async def lieu_relief(pg):
+    """Pour chaque point de l'écran : (lat, lon) du relief lu par le globe (lieu vrai + déplacement
+    fractal de la vue rapprochée du passé, comme le shader), r² au centre du disque, instant."""
+    geo = await pg.evaluate("terre.disque()"); v = await pg.evaluate("terre.etat()")
+    b = await pg.locator("#globe").bounding_box(); H, W = int(round(b["height"])), int(round(b["width"]))
+    yy, xx = np.mgrid[0:H, 0:W]
+    x = (xx + .5 - geo["cx"]) / geo["r"]; y = -(yy + .5 - geo["cy"]) / geo["r"]; r2 = x * x + y * y
+    z = np.sqrt(np.clip(1 - r2, 0, 1)); la, lo = np.radians(v["lat"]), np.radians(v["lon"])
+    ee = np.array([-np.sin(lo), np.cos(lo), 0]); nn = np.array([-np.sin(la) * np.cos(lo), -np.sin(la) * np.sin(lo), np.cos(la)])
+    cc = np.array([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)])
+    P = x[..., None] * ee + y[..., None] * nn + z[..., None] * cc
+    lat = np.degrees(np.arcsin(np.clip(P[..., 2], -1, 1))); lon = np.degrees(np.arctan2(P[..., 1], P[..., 0]))
+    zoom = geo["r"] / min(W * .37, H * .36)
+    kW = min(max((zoom - 3) / 10, 0), 1) * (1 - math.exp(-v["t"] / 10))
+    if kW > 0:
+        Pw = (P * (6371 / 150)).astype(_f32)
+        dla = _fbm(Pw + _f32(11.3)) * .30 * kW
+        lon = lon + _fbm(Pw + _f32(27.9)) * .30 * kW / np.maximum(np.cos(np.radians(lat)), .05)
+        lat = lat + dla
+    return lat, lon, r2, v["t"]
+
+
+async def lieu_peu_profond(pg, t):
+    """C29 : le lieu éclairé (μ > 0,5, |lat| < 60°) le plus entouré de mers peu profondes (-250 à -1 m,
+    part sur ± 4°). Déterministe."""
+    from scipy import ndimage as ndi
+    e = await etat(pg, float(t)); s0 = await pg.evaluate("terre.soleil()"); h, w = e.shape
+    lat = 90 - (np.arange(h) + .5) * 180 / h; lon = -180 + (np.arange(w) + .5) * 360 / w
+    LA, LO = np.radians(lat)[:, None], np.radians(lon)[None, :]; sl, so = np.radians(s0["lat"]), np.radians(s0["lon"])
+    mu = np.cos(LA) * np.cos(LO) * np.cos(sl) * np.cos(so) + np.cos(LA) * np.sin(LO) * np.cos(sl) * np.sin(so) + np.sin(LA) * np.sin(sl)
+    peu = (e < -1) & (e > -250); k = int(round(h / 180 * 4)) * 2 + 1
+    part = ndi.uniform_filter(peu * 1., k, mode="wrap")
+    s = np.where((mu > .5) & (np.abs(lat)[:, None] < 60) & peu, part, -1)
+    j, i = np.unravel_index(np.argmax(s), s.shape)
+    return float(lat[j]), float(lon[i])
+
+
+async def plis_grille(pg, rgb, boite=None):
+    """C29 : courbure de la couleur (|laplacien| de L*a*b*, σ 0,8 point) sur les lignes de la grille de
+    l'état (à moins de 0,1 maille, au lieu où le relief est lu), rapportée à celle du cœur des mailles
+    (à moins de 0,25 maille du centre), sur la mer peu profonde (-250 à -1 m) à plus de 4 points des
+    terres. Une interpolation bilinéaire plie la couleur sur ces lignes (carreaux) ; sans grille : 1."""
+    from scipy import ndimage as ndi
+    lat, lon, r2, t = await lieu_relief(pg)
+    e = await etat(pg, t); he, we = e.shape
+    X = (lon + 180) / 360 * we - .5; Y = (90 - lat) / 180 * he - .5
+    # relief bilinéaire au lieu lu, comme le globe : le masque suit la côte rendue
+    ee = np.concatenate([e, e[:, :1]], 1)
+    zz = ndi.map_coordinates(ee, [np.clip(Y, 0, he - 1), np.mod(X, we)], order=1)
+    mer = ndi.binary_erosion((zz < -1) & (r2 < .95), iterations=4, border_value=1) & (zz > -250)
+    if boite: mer[max(int(boite[1]) - 4, 0):int(boite[3]) + 4, max(int(boite[0]) - 4, 0):int(boite[2]) + 4] = False   # compteur
+    L = lab(rgb); c = 0
+    for k in range(3): c = c + np.abs(ndi.gaussian_laplace(L[..., k], 0.8))
+    fx, fy = np.abs(X - np.floor(X) - .5), np.abs(Y - np.floor(Y) - .5)
+    ligne = mer & ((fx > .4) | (fy > .4)); coeur = mer & (fx < .25) & (fy < .25)
+    if coeur.sum() < 300: return None, int(mer.sum())
+    return float(c[ligne].mean() / max(c[coeur].mean(), 1e-9)), int(mer.sum())
+
+
+def fenetres_repetees(img, rayon_deg=27.0, B=14, pas=7, seuil=.9):
+    """C30 : blocs rouges (B × B texels, a* moyen > 10, texturés) d'une couleur de sol équirectangulaire
+    qui ont une copie presque identique (corrélation normalisée de la luminance ≥ seuil, à tout
+    décalage, rotations d'un quart de tour et retournements compris) à moins de rayon_deg (≈ 3 000 km)."""
+    from scipy.signal import fftconvolve
+    Lb = lab(img); Y, A = Lb[..., 0], Lb[..., 1]; H, W = Y.shape; ppd = H / 180
+    blocs = [(j, i) for j in range(int(20 * ppd), H - int(20 * ppd) - B, pas) for i in range(0, W - B, pas)
+             if A[j:j + B, i:i + B].mean() > 10 and Y[j:j + B, i:i + B].std() > 2]
+    doubles = 0
+    for j, i in blocs:
+        lat = 90 - (j + B / 2) / ppd; rj = int(rayon_deg * ppd); ri = min(int(rayon_deg * ppd / max(math.cos(math.radians(lat)), .2)), W // 2 - B)
+        j0, j1 = max(j - rj, 0), min(j + B + rj, H)
+        cols = np.arange(i - ri, i + B + ri) % W; R = Y[j0:j1][:, cols]
+        ones = np.ones((B, B)); s1 = fftconvolve(R, ones, mode="valid"); s2 = fftconvolve(R * R, ones, mode="valid")
+        var = np.maximum(s2 - s1 * s1 / B / B, 1e-9)
+        oj, oi = np.mgrid[0:var.shape[0], 0:var.shape[1]]; soi = (np.abs(oj + j0 - j) < B) & (np.abs(oi - ri) < B)
+        best = -1.
+        tpl0 = Y[j:j + B, i:i + B]
+        for k in range(8):
+            tpl = np.rot90(tpl0, k % 4); tpl = tpl[:, ::-1] if k >= 4 else tpl
+            tc = tpl - tpl.mean(); tc /= max(np.linalg.norm(tc), 1e-9)
+            M = fftconvolve(R, tc[::-1, ::-1], mode="valid") / np.sqrt(var); M[soi] = -1
+            best = max(best, float(M.max()))
+        doubles += best >= seuil
+    return doubles, len(blocs)
+
+
+async def refl_lab(pg, mu_min=0.2):
+    """L*a*b* de la réflectance estimée de chaque point du globe rendu, et masque des terres éclairées."""
+    rgb = await ecran(pg); m, lat, mus = await masque_terres(pg, mu_min, True)
+    li = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    refl = np.clip(li / (1.1 * np.clip(mus, .05, 1)[..., None] + 0.015), 0, 1)
+    return lab(srgb(refl)), m
+
+
+def part_brume(L, m):
+    """C31 : parmi les terres vertes (médiane locale de a*, 9 × 9 points, < -3, à 2 points de leur lisière), part des points
+    gris-blanc (réflectance L* > 35 et b* < 0,3 L* : un vert voilé de blanc, neige ou nuage mêlés)."""
+    from scipy import ndimage as ndi
+    vert = ndi.binary_erosion(m & (ndi.median_filter(L[..., 1], 9) < -3), iterations=2)   # au cœur des verts, pas à leur lisière
+    g = (L[..., 0] > 35) & (L[..., 2] < 0.3 * L[..., 0])
+    return (float(g[vert].mean()) if vert.sum() >= 2000 else None), int(vert.sum())
+
+
+async def lieu_de_croute(pg, t, la0, lo0):
+    """Lieu (lat, lon) à l'instant t du morceau de croûte émergé qui est aujourd'hui en (la0, lo0)."""
+    await pg.evaluate("t => terre.regler({t})", float(t))
+    a = await actuel(pg); e = await etat(pg, float(t)); h, w = e.shape
+    d = dist_km(a, la0, lo0); d[e < 0] = 1e9
+    j, i = np.unravel_index(np.argmin(d), d.shape)
+    return 90 - (j + .5) * 180 / h, -180 + (i + .5) * 360 / w, float(d[j, i])
+
+
 async def energie_fine(pg, demi=128):
     """Énergie 2–20 km de ln(luminance linéaire de la réflectance) dans la fenêtre centrale de 2·demi
     points du globe, vu à ≈ 1 km par point. Réflectance = couleur linéaire / (1,1 μ + 0,015)."""
@@ -528,7 +685,7 @@ async def main():
         except Exception as e:
             note("C1", False, f"page non chargée : {e}".splitlines()[0])
             for c in ("C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17",
-                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28"):
+                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29", "C30", "C31"):
                 note(c, False, "page non chargée")
             await nav.close(); srv.shutdown(); return 1
 
@@ -1108,6 +1265,55 @@ async def main():
                 await dezoom(pg)
             note("C28", ok28, f"mer en vue rapprochée ({kp:.2f} km/point), part de l'énergie du gradient alignée sur la grille (à 10° des axes, 2 × l'axe le moins chargé) : " + ", ".join(det28) +
                  " (seuil 0,27 ; sans direction : 0,222 ; aujourd'hui pour mémoire)")
+
+        # ---- C29 mers peu profondes sans carreaux (revue d'usage du 07/12, 445 Ma)
+        if veut("C29"):
+            det29, ok29 = [], True
+            for t in [x for x in (66, 150, 250, 300, 445, 540) if dans(x)]:
+                lieu = await lieu_peu_profond(pg, t); qs = []
+                for kp in (8.0, 4.0, 2.0):
+                    await pg.evaluate("terre.zoomer(0)")
+                    await pg.evaluate("o => terre.regler(o)", {"t": float(t), "lat": lieu[0], "lon": lieu[1]})
+                    await pg.evaluate("k => terre.zoomer(k)", kp)
+                    cb = await pg.evaluate("""() => { const g = document.querySelector('#globe').getBoundingClientRect(),
+                        r = document.querySelector('.compteur-temps').getBoundingClientRect();
+                        return [r.left - g.left, r.top - g.top, r.right - g.left, r.bottom - g.top]; }""")
+                    q, n = await plis_grille(pg, await ecran(pg), cb)
+                    if q is None: qs.append(f"{kp:g} km : {n} pts, non mesuré"); continue
+                    ok = q <= 1.2; ok29 &= ok; qs.append(f"{kp:g} km {q:.2f}" + ("" if ok else " ✗"))
+                det29.append(f"{t} Ma (" + ", ".join(qs) + ")")
+            await pg.evaluate("terre.zoomer(0)"); await pg.evaluate("terre.regler({auto: true})")
+            note("C29", ok29, "mers peu profondes, courbure de la couleur sur les lignes de la grille de l'état / au cœur des mailles : "
+                 + " ; ".join(det29) + " (seuil 1,2 ; sans grille : 1 ; mer d'aujourd'hui, photographie : 1,02–1,06)")
+
+        # ---- C30 pas de fenêtre rouge répétée dans les couleurs de sol
+        if veut("C30"):
+            import io, urllib.request
+            det30, ok30 = [], True
+            for nom in ("sol-nu.jpg", "sol-vert.jpg"):
+                img = np.asarray(Image.open(io.BytesIO(urllib.request.urlopen(f"{base}/labo/terre/donnees/{nom}").read())).convert("RGB")) / 255
+                d, n = fenetres_repetees(img); q = d / max(n, 1); ok = q <= 0.05; ok30 &= ok
+                det30.append(f"{nom} {d}/{n} blocs rouges doublés ({q*100:.0f} %)" + ("" if ok else " ✗"))
+            note("C30", ok30, "copies presque identiques (corrélation ≥ 0,9, quarts de tour et retournements compris) à moins de 3 000 km : "
+                 + " ; ".join(det30) + " (seuil 5 % ; Blue Marble de juin : 2/87, 2 %)")
+
+        # ---- C31 pas de brume blanchâtre dans les verts
+        if veut("C31"):
+            det31, ok31 = [], True
+            for t in [x for x in (66, 100, 200) if dans(x)]:
+                for nom, (a0, b0) in (("Norvège", (61.5, 8.5)), ("Alpes", (46.5, 9.5)), ("Rocheuses", (51.5, -117.0)), ("Alaska", (61.5, -147.0))):
+                    la, lo, dk = await lieu_de_croute(pg, t, a0, b0)
+                    for kp in (8.0, 2.0):
+                        await pg.evaluate("terre.zoomer(0)")
+                        await pg.evaluate("o => terre.regler(o)", {"t": float(t), "lat": la, "lon": lo})
+                        await pg.evaluate("k => terre.zoomer(k)", kp)
+                        q, n = part_brume(*(await refl_lab(pg)))
+                        if q is None: continue
+                        ok = q <= 0.04; ok31 &= ok
+                        if not ok or kp == 2.0: det31.append(f"{t} Ma {nom} {kp:g} km {q*100:.1f} %" + ("" if ok else " ✗"))
+            await pg.evaluate("terre.zoomer(0)"); await pg.evaluate("terre.regler({auto: true})")
+            note("C31", ok31, "verts voilés de gris-blanc sur la croûte aujourd'hui enneigée en juin, vue rapprochée (8 et 2 km par point) : "
+                 + ", ".join(det31) + " (seuil 4 % ; verts réels aujourd'hui, plaines et forêts tempérées et tropicales : 0–3 %)")
 
         # ---- C1 (en dernier : couvre toute la session)
         gl2 = await pg.evaluate("!!document.createElement('canvas').getContext('webgl2')")
