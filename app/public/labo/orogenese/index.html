@@ -17,10 +17,13 @@ html, body { height: 100%; margin: 0; background: var(--nuit); color: var(--text
   text-shadow: 0 0 3px #000, 0 1px 5px #000; pointer-events: none; }
 #echelle-carte .barre { display: block; box-sizing: border-box; height: 5px; border: 1px solid #e6e3d8; border-top: none; margin-bottom: 2px; box-shadow: 0 1px 3px #000; }
 #carte { display: block; width: 100%; image-rendering: auto; }
+/* Noms : lisibles aussi sur un relief clair (R15). Le tracé des lettres est posé sur un liseré sombre
+   (contour peint sous le texte) doublé d'un halo : contraste ≥ 4,5 sur n'importe quel fond de carte. */
 .lieu { position: absolute; transform: translate(-50%, -50%); font-size: 11px; letter-spacing: 0.06em; white-space: nowrap;
-  color: #fff; text-shadow: 0 0 3px #000, 0 1px 6px #000; pointer-events: none; transition: opacity 0.6s; }
+  color: #fff; -webkit-text-stroke: 2.5px #05070bee; paint-order: stroke fill;
+  text-shadow: 0 0 2px #000, 0 0 3px #000c, 0 1px 6px #000; pointer-events: none; transition: opacity 0.6s; }
 .lieu.frag { font-family: Cinzel, Georgia, serif; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; }
-.lieu.ville { font-size: 10px; color: #e6e3d8; opacity: 0.8; transform: translate(-2px, -50%); }
+.lieu.ville { font-size: 10px; color: #f3f0e7; opacity: 0.92; transform: translate(-2px, -50%); }
 .lieu.ville::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #fff; margin-right: 4px; vertical-align: middle; }
 #trace { position: absolute; inset: 0; pointer-events: none; }
 #recit { margin: 14px 18px 0; font-size: 15px; line-height: 1.45; min-height: 4.4em; max-width: 34em; transition: opacity 0.5s; }

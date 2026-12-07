@@ -400,6 +400,8 @@ def controles_page(base, paquet):
         ok("R8 légende de la coupe entièrement visible au-dessus des commandes", len(r8) >= 5 and not caches,
            f"cachées : {caches or 'aucune'}")
         controles_zoom(page, meta, O, h)
+        controles_chaine(page, meta, O)
+        controles_lisibilite(page, O)
         ok("P9 aucune erreur dans la console", not erreurs, "; ".join(erreurs)[:200])
         nav.close()
 
@@ -620,6 +622,90 @@ def controles_zoom(page, meta, O, paquet_h):
     ok("R12 récit jusqu'à aujourd'hui : un texte des glaciations (−1,5 Ma) et un texte d'aujourd'hui, distincts de celui de −4 Ma, sans « bientôt »",
        tx[-1.5] != tx[-4] and tx[0] != tx[-4] and tx[0] != tx[-1.5] and "bientôt" not in (tx[-1.5] + tx[0]).lower(),
        " | ".join(f"{t} Ma : « {x[:60]}… »" for t, x in tx.items()))
+
+
+# R14 — sommets de la chaîne (coordonnées publiées des sommets, IGN / swisstopo) : massifs cristallins externes
+# (Belledonne, Pelvoux–Oisans, Beaufortain, Mont-Blanc) et zone interne (Vanoise, Briançonnais, Mont Viso,
+# Grand Paradis). Émergés depuis l'Oligocène (zone interne) et exhumés, en relief, au Miocène supérieur–Pliocène
+# (massifs externes) : Schmid et al. 2004 (Eclogae 97, 93), Kuhlemann 2007 (Global Planet. Change 58, 224),
+# Fox et al. 2016 (Earth Planet. Sci. Lett. 434, 92). La mer du Miocène (molasse burdigalienne) et la ria pliocène
+# du Rhône sont à l'ouest et au nord, jamais dans la chaîne.
+CHAINE = {"Belledonne (Grand Pic)": (5.989, 45.166), "Pelvoux–Oisans (Barre des Écrins)": (6.360, 44.922),
+          "Beaufortain (Pierra Menta)": (6.589, 45.636), "Mont-Blanc": (6.865, 45.833),
+          "Vanoise (Grande Casse)": (6.828, 45.405), "Briançonnais (Briançon)": (6.643, 44.899),
+          "Mont Viso": (7.090, 44.667), "Grand Paradis": (7.266, 45.517)}
+
+
+def controles_chaine(page, meta, O):
+    """Revue d'usage du 07/12 (7 h) : à −5 Ma, la page montrait la mer à −843 m dans Belledonne–Maurienne et à
+    −704 m dans le Beaufortain–Tarentaise ; à −2,7 Ma, un bras de mer au sud-est de Grenoble."""
+    o = meta["carte"].get("origine_lonlat", [5.72, 45.19])
+    c = meta["carte"]
+    pts = {n: ((lo - o[0]) * 111.32 * np.cos(np.radians(o[1])), (la - o[1]) * 110.57) for n, (lo, la) in CHAINE.items()}
+    # sud-est de Grenoble : tous les nœuds de la carte à l'est et au sud de Grenoble, jusqu'à 60 km (Taillefer,
+    # Matheysine, Oisans, Dévoluy, Champsaur) : aucun dépôt marin néogène (cartes géologiques BRGM 1/50 000)
+    se = [(float(x), float(y)) for x in np.arange(c["x0_km"], c["x0_km"] + c["nx"] * c["pas_km"], c["pas_km"])
+          for y in np.arange(c["y0_km"], c["y0_km"] + c["ny"] * c["pas_km"], c["pas_km"]) if 0 < x <= 60 and -60 <= y < 0]
+    fautes, pire = [], {}
+    temps = sorted(set(np.round(np.arange(-12, 0.001, 0.5), 2).tolist() + [-5.0, -2.7]))
+    for t in temps:
+        page.evaluate(f"{O}.aller({t})")
+        a = page.evaluate(f"pts => pts.map(([x, y]) => {O}.sonde(x, y).altitude_m)", list(pts.values()) + se)
+        for n, z in zip(pts, a[:len(pts)]):
+            pire[n] = min(pire.get(n, 1e9), z)
+            if z <= 0:
+                fautes.append(f"{n} {z:.0f} m à {t:g} Ma")
+        zs = np.array(a[len(pts):])
+        pire["sud-est de Grenoble"] = min(pire.get("sud-est de Grenoble", 1e9), float(zs.min()))
+        if (zs <= 0).any():
+            fautes.append(f"sud-est de Grenoble : {(zs <= 0).sum()} nœuds sous la mer à {t:g} Ma (min {zs.min():.0f} m)")
+    ok("R14 la chaîne émergée de −12 Ma à aujourd'hui (pas de 0,5 Ma) : massifs externes, zone interne et sud-est de Grenoble (60 km) à l'air libre",
+       not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]) + " ; minimums : "
+       + ", ".join(f"{n.split(' (')[0]} {z:.0f} m" for n, z in pire.items()))
+
+
+def controles_lisibilite(page, O):
+    """Revue d'usage du 07/12 (7 h) : à −2,7 Ma, les noms des villes (blancs) se perdaient sur le relief beige clair.
+    Chaque nom affiché (villes et fragments), sur le fond réel de la page : capture normale et capture où le texte
+    est rendu transparent (halo et ombre conservés : ils font partie du fond que voit le lecteur). Les pixels du
+    tracé des lettres sont ceux qui changent entre les deux (au moins la moitié de l'écart maximal dans la boîte) ;
+    contraste WCAG entre la lettre affichée et le fond sous elle ≥ 4,5 sur 90 % de ces pixels (comme P11 de
+    labo/soleil, texte courant)."""
+    from PIL import Image
+
+    def lum_rel(c):
+        c = np.asarray(c, float) / 255.0
+        c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+        return 0.2126 * c[..., 0] + 0.7152 * c[..., 1] + 0.0722 * c[..., 2]
+    pires, n_mes = [], 0
+    for t in (-84, -45, -20, -6, -2.7, -1, 0):
+        page.evaluate(f"{O}.aller({t})")
+        page.wait_for_timeout(800)
+        boites = page.evaluate("""() => { const c = document.getElementById('carte').getBoundingClientRect();
+            return [...document.querySelectorAll('.lieu')].filter(e => +getComputedStyle(e).opacity > 0.2).map(e => {
+              const b = e.getBoundingClientRect();
+              return [e.textContent.trim(), Math.max(b.left, c.left), Math.max(b.top, c.top), Math.min(b.right, c.right), Math.min(b.bottom, c.bottom)]; })
+              .filter(b => b[0] && b[3] - b[1] > 4 && b[4] - b[2] > 4); }""")
+        dpr = page.evaluate("devicePixelRatio")
+        vu = np.asarray(Image.open(io.BytesIO(page.screenshot())).convert("RGB"), float)
+        h = page.add_style_tag(content=".lieu{color:transparent !important}")
+        page.wait_for_timeout(150)
+        fond = np.asarray(Image.open(io.BytesIO(page.screenshot())).convert("RGB"), float)
+        h.evaluate("e => e.remove()")
+        for nom, l, tp, r, b in boites:
+            sl = (slice(int(tp * dpr), int(np.ceil(b * dpr))), slice(int(l * dpr), int(np.ceil(r * dpr))))
+            V, F = vu[sl], fond[sl]
+            d = np.abs(V - F).sum(-1)
+            if d.max() < 1:
+                pires.append((1.0, t, nom)); n_mes += 1; continue
+            m = d >= 0.5 * d.max()
+            lv, lf = lum_rel(V[m]), lum_rel(F[m])
+            k = (np.maximum(lv, lf) + 0.05) / (np.minimum(lv, lf) + 0.05)
+            pires.append((float(np.percentile(k, 10)), t, nom)); n_mes += 1
+    pires.sort()
+    ok("R15 chaque nom (villes, fragments) lisible sur le fond réel de la carte : contraste WCAG ≥ 4,5 sur 90 % du tracé des lettres (7 instants dont −2,7 Ma)",
+       n_mes >= 20 and all(p >= 4.5 for p, _, _ in pires),
+       f"{n_mes} noms × instants ; pires : " + " ; ".join(f"{nom} à {t:g} Ma {p:.2f}" for p, t, nom in pires[:5]))
 
 
 def main():
