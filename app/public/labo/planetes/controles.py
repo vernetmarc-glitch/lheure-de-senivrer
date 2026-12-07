@@ -84,7 +84,7 @@ def charge(nom):
 # ---------------------------------------------------------------- données publiées
 @garde("S2-D01", "N20")
 def d01_volume():
-    attendus = ["accretion.json", "accretion.bin", "lune.json", "theia.json"]
+    attendus = ["accretion.json", "accretion.bin", "lune.json", "theia/theia.json", "theia/theia_mat.bin"]
     manque = [f for f in attendus if not os.path.exists(os.path.join(DON, f))]
     total = 0
     for racine, _, fichiers in os.walk(ICI):

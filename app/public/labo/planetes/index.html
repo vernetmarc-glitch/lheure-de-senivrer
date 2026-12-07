@@ -260,7 +260,7 @@ const FS_PT = `#version 300 es
   void main() { vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = 9.0 * dot(d, d); if (r2 > 9.0) discard;
     float g = vw * exp(-0.5 * r2); o = vec4(vc * g, g); }`;
 // traînées des orbites (accumulées) : un point par pas d'anomalie derrière le corps
-const TRAIN = 96;
+const TRAIN = 160;
 const pTrain = prog(`#version 300 es
   in vec4 el0; in vec4 el1; in vec4 el2; in float j;
   uniform float poids, part, pxPt; out vec3 vc; out float vw;
@@ -305,6 +305,7 @@ const pCorps = prog(`#version 300 es
     bool geante = el0.x > 50.0;
     float rk = geante ? (el0.x > 200.0 ? 69911.0 : 58232.0) : 6371.0 * pow(el0.x, 0.27);   // rayon (km), loi masse–rayon des planètes rocheuses
     float rp = rk / ${UA.toFixed(1)} * pxParUA;   // pixels physiques
+    if (rp > 5.0 * dpr) { gl_Position = vec4(2.0); gl_PointSize = 0.0; va = 0.0; vc = vec3(0.0); vr = 1.0; return; }
     float taille = max(rp * 2.0 + 2.0, (geante ? 7.0 : 2.6 + 6.5 * pow(el0.x, 0.36)) * dpr) * (1.0 + 2.5 * el2.y);
     gl_PointSize = taille * 2.2;
     vr = taille / (taille * 2.2);
@@ -563,7 +564,7 @@ function dessine() {
       gl.drawArrays(gl.POINTS, 0, NGAZ);
     }
     gl.useProgram(pTrain); gl.bindVertexArray(vaoTr); uniformsVue(UTr, V);
-    gl.uniform1f(UTr.poids, 1.4); gl.uniform1f(UTr.part, part); gl.uniform1f(UTr.pxPt, 0.75 * dpr);
+    gl.uniform1f(UTr.poids, 0.9); gl.uniform1f(UTr.part, part); gl.uniform1f(UTr.pxPt, 0.75 * dpr);
     gl.drawArraysInstanced(gl.POINTS, 0, TRAIN + 1, NID);
   }
   let hSph = null;
@@ -615,6 +616,16 @@ function dessine() {
     gl.useProgram(pCorps); gl.bindVertexArray(vaoC); uniformsVue(UC, V);
     gl.uniform1f(UC.pxParUA, pxParUnite); gl.uniform1f(UC.part, part); gl.uniform1f(UC.dpr, dpr);
     gl.drawArraysInstanced(gl.POINTS, 0, 1, NID);
+    // la Terre résolue (plongée finale) : sphère éclairée par le Soleil, roche sombre encore chaude des chocs
+    if (ETAT[12 * ID_T + 8] > 0) {
+      const p = posKepler(ID_T), rT = 6371 * Math.pow(ETAT[12 * ID_T], 0.27) / UA * pxParUnite;
+      if (rT > 5 * dpr) {
+        const pe = versEcran(p, V), n = Math.hypot(p[0], p[1], p[2]);
+        const m = V.rot, d = [-p[0] / n, -p[1] / n, -p[2] / n];   // vers le Soleil, dans le repère de l'écran
+        const lx = m[0] * d[0] + m[3] * d[1] + m[6] * d[2], ly = m[1] * d[0] + m[4] * d[1] + m[7] * d[2], lz = m[2] * d[0] + m[5] * d[1] + m[8] * d[2];
+        sphere(pe, rT, [0.46, 0.40, 0.36], [lx, ly, lz], [0.05, 0.012, 0.0], 0.25, 1);
+      }
+    }
   }
   if (V.ch === 3) {
     const lum = [-0.8, 0.35, 0.5];
@@ -683,6 +694,7 @@ const RECITS = [
   [3, tc + 3e5, "Les marées freinent la Terre et poussent la Lune au loin."],
   [3, AGE_SS - 2.46e9, "Chaque année, la Lune gagne un peu de distance ; chaque jour s'allonge d'un rien."],
   [3, AGE_SS - 1.5e9, "Il y a 1,4 milliard d'années, le jour durait dix-huit heures et demie."],
+  [3, AGE_SS - 1.2e9, "La Lune recule toujours ; le jour s'allonge encore, de deux millièmes de seconde par siècle."],
   [3, AGE_SS - 2e8, "Aujourd'hui : 384 400 kilomètres. La Lune s'éloigne encore de 3,8 centimètres par an, comme poussent nos ongles."],
 ];
 const SOURCES = {
