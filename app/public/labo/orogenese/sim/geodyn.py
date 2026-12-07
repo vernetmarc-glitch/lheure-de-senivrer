@@ -603,7 +603,11 @@ class Modele:
         # périalpins de 0,1 à 0,5 mm/an). On ajoute donc, sous la mer seulement, un dépôt qui décroît avec la
         # distance à la terre la plus proche (longueur apport_l_km) : les avant-fosses bordées de terre se
         # comblent, l'océan ouvert, loin de toute côte, reste affamé (D2).
-        ap = self.cfg.get("apport_m_an", 0.0)
+        # Début de l'apport (option apport_debut_ma, balayage 13) : la Molasse et le remplissage du Pô sont
+        # oligo-néogènes (Molasse marine inférieure ≈ 34 Ma, Sinclair 1997 ; Kuhlemann et al. 2002). Appliqué dès
+        # −84 Ma (balayage 12), l'apport comblait aussi la Téthys près de ses marges, qui cessait d'être un océan
+        # ouvert (fond à moins de 1 000 m) vers −55 à −70 Ma : fermeture apparente bien trop tôt (D2).
+        ap = self.cfg.get("apport_m_an", 0.0) if self.t >= self.cfg.get("apport_debut_ma", -1e9) else 0.0
         terre = z2 > 0
         if ap > 0 and terre.any():
             idx = np.arange(z2.size)
