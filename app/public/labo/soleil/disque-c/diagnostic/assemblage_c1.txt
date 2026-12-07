@@ -1,4 +1,6 @@
-disque C, étape c1 — Mon Dec  7 01:53:49 UTC 2026
-2 instants publiés (t = 0 → 2854 ans), 25000 grains, 8192 points de gaz
+disque C, étape c1 — Mon Dec  7 02:21:39 UTC 2026
+4 instants publiés (t = 0 → 8562 ans), 25000 grains, 8192 points de gaz
 sortie    0 : t =        0 ans ; poussière 25000 points (100.0 % de la masse initiale), gaz 8192 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 0 
-sortie    1 : t =     2854 ans ; poussière 24787 points ( 99.1 % de la masse initiale), gaz 8192 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 8 [10→12 UA ×34.3] [12→13 UA ×13.2] [13→15 UA ×13.3] [15→16 UA ×24.3] [16→21 UA ×4.1] [25→28 UA ×2.7] [31→36 UA ×2.0] [36→39 UA ×2.3]
+sortie    1 : t =     2854 ans ; poussière 24789 points ( 99.0 % de la masse initiale), gaz 8192 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [11→12 UA ×25.1] [12→13 UA ×11.1] [13→15 UA ×11.0] [15→16 UA ×19.9] [16→19 UA ×3.7] [25→28 UA ×2.6] [36→39 UA ×2.2]
+sortie    2 : t =     5708 ans ; poussière 24489 points ( 98.1 % de la masse initiale), gaz 8155 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 13 [10→12 UA ×22.2] [12→13 UA ×21.4] [13→15 UA ×21.3] [15→16 UA ×79.8] [16→19 UA ×8.6] [24→28 UA ×8.3] [28→32 UA ×4.1] [32→36 UA ×4.4] [36→40 UA ×7.0] [40→46 UA ×2.3] [50→59 UA ×3.2] [68→79 UA ×2.1] [79→86 UA ×2.6]
+sortie    3 : t =     8562 ans ; poussière 24263 points ( 97.4 % de la masse initiale), gaz 8192 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 14 [12→13 UA ×10.5] [13→15 UA ×8.9] [15→17 UA ×80.7] [17→19 UA ×10.3] [19→23 UA ×2.2] [23→28 UA ×14.5] [28→32 UA ×7.5] [32→36 UA ×7.6] [36→41 UA ×14.1] [41→45 UA ×2.3] [48→59 UA ×6.3] [59→69 UA ×2.6] [69→80 UA ×3.4] [80→88 UA ×5.6]
