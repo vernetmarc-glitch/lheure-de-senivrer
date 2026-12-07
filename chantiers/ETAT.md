@@ -52,6 +52,22 @@ Prochaine étape : S3b (Cao 2024, couche mince + FastScape) sur ce globe ; si l'
 Merdith d'ici là, combler les terres du PaleoDEM de 540 Ma non atteintes par le nuage.
 
 ## S3b — Terre en mécanique des roches (branche `chantier/terre-mecanique`)
+**Passage 6 (07/12 soir) : page publiable, commit 454f204, 31/31 contrôles verts** sur la page
+servie, plage 540 Ma → aujourd'hui, batterie complète (C4 cinq passes : 0,147 %) :
+`controles/dernier-resultat.json`, journal `controles/batterie-0712-soir.txt`. Planche
+`chantiers/planches/terre-6.png` (540 Ma ouverture, 470 Ma, 445 Ma mer peu profonde à 2,2 km/point,
+aujourd'hui, 300 Ma). Corrigé dans la page, aucun seuil ni définition touchés :
+- C15 (470 Ma 1,1 %) : la profondeur B-spline de C29, tirée vers le haut par la terre voisine,
+  donnait à toutes les côtes le turquoise de la mer la plus mince ; les points mêlés terre/mer
+  viraient au vert-gris (a* ≈ -5, 100 % à moins de 2 texels d'une mer). La part de mer d'un point
+  de côte reprend la profondeur de ses propres échantillons ; au large la B-spline reste (C29
+  inchangé). 540/500/470 Ma : 0,4/0,8/0,8 %.
+- C11 (60,2° pour 58,8°) : sur processeur graphique logiciel chargé (2 cœurs partagés), chaque
+  image de lecture recalculait l'état (2–3 s) et l'aiguille, amortie à 50 ms par image, ne se
+  posait pas avant la fin de l'attente. En lecture, un calcul d'état de plus de 100 ms n'est refait
+  qu'une image sur deux en durée ; l'aiguille se pose en ≈ 7 s même chargé. Sans effet sur un
+  appareil où le calcul tient dans une image.
+
 **Passage 5 (07/12, maître de secours) : page publiable, commit 3c5ebe3, 28/28 contrôles verts**
 sur la page servie, plage 540 Ma → aujourd'hui (`controles/dernier-resultat.json`). Planche
 `chantiers/planches/terre-5.png` (540 Ma vue d'ouverture, 445 Ma, aujourd'hui, Bretagne à 1 km,
@@ -77,10 +93,9 @@ Passage 5 (revue d'usage sur téléphone 390 × 844), montré en échec d'abord
   par le globe (≈ 150 km, ≈ 10 km d'écart type), choix des texels de couleur décalé (≈ 60 km) ;
   nul aujourd'hui (photographie réelle intacte). 66 Ma : 0,346 → 0,173 (seuil 0,27).
 
-Ce qui manque encore (vu à la revue, pas encore contrôlé) : quelques carreaux pâles subsistent
-dans les mers peu profondes à 445 Ma en vue rapprochée ; dans le patchwork des sols, quelques
-fenêtres rouges répétées en motif régulier ; brume blanchâtre dans certains verts de la vue
-rapprochée (sol-vert à 28 km).
+Ces trois défauts de la revue du 07/12 (carreaux pâles à 445 Ma, fenêtres rouges répétées,
+brume des verts) sont devenus C29, C30, C31 (95f37f4) ; revue d'usage du maître sur 95f37f4 :
+propres. Reflet du Soleil sur la mer à 540/445 Ma : jugé juste, gardé.
 
 Étape 2 (1,8 Ga → 540 Ma, mécanique des roches) : construite, **pas encore publiable**.
 - Workflow `chantier-terre-mecanique.yml` : Cao et al. 2024 (Zenodo 13628813) lu par
@@ -100,7 +115,7 @@ rapprochée (sol-vert à 28 km).
   1,8 Ga) ; les continents protérozoïques, au limbe et sans relief lisible, ne sont pas
   encore beaux.
 
-Prochaine étape : publier 3c5ebe3 (labo/terre) ; puis l'étape 2 : C5 (naissance de croûte à 1,8 Ga), C4 (raccord 620–540 Ma), Rodinia
+Prochaine étape : publier 454f204 (labo/terre, 31/31) ; puis l'étape 2 : C5 (naissance de croûte à 1,8 Ga), C4 (raccord 620–540 Ma), Rodinia
 (croûte immergée qui coupe le bloc : épaisseur initiale, croûte juvénile), relaxation un
 peu plus rapide pour Grenville ; puis la caméra et le relief lisible ; puis l'avant-1,8 Ga.
 
