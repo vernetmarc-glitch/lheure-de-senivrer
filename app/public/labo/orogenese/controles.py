@@ -573,13 +573,38 @@ def controles_zoom(page, meta, O, paquet_h):
     # R10 cadre resserré sans marches de maille : le rivage dessiné suit le zéro de l'altitude interpolée
     # (bilinéaire entre les nœuds de 4 km), pas les bords des mailles. Écart moyen = aire mal coloriée / longueur
     # du rivage ≤ 0,5 km (une marche d'escalier de 4 km donne ≈ 1 km).
-    ec = []
+    # Passage 8 (07/12, 21 h) : avec le paquet du balayage 15, le cadre resserré de −6 et −4 Ma n'a plus de rivage
+    # (chaîne et avant-pays émergés, R14, R17). Le rivage est alors mesuré au même grossissement (cadre ≤ 405 km,
+    # celui de −6 Ma), en zoomant à la molette sur la côte la plus proche du centre, aux instants où la carte a une mer
+    # (−10, −9, −8 Ma). Même seuil ; au moins une mesure exigée.
+    ec, lieux_mes = [], []
     h_, T_ = paquet_h, np.array(meta["temps_ma"], float)
     c = meta["carte"]
-    for t in (-6, -4):
+    for t in (-6, -4, -10, -9, -8):
         page.evaluate(f"{O}.aller({t})")
         page.wait_for_timeout(300)
         v = page.evaluate(f"{O}.vue()")
+        if v["largeur_km"] > 410:                                # cadre pas encore resserré : zoom sur la côte
+            H0 = h_[int(np.argmin(abs(T_ - t)))]
+            m0 = H0 < 0
+            cote = m0 & ~(np.roll(m0, 1, 0) & np.roll(m0, -1, 0) & np.roll(m0, 1, 1) & np.roll(m0, -1, 1))
+            cote[[0, -1], :] = False; cote[:, [0, -1]] = False
+            if cote.sum() < 10:
+                continue
+            ii, jj = np.nonzero(cote)
+            xk, yk = c["x0_km"] + jj * c["pas_km"], c["y0_km"] + ii * c["pas_km"]
+            n_ = int(np.argmin((xk - v["centre_km"][0]) ** 2 + (yk - v["centre_km"][1]) ** 2))
+            rc = page.evaluate("(() => { const r = document.getElementById('carte').getBoundingClientRect(); return [r.left, r.top, r.width]; })()")
+            s0 = rc[2] / v["largeur_km"]
+            px = rc[0] + (xk[n_] - (v["centre_km"][0] - v["largeur_km"] / 2)) * s0
+            py = rc[1] + ((v["centre_km"][1] + v["hauteur_km"] / 2) - yk[n_]) * s0
+            page.mouse.move(px, py)
+            for _ in range(6):
+                if page.evaluate(f"{O}.vue()")["largeur_km"] <= 405:
+                    break
+                page.mouse.wheel(0, -250); page.wait_for_timeout(150)
+            page.wait_for_timeout(300)
+            v = page.evaluate(f"{O}.vue()")
         im = np.asarray(Image.open(io.BytesIO(page.locator("#carte").screenshot())).convert("RGB"), float)
         mer = im[..., 2] > im[..., 0] + 20                      # bleu de la mer, du plateau à la fosse
         ny_, nx_ = mer.shape
@@ -605,10 +630,11 @@ def controles_zoom(page, meta, O, paquet_h):
         long_km = (np.abs(np.diff(vrai.astype(int), axis=1))[:, :-0 or None][m[:, 1:]].sum()
                    + np.abs(np.diff(vrai.astype(int), axis=0))[m[1:]].sum()) / s_ * (np.pi / 4)
         faux_km2 = float((mer != vrai)[m].sum()) / s_ ** 2
-        if long_km > 50:
-            ec.append(faux_km2 / long_km)
-    ok("R10 cadre resserré (−6 et −4 Ma) sans marches de la maille de 4 km : rivage dessiné à ≤ 0,5 km en moyenne du zéro de l'altitude interpolée",
-       len(ec) > 0 and max(ec) <= 0.5, ", ".join(f"{x:.2f} km" for x in ec) or "aucun rivage")
+        if long_km > 50 and v["largeur_km"] <= 410:
+            ec.append(faux_km2 / long_km); lieux_mes.append(f"{t:g} Ma ({v['largeur_km']:.0f} km)")
+        page.evaluate("document.getElementById('cadre').dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))")
+    ok("R10 cadre resserré (≤ 405 km) sans marches de la maille de 4 km : rivage dessiné à ≤ 0,5 km en moyenne du zéro de l'altitude interpolée",
+       len(ec) > 0 and max(ec) <= 0.5, ", ".join(f"{l_} : {x:.2f} km" for l_, x in zip(lieux_mes, ec)) or "aucun rivage")
 
     # R11 revue d'usage du 07/12 : dans le cadre resserré, à l'arrêt, la maille de 4 km se voyait encore (limites
     # des fragments en escalier, ombrage à facettes). Une interpolation bilinéaire casse la pente de l'image sur
