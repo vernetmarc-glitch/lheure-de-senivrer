@@ -119,6 +119,13 @@ def evaluer(combo):
                 rouges=[k for k, v in r.items() if not k.startswith("_") and not v], **{k: v for k, v in r.items() if k.startswith("_")})
 
 
+def H_ville(H, v):
+    """Valeur de la carte (dernier instant) au nœud de la ville v."""
+    c = CFG["carte"]; o = c["origine"]; lo, la = VILLES[v]
+    x = (lo - o[0]) * 111.32 * np.cos(np.radians(o[1])); y = (la - o[1]) * 110.57
+    return float(H[-1][int(round((y - c["y0_km"]) / c["pas_km"])), int(round((x - c["x0_km"]) / c["pas_km"]))])
+
+
 def init(cache):
     CACHE.update(cache)
 
@@ -135,21 +142,44 @@ def main():
         topo = cc["topo"]; T = cc["T"]
         if topo.max() > 7000:                       # D5b ne peut pas passer
             continue
-        # tri préalable (la carte en un point est surtout la coupe voisine) : océan de la coupe fermé entre −44 et
-        # −27 Ma ; sur Grenoble–Turin, Grenoble (n = −70 km) et Lyon (n = −151 km) au-dessus de −300 m à −6, −4,
-        # −2 et 0 Ma (la coupe y pèse 84 et 90 %)
+        # tri préalable : océan de la coupe fermé entre −44 et −27 Ma
         it = lambda t: int(np.argmin(abs(T - t)))
         oc = ((cc["dsurf"] == 4).sum(1)).astype(float)
         fe = next((T[k] for k in range(len(T)) if oc[k] < 0.05 * oc[0]), 0)
         if not -44 <= fe <= -27:
             continue
-        if n.endswith("_Grenoble") and any(np.interp(cc["xf"] + dn, cc["xr"], cc["topo"][it(t)]) < -300
-                                           for t in (-6, -4, -2, 0) for dn in (-70, -151)):
-            continue
         par[n.split("_")[1]].append(n)
     print({k: len(v) for k, v in par.items()}, flush=True)
     combos = list(itertools.product(*[par[s] for s in SECTIONS]))
     print(len(combos), "combinaisons", flush=True)
+    # tri des combinaisons par les villes (R1, R9) : altitude estimée de chaque ville = somme des coupes lues à sa
+    # distance n à l'arc, pondérées par leur poids dans la carte en ce point (mesuré en assemblant des coupes
+    # d'altitude constante) ; écartée si une ville est sous −150 m
+    un = [par[s][0] for s in SECTIONS]
+    W = {}
+    for s_ in un:
+        P = {}
+        for n in un:
+            cc, mc, su, co = CACHE[n]; cc = dict(cc); cc["topo"] = np.full_like(cc["topo"], 1000.0 if n == s_ else 0.0)
+            P[SECTIONS[n.split("_")[1]]] = (cc, mc, su, co)
+        carte.PREPARE = P
+        T, H, *_ = _assemble(CFG, "/nonexistent")
+        W[s_.split("_")[1]] = {v: H_ville(H, v) for v in VILLES}
+    c = CFG["carte"]; o = c["origine"]
+    ax, ay = carte.km_local(*np.array(CFG["arc"]).T, o)
+    nv = {}
+    for v, (lo, la) in VILLES.items():
+        x, y = carte.km_local(lo, la, o)
+        nv[v] = float(carte.projette(np.array([x]), np.array([y]), ax, ay)[1][0])
+    T = CACHE[un[0]][0]["T"]; it = lambda t: int(np.argmin(abs(T - t)))
+    besoins = [(v, len(T) - 1) for v in VILLES] + [(v, it(t)) for t in (-6, -4, -2) for v in ("Grenoble", "Lyon")]
+    alt = {n: {(v, k): float(np.interp(CACHE[n][0]["xf"] + nv[v], CACHE[n][0]["xr"], CACHE[n][0]["topo"][k])) for v, k in besoins}
+           for s in SECTIONS for n in par[s]}
+    garde = lambda cb: all(sum(W[n.split("_")[1]][v] / 1000.0 * alt[n][(v, k)] for n in cb) > -150 for v, k in besoins)
+    combos = [cb for cb in combos if garde(cb)]
+    print(len(combos), "après le tri des villes", flush=True)
+    if os.environ.get("TRI_SEUL"):
+        return
     with Pool(os.cpu_count(), initializer=init, initargs=(CACHE,)) as pool:
         res = pool.map(evaluer, combos, chunksize=16)
     res.sort(key=lambda x: (-x["verts"], abs((x["_ferme"] or 0) + 35)))

@@ -76,6 +76,8 @@ def realisations(configs):
     def un(nom, c):
         kf = c.get("Kf", 4e-6)
         dep = "érodé déposé dans les bassins de son versant" if c.get("depot_bassins") else "érodé réparti dans les bassins marins"
+        if c.get("kd_mer"):
+            dep += f", transport sous la mer {c['kd_mer']:g} m²/an"
         return f"{nom} : Kf {kf * 1e6:.2f} × 10⁻⁶ m^0,2/an, graine {c.get('graine', 0)}, {dep}".replace(".", ",")
     return ("Réalisations publiées : à 10 km de maille, le calcul dépend fortement du bruit initial des marqueurs (la "
             "même physique donne des chaînes de 2 à 8 km selon le tirage). Pour chaque coupe, on publie, parmi les "
