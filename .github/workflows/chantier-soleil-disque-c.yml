@@ -1,0 +1,282 @@
+name: Chantier soleil — disque C (FARGO3D, gaz + grains, trois planètes)
+
+# Chantier S1 (labo/soleil), contrôle S1-P09 (anneaux de HL Tauri). Le disque A (Phantom 3D,
+# 50 000 particules) a vidé sa poussière vers l'intérieur avant que les planètes ne creusent :
+# au 02/12 (r8, 7 179 ans), plus aucun grain au-delà de 50 UA, un seul anneau (25–28 UA), et
+# 3 h de calcul par orbite de la planète extérieure. Le disque C suit la méthode des modèles
+# publiés de HL Tauri (hydrodynamique 2D sur grille, gaz + grains en plusieurs fluides) :
+# 600 orbites de la planète extérieure (≈ 343 000 ans) en quelques étapes chaînées.
+# Rien n'est peint : les anneaux naissent (ou non) de la simulation.
+
+on:
+  push:
+    branches: [chantier/soleil]
+    paths:
+      - '.github/workflows/chantier-soleil-disque-c.yml'
+      - 'app/public/labo/soleil/disque-c/sim/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: chantier-soleil-disque-c
+  cancel-in-progress: false
+
+env:
+  SIM: app/public/labo/soleil/disque-c/sim
+  NP: '4'
+
+jobs:
+  c1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q libopenmpi-dev openmpi-bin > /dev/null
+          pip install --quiet numpy scipy matplotlib
+      - name: Simulation, étape 1
+        run: ETAT=$PWD/etat DUREE=2400 bash $SIM/etape.sh
+      - name: Allègement (vitesses gardées pour la seule dernière sortie)
+        if: always()
+        run: |
+          cd etat/sortie 2>/dev/null || exit 0
+          D=$(ls gasdens*.dat | sed 's/gasdens//; s/.dat//' | sort -n | tail -1)
+          for f in *vx*.dat *vy*.dat *energy*.dat; do
+            n=$(echo "$f" | sed -E 's/.*(vx|vy|energy)([0-9]+)\.dat/\2/')
+            [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" != 0 ] && [ "$n" -lt "$((D-1))" ] && rm -f "$f"
+          done; du -sh .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-c-1', path: etat, retention-days: 10 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: ETAT=$PWD/etat bash $SIM/publie.sh c1
+
+  c2:
+    needs: c1
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q libopenmpi-dev openmpi-bin > /dev/null
+          pip install --quiet numpy scipy matplotlib
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: 'disque-c-1', path: etat }
+      - name: Simulation, étape 2
+        run: ETAT=$PWD/etat DUREE=18300 bash $SIM/etape.sh
+      - name: Allègement (vitesses gardées pour la seule dernière sortie)
+        if: always()
+        run: |
+          cd etat/sortie 2>/dev/null || exit 0
+          D=$(ls gasdens*.dat | sed 's/gasdens//; s/.dat//' | sort -n | tail -1)
+          for f in *vx*.dat *vy*.dat *energy*.dat; do
+            n=$(echo "$f" | sed -E 's/.*(vx|vy|energy)([0-9]+)\.dat/\2/')
+            [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" != 0 ] && [ "$n" -lt "$((D-1))" ] && rm -f "$f"
+          done; du -sh .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-c-2', path: etat, retention-days: 10 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: ETAT=$PWD/etat bash $SIM/publie.sh c2
+
+  c3:
+    needs: c2
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q libopenmpi-dev openmpi-bin > /dev/null
+          pip install --quiet numpy scipy matplotlib
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: 'disque-c-2', path: etat }
+      - name: Simulation, étape 3
+        run: ETAT=$PWD/etat DUREE=18300 bash $SIM/etape.sh
+      - name: Allègement (vitesses gardées pour la seule dernière sortie)
+        if: always()
+        run: |
+          cd etat/sortie 2>/dev/null || exit 0
+          D=$(ls gasdens*.dat | sed 's/gasdens//; s/.dat//' | sort -n | tail -1)
+          for f in *vx*.dat *vy*.dat *energy*.dat; do
+            n=$(echo "$f" | sed -E 's/.*(vx|vy|energy)([0-9]+)\.dat/\2/')
+            [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" != 0 ] && [ "$n" -lt "$((D-1))" ] && rm -f "$f"
+          done; du -sh .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-c-3', path: etat, retention-days: 10 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: ETAT=$PWD/etat bash $SIM/publie.sh c3
+
+  c4:
+    needs: c3
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q libopenmpi-dev openmpi-bin > /dev/null
+          pip install --quiet numpy scipy matplotlib
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: 'disque-c-3', path: etat }
+      - name: Simulation, étape 4
+        run: ETAT=$PWD/etat DUREE=18300 bash $SIM/etape.sh
+      - name: Allègement (vitesses gardées pour la seule dernière sortie)
+        if: always()
+        run: |
+          cd etat/sortie 2>/dev/null || exit 0
+          D=$(ls gasdens*.dat | sed 's/gasdens//; s/.dat//' | sort -n | tail -1)
+          for f in *vx*.dat *vy*.dat *energy*.dat; do
+            n=$(echo "$f" | sed -E 's/.*(vx|vy|energy)([0-9]+)\.dat/\2/')
+            [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" != 0 ] && [ "$n" -lt "$((D-1))" ] && rm -f "$f"
+          done; du -sh .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-c-4', path: etat, retention-days: 10 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: ETAT=$PWD/etat bash $SIM/publie.sh c4
+
+  c5:
+    needs: c4
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q libopenmpi-dev openmpi-bin > /dev/null
+          pip install --quiet numpy scipy matplotlib
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: 'disque-c-4', path: etat }
+      - name: Simulation, étape 5
+        run: ETAT=$PWD/etat DUREE=18300 bash $SIM/etape.sh
+      - name: Allègement (vitesses gardées pour la seule dernière sortie)
+        if: always()
+        run: |
+          cd etat/sortie 2>/dev/null || exit 0
+          D=$(ls gasdens*.dat | sed 's/gasdens//; s/.dat//' | sort -n | tail -1)
+          for f in *vx*.dat *vy*.dat *energy*.dat; do
+            n=$(echo "$f" | sed -E 's/.*(vx|vy|energy)([0-9]+)\.dat/\2/')
+            [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" != 0 ] && [ "$n" -lt "$((D-1))" ] && rm -f "$f"
+          done; du -sh .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-c-5', path: etat, retention-days: 10 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: ETAT=$PWD/etat bash $SIM/publie.sh c5
+
+  c6:
+    needs: c5
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q libopenmpi-dev openmpi-bin > /dev/null
+          pip install --quiet numpy scipy matplotlib
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: 'disque-c-5', path: etat }
+      - name: Simulation, étape 6
+        run: ETAT=$PWD/etat DUREE=18300 bash $SIM/etape.sh
+      - name: Allègement (vitesses gardées pour la seule dernière sortie)
+        if: always()
+        run: |
+          cd etat/sortie 2>/dev/null || exit 0
+          D=$(ls gasdens*.dat | sed 's/gasdens//; s/.dat//' | sort -n | tail -1)
+          for f in *vx*.dat *vy*.dat *energy*.dat; do
+            n=$(echo "$f" | sed -E 's/.*(vx|vy|energy)([0-9]+)\.dat/\2/')
+            [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" != 0 ] && [ "$n" -lt "$((D-1))" ] && rm -f "$f"
+          done; du -sh .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-c-6', path: etat, retention-days: 10 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: ETAT=$PWD/etat bash $SIM/publie.sh c6
+
+  c7:
+    needs: c6
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q libopenmpi-dev openmpi-bin > /dev/null
+          pip install --quiet numpy scipy matplotlib
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: 'disque-c-6', path: etat }
+      - name: Simulation, étape 7
+        run: ETAT=$PWD/etat DUREE=18300 bash $SIM/etape.sh
+      - name: Allègement (vitesses gardées pour la seule dernière sortie)
+        if: always()
+        run: |
+          cd etat/sortie 2>/dev/null || exit 0
+          D=$(ls gasdens*.dat | sed 's/gasdens//; s/.dat//' | sort -n | tail -1)
+          for f in *vx*.dat *vy*.dat *energy*.dat; do
+            n=$(echo "$f" | sed -E 's/.*(vx|vy|energy)([0-9]+)\.dat/\2/')
+            [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" != 0 ] && [ "$n" -lt "$((D-1))" ] && rm -f "$f"
+          done; du -sh .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-c-7', path: etat, retention-days: 10 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: ETAT=$PWD/etat bash $SIM/publie.sh c7
+
+  c8:
+    needs: c7
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q libopenmpi-dev openmpi-bin > /dev/null
+          pip install --quiet numpy scipy matplotlib
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: 'disque-c-7', path: etat }
+      - name: Simulation, étape 8
+        run: ETAT=$PWD/etat DUREE=18300 bash $SIM/etape.sh
+      - name: Allègement (vitesses gardées pour la seule dernière sortie)
+        if: always()
+        run: |
+          cd etat/sortie 2>/dev/null || exit 0
+          D=$(ls gasdens*.dat | sed 's/gasdens//; s/.dat//' | sort -n | tail -1)
+          for f in *vx*.dat *vy*.dat *energy*.dat; do
+            n=$(echo "$f" | sed -E 's/.*(vx|vy|energy)([0-9]+)\.dat/\2/')
+            [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" != 0 ] && [ "$n" -lt "$((D-1))" ] && rm -f "$f"
+          done; du -sh .
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'disque-c-8', path: etat, retention-days: 10 }
+      - name: Assembler et déposer les données
+        if: always()
+        run: ETAT=$PWD/etat bash $SIM/publie.sh c8
+

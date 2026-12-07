@@ -1,0 +1,45 @@
+Setup			hltau
+
+# Unités du code : G = M_étoile = 1, longueur R0 = 10 UA (orbite à R0 : 31,6 ans ;
+# unité de temps 5,033 ans). Disque C du chantier S1, hypothèses signalées sur la page.
+
+### Disque de gaz (localement isotherme, T ∝ R^-1/2)
+AspectRatio     	0.05            H/R à 10 UA (≈ 63 K)
+Sigma0			1.0e-4 		Σ à 10 UA (unités du code ; la masse est remise à l'échelle à la publication)
+SigmaSlope		1.0		Σ ∝ R^-1 (comme le disque A)
+FlaringIndex		0.25		H/R ∝ R^0,25
+Alpha			1.0e-3		viscosité α (et diffusion des grains)
+
+### Poussière : deux familles de grains, 0,5 % de la masse du gaz chacune, jusqu'à 120 UA
+Invstokes1		50.0		1/St, grains « fins » (St = 0,02)
+Invstokes2		10.0		1/St, grains « galets » (St = 0,1)
+Epsilon                 0.005
+Rdust			12.0		bord extérieur de la poussière (120 UA)
+
+### Planètes (orbites fixes, masse amenée en douceur)
+PlanetConfig		planets/hltau3.cfg
+ThicknessSmoothing 	0.6
+Eccentricity		0.0
+IndirectTerm		yes
+MassTaper		340.0		≈ 3 orbites de la planète extérieure
+
+### Maille : 640 × 320, rayons logarithmiques de 8 à 150 UA
+Nx			640
+Ny               	320
+Xmin		       -3.14159265358979323844
+Xmax			3.14159265358979323844
+Ymin			0.8
+Ymax			15.0
+Spacing			Log
+DampingZone		1.15
+TauDamp			0.3
+
+OmegaFrame     		0.0
+Frame			F
+
+### Sorties : une toutes les 5 orbites de la planète extérieure (113,4 unités ≈ 571 ans)
+DT			11.341		1/10 d'orbite de la planète extérieure
+Ninterm	 		50
+Ntot			6000		600 orbites (≈ 343 000 ans)
+
+OutputDir		@outputs/hltau
