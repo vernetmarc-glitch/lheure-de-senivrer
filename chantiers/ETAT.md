@@ -12,9 +12,44 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : lancé le 23/11 (compteur commun, lecteur vidéo).
 
 ## S1 — Soleil
-Étape : 3ᵉ passage (30/11, ≈ 7 h–9 h UTC). **17/18 contrôles** sur la page servie (vraies
-données 1e5 + disque à planètes, étape 1) ; seul rouge : **P09** (anneaux HL Tauri).
-**Pas encore publiable** (règle 0) — en attente des étapes suivantes du disque.
+Étape : 5ᵉ passage (07/12, 7 h–8 h UTC). **19/19 contrôles verts** sur la page servie —
+**P09 (anneaux de HL Tauri) est passé au vert** sans que son seuil ni sa définition bougent :
+3 anneaux séparés de sillons de contraste ≥ 2 (≥ 3), fond noir 82 % (≥ 60 %).
+**Page publiable** (branche `chantier/soleil`, commit `c023761`).
+Planche : `chantiers/planches/soleil-4.png`.
+
+- **Ce qui a fait basculer P09** : le disque C (FARGO3D, 2D sur grille, gaz + deux familles de
+  grains, trois planètes aux sillons de HL Tauri) a atteint **140 orbites de la planète
+  extérieure (79 910 ans simulés)** à l'étape c2, déposée à 7 h 27 par le run 47732188653.
+  Les trois planètes ont ouvert leurs sillons (la troisième, à 68,8 UA, a son anneau à
+  82–94 UA, contraste × 269 dans Σ_poussière) et la poussière s'est rangée en anneaux. À
+  15 orbites (étape c1) la page n'en comptait que 2 ; **rien n'a été peint ni desserré, c'est
+  le calcul qui a avancé**.
+- **Instant montré figé** : la page prenait « le dernier instant déposé » et changeait donc à
+  chaque dépôt du workflow, sous ses propres contrôles. Elle prend désormais l'instant du
+  calcul le plus proche de **8,0e4 ans de simulation** (`T_STADE_DISQUE` dans `index.html`).
+  Raison : au-delà, un modèle plan à grains de taille fixe resserre la poussière en filets
+  toujours plus minces et plus contrastés que ce qu'ALMA voit de HL Tauri. C'est un choix
+  d'instant du calcul, signalé dans la note des sources de la page (« raccord et stade des
+  simulations … hypothèses »).
+- **Revue d'usage, 390 × 844** : vue par défaut, zoom avant (le grain des points de poussière
+  tient, les anneaux restent nets), recul, rotation au doigt jusqu'à la tranche (le disque
+  devient une ligne fine : juste, H/R = 0,05), lecture (compteur à 270 000 ans/s). Temps de
+  calcul d'une image : 1,2 ms. Textes : contraste ≥ 7,3 (P11, seuil 4,5).
+- **D01** : 36,7 Mo publiés (≤ 40). L'assembleur republie toujours 20 instants, donc le volume
+  ne grossit pas d'une étape à l'autre.
+- **Run 47732188653 encore en cours** (étapes c3 à c8, ≈ 5 h chacune, dépôt automatique sur la
+  branche avec `[skip ci]`). Je n'ai pas pu l'annuler (permission refusée au bac à sable).
+  **Ce qu'il faut en faire** : plus rien n'est attendu de lui — le stade visé est atteint et
+  l'instant montré est figé par le temps simulé. À chaque dépôt, l'instant retenu peut se
+  déplacer de ± 4 000 ans (ré-échantillonnage des 20 instants sur une plage plus longue) ; il
+  suffit alors de relancer `python3 app/public/labo/soleil/controles.py`. **Recommandation :
+  l'annuler** (`gh run cancel 47732188653`) pour ne pas consommer 25 h de machine sans objet ;
+  l'artefact `disque-c-2` (10 jours) permet de reprendre le calcul par `workflow_dispatch`.
+- Prochaine étape (si le chantier reprend) : animer le creusement des sillons au lieu de
+  montrer un seul état — les 20 instants publiés couvrent 0 → 80 000 ans. Attention : les
+  points sont retirés au hasard des densités de grille à chaque instant, ils ne se suivent pas
+  d'un instant à l'autre ; il faudra un fondu croisé entre instants, pas une interpolation.
 
 - **Disque à planètes intégré à la page** : dernier état publié de `disque/donnees/`, montré
   comme le disque vers 1 Ma (fondu log de 0,3 à 0,7 Ma depuis le disque de l'effondrement,
