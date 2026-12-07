@@ -113,6 +113,13 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
       250 Ma ; la croûte aujourd'hui sous 45° est affichée pour mémoire (non bloquant : elle porte
       elle-même un biais de -0,02 à -0,11 selon l'époque, une première forme du contrôle qui s'y
       rapportait était donc mal posée)
+  C28 vue rapprochée du passé sans grille : zoomé au doigt au plus près (≈ 1 km par point), les fonds marins ne se lisent pas en carreaux (grille de l'état à
+      0,25°, relief source à ≈ 1°) : sur la mer à plus de 12 points des terres, part de l'énergie du
+      gradient de couleur (L*a*b*, tenseur de structure) orientée à moins de 10° des axes nord-sud et
+      est-ouest, au lieu de mer éclairé où le fond varie le plus (lieu_mer), comptée deux fois sur le moins chargé des deux axes (les carreaux ont des bords dans les
+      deux directions, une côte est-ouest dans une seule) ≤ 0,27 (une image sans direction donne 0,22), à 66, 150, 250, 300, 445 et 540 Ma
+      (≥ 5 000 points de mer). Premières formes écartées : sur toute l'image rapportée à la vue
+      d'aujourd'hui, ou au centre de la caméra automatique (lieu qui dépendait de l'ordre des mesures)
 
 Usage : python3 app/public/labo/terre/controles.py   (code de sortie 0 si tout passe)
 """
@@ -323,6 +330,41 @@ async def croute_centre(pg):
     return float(np.degrees(np.arcsin(s[2]))), float(np.degrees(np.arctan2(s[1], s[0])))
 
 
+async def lieu_mer(pg, t):
+    """C28 : un lieu de mer éclairé (μ > 0,5, |lat| < 60°) entouré de mer à 80 % sur ± 4°, où le fond
+    varie le plus (écart type du relief sur ± 1°) : là où des carreaux se verraient. Déterministe."""
+    from scipy import ndimage as ndi
+    e = await etat(pg, float(t)); s0 = await pg.evaluate("terre.soleil()"); h, w = e.shape
+    lat = 90 - (np.arange(h) + .5) * 180 / h; lon = -180 + (np.arange(w) + .5) * 360 / w
+    LA, LO = np.radians(lat)[:, None], np.radians(lon)[None, :]
+    sl, so = np.radians(s0["lat"]), np.radians(s0["lon"])
+    mu = np.cos(LA) * np.cos(LO) * np.cos(sl) * np.cos(so) + np.cos(LA) * np.sin(LO) * np.cos(sl) * np.sin(so) + np.sin(LA) * np.sin(sl)
+    mer = e < -50; k = int(round(h / 180 * 8)) + 1; k1 = int(round(h / 180 * 2)) + 1
+    part = ndi.uniform_filter(mer * 1., k, mode="wrap")
+    m1 = ndi.uniform_filter(e, k1, mode="wrap"); sd = np.sqrt(np.clip(ndi.uniform_filter(e * e, k1, mode="wrap") - m1 * m1, 0, None))
+    ok = mer & (part >= .8) & (mu > .5) & (np.abs(lat)[:, None] < 60)
+    if not ok.any(): return None
+    j, i = np.unravel_index(np.argmax(np.where(ok, sd, -1)), e.shape)
+    return float(lat[j]), float(lon[i])
+
+
+async def mer_ecran(pg, marge=12):
+    """Masque des points du globe rendu sur la mer (état < -50 m) à plus de marge points des terres."""
+    from scipy import ndimage as ndi
+    geo = await pg.evaluate("terre.disque()"); v = await pg.evaluate("terre.etat()"); e = await etat(pg, v["t"])
+    b = await pg.locator("#globe").bounding_box(); H, W = int(round(b["height"])), int(round(b["width"]))
+    yy, xx = np.mgrid[0:H, 0:W]
+    x = (xx + .5 - geo["cx"]) / geo["r"]; y = -(yy + .5 - geo["cy"]) / geo["r"]; r2 = x * x + y * y
+    z = np.sqrt(np.clip(1 - r2, 0, 1)); la, lo = np.radians(v["lat"]), np.radians(v["lon"])
+    ee = np.array([-np.sin(lo), np.cos(lo), 0]); nn = np.array([-np.sin(la) * np.cos(lo), -np.sin(la) * np.sin(lo), np.cos(la)])
+    cc = np.array([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)])
+    P = x[..., None] * ee + y[..., None] * nn + z[..., None] * cc
+    lat = np.degrees(np.arcsin(np.clip(P[..., 2], -1, 1))); lon = np.degrees(np.arctan2(P[..., 1], P[..., 0]))
+    he, we = e.shape
+    zz = e[np.clip(((90 - lat) / 180 * he).astype(int), 0, he - 1), np.clip(((lon + 180) / 360 * we).astype(int), 0, we - 1)]
+    return ndi.binary_erosion((zz < -50) & (r2 < 1), iterations=marge, border_value=1)
+
+
 async def alignement_meridiens(pg):
     """C27 : alignement du grain de luminance du globe rendu sur les méridiens ACTUELS de la croûte,
     pour la croûte aujourd'hui au-delà de 60° et pour celle aujourd'hui sous 45° (référence)."""
@@ -357,6 +399,21 @@ async def alignement_meridiens(pg):
     pol, bas = m & (np.abs(A) > 60) & glace, m & (np.abs(A) < 45)
     f = lambda k: (float(np.mean(al[k])), int(k.sum())) if k.sum() > 150 else (None, int(k.sum()))
     return f(pol), f(bas)
+
+
+def part_axes(rgb, masque):
+    """C28 : part de l'énergie du gradient de couleur (L*a*b*) orientée à moins de 10° des axes de l'écran."""
+    from scipy import ndimage as ndi
+    L = lab(rgb); Jxx = Jyy = Jxy = 0
+    for k in range(3):
+        c = ndi.gaussian_filter(L[..., k], 1.0); gx, gy = ndi.sobel(c, 1), ndi.sobel(c, 0)
+        Jxx = Jxx + gx * gx; Jyy = Jyy + gy * gy; Jxy = Jxy + gx * gy
+    th = 0.5 * np.arctan2(2 * Jxy, Jxx - Jyy); e = Jxx + Jyy
+    # deux axes pris séparément : des carreaux ont des bords dans les deux directions ; une côte, un
+    # talus continental réellement orientés est-ouest n'en ont qu'une -> 2 × la plus faible des deux
+    m = masque & (e > 0); thd = np.degrees(th[m]) % 180; em = e[m]
+    pres = lambda a: em[np.abs(((thd - a + 90) % 180) - 90) < 10].sum()
+    return float(2 * min(pres(0), pres(90)) / em.sum())
 
 
 def srgb(x):
@@ -471,7 +528,7 @@ async def main():
         except Exception as e:
             note("C1", False, f"page non chargée : {e}".splitlines()[0])
             for c in ("C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17",
-                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27"):
+                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28"):
                 note(c, False, "page non chargée")
             await nav.close(); srv.shutdown(); return 1
 
@@ -1030,6 +1087,27 @@ async def main():
                 ok = ap <= 0.05; ok27 &= ok
                 det27.append(f"{t} Ma {ap:+.3f} ({np_} px ; sous 45° : {ab if ab is None else round(ab, 3):+})" + ("" if ok else " ✗"))
             note("C27", ok27, "alignement sur les méridiens actuels de la croûte aujourd'hui > 60° sous les glaces : " + " ; ".join(det27) + " (seuil +0,05)")
+
+        # ---- C28 vue rapprochée du passé sans grille
+        if veut("C28"):
+            det28, ok28, ref28 = [], True, None
+            for t in [x for x in (0, 66, 150, 250, 300, 445, 540) if dans(x)]:
+                lieu = await lieu_mer(pg, t)
+                if lieu is None: det28.append(f"{t} Ma : pas de mer éclairée"); continue
+                await zoom_doigt(pg, float(t), lieu); await pg.wait_for_timeout(800)
+                rgb = await ecran(pg); H, W = rgb.shape[:2]
+                cb = await pg.evaluate("""() => { const g = document.querySelector('#globe').getBoundingClientRect(),
+                    r = document.querySelector('.compteur-temps').getBoundingClientRect();
+                    return [r.left - g.left, r.top - g.top, r.right - g.left, r.bottom - g.top]; }""")
+                m = await mer_ecran(pg); m[max(int(cb[1]) - 4, 0):int(cb[3]) + 4, max(int(cb[0]) - 4, 0):int(cb[2]) + 4] = False
+                kp = await km_par_px(pg)
+                if m.sum() < 5000: det28.append(f"{t} Ma : {int(m.sum())} points de mer, non mesuré"); await dezoom(pg); continue
+                q = part_axes(rgb, m)
+                ok = q <= 0.27 or t == 0; ok28 &= ok
+                det28.append(f"{'aujourd’hui' if t == 0 else f'{t} Ma'} {q:.3f} ({int(m.sum())} pts)" + ("" if ok else " ✗"))
+                await dezoom(pg)
+            note("C28", ok28, f"mer en vue rapprochée ({kp:.2f} km/point), part de l'énergie du gradient alignée sur la grille (à 10° des axes, 2 × l'axe le moins chargé) : " + ", ".join(det28) +
+                 " (seuil 0,27 ; sans direction : 0,222 ; aujourd'hui pour mémoire)")
 
         # ---- C1 (en dernier : couvre toute la session)
         gl2 = await pg.evaluate("!!document.createElement('canvas').getContext('webgl2')")

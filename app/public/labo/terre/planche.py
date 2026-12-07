@@ -1,12 +1,12 @@
-"""Planche du chantier S3b (retour de Marc du 30/11 et revue d'usage) : la page servie sur un
-téléphone (390 × 844) — aujourd'hui, vue d'ensemble ; aujourd'hui, côte de Bretagne à ≈ 1 km par
-point (zoom au doigt) ; glaciation hirnantienne (444 Ma, regard vers le pôle Sud) ; 300 Ma, vue
-d'ensemble ; 300 Ma, à ≈ 1 km par point.
+"""Planche du chantier S3b (revue d'usage du 07/12) : la page servie sur un téléphone (390 × 844) —
+540 Ma (vue d'ouverture, plus d'éventail polaire), 445 Ma, aujourd'hui, côte de Bretagne à ≈ 1 km
+par point (zoom au doigt), 300 Ma, 300 Ma à ≈ 1 km par point (coutures irrégulières), 66 Ma, fonds
+marins à ≈ 1 km par point (plus de carreaux).
 Usage : python3 planche.py <sortie.png>"""
 import asyncio, sys, io, pathlib
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from controles import port_libre, servir, URL_PAGE
+from controles import port_libre, servir, URL_PAGE, lieu_mer
 
 
 async def main(sortie):
@@ -41,13 +41,15 @@ async def main(sortie):
             d = ImageDraw.Draw(im); d.rectangle([0, im.height - 44, im.width, im.height], fill=(4, 5, 10))
             d.text((16, im.height - 38), titre, fill=(230, 228, 220), font=police); vues.append(im)
 
+        await pg.evaluate("terre.regler({t: 540, auto: true})"); await prise("540 Ma, vue d'ouverture")
+        await pg.evaluate("terre.regler({t: 445, auto: true})"); await prise("445 Ma, Gondwana")
         await pg.evaluate("terre.regler({t: 0, auto: true})"); await prise("aujourd'hui")
         await zoom((48.3, -4.4)); await prise(f"aujourd'hui, Bretagne, {6371 / (await pg.evaluate('terre.disque().r')):.1f} km/point")
         await dezoom()
-        s = await pg.evaluate("terre.soleil()")
-        await pg.evaluate("o => terre.regler(o)", {"t": 444.0, "lat": -65.0, "lon": s["lon"]}); await prise("444 Ma, glaciation hirnantienne")
         await pg.evaluate("terre.regler({t: 300, auto: true})"); await prise("300 Ma, Pangée")
         await pg.evaluate("terre.vueRapprochee({t: 300, kmParPx: 1, rang: 2})"); await prise("300 Ma, 1 km/point")
+        await pg.evaluate("terre.vueRapprochee(null)")
+        lieu = await lieu_mer(pg, 66.0); await pg.evaluate("terre.regler({t: 66})"); await zoom(lieu); await prise("66 Ma, fonds marins, 1 km/point")
         await b.close()
     srv.shutdown()
     W, H = vues[0].size

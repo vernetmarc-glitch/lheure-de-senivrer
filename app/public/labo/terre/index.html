@@ -487,9 +487,9 @@ vec3 lire(sampler2D s, vec2 a){ return lin(textureLod(s, vec2((a.y + 180.) / 360
 // chacun la position actuelle de leur morceau de croûte, prolongée du décalage sous-texel ;
 // leurs couleurs sont fondues en bilinéaire (plus de carreaux de 28 km en vue rapprochée, et la
 // photographie glisse avec sa plaque au lieu de sauter d'un texel à l'autre).
-vec2 VA[4]; vec4 VW; vec3 VQ, VK[4];
+vec2 VA[4]; vec4 VW; vec3 VQ, VK[4]; vec2 VJ = vec2(0.);   // VJ : décalage (en texels) du choix des quatre voisins
 void voisins(vec2 ll){
-  float x = (ll.y + 180.) / 360. * taille.x - .5, y = (ll.x + 90.) / 180. * taille.y - .5;
+  float x = (ll.y + 180.) / 360. * taille.x - .5 + VJ.x, y = (ll.x + 90.) / 180. * taille.y - .5 + VJ.y;
   float x0 = floor(x), y0 = floor(y); vec2 f = vec2(x - x0, y - y0);
   int W = int(taille.x), H = int(taille.y);
   VW = vec4((1. - f.x) * (1. - f.y), f.x * (1. - f.y), (1. - f.x) * f.y, f.x * f.y); VQ = vec3(0.);
@@ -561,6 +561,19 @@ void main(){
     vec3 n0 = vec3(px, sqrt(1. - r2));             // repère de vue
     vec3 P = vue * n0;                              // repère terrestre
     vec2 ll = latLon(P);
+    // vue rapprochée du passé (revue d'usage du 07/12, C28) : la grille de l'état (0,25°) et le
+    // relief source (≈ 1°) se lisaient en carreaux (fonds marins, côtes) et les coutures de plaques
+    // en marches d'escalier. Le relief est lu en un lieu déplacé d'un champ fractal (≈ 150 km,
+    // ≈ 10 km d'écart type) ; le choix des quatre texels dont la croûte donne sa couleur est
+    // décalé d'un autre (≈ 60 km, ≈ 0,4 texel) : les coutures suivent un tracé irrégulier. Les
+    // couleurs restent lues au lieu vrai de la croûte. Nul aujourd'hui (photographie réelle).
+    vec2 dW = vec2(0.);
+    float kW = finesse * (1. - photoPoids);
+    if (kW > 0.) {
+      vec3 Pw = P * (6371. / 150.), Pj = P * (6371. / 60.);
+      dW = vec2(fbm(Pw + 11.3), fbm(Pw + 27.9)) * .30 * kW; dW.y /= max(cos(radians(ll.x)), .05);
+      VJ = vec2(fbm(Pj + 3.1), fbm(Pj + 8.7)) * 1.2 * kW; }
+    vec2 llv = ll; ll += dW;                        // llv : lieu vrai (couleurs portées) ; ll : lieu du relief
     float d = 180. / taille.y;                      // pas de la texture (degrés)
     float z = h(ll);
     // anticrénelage des côtes (01/12) : la part de terre et la couleur de la mer sont prises sur
@@ -569,7 +582,7 @@ void main(){
     if (abs(z) < 400. && finesse < 1.) { float zs[4]; float zm = 0.; lf = 0.; merMoy = vec3(0.);
       for (int k = 0; k < 4; k++) {
         vec2 q = px + (vec2(k % 2, k / 2) - .5) * .5 / rayon; float rq = dot(q, q);
-        zs[k] = rq < 1. ? h(latLon(vue * vec3(q, sqrt(1. - rq)))) : z; zm += zs[k] * .25; }
+        zs[k] = rq < 1. ? h(latLon(vue * vec3(q, sqrt(1. - rq))) + dW) : z; zm += zs[k] * .25; }
       float w = 1.;
       for (int k = 0; k < 4; k++) w = max(w, 2. * abs(zs[k] - zm));
       for (int k = 0; k < 4; k++) { float sk = clamp(.5 + zs[k] / w, 0., 1.); lf += .25 * sk;
@@ -581,7 +594,7 @@ void main(){
     float dze = (h(ll + vec2(0., d / cl)) - h(ll - vec2(0., d / cl))) / (2. * m);
     vec3 est = normalize(vec3(-P.y, P.x, 0.) + 1e-6), nord = cross(P, est);
     float E = z > 0. ? 6. : 2.5;                    // exagération du relief (terres, fonds)
-    voisins(ll);
+    voisins(llv);
     float grain = 0.;
     if (finesse > 0. && z > -200.) {
       // relief fin, de 1 à 40 km (vue rapprochée), attaché à la croûte (position actuelle

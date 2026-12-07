@@ -37,7 +37,7 @@
  {
   "code": "C9",
   "ok": true,
-  "detail": "glisser : lon 30.0→-4.6 ; lecture : 540→511.6 Ma"
+  "detail": "glisser : lon 30.0→-4.6 ; lecture : 540→511.8 Ma"
  },
  {
   "code": "C10",
@@ -47,7 +47,7 @@
  {
   "code": "C11",
   "ok": true,
-  "detail": "64 px, hors du globe True, dans l'écran True ; arrêt : aiguille -146.0° (butée -146°) ; lecture : 1.5e+07 ans/s -> attendu 58.8°, aiguille 59.1° ; « Ma100 Ma10 Ga15 millions d'années par seconde » ; en lecture, boîte de 160 px de haut, à 2.6 px du globe"
+  "detail": "64 px, hors du globe True, dans l'écran True ; arrêt : aiguille -146.0° (butée -146°) ; lecture : 1.5e+07 ans/s -> attendu 58.8°, aiguille 58.8° ; « Ma100 Ma10 Ga15 millions d'années par seconde » ; en lecture, boîte de 160 px de haut, à 2.6 px du globe"
  },
  {
   "code": "C12",
@@ -87,7 +87,7 @@
  {
   "code": "C19",
   "ok": true,
-  "detail": "énergie de l'ombrage, 2–20 km : aujourd'hui 9.07e-05, 66 Ma 263 %, 300 Ma 109 %, 445 Ma 169 %, 540 Ma 136 % (seuil 60 % d'aujourd'hui)"
+  "detail": "énergie de l'ombrage, 2–20 km : aujourd'hui 9.07e-05, 66 Ma 277 %, 300 Ma 105 %, 445 Ma 170 %, 540 Ma 143 % (seuil 60 % d'aujourd'hui)"
  },
  {
   "code": "C20",
@@ -112,7 +112,7 @@
  {
   "code": "C24",
   "ok": true,
-  "detail": "zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 153 Ma : la croûte au centre a glissé de 0 km (0.0 km/Ma)"
+  "detail": "zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 176 Ma : la croûte au centre a glissé de 0 km (0.0 km/Ma)"
  },
  {
   "code": "C25",
@@ -122,12 +122,17 @@
  {
   "code": "C26",
   "ok": true,
-  "detail": "énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : aujourd'hui (même lieu) : volga 0.74, ontario 0.68, hoggar 0.82, alpes 0.87 ; 300 Ma 1.10 / 0.98 ; 445 Ma 1.06 / 1.89 ; 540 Ma 1.16 / 1.13 (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à 4.4)"
+  "detail": "énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : aujourd'hui (même lieu) : volga 0.74, ontario 0.68, hoggar 0.82, alpes 0.87 ; 300 Ma 1.09 / 1.00 ; 445 Ma 1.05 / 2.02 ; 540 Ma 1.30 / 1.10 (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à 4.4)"
  },
  {
   "code": "C27",
   "ok": true,
   "detail": "alignement sur les méridiens actuels de la croûte aujourd'hui > 60° sous les glaces : 540 Ma -0.027 (3982 px ; sous 45° : -0.032) ; 445 Ma -0.010 (2951 px ; sous 45° : -0.031) ; 300 Ma -0.013 (1293 px ; sous 45° : -0.114) ; 250 Ma +0.004 (1367 px ; sous 45° : -0.099) (seuil +0,05)"
+ },
+ {
+  "code": "C28",
+  "ok": true,
+  "detail": "mer en vue rapprochée (1.00 km/point), part de l'énergie du gradient alignée sur la grille (à 10° des axes, 2 × l'axe le moins chargé) : aujourd’hui 0.080 (129178 pts), 66 Ma 0.173 (129569 pts), 150 Ma 0.009 (112675 pts), 250 Ma 0.037 (90562 pts), 300 Ma 0.081 (148314 pts), 445 Ma 0.213 (131022 pts), 540 Ma 0.055 (148314 pts) (seuil 0,27 ; sans direction : 0,222 ; aujourd'hui pour mémoire)"
  },
  {
   "code": "C1",
