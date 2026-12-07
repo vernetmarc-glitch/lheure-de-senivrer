@@ -14,10 +14,12 @@ if [ ! -x f3d/fargo3d ]; then
   git clone -q https://github.com/FARGO3D/fargo3d.git f3d
   ( cd f3d && git checkout -q "${FARGO_SHA:-HEAD}" && git rev-parse HEAD > ../fargo_sha.txt )
   mkdir -p f3d/setups/hltau && cp "$ICI"/hltau/* f3d/setups/hltau/ && cp "$ICI"/hltau3.cfg f3d/planets/
-  sed -i "s|^OutputDir.*|OutputDir\t\t$ETAT/sortie|" f3d/setups/hltau/hltau.par
+  # chemin court : FARGO3D compose les noms de fichiers dans des tampons de 80 caractères
+  sed -i "s|^OutputDir.*|OutputDir\t\t/tmp/f3s|" f3d/setups/hltau/hltau.par
   ( cd f3d && make SETUP=hltau PARALLEL=1 GPU=0 > ../make.log 2>&1 ) || { tail -60 make.log; exit 1; }
 fi
 PAR=setups/hltau/hltau.par
+ln -sfn "$ETAT/sortie" /tmp/f3s
 
 # dernière sortie complète : tous ses fichiers présents, à la taille de ceux de la sortie 0
 derniere() {
@@ -48,8 +50,11 @@ if [ "$D" -lt 0 ]; then
 else
   timeout --signal=TERM "$DUREE" mpirun --oversubscribe -np "$NP" ./fargo3d -m -S "$D" $PAR >> "$J" 2>&1
 fi
-echo "code de sortie : $?" | tee -a "$J"
+CODE=$?
+echo "code de sortie : $CODE (124 = fin de l'étape par le minuteur)" | tee -a "$J"
 cd ..
 echo "dernière sortie complète après l'étape : $(derniere)" | tee -a "$J"
 tail -40 "$J"
+# un arrêt anormal arrête la chaîne (pas de minuteur, pas de fin normale)
+[ "$CODE" = 0 ] || [ "$CODE" = 124 ] || exit 1
 exit 0
