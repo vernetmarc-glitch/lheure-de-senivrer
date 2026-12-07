@@ -54,8 +54,8 @@ h1 { font-family: var(--f-titre); font-weight: 600; font-size: 16px; letter-spac
   <div id="recit"></div>
 </div>
 <div id="echelle"><div id="barre"></div><span id="barreTxt"></span></div>
-<div id="source">Simulations Phantom : effondrement ; disque à planètes d'après Dipierro et al. 2015.
-  Luminosité : Baraffe et al. 2015. Chauffage par l'étoile, raccord des deux simulations, dissipation : hypothèses.</div>
+<div id="source">Simulations : effondrement (Phantom) ; disque à planètes (FARGO3D), d'après Dipierro et al. 2015.
+  Luminosité : Baraffe et al. 2015. Chauffage par l'étoile, raccord des simulations, épaisseur du disque, dissipation : hypothèses.</div>
 <div id="bas">
   <div id="ligne">
     <button id="lecture" aria-label="lecture">▶</button>
@@ -330,8 +330,10 @@ for (const n of ["q0", "q1", "T0", "T1", "h0", "h1"]) gl.enableVertexAttribArray
 const vaoVide = gl.createVertexArray();
 
 // ------------------------------------------------------------------ disque à planètes enfouies
-// Simulation séparée (labo/soleil/disque, Phantom gaz + galets, trois planètes aux sillons de
-// HL Tauri, d'après Dipierro et al. 2015). On montre son dernier état publié comme le disque
+// Simulation séparée (labo/soleil/disque-c : FARGO3D 2D, gaz + deux familles de grains, trois
+// planètes aux sillons de HL Tauri, d'après Dipierro et al. 2015 ; points de masse fixe tirés de la
+// grille, épaisseur gaussienne : hypothèse). Le disque A (Phantom 3D, labo/soleil/disque) se vidait
+// de sa poussière avant que les sillons ne se creusent ; ses données restent dans l'historique git. On montre son dernier état publié comme le disque
 // vers un million d'années, en fondu depuis le disque de l'effondrement (hypothèse signalée).
 // cadre du stade disque : demi-largeur 125 UA, le disque (≤ 120 UA) remplit la largeur du téléphone comme
 // le disque de HL Tauri remplit l'image d'ALMA (cadrage, pas de mesure : les contrôles comptent en UA)
@@ -341,7 +343,7 @@ const K_GAZ_DISQUE = 0.25;
 // points nets du disque : éclat de la masse réelle de chaque particule (sans le facteur de la poussière), atténué
 const K_PT_DISQUE = K_POUSSIERE, F_PT_DISQUE = 0.12; // le gaz du disque, discret, pour le contexte (le continu d'ALMA est la poussière)
 let DQ = null;
-const DOSSIER_DISQUE = "disque/donnees/";
+const DOSSIER_DISQUE = "disque-c/donnees/";
 async function chargeDisque() { try {
   const dm = await (await fetch(DOSSIER_DISQUE + "disque.json")).json();
   const ins = dm.instants[dm.instants.length - 1];
