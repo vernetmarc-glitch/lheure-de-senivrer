@@ -7,17 +7,17 @@
  {
   "code": "C3",
   "ok": true,
-  "detail": "bloc continental (> -200 m) d'un seul tenant : 320 Ma 100 %, 300 Ma 97 %, 280 Ma 98 %, 260 Ma 99 %, 240 Ma 99 %, 220 Ma 99 %, 200 Ma 99 % (seuil 80 %) ; indicateur, terres émergées : 320 Ma 80 %, 300 Ma 82 %, 280 Ma 78 %, 260 Ma 73 %, 240 Ma 98 %, 220 Ma 96 %, 200 Ma 98 %"
+  "detail": "bloc continental (> -200 m) d'un seul tenant : 320 Ma 100 %, 300 Ma 97 %, 280 Ma 99 %, 260 Ma 99 %, 240 Ma 100 %, 220 Ma 99 %, 200 Ma 99 % (seuil 80 %) ; indicateur, terres émergées : 320 Ma 81 %, 300 Ma 83 %, 280 Ma 79 %, 260 Ma 74 %, 240 Ma 99 %, 220 Ma 94 %, 200 Ma 98 %"
  },
  {
   "code": "C4",
-  "ok": false,
-  "detail": "pixels plus sombres que leurs deux voisins, 5 passes : 0.232 %, 0.232 %, 0.232 %, 0.232 %, 0.232 % (pire à 252.5 Ma ; seuil 0,2 %)"
+  "ok": true,
+  "detail": "pixels plus sombres que leurs deux voisins, 5 passes : 0.136 %, 0.136 %, 0.136 %, 0.136 %, 0.136 % (pire à 252.5 Ma ; seuil 0,2 %)"
  },
  {
   "code": "C5",
   "ok": true,
-  "detail": "plus grand saut de surface émergée : 0.87 % (vers 255.5 Ma ; seuil 1 %)"
+  "detail": "plus grand saut de surface émergée : 0.94 % (vers 255.5 Ma ; seuil 1 %)"
  },
  {
   "code": "C6",
@@ -27,27 +27,27 @@
  {
   "code": "C7",
   "ok": true,
-  "detail": "lat. subsolaire [23.44, 23.44, 23.44] ; calotte nord 0.319, sud 0.031 au terminateur"
+  "detail": "lat. subsolaire [23.44, 23.44, 23.44] ; calotte nord 0.316, sud 0.032 au terminateur"
  },
  {
   "code": "C8",
   "ok": true,
-  "detail": "anneau RVB [0.251, 0.39, 0.629] ; au-delà [0.023, 0.035, 0.057]"
+  "detail": "anneau RVB [0.251, 0.389, 0.628] ; au-delà [0.023, 0.036, 0.058]"
  },
  {
   "code": "C9",
   "ok": true,
-  "detail": "glisser : lon 30.0→-4.6 ; lecture : 540→498.0 Ma"
+  "detail": "glisser : lon 30.0→-4.6 ; lecture : 540→511.6 Ma"
  },
  {
   "code": "C10",
   "ok": true,
-  "detail": "terres ΔE 1.8 (rendu L*a*b* [60.2, 4.1, 23.3], Blue Marble [58.4, 4.1, 23.1]) ; mers ΔE 2.6 (rendu L*a*b* [3.6, 1.9, -8.7], Blue Marble [1.6, 1.7, -7.1]) ; L* mers 3.6 < terres 60.2"
+  "detail": "terres ΔE 2.1 (rendu L*a*b* [60.3, 4.1, 23.2], Blue Marble [58.2, 4.1, 23.1]) ; mers ΔE 2.6 (rendu L*a*b* [3.6, 1.9, -8.7], Blue Marble [1.6, 1.7, -7.1]) ; L* mers 3.6 < terres 60.3"
  },
  {
   "code": "C11",
-  "ok": false,
-  "detail": "64 px, hors du globe False, dans l'écran True ; arrêt : aiguille -146.0° (butée -146°) ; lecture : 1.5e+07 ans/s -> attendu 58.8°, aiguille 59.8° ; « Ma100 Ma10 Ga15 millions d'années par seconde »"
+  "ok": true,
+  "detail": "64 px, hors du globe True, dans l'écran True ; arrêt : aiguille -146.0° (butée -146°) ; lecture : 1.5e+07 ans/s -> attendu 58.8°, aiguille 59.1° ; « Ma100 Ma10 Ga15 millions d'années par seconde » ; en lecture, boîte de 160 px de haut, à 2.6 px du globe"
  },
  {
   "code": "C12",
@@ -62,12 +62,12 @@
  {
   "code": "C14",
   "ok": true,
-  "detail": "calédonien 420 Ma max 3960 m, 90e c. 2324 -> 1487 m à 270 Ma ; hercynien 300 Ma max 4954 m, 90e c. 2520 -> 590 m à 150 Ma ; Himalaya 0 Ma max 6156 m ; Andes 0 Ma max 4886 m ; Alpes 0 Ma max 2788 m"
+  "detail": "calédonien 420 Ma max 3977 m, 90e c. 2322 -> 1489 m à 270 Ma ; hercynien 300 Ma max 4931 m, 90e c. 2511 -> 586 m à 150 Ma ; Himalaya 0 Ma max 6156 m ; Andes 0 Ma max 4886 m ; Alpes 0 Ma max 2788 m"
  },
  {
   "code": "C15",
-  "ok": false,
-  "detail": "terres éclairées vertes : 540 Ma 0.8 %, 500 Ma 1.1 %, 470 Ma 1.2 %, 420 Ma 1.6 %, 380 Ma 0.5 %, 340 Ma 0.4 %, 300 Ma 3.3 % (≤ 1 % jusqu'à 470 Ma ; +15 points de 420 à 300 Ma)"
+  "ok": true,
+  "detail": "terres éclairées vertes : 540 Ma 0.3 %, 500 Ma 0.6 %, 470 Ma 0.6 %, 420 Ma 0.2 %, 380 Ma 0.8 %, 340 Ma 9.2 %, 300 Ma 16.2 % (≤ 1 % jusqu'à 470 Ma ; +15 points de 420 à 300 Ma)"
  },
  {
   "code": "C16",
@@ -82,27 +82,27 @@
  {
   "code": "C18",
   "ok": true,
-  "detail": "trait de côte, méthode des boîtes 1–64 px : 0 Ma D = 1.166, 66 Ma D = 1.265, 300 Ma D = 1.264, 445 Ma D = 1.261, 540 Ma D = 1.270 (fourchette 1,12–1,30 ; côtes réelles mesurées de même aujourd'hui)"
+  "detail": "trait de côte, méthode des boîtes 1–64 px : 0 Ma D = 1.166, 66 Ma D = 1.234, 300 Ma D = 1.197, 445 Ma D = 1.184, 540 Ma D = 1.183 (fourchette 1,12–1,30 ; côtes réelles mesurées de même aujourd'hui)"
  },
  {
   "code": "C19",
   "ok": true,
-  "detail": "énergie de l'ombrage, 2–20 km : aujourd'hui 7.1e-05, 66 Ma 142 %, 300 Ma 192 %, 445 Ma 203 %, 540 Ma 199 % (seuil 60 % d'aujourd'hui)"
+  "detail": "énergie de l'ombrage, 2–20 km : aujourd'hui 9.07e-05, 66 Ma 263 %, 300 Ma 109 %, 445 Ma 169 %, 540 Ma 136 % (seuil 60 % d'aujourd'hui)"
  },
  {
   "code": "C20",
   "ok": true,
-  "detail": "déserts d'aujourd'hui L*a*b* [51.2, 3.6, 21.7] ; 480 Ma ΔE 4.7 ([55.3, 4.2, 19.5]) ; 540 Ma ΔE 5.0 ([56.0, 4.1, 20.4]) (seuil 10)"
+  "detail": "déserts d'aujourd'hui L*a*b* [51.2, 3.6, 21.7] ; 480 Ma ΔE 7.3 ([58.0, 4.6, 19.4]) ; 540 Ma ΔE 6.9 ([57.9, 4.3, 20.6]) (seuil 10)"
  },
  {
   "code": "C21",
   "ok": true,
-  "detail": "écart type local de a* sur les terres vertes : aujourd'hui 0.99 (5258 px verts), 300 Ma 0.83 (2102 px), 200 Ma 0.74 (2760 px), 100 Ma 0.89 (1923 px) (seuil 60 % d'aujourd'hui)"
+  "detail": "écart type local de a* sur les terres vertes : aujourd'hui 0.87 (5276 px verts), 300 Ma 1.80 (3912 px), 200 Ma 1.44 (6555 px), 100 Ma 1.09 (4577 px) (seuil 60 % d'aujourd'hui)"
  },
  {
   "code": "C22",
   "ok": true,
-  "detail": "Hirnantien 444 Ma : 97 % blanc au-delà de 55° (840 px) ; fin du Paléozoïque 300 Ma : 99 % blanc au-delà de 50° (2643 px) ; 500 Ma : 0.0 % blanc ; 400 Ma : 0.0 % blanc ; 200 Ma : 0.0 % blanc ; 100 Ma : 0.0 % blanc"
+  "detail": "Hirnantien 444 Ma : 98 % blanc au-delà de 55° (827 px) ; fin du Paléozoïque 300 Ma : 100 % blanc au-delà de 50° (2663 px) ; 500 Ma : 0.0 % blanc ; 400 Ma : 0.0 % blanc ; 200 Ma : 0.0 % blanc ; 100 Ma : 0.0 % blanc"
  },
  {
   "code": "C23",
@@ -112,17 +112,22 @@
  {
   "code": "C24",
   "ok": true,
-  "detail": "zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 183 Ma : la croûte au centre a glissé de 0 km (0.0 km/Ma)"
+  "detail": "zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 153 Ma : la croûte au centre a glissé de 0 km (0.0 km/Ma)"
  },
  {
   "code": "C25",
   "ok": true,
-  "detail": "« temps arrêté » sur la neige : texte 0.73, fond médian 0.07, contraste 6.5 (seuil 4,5)"
+  "detail": "« temps arrêté » sur la neige : texte 0.69, fond médian 0.06, contraste 6.6 (seuil 4,5)"
  },
  {
   "code": "C26",
   "ok": true,
-  "detail": "énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : aujourd'hui (même lieu) : volga 0.74, ontario 0.68, hoggar 0.82, alpes 0.87 ; 300 Ma 0.93 / 1.21 ; 445 Ma 1.00 / 1.22 ; 540 Ma 1.28 / 1.22 (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à 4.4)"
+  "detail": "énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : aujourd'hui (même lieu) : volga 0.74, ontario 0.68, hoggar 0.82, alpes 0.87 ; 300 Ma 1.10 / 0.98 ; 445 Ma 1.06 / 1.89 ; 540 Ma 1.16 / 1.13 (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à 4.4)"
+ },
+ {
+  "code": "C27",
+  "ok": true,
+  "detail": "alignement sur les méridiens actuels de la croûte aujourd'hui > 60° sous les glaces : 540 Ma -0.027 (3982 px ; sous 45° : -0.032) ; 445 Ma -0.010 (2951 px ; sous 45° : -0.031) ; 300 Ma -0.013 (1293 px ; sous 45° : -0.114) ; 250 Ma +0.004 (1367 px ; sous 45° : -0.099) (seuil +0,05)"
  },
  {
   "code": "C1",
