@@ -184,6 +184,8 @@ class Modele:
                 self.prop[code]["flu"] = FLUAGES[cfg[f"flu_{cle}"]]
             if cfg.get(f"phi_{cle}"):
                 self.prop[code]["phi"] = tuple(cfg[f"phi_{cle}"])
+            if cfg.get(f"C_{cle}"):
+                self.prop[code]["C"] = tuple(cfg[f"C_{cle}"])
         self.nm = 4                                  # marqueurs par maille et par direction
         self.colonnes()
         self.init_marqueurs()
@@ -594,6 +596,21 @@ class Modele:
         z2[1:-1] += kd * dt_an / self.dx ** 2 * (z2[2:] - 2 * z2[1:-1] + z2[:-2]) * (z2[1:-1] > 0)
         if self.cfg.get("kd_mer", 0.0) > 0:
             z2 = diffusion_marine(z2, self.cfg["kd_mer"], dt_an, self.dx)
+        # Apport axial (option apport_m_an, m/an) : une coupe 2D ne reçoit que ce que son propre profil érode.
+        # Les bassins périalpins sont alimentés pour l'essentiel le long de l'axe de la chaîne — la Molasse par
+        # les deltas de l'Aar, du Rhin et du Rhône, la plaine du Pô par le Pô — et sont restés comblés jusqu'au
+        # niveau de la mer tandis qu'ils s'enfonçaient (Sinclair 1997 ; Kuhlemann et al. 2002, taux d'accumulation
+        # périalpins de 0,1 à 0,5 mm/an). On ajoute donc, sous la mer seulement, un dépôt qui décroît avec la
+        # distance à la terre la plus proche (longueur apport_l_km) : les avant-fosses bordées de terre se
+        # comblent, l'océan ouvert, loin de toute côte, reste affamé (D2).
+        ap = self.cfg.get("apport_m_an", 0.0)
+        terre = z2 > 0
+        if ap > 0 and terre.any():
+            idx = np.arange(z2.size)
+            d = np.abs(idx[:, None] - idx[terre][None, :]).min(axis=1) * self.dx
+            taux = ap * np.exp(-d / (self.cfg.get("apport_l_km", 80.0) * KM))
+            sous = z2 < 0
+            z2[sous] += np.minimum(-z2[sous], taux[sous] * dt_an)
         mer = z2 < 0
         z2[mer] += np.minimum(-z2[mer], self.cfg.get("sedim_m_an", 3e-5) * dt_an)
         self.topo = self.topo - (z2 - z)
@@ -818,8 +835,13 @@ def main():
             e = images[-1]
             n = M.pas - pas0
             pas0 = M.pas
+            # bilan de masse (07/12) : aire de roche imagée (km²) et altitude moyenne de l'avant-pays européen
+            # lointain (100–250 km) — l'enfoncement d'ensemble de la colonne se lit sur ces deux nombres
+            im_ = e["image"]
+            roche = float(((im_ % 8) != AIR).sum() * (M.dx / KM / 2) ** 2)
+            av = e["topo_m"][int(100 * KM / M.dx): int(250 * KM / M.dx)]
             print(f"{M.t:6.1f} Ma  pas {M.pas:5d}  dt moyen {1e3 / max(n, 1):5.1f} ka  alt max {e['topo_m'].max():6.0f} m à {np.argmax(e['topo_m'])*M.dx/KM:4.0f} km  "
-                  f"marqueurs {M.mx.size}  vides {M.vides}  {time.time()-t0:7.0f} s", flush=True)
+                  f"marqueurs {M.mx.size}  vides {M.vides}  roche {roche:8.0f} km2  avant-pays {av.mean():6.0f} m  {time.time()-t0:7.0f} s", flush=True)
             if time.time() - t_sauve > 1800:               # sauvegarde de reprise toutes les 30 min
                 sauve(); t_sauve = time.time()
         if time.time() - t0 > a.budget_s and M.t < a.jusqua - 1e-9:   # budget vérifié à chaque pas

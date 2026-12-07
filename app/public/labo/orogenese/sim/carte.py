@@ -142,6 +142,19 @@ def main(cfgf, dsim, dout):
         lo = xe if np.isfinite(xe) else 0.0
         penn = np.isin(dsurf[-1], (2, 3, 4, 7)) & (xr >= lo) & (xr <= (xb + 50 if np.isfinite(xb) else xr[-1]))
         xf = float(xr[np.argmax(penn)]) if penn.any() else (float(xb) if np.isfinite(xb) else float(xr[np.argmax(topo_r[-1])]))
+        # Ancre mobile (07/12) : le front pennique d'aujourd'hui porte n = 0 ; aux instants passés, la coupe est
+        # lue à x_front(t) + n, où x_front suit le marqueur Briançonnais — point matériel de la zone interne, qui
+        # porte l'arc d'aujourd'hui. Sans cela, la coupe était lue au même x à tous les instants dans un cadre lié
+        # à l'Europe : la chaîne du modèle, qui migre de ≈ 80 km vers l'Europe depuis l'Oligocène, passait à côté
+        # du cadre et la carte montrait, à la place des Alpes, l'avant-fosse qui les précède (mer à −5 Ma dans
+        # Belledonne). Le déplacement imposé reste celui de la reconstruction (D1) : seul le repère de lecture suit.
+        anc = su0.get("Briançonnais") or su0.get("Europe")
+        a_ = np.array([np.nan if v is None else float(v) for v in anc], float)
+        ii_ = np.arange(a_.size)
+        bons = np.isfinite(a_)
+        a_ = np.interp(ii_, ii_[bons], a_[bons]) if bons.any() else np.zeros(a_.size)
+        a_ = np.convolve(np.pad(a_, 2, mode="edge"), np.ones(5) / 5, "valid")      # lissage ±2 Ma
+        xf_t = xf + (a_ - a_[-1])
         sx, sy = km_local(*cp["point_arc"], o)
         sk, _ = projette(np.array([sx]), np.array([sy]), ax, ay)
         # trace : normale à l'arc au point de la coupe, de n = −200 à +200 km
@@ -151,9 +164,10 @@ def main(cfgf, dsim, dout):
         L = np.hypot(ux, uy)
         nxv, nyv = uy / L, -ux / L
         trace = [[float(sx - 200 * nxv), float(sy - 200 * nyv)], [float(sx + 200 * nxv), float(sy + 200 * nyv)]]
-        coupes.append(dict(s=float(sk[0]), xf=xf, xr=xr, topo=topo_r, dsurf=dsurf, img=img, T=T))
+        coupes.append(dict(s=float(sk[0]), xf=xf, xf_t=xf_t, xr=xr, topo=topo_r, dsurf=dsurf, img=img, T=T))
         meta_coupes.append(dict(nom=cp["nom"], fichier=f"coupe_{len(meta_coupes)}.bin.gz", nx=int(nxr), nz=int(img.shape[1]),
-                                pas_km=p_r, z_haut_km=(20000.0 - float(d["mer_m"]) if "mer_m" in d else 19900.0) / 1000, x_front_km=xf, s_km=float(sk[0]), trace=trace,
+                                pas_km=p_r, z_haut_km=(20000.0 - float(d["mer_m"]) if "mer_m" in d else 19900.0) / 1000, x_front_km=xf,
+                                x_front_t_km=[round(float(v), 2) for v in xf_t], s_km=float(sk[0]), trace=trace,
                                 facteur_35=cp.get("facteur_35", 1.0), largeur_km=float(nxr * p_r)))
         configs[cp["nom"]] = json.loads(str(d["config"])) if "config" in d else dict(cp)
         su = json.loads(str(d["suivi"]))
@@ -217,7 +231,7 @@ def main(cfgf, dsim, dout):
     for t in range(nt):
         hz, fz = [], []
         for k_, cc in enumerate(coupes + coupes if len(Ns) == 2 * len(coupes) else coupes):
-            xq = cc["xf"] + Ns[k_]
+            xq = cc["xf_t"][t] + Ns[k_]
             hz.append(np.interp(xq, cc["xr"], cc["topo"][t]))
             col = np.clip(np.round(xq / (cc["xr"][1] - cc["xr"][0]) - 0.5).astype(int), 0, len(cc["xr"]) - 1)
             fz.append(cc["dsurf"][t][col])
@@ -247,6 +261,7 @@ def main(cfgf, dsim, dout):
                     convergence="Le Breton et al. 2021 : 420 km (84→35 Ma) puis 260 km (35→0 Ma), Europe fixe",
                     hypotheses=[cfg["source"], cfg["arc_source"],
                                 "Géométrie en plan de l'arc fixe (celle d'aujourd'hui) ; convergence normale à l'arc partout égale ; entre deux coupes, altitude interpolée le long de l'arc (bandes en éventail), chaque coupe lue à la même distance de son front ; sur chaque trace et à moins de 20 km, la coupe elle-même.",
+                                "Repère de lecture : l'arc d'aujourd'hui porte, à chaque instant, le front de la chaîne de ce moment-là — la coupe est lue à x_front(t) + n, où x_front suit le marqueur Briançonnais (zone interne). La chaîne du modèle migre vers l'Europe de quelques dizaines de kilomètres depuis l'Oligocène : ce repère la garde à sa place géographique, au lieu de la faire traverser la carte.",
                                 "Fragment affiché : la plaque sous un voile de sédiments de la chaîne de moins de 2 km.",
                                 "Niveau de la mer 200 m sous la surface d'un continent de référence de 35 km de croûte (les plaines continentales émergent).",
                                 realisations(configs)]))

@@ -17,6 +17,11 @@ import carte  # noqa: E402
 SECTIONS = {"Argentera": "Argentera–Ligurie", "Grenoble": "Grenoble–Turin", "Valais": "Valais–Ossola", "Grisons": "Grisons"}
 CONVERGENCE = {(-84, 0): 680.0, (-84, -35): 420.0, (-35, 0): 260.0}
 VILLES = {"Lyon": (4.84, 45.76), "Grenoble": (5.72, 45.19), "Turin": (7.68, 45.07), "Milan": (9.19, 45.46), "Zurich": (8.54, 47.37)}
+# R14 : la chaîne émergée depuis −12 Ma (massifs cristallins externes et zone interne)
+CHAINE = {"Belledonne": (5.989, 45.166), "Pelvoux": (6.360, 44.922), "Beaufortain": (6.589, 45.636),
+          "Mont-Blanc": (6.865, 45.833), "Vanoise": (6.828, 45.405), "Briançonnais": (6.643, 44.899),
+          "Viso": (7.090, 44.667), "Grand Paradis": (7.266, 45.517)}
+POINTS = {**VILLES, **CHAINE}
 CFG = json.load(open(os.path.join(ICI, "coupes.json")))
 CACHE = {}
 
@@ -83,8 +88,9 @@ def evaluer(combo):
         (xa, ya), (xb, yb) = m_["trace"]
         for k in (it(-60), it(-30), it(-10), len(T) - 1):
             z = np.round(cc["topo"][k])
-            xs = m_["x_front_km"] + np.linspace(-200, 200, 41)
-            u = (xs - m_["x_front_km"] + 200) / 400
+            xfk = m_.get("x_front_t_km", [m_["x_front_km"]] * len(T))[k]
+            xs = xfk + np.linspace(-200, 200, 41)
+            u = (xs - xfk + 200) / 400
             X, Y = xa + u * (xb - xa), ya + u * (yb - ya)
             i = np.round((Y - c["y0_km"]) / pas).astype(int); j = np.round((X - c["x0_km"]) / pas).astype(int)
             dd = (i >= 0) & (i < c["ny"]) & (j >= 0) & (j < c["nx"])
@@ -97,8 +103,8 @@ def evaluer(combo):
     r["D9"] = bool(min(chg) > 0.10 and mx[km] > mx[0] + 1500 and any((H[k] - H[k + 1] > 200).any() for k in range(len(T) - 1)))
     # R1, R9 (carte)
     o = c["origine"]
-    def alt(v, k):
-        lo, la = VILLES[v]
+    def alt(v, k, table=VILLES):
+        lo, la = table[v]
         x = (lo - o[0]) * 111.32 * np.cos(np.radians(o[1])); y = (la - o[1]) * 110.57
         return float(H[k][int(round((y - c["y0_km"]) / pas)), int(round((x - c["x0_km"]) / pas))])
     r1 = {v: alt(v, len(T) - 1) for v in VILLES}
@@ -114,14 +120,23 @@ def evaluer(combo):
         d2 = np.r_[np.abs(a_[:, 2:] - 2 * a_[:, 1:-1] + a_[:, :-2]).ravel(), np.abs(a_[2:] - 2 * a_[1:-1] + a_[:-2]).ravel()]
         fr.append(float((d2 > 300).mean())); p99.append(float(np.percentile(d2, 99)))
     r["R4"] = bool(max(fr) <= 0.02 and max(p99) <= 400)
+    # R14 : la chaîne (massifs externes, zone interne) et le sud-est de Grenoble émergés de −12 Ma à aujourd'hui.
+    # La page interpole linéairement entre deux instants : positif aux instants du paquet ⇒ positif entre eux.
+    ks = [it(t) for t in range(-12, 1)]
+    mch = min(alt(v, k, CHAINE) for v in CHAINE for k in ks)
+    jse = [int(round((x - c["x0_km"]) / pas)) for x in np.arange(4, 61, pas)]
+    ise = [int(round((y - c["y0_km"]) / pas)) for y in np.arange(-60, 0, pas)]
+    mse = float(min(H[k][np.ix_(ise, jse)].min() for k in ks))
+    r["R14"] = bool(mch > 0 and mse > 0)
+    r["_chaine"], r["_se"] = round(mch), round(mse)
     n = sum(v for k, v in r.items() if not k.startswith("_"))
     return dict(combo=list(combo), verts=int(n), total=sum(1 for k in r if not k.startswith("_")),
                 rouges=[k for k, v in r.items() if not k.startswith("_") and not v], **{k: v for k, v in r.items() if k.startswith("_")})
 
 
-def H_ville(H, v):
-    """Valeur de la carte (dernier instant) au nœud de la ville v."""
-    c = CFG["carte"]; o = c["origine"]; lo, la = VILLES[v]
+def H_ville(H, v, table=None):
+    """Valeur de la carte (dernier instant) au nœud du point v."""
+    c = CFG["carte"]; o = c["origine"]; lo, la = (table or VILLES)[v]
     x = (lo - o[0]) * 111.32 * np.cos(np.radians(o[1])); y = (la - o[1]) * 110.57
     return float(H[-1][int(round((y - c["y0_km"]) / c["pas_km"])), int(round((x - c["x0_km"]) / c["pas_km"]))])
 
@@ -164,20 +179,21 @@ def main():
             P[SECTIONS[n.split("_")[1]]] = (cc, mc, su, co)
         carte.PREPARE = P
         T, H, *_ = _assemble(CFG, "/nonexistent")
-        W[s_.split("_")[1]] = {v: H_ville(H, v) for v in VILLES}
+        W[s_.split("_")[1]] = {v: H_ville(H, v, POINTS) for v in POINTS}
     c = CFG["carte"]; o = c["origine"]
     ax, ay = carte.km_local(*np.array(CFG["arc"]).T, o)
     nv = {}
-    for v, (lo, la) in VILLES.items():
+    for v, (lo, la) in POINTS.items():
         x, y = carte.km_local(lo, la, o)
         nv[v] = float(carte.projette(np.array([x]), np.array([y]), ax, ay)[1][0])
     T = CACHE[un[0]][0]["T"]; it = lambda t: int(np.argmin(abs(T - t)))
-    besoins = [(v, len(T) - 1) for v in VILLES] + [(v, it(t)) for t in (-6, -4, -2) for v in ("Grenoble", "Lyon")]
-    alt = {n: {(v, k): float(np.interp(CACHE[n][0]["xf"] + nv[v], CACHE[n][0]["xr"], CACHE[n][0]["topo"][k])) for v, k in besoins}
+    besoins = ([(v, len(T) - 1) for v in VILLES] + [(v, it(t)) for t in (-6, -4, -2) for v in ("Grenoble", "Lyon")]
+               + [(v, it(t)) for t in range(-12, 1) for v in CHAINE])          # R14
+    alt = {n: {(v, k): float(np.interp(CACHE[n][0]["xf_t"][k] + nv[v], CACHE[n][0]["xr"], CACHE[n][0]["topo"][k])) for v, k in besoins}
            for s in SECTIONS for n in par[s]}
     garde = lambda cb: all(sum(W[n.split("_")[1]][v] / 1000.0 * alt[n][(v, k)] for n in cb) > -150 for v, k in besoins)
     combos = [cb for cb in combos if garde(cb)]
-    print(len(combos), "après le tri des villes", flush=True)
+    print(len(combos), "après le tri des villes et de la chaîne", flush=True)
     if os.environ.get("TRI_SEUL"):
         return
     with Pool(os.cpu_count(), initializer=init, initargs=(CACHE,)) as pool:

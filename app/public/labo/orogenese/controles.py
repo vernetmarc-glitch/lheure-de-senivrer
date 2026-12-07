@@ -169,8 +169,9 @@ def controles_donnees(base):
         (xa, ya), (xb, yb) = cp["trace"]
         for k in (it(-60), it(-30), it(-10), len(T) - 1):
             z, _ = surface_coupe(m, k)
-            xs = cp["x_front_km"] + np.linspace(-200, 200, 41)
-            u = (xs - cp["x_front_km"] + 200) / 400
+            xf = cp.get("x_front_t_km", [cp["x_front_km"]] * len(T))[k]      # ancre mobile (07/12)
+            xs = xf + np.linspace(-200, 200, 41)
+            u = (xs - xf + 200) / 400
             X, Y = xa + u * (xb - xa), ya + u * (yb - ya)
             i = np.round((Y - c["y0_km"]) / c["pas_km"]).astype(int)
             j = np.round((X - c["x0_km"]) / c["pas_km"]).astype(int)
