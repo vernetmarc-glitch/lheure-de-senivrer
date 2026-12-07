@@ -39,7 +39,7 @@ jobs:
           sudo apt-get update -q > /dev/null && sudo apt-get install -y -q libopenmpi-dev openmpi-bin > /dev/null
           pip install --quiet numpy scipy matplotlib
       - name: Simulation, étape 1
-        run: ETAT=$PWD/etat DUREE=2400 bash $SIM/etape.sh
+        run: ETAT=$PWD/etat DUREE=1500 bash $SIM/etape.sh
       - name: Allègement (vitesses gardées pour la seule dernière sortie)
         if: always()
         run: |

@@ -45,16 +45,22 @@ D=$(derniere)
 echo "dernière sortie complète : $D (fin à $FIN)" | tee -a "$J"
 if [ "$D" -ge "$FIN" ]; then echo "simulation terminée" | tee -a "$J"; exit 0; fi
 cd f3d
+T0=$(date +%s)
 if [ "$D" -lt 0 ]; then
-  timeout --signal=TERM "$DUREE" mpirun --oversubscribe -np "$NP" ./fargo3d -m $PAR >> "$J" 2>&1
+  timeout --signal=TERM --kill-after=60 "$DUREE" mpirun --oversubscribe -np "$NP" ./fargo3d -m $PAR >> "$J" 2>&1
 else
-  timeout --signal=TERM "$DUREE" mpirun --oversubscribe -np "$NP" ./fargo3d -m -S "$D" $PAR >> "$J" 2>&1
+  timeout --signal=TERM --kill-after=60 "$DUREE" mpirun --oversubscribe -np "$NP" ./fargo3d -m -S "$D" $PAR >> "$J" 2>&1
 fi
 CODE=$?
-echo "code de sortie : $CODE (124 = fin de l'étape par le minuteur)" | tee -a "$J"
+ECOULE=$(( $(date +%s) - T0 ))
+pkill -9 -f fargo3d 2>/dev/null || true
+echo "code de sortie : $CODE après $ECOULE s (minuteur à $DUREE s)" | tee -a "$J"
+# rythme : date de chaque sortie
+( cd "$ETAT/sortie" && ls -tr --time-style=+%H:%M:%S -l gasdens*.dat | awk '{print $6, $7}' ) > "$ETAT/journal/rythme.txt" 2>/dev/null
+tail -5 "$ETAT/journal/rythme.txt" | tee -a "$J"
 cd ..
 echo "dernière sortie complète après l'étape : $(derniere)" | tee -a "$J"
 tail -40 "$J"
 # un arrêt anormal arrête la chaîne (pas de minuteur, pas de fin normale)
-[ "$CODE" = 0 ] || [ "$CODE" = 124 ] || exit 1
+[ "$CODE" = 0 ] || [ "$ECOULE" -ge $((DUREE - 10)) ] || exit 1
 exit 0

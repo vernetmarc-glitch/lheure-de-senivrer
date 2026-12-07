@@ -10,7 +10,7 @@ mkdir -p diag; rm -rf nouv && mkdir nouv
   python3 $SIM/assembler.py "$ETAT/sortie" nouv --diag diag/profil_$ETAPE.txt 2>&1 || { echo "rien à publier"; rm -rf nouv; }
 } > diag/assemblage_$ETAPE.txt
 python3 $SIM/carte.py "$ETAT/sortie" diag/carte_$ETAPE.png > /dev/null 2>&1 || true
-{ echo "journal FARGO3D (fin)"; tail -60 "$(ls -t "$ETAT"/journal/*.log | head -1)"; tail -30 make.log 2>/dev/null; } > diag/journal_$ETAPE.txt 2>&1
+{ echo "rythme (heure de chaque sortie, une toutes les 5 orbites de la planète extérieure)"; cat "$ETAT/journal/rythme.txt" 2>/dev/null; echo "journal FARGO3D (fin)"; grep -av '^\.*$' "$(ls -t "$ETAT"/journal/etape-*.log | head -1)" | tail -40; tail -30 make.log 2>/dev/null; } > diag/journal_$ETAPE.txt 2>&1
 cat diag/assemblage_$ETAPE.txt
 git config user.name "chantier-soleil (workflow)"
 git config user.email "noreply@github.com"
