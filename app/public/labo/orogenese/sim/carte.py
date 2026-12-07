@@ -24,6 +24,7 @@ FRAGMENTS = [
     {"id": 7, "nom": "ophiolites", "couleur": "#6f8f7c"},
 ]
 VOILE_KM = 2.0
+PREPARE = None          # cache des coupes préparées (choisir.py)
 LITHOLOGIES = [
     {"id": 1, "nom": "sédiments", "couleur": "#e8d49a"},
     {"id": 2, "nom": "croûte supérieure", "couleur": "#c47f5a"},
@@ -92,6 +93,10 @@ def main(cfgf, dsim, dout):
     S, Nn = projette(X, Y, ax, ay)
     coupes, meta_coupes, suivi, configs = [], [], {}, {}
     for cp in cfg["coupes"]:
+        if PREPARE is not None and cp["nom"] in PREPARE:        # choisir.py : coupe déjà préparée
+            cc_, mc_, su_, co_ = PREPARE[cp["nom"]]
+            coupes.append(cc_); meta_coupes.append(dict(mc_)); suivi[cp["nom"]] = su_; configs[cp["nom"]] = co_
+            continue
         d = np.load(os.path.join(dsim, cp["nom"] + ".npz"))
         img, topo, T = d["image"].copy(), d["topo"], d["t"]
         # demi-mailles d'affichage sans marqueur : matériau dominant de la maille du modèle qui les contient
@@ -151,6 +156,10 @@ def main(cfgf, dsim, dout):
         configs[cp["nom"]] = json.loads(str(d["config"])) if "config" in d else dict(cp)
         su = json.loads(str(d["suivi"]))
         suivi[cp["nom"]] = {kk: [None if not np.isfinite(v) else round(float(v), 2) for v in vv] for kk, vv in su.items()}
+        if PREPARE is not None:
+            PREPARE[cp["nom"]] = (coupes[-1], dict(meta_coupes[-1]), suivi[cp["nom"]], configs[cp["nom"]])
+    if dout is False:                                            # choisir.py : préparation seule
+        return None
     T = coupes[0]["T"]
     nt = len(T)
     ordre = np.argsort([cc["s"] for cc in coupes])
@@ -212,6 +221,8 @@ def main(cfgf, dsim, dout):
         f = fz[c1, ii, jj]
         H[t] = np.round(np.clip(h, -12000, 12000)).astype(np.int16)
         F[t] = f
+    if dout is None:                                             # choisir.py : paquet en mémoire, sans écriture
+        return T, H, F, meta_coupes, coupes, suivi
     os.makedirs(dout, exist_ok=True)
     with gzip.open(os.path.join(dout, "carte.bin.gz"), "wb", 9) as g:
         g.write(H.astype("<i2").tobytes() + F.tobytes())

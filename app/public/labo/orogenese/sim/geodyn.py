@@ -145,6 +145,24 @@ def remplir_bassins(h, src, dx, S, iterations=40):
         src = suivant
     return h
 
+
+def diffusion_marine(z, K, dt, dx):
+    """Transport des sédiments sous la mer (option kd_mer, m²/an) : diffusion du fond marin, implicite, limitée
+    aux nœuds immergés (flux nul à travers le rivage : la terre est l'affaire des rivières), masse conservée.
+    Les boues et les turbidites glissent des plateaux vers les creux : une fosse d'une maille ne reste pas un
+    puits étroit. Coefficients publiés : 100–300 m²/an (FastScape marin, Yuan et al. 2019, JGR Earth Surface 124)."""
+    n = z.size
+    mer = z < 0
+    if mer.sum() < 2:
+        return z
+    f = (mer[1:] & mer[:-1]).astype(float) * K * dt / dx ** 2          # conductance des faces entre nœuds immergés
+    d = np.ones(n)
+    d[:-1] += f
+    d[1:] += f
+    A = sp.diags([d, -f, -f], [0, 1, -1], format="csc")
+    return np.where(mer, np.minimum(spla.spsolve(A, z), 0.0), z)
+
+
 class Modele:
     def __init__(self, cfg, pas_km=5.0, seed=0):
         self.cfg = cfg
@@ -574,6 +592,8 @@ class Modele:
                 z2 += np.minimum(1.0, V / D.sum()) * D
         kd = self.cfg.get("Kd", 0.05)
         z2[1:-1] += kd * dt_an / self.dx ** 2 * (z2[2:] - 2 * z2[1:-1] + z2[:-2]) * (z2[1:-1] > 0)
+        if self.cfg.get("kd_mer", 0.0) > 0:
+            z2 = diffusion_marine(z2, self.cfg["kd_mer"], dt_an, self.dx)
         mer = z2 < 0
         z2[mer] += np.minimum(-z2[mer], self.cfg.get("sedim_m_an", 3e-5) * dt_an)
         self.topo = self.topo - (z2 - z)

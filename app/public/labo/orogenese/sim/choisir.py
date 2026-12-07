@@ -1,0 +1,166 @@
+"""Choix des réalisations publiées : pour chaque combinaison (une réalisation par coupe, parmi les balayages
+déposés dans essais_coupes/), assemble la carte en mémoire (carte.py) et lui applique les contrôles de données
+de la page (mêmes formules que controles.py : D1–D5b, D8, D9, R1, R4, R9 en carte). Classe les combinaisons par
+nombre de contrôles verts, puis par écart à la fermeture de la Téthys à −35 Ma.
+
+Usage : python3 choisir.py [motif …]   (motifs de préfixes de balayage, ex. S9 S10 ; défaut : tous)
+Sortie : choix_classement.json (les 40 meilleures) ; le choix retenu s'écrit à la main dans choix.json.
+"""
+import glob, itertools, json, os, sys, tempfile
+from multiprocessing import Pool
+import numpy as np
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+import carte  # noqa: E402
+
+SECTIONS = {"Argentera": "Argentera–Ligurie", "Grenoble": "Grenoble–Turin", "Valais": "Valais–Ossola", "Grisons": "Grisons"}
+CONVERGENCE = {(-84, 0): 680.0, (-84, -35): 420.0, (-35, 0): 260.0}
+VILLES = {"Lyon": (4.84, 45.76), "Grenoble": (5.72, 45.19), "Turin": (7.68, 45.07), "Milan": (9.19, 45.46), "Zurich": (8.54, 47.37)}
+CFG = json.load(open(os.path.join(ICI, "coupes.json")))
+CACHE = {}
+
+
+def preparer(nom_real, chemin):
+    """Coupe préparée par carte.py (une fois par réalisation)."""
+    sec = SECTIONS[nom_real.split("_")[1]]
+    with tempfile.TemporaryDirectory() as d:
+        os.symlink(os.path.abspath(chemin), os.path.join(d, sec + ".npz"))
+        cfg = dict(CFG); cfg["coupes"] = [next(c for c in CFG["coupes"] if c["nom"] == sec)]
+        carte.PREPARE = {}
+        _assemble(cfg, d, False)
+        return carte.PREPARE[sec]
+
+
+def _assemble(cfg, dsim, dout=None):
+    f = os.path.join(tempfile.gettempdir(), f"cfg_{os.getpid()}.json")
+    json.dump(cfg, open(f, "w"), ensure_ascii=False)
+    return carte.main(f, dsim, dout)
+
+
+def evaluer(combo):
+    carte.PREPARE = {SECTIONS[n.split("_")[1]]: CACHE[n] for n in combo}
+    T, H, F, mc, coupes, suivi = _assemble(CFG, "/nonexistent")
+    H = H.astype(np.float32)
+    it = lambda t: int(np.argmin(abs(T - t)))
+    c = CFG["carte"]; pas = c["pas_km"]
+    r = {}
+    # D1
+    pire = 0.0
+    for nom, s in suivi.items():
+        d = np.array(s["Adria"], float) - np.array(s["Europe"], float)
+        for (a, b), ref in CONVERGENCE.items():
+            pire = max(pire, abs((d[it(a)] - d[it(b)]) / ref - 1))
+    r["D1"] = pire <= 0.10
+    # D2
+    oc = np.array([(F[k] == 4).sum() * pas * pas for k in range(len(T))])
+    ferme = next((T[k] for k in range(len(T)) if oc[k] < 0.05 * oc[0]), None)
+    r["D2"] = bool(oc[0] >= 2e4 and ferme is not None and -42 <= ferme <= -30 and (oc[T >= -30] < 0.05 * oc[0]).all())
+    r["_ferme"] = None if ferme is None else float(ferme)
+    # D3
+    okd3 = True
+    for nom, s in suivi.items():
+        a = {k: np.array([np.nan if v is None else v for v in vv], float) for k, vv in s.items()}
+        rel = [abs((a[k][-1] - a["Europe"][-1]) - (a[k][it(-35)] - a["Europe"][it(-35)])) for k in a if k != "Europe"]
+        okd3 &= sum((v >= 50) for v in rel if np.isfinite(v)) >= 2
+    r["D3"] = bool(okd3)
+    # D4
+    r["D4"] = bool(np.corrcoef(H[it(-20)].ravel(), H[-1].ravel())[0, 1] < 0.3)
+    # D5, D5b
+    moy, som = [], []
+    for k in np.nonzero((T >= -23) & (T <= -5.3))[0]:
+        for m_, cc in zip(mc, coupes):
+            z = np.round(cc["topo"][k])
+            w = max(1, int(round(100 / m_["pas_km"])))
+            moy.append(np.convolve(z, np.ones(w) / w, "valid").max()); som.append(z.max())
+    mm, sm = float(np.mean(moy)), float(np.max(som))
+    r["D5"] = bool(1900 <= mm <= 2850 and 2500 <= sm <= 6500)
+    r["_moy"], r["_som"] = round(mm), round(sm)
+    r["D5b"] = bool(H.max() <= 7000)
+    # D8
+    err = []
+    for m_, cc in zip(mc, coupes):
+        (xa, ya), (xb, yb) = m_["trace"]
+        for k in (it(-60), it(-30), it(-10), len(T) - 1):
+            z = np.round(cc["topo"][k])
+            xs = m_["x_front_km"] + np.linspace(-200, 200, 41)
+            u = (xs - m_["x_front_km"] + 200) / 400
+            X, Y = xa + u * (xb - xa), ya + u * (yb - ya)
+            i = np.round((Y - c["y0_km"]) / pas).astype(int); j = np.round((X - c["x0_km"]) / pas).astype(int)
+            dd = (i >= 0) & (i < c["ny"]) & (j >= 0) & (j < c["nx"])
+            zc = np.interp(xs, (np.arange(cc["img"].shape[2]) + 0.5) * m_["pas_km"], z)
+            err += list(np.abs(H[k][i[dd], j[dd]] - zc[dd]))
+    r["D8"] = bool(np.percentile(err, 90) <= 300)
+    # D9
+    chg = [float((cc["img"][it(-60)] != cc["img"][-1]).mean()) for cc in coupes]
+    mx = H.reshape(len(T), -1).max(1); km = int(np.argmax(mx))
+    r["D9"] = bool(min(chg) > 0.10 and mx[km] > mx[0] + 1500 and any((H[k] - H[k + 1] > 200).any() for k in range(len(T) - 1)))
+    # R1, R9 (carte)
+    o = c["origine"]
+    def alt(v, k):
+        lo, la = VILLES[v]
+        x = (lo - o[0]) * 111.32 * np.cos(np.radians(o[1])); y = (la - o[1]) * 110.57
+        return float(H[k][int(round((y - c["y0_km"]) / pas)), int(round((x - c["x0_km"]) / pas))])
+    r1 = {v: alt(v, len(T) - 1) for v in VILLES}
+    r["R1"] = all(a > 0 for a in r1.values())
+    r9 = {t: (alt("Grenoble", it(t)), alt("Lyon", it(t))) for t in (-6, -4, -2)}
+    r["R9"] = all(min(a) > 0 for a in r9.values())
+    r["_villes"] = {k: round(v) for k, v in r1.items()}
+    r["_r9"] = {str(t): [round(x) for x in v] for t, v in r9.items()}
+    # R4
+    fr, p99 = [], []
+    for k in (it(-60), it(-30), len(T) - 1):
+        a_ = H[k]
+        d2 = np.r_[np.abs(a_[:, 2:] - 2 * a_[:, 1:-1] + a_[:, :-2]).ravel(), np.abs(a_[2:] - 2 * a_[1:-1] + a_[:-2]).ravel()]
+        fr.append(float((d2 > 300).mean())); p99.append(float(np.percentile(d2, 99)))
+    r["R4"] = bool(max(fr) <= 0.02 and max(p99) <= 400)
+    n = sum(v for k, v in r.items() if not k.startswith("_"))
+    return dict(combo=list(combo), verts=int(n), total=sum(1 for k in r if not k.startswith("_")),
+                rouges=[k for k, v in r.items() if not k.startswith("_") and not v], **{k: v for k, v in r.items() if k.startswith("_")})
+
+
+def init(cache):
+    CACHE.update(cache)
+
+
+def main():
+    motifs = sys.argv[1:] or [""]
+    reals = sorted(p for p in glob.glob(os.path.join(ICI, "essais_coupes", "*.npz"))
+                   if any(os.path.basename(p).startswith(m) for m in motifs))
+    par = {s: [] for s in SECTIONS}
+    for p in reals:
+        n = os.path.basename(p)[:-4]
+        CACHE[n] = preparer(n, p)
+        cc = CACHE[n][0]
+        topo = cc["topo"]; T = cc["T"]
+        if topo.max() > 7000:                       # D5b ne peut pas passer
+            continue
+        # tri préalable (la carte en un point est surtout la coupe voisine) : océan de la coupe fermé entre −44 et
+        # −27 Ma ; sur Grenoble–Turin, Grenoble (n = −70 km) et Lyon (n = −151 km) au-dessus de −300 m à −6, −4,
+        # −2 et 0 Ma (la coupe y pèse 84 et 90 %)
+        it = lambda t: int(np.argmin(abs(T - t)))
+        oc = ((cc["dsurf"] == 4).sum(1)).astype(float)
+        fe = next((T[k] for k in range(len(T)) if oc[k] < 0.05 * oc[0]), 0)
+        if not -44 <= fe <= -27:
+            continue
+        if n.endswith("_Grenoble") and any(np.interp(cc["xf"] + dn, cc["xr"], cc["topo"][it(t)]) < -300
+                                           for t in (-6, -4, -2, 0) for dn in (-70, -151)):
+            continue
+        par[n.split("_")[1]].append(n)
+    print({k: len(v) for k, v in par.items()}, flush=True)
+    combos = list(itertools.product(*[par[s] for s in SECTIONS]))
+    print(len(combos), "combinaisons", flush=True)
+    with Pool(os.cpu_count(), initializer=init, initargs=(CACHE,)) as pool:
+        res = pool.map(evaluer, combos, chunksize=16)
+    res.sort(key=lambda x: (-x["verts"], abs((x["_ferme"] or 0) + 35)))
+    json.dump(res[:40], open(os.path.join(ICI, "choix_classement.json"), "w"), ensure_ascii=False, indent=1)
+    for x in res[:15]:
+        print(x["verts"], "/", x["total"], x["combo"], x["rouges"], x["_ferme"], x["_moy"], x["_som"], x["_villes"], x["_r9"])
+    from collections import Counter
+    print(Counter(x["verts"] for x in res))
+    print("D2 vert :", sum("D2" not in x["rouges"] for x in res), "; R1 :", sum("R1" not in x["rouges"] for x in res),
+          "; R9 :", sum("R9" not in x["rouges"] for x in res))
+
+
+if __name__ == "__main__":
+    main()
