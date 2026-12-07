@@ -418,6 +418,20 @@ class Modele:
                 doms = (LIG, VAL, EUR, BRI) if self.cfg.get("rupture_domaines") == "tous" else (LIG, VAL)
                 coupe_ = (z_ > 120 * KM) & (z_ < 220 * KM) & np.isin(self.dom[s], doms)
                 eta[np.where(s)[0][coupe_]] = 1e20
+            # Deuxième détachement sous les Alpes occidentales (option rupture2_ma, balayage 15 ; hypothèse) : la
+            # tomographie montre une lacune du panneau européen sous les Alpes occidentales (Lippitsch et al. 2003,
+            # J. Geophys. Res. 108, 2376) et l'exhumation rapide des massifs externes depuis le Miocène supérieur y
+            # est attribuée à ce détachement (Fox et al. 2015, Geology 43, 379). À partir de rupture2_ma, toute
+            # lithosphère plongeante sous la chaîne (à l'est du Briançonnais suivi moins rupture2_marge_km) cesse de
+            # tirer dès rupture2_prof_km de profondeur. L'avant-pays lui-même, plus à l'ouest, n'est pas touché.
+            tr2 = self.cfg.get("rupture2_ma")
+            ib2 = getattr(self, "suivis", {}).get("Briançonnais", [])
+            if tr2 is not None and self.t >= tr2 and code in (ML, CO, SERP) and len(ib2) >= 5:
+                xb2 = float(np.median(self.mx[ib2])) - self.cfg.get("rupture2_marge_km", 50) * KM
+                z_ = self.my[s] - self.yair
+                coupe2 = ((z_ > self.cfg.get("rupture2_prof_km", 80) * KM) & (z_ < 220 * KM) & (self.mx[s] > xb2)
+                          & np.isin(self.dom[s], (LIG, VAL, EUR, BRI)))
+                eta[np.where(s)[0][coupe2]] = 1e20
             eta[np.where(s)[0][self.rig[s]]] = ETA_RIGIDE
             plast[np.where(s)[0][pl]] = True
         return eta, rho, kk, Hr, plast
