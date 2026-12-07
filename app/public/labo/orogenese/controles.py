@@ -305,6 +305,21 @@ def controles_page(base, paquet):
               let n = 0; for (const a of f) for (const b of v) if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) n++; return n; }""")
             chev.append(n_)
         ok("R2 étiquettes des fragments sans chevaucher les villes (6 époques)", sum(chev) == 0, f"chevauchements {chev}")
+        # R13 revue d'usage du 07/12 : à −35 Ma, « Briançonnais » et « Téthys » s'écrivaient l'un sur l'autre.
+        # Les étiquettes des fragments ne se chevauchent pas entre elles (marge de 2 px), d'une époque à l'autre, une
+        # fois le fondu des étiquettes fini (0,6 s) : ce que lit le visiteur qui arrête le temps
+        chev = []
+        for t in range(-84, 1, 3):
+            page.evaluate(f"{O}.aller({t})")
+            page.wait_for_timeout(700)
+            n_ = page.evaluate("""() => { const vis = e => +getComputedStyle(e).opacity > 0.2;
+              const f = [...document.querySelectorAll('.lieu.frag')].filter(vis).map(e => [e.textContent, e.getBoundingClientRect()]);
+              const out = []; for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) { const a = f[i][1], b = f[j][1];
+                if (a.left < b.right + 2 && b.left < a.right + 2 && a.top < b.bottom + 2 && b.top < a.bottom + 2) out.push(f[i][0] + "/" + f[j][0]); }
+              return out; }""")
+            chev += [f"{t} Ma : {x}" for x in n_]
+        ok("R13 étiquettes des fragments sans se chevaucher entre elles (de −84 Ma à aujourd'hui, tous les 3 Ma)", not chev,
+           "; ".join(chev[:5]) or "aucun chevauchement")
 
         # Z1–Z2 zoom vers Grenoble et raccord à la fin de S7 (D-41, N32)
         z = {}

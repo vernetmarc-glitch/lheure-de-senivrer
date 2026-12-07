@@ -215,7 +215,10 @@ function placerNoms(kf) {
   }
   const sx = [], sy = [], nn = [], off = kf * NX * NY;
   for (let i = 0; i < NY; i++) for (let j = 0; j < NX; j++) { const f = F[off + i * NX + j]; sx[f] = (sx[f] || 0) + j; sy[f] = (sy[f] || 0) + i; nn[f] = (nn[f] || 0) + 1; }
-  for (const f of meta.fragments) {
+  // étiquettes posées de la plus grande à la plus petite aire : une étiquette ne recouvre ni une ville ni une
+  // étiquette déjà posée (R2, R13) ; sinon décalée verticalement, ou cachée
+  const poses = [];
+  for (const f of [...meta.fragments].sort((p, q) => (nn[q.id] || 0) - (nn[p.id] || 0))) {
     const e = noms[f.id], aire = (nn[f.id] || 0) * PAS * PAS;
     if (aire < 4000 || !e.textContent || partReel(etat.t) > 0.3) { e.style.opacity = 0; continue; }
     // étiquette posée sur le pixel du fragment le plus proche de son centre de gravité
@@ -227,9 +230,11 @@ function placerNoms(kf) {
     // jamais sur le nom d'une ville : on décale l'étiquette verticalement si besoin
     e.style.left = a + "px"; e.style.top = b + "px"; e.style.opacity = 1;
     const villes = [...document.querySelectorAll(".lieu.ville")].filter(v => v.style.opacity !== "0").map(v => v.getBoundingClientRect());
-    const touche = () => { const r = e.getBoundingClientRect(); return villes.some(v => r.left < v.right && v.left < r.right && r.top < v.bottom && v.top < r.bottom); };
+    const touche = () => { const r = e.getBoundingClientRect();
+      return villes.some(v => r.left < v.right && v.left < r.right && r.top < v.bottom && v.top < r.bottom)
+        || poses.some(v => r.left < v.right + 3 && v.left < r.right + 3 && r.top < v.bottom + 3 && v.top < r.bottom + 3); };
     for (const d of [-14, 14, -28, 28, -42, 42]) { if (!touche()) break; e.style.top = (b + d) + "px"; }
-    if (touche()) e.style.opacity = 0;
+    if (touche()) e.style.opacity = 0; else poses.push(e.getBoundingClientRect());
   }
   echelleCarte();
   const tr = $("trace");

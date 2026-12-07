@@ -199,7 +199,10 @@ def main(cfgf, dsim, dout):
         # sur chaque trace et à moins de ~20 km d'elle, la coupe elle-même, lue le long de sa trace (la carte y est
         # exactement la coupe calculée) ; fondu gaussien vers le raccord en éventail
         Na = np.repeat(Nn[None], len(meta_coupes), axis=0)
-        g = np.exp(-(Ds / 10.0) ** 2) * (np.abs(Ns) <= 230)
+        # (fondu doux aux extrémités de la trace : une coupure franche à ±230 km dessinait une couture)
+        n_bas, n_haut = c.get("trace_n_km", [-230, 230])
+        tau = np.clip(np.minimum(Ns - n_bas, n_haut - Ns) / 30.0, 0, 1)
+        g = np.exp(-(Ds / 10.0) ** 2) * tau * tau * (3 - 2 * tau)
         reste = np.maximum(0.0, 1.0 - g.sum(axis=0))
         Wt = np.concatenate([Wt * reste, g]); Wt /= Wt.sum(axis=0)
         Ns = np.concatenate([Na, Ns])
