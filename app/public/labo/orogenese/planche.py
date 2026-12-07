@@ -2,13 +2,13 @@
 
 La page servie (390 × 844) : les Alpes entières à 35 Ma (l'océan se ferme) et à 15 Ma, le cadre qui se
 resserre (5 Ma) et la vue d'aujourd'hui sur Grenoble (relief réel de S7) ; puis la coupe Grenoble–Turin.
-Usage : python3 app/public/labo/orogenese/planche.py chantiers/planches/orogenese-3.png
+Usage : python3 app/public/labo/orogenese/planche.py chantiers/planches/orogenese-4.png
 """
 import io, sys
 from PIL import Image, ImageDraw, ImageFont
 import controles as C
 
-INSTANTS = [-60, -35, -24, -15, -5, 0]
+INSTANTS = [-60, -35, -15, -5, -2.7, 0]
 COUPES = [-35, -15, 0]
 
 
