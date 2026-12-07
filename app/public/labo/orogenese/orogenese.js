@@ -221,6 +221,10 @@ function placerNoms(kf) {
   // toutes les villes, même cachées hors du cadre (R2 les compte toutes)
   const villes = [...document.querySelectorAll(".lieu.ville")].map(v => v.getBoundingClientRect());
   const surVille = r => villes.some(v => r.left < v.right && v.left < r.right && r.top < v.bottom && v.top < r.bottom);
+  // ni coupée par le bord du cadre, ni sous le compteur (cadran et lecture) ou l'échelle de la carte (R19)
+  const rc = $("carte").getBoundingClientRect();
+  const horsCadre = r => r.left < rc.left || r.top < rc.top || r.right > rc.right || r.bottom > rc.bottom;
+  const obstacles = [...document.querySelectorAll(".compteur-temps, #echelle-carte")].map(o => o.getBoundingClientRect());
   // une étiquette qu'on cache s'efface en fondu, à sa place d'avant ; si, le cadre ayant bougé, cette place est
   // sur le nom d'une ville, elle disparaît d'un coup (R2 : jamais un nom de fragment sur une ville, même en fondu)
   const cacher = e => {
@@ -240,7 +244,7 @@ function placerNoms(kf) {
     const avant = [e.style.left, e.style.top, e.style.opacity];
     e.style.left = a + "px"; e.style.top = b + "px";
     const touche = () => { const r = e.getBoundingClientRect();
-      return surVille(r)
+      return surVille(r) || horsCadre(r) || obstacles.some(v => r.left < v.right && v.left < r.right && r.top < v.bottom && v.top < r.bottom)
         || poses.some(v => r.left < v.right + 3 && v.left < r.right + 3 && r.top < v.bottom + 3 && v.top < r.bottom + 3); };
     for (const d of [-14, 14, -28, 28, -42, 42]) { if (!touche()) break; e.style.top = (b + d) + "px"; }
     if (touche()) { e.style.left = avant[0]; e.style.top = avant[1]; cacher(e); }

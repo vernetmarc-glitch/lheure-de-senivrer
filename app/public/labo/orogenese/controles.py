@@ -436,6 +436,7 @@ def controles_page(base, paquet):
                              ".compteur-temps .lecture, .compteur-temps .sens, #echelle-carte .txt{color:transparent !important}",
                              "R16 lecture du compteur et échelle de la carte lisibles sur le fond réel : contraste WCAG ≥ 4,5 sur 90 % du tracé des lettres (7 instants dont −2,7 Ma)", 14)
         controles_subalpins(page, meta, O)
+        controles_etiquettes_cadre(page, O)
         ok("P9 aucune erreur dans la console", not erreurs, "; ".join(erreurs)[:200])
         nav.close()
 
@@ -729,6 +730,35 @@ def controles_subalpins(page, meta, O):
     ok("R17 chaînes subalpines (Chartreuse, Vercors, Bauges, Dévoluy) et sud de Grenoble (−30 à +60 km, 60 km au sud) à l'air libre de −6 Ma à aujourd'hui",
        not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]) + " ; minimums : "
        + ", ".join(f"{n.split(' (')[0]} {z:.0f} m" for n, z in pire.items()))
+
+
+def controles_etiquettes_cadre(page, O):
+    """Revue d'usage du chantier (07/12, 20 h, 390 × 844, en lecture) : à −33 Ma « VALAIS » passait sous « 1,5 million
+    d'années par seconde » (lecture du compteur, posée sur la carte) ; à −6 Ma « RESTES DE L'OCÉAN » était coupé par
+    le bord droit du cadre. Chaque nom de fragment affiché (opacité > 0,2), de −84 Ma à aujourd'hui tous les 3 Ma et à
+    −6 et −2,7 Ma, en lecture : entièrement dans le cadre de la carte (à 1 px près), hors du compteur (cadran et
+    lecture) et hors de l'échelle de la carte."""
+    fautes, n = [], 0
+    page.evaluate(f"{O}.compteur.vitesse(1.5e6, 1)")       # lecture la plus longue : « 1,5 million d'années par seconde »
+    page.wait_for_timeout(300)
+    for t in sorted(set(list(range(-84, 1, 3)) + [-6, -2.7, 0])):
+        page.evaluate(f"{O}.aller({t})")
+        page.wait_for_timeout(120)
+        r = page.evaluate("""() => { const q = e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
+            const obst = [...document.querySelectorAll('.compteur-temps, #echelle-carte')].map(q);
+            return { c: q(document.getElementById('carte')), o: obst,
+                     f: [...document.querySelectorAll('.lieu.frag')].filter(e => +getComputedStyle(e).opacity > 0.2 && e.textContent.trim())
+                          .map(e => [e.textContent.trim(), ...q(e)]) }; }""")
+        cl, ct, cr, cb = r["c"]
+        for nom, l, tp, rr, bb in r["f"]:
+            n += 1
+            if l < cl - 1 or tp < ct - 1 or rr > cr + 1 or bb > cb + 1:
+                fautes.append(f"{nom} coupé par le bord à {t:g} Ma")
+            if any(l < o[2] and o[0] < rr and tp < o[3] and o[1] < bb for o in r["o"]):
+                fautes.append(f"{nom} sous le compteur ou l'échelle à {t:g} Ma")
+    page.evaluate(f"{O}.pause()")
+    ok("R19 noms des fragments entiers dans le cadre, hors du compteur et de l'échelle (en lecture, −84 Ma à aujourd'hui)",
+       n >= 20 and not fautes, f"{n} noms × instants ; {len(fautes)} fautes ; " + "; ".join(fautes[:5]))
 
 
 def controles_lisibilite(page, O, selecteur=".lieu", cacher=".lieu{color:transparent !important}", nom_ctrl=None, min_n=20):
