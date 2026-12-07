@@ -12,8 +12,14 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : lancé le 23/11 (compteur commun, lecteur vidéo).
 
 ## S1 — Soleil
-Étape (07/12, 7 h UTC, revérifié par le maître) : 18/19 sur la page servie (`chantier/soleil`, disque C
-FARGO3D). Seul rouge : P09, 2 anneaux à 15 orbites (≥ 3 exigés). Pas publiable. Relancé le 07/12 7 h 30.
+**Publié le 07/12, 13 h UTC (maître de secours)** : labo/soleil, 19/19 contrôles revérifiés par le maître sur
+la page servie depuis `main` (branche 58d7527, données du disque C à l'étape c3 ; instant du disque figé à
+8,0e4 ans simulés, P09 : 3 anneaux). Planches `soleil-4.png` et `soleil-revue-maitre-0712.png` (revue d'usage
+390 × 844 : ouverture, 0,3 / 1 / 3 Ma, zoom, lecture ; aucune erreur JS).
+Run 47732188653 (étapes c4–c8) toujours en cours : annulation refusée au bac à sable ; sans effet sur la page
+publiée (il ne dépose que sur la branche). Prochaine étape : animer le creusement des sillons (fondu croisé
+entre instants 0 → 80 000 ans) ; à 0,3 Ma, transition effondrement → disque encore creuse (anneau de points
+épars autour d'un vide).
 
 ## S2 — Planètes et Lune
 Étape : à lancer (vague 2).
@@ -35,7 +41,9 @@ rouges répétées du patchwork des sols, brume des verts en vue rapprochée).
 Étape : attend S4.
 
 ## S6 — Humanité
-Étape : lancé le 23/11 (globe de nuit autonome, HYDE 3.3, Black Marble).
+Passage 9 publié (34/34, noms d'avant 1800 francisés ; dossier identique sur `main` et la branche, constaté le
+07/12). Question ouverte de l'agent : HYDE 3.3 inaccessible (page anti-robots d'Utrecht) ; HYDE 3.2.1 gardé,
+rien ne bloque. Prochaine étape : jonction avec le globe de S3.
 
 ## S7 — Alpes
 Étape : passage 3 publié (23/11).
@@ -67,4 +75,5 @@ Aucun contrôle ne le voit (R9 ne sonde que Grenoble et Lyon). Noms des villes b
 - 07/12 1 h UTC : maître de secours ; S7b, S3b, S1 relancés (fin vers 2 h 45, ÉTAT de main non mis à jour).
 - 07/12 7 h UTC : maître de secours. Revérifiés : S3b 28/28 → **labo/terre publié** ; S7b 37/37 mais retenu
   par la revue d'usage (mer sur Belledonne à −5 Ma) ; S1 18/19 (P09). S7b, S3b, S1 relancés.
-
+- 07/12 13 h UTC : maître de secours. **labo/soleil publié** (19/19 revérifiés). S6 passage 9 déjà en ligne.
+  S3b sans commit depuis la relance de 7 h 30 ; S7b : R14 rouge, balayage 12 déposé à 8 h 18. Relancés : S7b, S3b, S2.

@@ -1,0 +1,127 @@
+rythme (heure de chaque sortie, une toutes les 5 orbites de la planète extérieure)
+07:28:36 gasdens0.dat
+07:28:36 gasdens1.dat
+07:28:36 gasdens10.dat
+07:28:36 gasdens11.dat
+07:28:36 gasdens12.dat
+07:28:36 gasdens13.dat
+07:28:36 gasdens14.dat
+07:28:36 gasdens15.dat
+07:28:36 gasdens16.dat
+07:28:36 gasdens17.dat
+07:28:36 gasdens18.dat
+07:28:36 gasdens19.dat
+07:28:36 gasdens20.dat
+07:28:36 gasdens2.dat
+07:28:36 gasdens21.dat
+07:28:36 gasdens22.dat
+07:28:36 gasdens23.dat
+07:28:36 gasdens24.dat
+07:28:36 gasdens25.dat
+07:28:36 gasdens26.dat
+07:28:36 gasdens27.dat
+07:28:36 gasdens3.dat
+07:28:36 gasdens4.dat
+07:28:36 gasdens5.dat
+07:28:36 gasdens6.dat
+07:28:36 gasdens7.dat
+07:28:36 gasdens8.dat
+07:28:36 gasdens9.dat
+07:28:44 gasdens0_2d.dat
+07:28:44 gasdens28.dat
+07:40:36 gasdens29.dat
+07:52:24 gasdens30.dat
+08:04:15 gasdens31.dat
+08:16:01 gasdens32.dat
+08:27:48 gasdens33.dat
+08:39:39 gasdens34.dat
+08:51:29 gasdens35.dat
+09:03:20 gasdens36.dat
+09:15:11 gasdens37.dat
+09:27:01 gasdens38.dat
+09:38:53 gasdens39.dat
+09:50:42 gasdens40.dat
+10:02:32 gasdens41.dat
+10:14:26 gasdens42.dat
+10:26:18 gasdens43.dat
+10:38:07 gasdens44.dat
+10:49:56 gasdens45.dat
+11:01:46 gasdens46.dat
+11:13:38 gasdens47.dat
+11:25:29 gasdens48.dat
+11:37:19 gasdens49.dat
+11:49:09 gasdens50.dat
+12:01:02 gasdens51.dat
+12:12:58 gasdens52.dat
+12:24:51 gasdens53.dat
+journal FARGO3D (fin)
+File dust1dens0_2d.dat was read successfully
+File dust1vx0_2d.dat was read successfully
+File dust1vy0_2d.dat was read successfully
+File dust2dens0_2d.dat was read successfully
+File dust2vx0_2d.dat was read successfully
+File dust2vy0_2d.dat was read successfully
+Standard version with no ghost zones in X
+OUTPUTS 28 at date t = 15877.400000 OK
+OUTPUTS 29 at date t = 16444.450000 OK
+OUTPUTS 30 at date t = 17011.500000 OK
+OUTPUTS 31 at date t = 17578.550000 OK
+OUTPUTS 32 at date t = 18145.600000 OK
+OUTPUTS 33 at date t = 18712.650000 OK
+OUTPUTS 34 at date t = 19279.700000 OK
+OUTPUTS 35 at date t = 19846.750000 OK
+OUTPUTS 36 at date t = 20413.800000 OK
+OUTPUTS 37 at date t = 20980.850000 OK
+OUTPUTS 38 at date t = 21547.900000 OK
+OUTPUTS 39 at date t = 22114.950000 OK
+OUTPUTS 40 at date t = 22682.000000 OK
+OUTPUTS 41 at date t = 23249.050000 OK
+OUTPUTS 42 at date t = 23816.100000 OK
+OUTPUTS 43 at date t = 24383.150000 OK
+OUTPUTS 44 at date t = 24950.200000 OK
+OUTPUTS 45 at date t = 25517.250000 OK
+OUTPUTS 46 at date t = 26084.300000 OK
+OUTPUTS 47 at date t = 26651.350000 OK
+OUTPUTS 48 at date t = 27218.400000 OK
+OUTPUTS 49 at date t = 27785.450000 OK
+OUTPUTS 50 at date t = 28352.500000 OK
+OUTPUTS 51 at date t = 28919.550000 OK
+OUTPUTS 52 at date t = 29486.600000 OK
+OUTPUTS 53 at date t = 30053.650000 OK
+.............................................................................................code de sortie : 124 après 18301 s (minuteur à 18300 s)
+11:37:19 gasdens49.dat
+11:49:09 gasdens50.dat
+12:01:02 gasdens51.dat
+12:12:58 gasdens52.dat
+12:24:51 gasdens53.dat
+dernière sortie complète après l'étape : 53
+CC ../src/compute_jy.c ==> compute_jy.o
+CC ../src/compute_jz.c ==> compute_jz.o
+CC ../src/mesh.c ==> mesh.o
+CC ../src/ram_advect.c ==> ram_advect.o
+CC ../src/ram_advect_lin.c ==> ram_advect_lin.o
+CC ../src/ram_compute_ustar.c ==> ram_compute_ustar.o
+CC ../src/ram_plm.c ==> ram_plm.o
+CC ymin_bound_0.c ==> ymin_bound_0.o
+CC ymin_bound_1.c ==> ymin_bound_1.o
+CC ymin_bound_2.c ==> ymin_bound_2.o
+CC ymax_bound_1.c ==> ymax_bound_1.o
+CC ymax_bound_0.c ==> ymax_bound_0.o
+CC ymax_bound_2.c ==> ymax_bound_2.o
+
+All objects are OK. Linking stage
+
+          FARGO3D SUMMARY:           
+          ===============            
+
+This built is PARALLEL (MPI). Use "make seq" to change that
+
+
+SETUP:      'hltau'         
+(Use "make SETUP=[valid_setup_string]" to change set up)
+(Use "make list" to see the list of setups implemented)
+(Use "make info" to see the current sticky build options)
+
+rm ymin_bound_2.c ymin_bound_0.c ymax_bound_1.c ymax_bound_2.c ymax_bound_0.c ymin_bound_1.c
+make[1]: Leaving directory '/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/f3d/bin'
+Skipping --

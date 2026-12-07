@@ -1,0 +1,22 @@
+Phantom instrumenté (Courant des grains à l'échelle de la paire), voisins de rang >= 12 des particules à R > 60 UA, reprise de disque_00049
+ Initial dust mass:           5.000000E-05
+ Initial total dust mass:      5.000000E-05
+> step 512 / 4096 t = 17586.14 dt = 0.087 moved 66154 in 3.1 cpu-s < | np = 75000 |
+-rw-r--r-- 1 runner runner 64397424 Dec  1 00:01 fort.78
+399984 paires (particule lointaine i, voisin profond j)
+type de j (1 gaz, 2 bord, 7+ poussière) : {1: 361588, 7: 38396}
+ibin_old(j) : {12: 399979, 13: 5} ; ibin(j) actuel : {12: 399979, 13: 5}
+h_j < 0 (j mort ou accrété) : 0.0 %
+distance |r_ij| méd 28.4 UA (10–90 % 9.35–593) ; h_i méd 8.07 ; |h_j| méd 5.78
+q²_i < 4 (j dans le noyau de i) : 13.6 % ; q²_j < 4 (i dans le noyau de j) : 12.8 %
+R_i méd 133.7 UA ; R_j méd 117.9 UA (10–90 % 77.6–253.9) ; |z_j| méd 10.05
+j distincts : 28981 ; i distincts : 1475
+j les plus fréquents :
+  j 28198 : 1461 paires ; type 1 ; ibin_old 12 ibin 12 ; R 738.0 z -31.79 ; h 243 ; d méd 677.77
+  j 38797 : 1451 paires ; type 1 ; ibin_old 12 ibin 12 ; R 532.5 z -169.82 ; h 178 ; d méd 490.30
+  j 16553 : 1448 paires ; type 1 ; ibin_old 12 ibin 12 ; R 582.3 z 21.69 ; h 180 ; d méd 489.48
+  j 20206 : 1448 paires ; type 1 ; ibin_old 12 ibin 12 ; R 364.5 z -157.59 ; h 111 ; d méd 294.73
+  j 46855 : 1448 paires ; type 1 ; ibin_old 12 ibin 12 ; R 624.0 z 87.09 ; h 199 ; d méd 525.17
+  j 39811 : 1448 paires ; type 1 ; ibin_old 12 ibin 12 ; R 395.0 z 163.76 ; h 126 ; d méd 329.32
+  j 13537 : 1448 paires ; type 1 ; ibin_old 12 ibin 12 ; R 516.7 z -44.22 ; h 152 ; d méd 413.18
+  j 32822 : 1448 paires ; type 1 ; ibin_old 12 ibin 12 ; R 511.1 z 152.79 ; h 164 ; d méd 439.65

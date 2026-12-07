@@ -1,0 +1,191 @@
+/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/soleil/disque/outils/analyse_pas.py:50: RuntimeWarning: divide by zero encountered in divide
+  dcou = 0.3 * h / cs
+/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/soleil/disque/outils/analyse_pas.py:56: RuntimeWarning: All-NaN slice encountered
+  f" ρ méd {np.median(rho[sel]):.3g} ; tstop méd {np.nanmedian(ts[sel]):.4g} ; 0,9 tstop/dt méd {np.nanmedian(0.9*ts[sel]/dt[sel]):.3g} ;"
+/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/soleil/disque/outils/analyse_pas.py:62: RuntimeWarning: All-NaN slice encountered
+  print(f"  R {a:4.0f}–{b:<5.0f} n {s.sum():6d} dt méd {np.median(dt[s]):.4g} min {dt[s].min():.4g} ; tstop méd {np.nanmedian(ts[s]):.4g} min {np.nanmin(ts[s]):.4g} ;"
+fichier etat/run/disque_00041 t = 2336.078973942113 ans ; utime (s) = 5022728.790082334
+paramètres : {'alpha': np.float64(0.106055654), 'alphaB': np.float64(1.0), 'alphau': np.float64(1.0), 'dtmax': np.float64(357.987533), 'graindens': np.float64(5049628.378663718), 'grainsize': np.float64(2.0053475935828875e-14), 'hfact': np.float64(1.0), 'idtmax_frac': np.int32(0), 'idtmax_n': np.int32(1), 'ieos': np.int32(6), 'massoftype': np.float64(1.0000000000000013e-07), 'massoftype_10': np.float64(0.0), 'massoftype_11': np.float64(0.0), 'massoftype_12': np.float64(0.0), 'massoftype_13': np.float64(0.0), 'massoftype_14': np.float64(0.0), 'massoftype_15': np.float64(0.0), 'massoftype_16': np.float64(0.0), 'massoftype_17': np.float64(0.0), 'massoftype_18': np.float64(0.0), 'massoftype_19': np.float64(0.0), 'massoftype_2': np.float64(0.0), 'massoftype_20': np.float64(0.0), 'massoftype_21': np.float64(0.0), 'massoftype_22': np.float64(0.0), 'massoftype_23': np.float64(0.0), 'massoftype_24': np.float64(0.0), 'massoftype_25': np.float64(0.0), 'massoftype_26': np.float64(0.0), 'massoftype_27': np.float64(0.0), 'massoftype_28': np.float64(0.0), 'massoftype_3': np.float64(0.0), 'massoftype_4': np.float64(0.0), 'massoftype_5': np.float64(0.0), 'massoftype_6': np.float64(0.0), 'massoftype_7': np.float64(1.999999999999995e-09), 'massoftype_8': np.float64(0.0), 'massoftype_9': np.float64(0.0), 'polyk2': np.float64(0.0), 'qfacdisc': np.float64(0.25), 'qfacdisc2': np.float64(0.75)}
+colonnes gaz : ['itype', 'iorig', 'x', 'y', 'z', 'dustfrac', 'vx', 'vy', 'vz', 'h', 'alpha', 'divv', 'dt']
+colonnes poussière : ['itype', 'iorig', 'x', 'y', 'z', 'dustfrac', 'vx', 'vy', 'vz', 'h', 'alpha', 'divv', 'dt']
+puits :
+            x          y         z         m         h  hsoft  maccreted         spinx         spiny         spinz         tlast  lum  Teff  Reff  mdotloss        mdotav     mprev  massenc   J2  Rstrom  rate_ion  tbirth  vwind  Twind  ieject  sftype  nseed  Rbondi  Pr_Bondi  alpha        vx        vy            vz
+0  -0.090783   0.012813  0.000022  1.000261  5.000000    0.0   0.000261  8.538531e-08 -2.808078e-07  5.719391e-04  14677.488853  0.0   0.0   0.0       0.0  1.145291e-08  0.000261      0.0  0.0     0.0       0.0     0.0    0.0    0.0     0.0     0.0    0.0     0.0       0.0    0.0  0.000045 -0.000276 -5.235351e-08
+1   6.698951  11.351459 -0.002893  0.000372  0.320500    0.0   0.000028 -7.151973e-09  1.477823e-09  6.714426e-08  14677.488853  0.0   0.0   0.0       0.0  2.793393e-10  0.000028      0.0  0.0     0.0       0.0     0.0    0.0    0.0     0.0     0.0    0.0     0.0       0.0    0.0 -0.236071  0.141027 -4.357313e-06
+2  31.387129  -5.846953 -0.006846  0.000568  0.869135    0.0   0.000100 -5.842816e-09  1.115578e-08  5.943680e-07  14677.488853  0.0   0.0   0.0       0.0  6.765599e-09  0.000100      0.0  0.0     0.0       0.0     0.0    0.0    0.0     0.0     0.0    0.0     0.0       0.0    0.0  0.032351  0.173835  3.814165e-05
+3  66.561871 -14.076708 -0.008157  0.001107  2.348233    0.0   0.000153 -6.632629e-09  1.324216e-08  2.910807e-06  14677.488853  0.0   0.0   0.0       0.0  9.290826e-09  0.000153      0.0  0.0     0.0       0.0     0.0    0.0    0.0     0.0     0.0    0.0     0.0       0.0    0.0  0.025161  0.118703  2.423067e-05
+
+=== gaz : 44624 particules ; dt min 0.0874 code (5.08 j)
+  dt =     1.398 :      8 ; R méd   41.7 UA ; |z|/R méd 0.0123 ; ρ méd 1.29e-08 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  dt =    0.6992 :   1159 ; R méd   37.5 UA ; |z|/R méd 0.0577 ; ρ méd 1.28e-08 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  dt =    0.3496 :  17103 ; R méd   69.6 UA ; |z|/R méd 0.0752 ; ρ méd 3.41e-09 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  dt =    0.1748 :   9354 ; R méd   75.6 UA ; |z|/R méd 0.0769 ; ρ méd 2.82e-09 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  dt =    0.0874 :  17000 ; R méd   86.6 UA ; |z|/R méd 0.0768 ; ρ méd 1.96e-09 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  pas limité par la traînée (dt ≈ 0,9 tstop à un rang près) : 0 (0.0 %)
+  R    0–6     n      1 dt méd 0.0874 min 0.0874 ; tstop méd nan min nan ; ρ méd 4.91e-10 max 4.91e-10 ; h méd 5.88 ; traînée 0 %
+  R    6–10    n      7 dt méd 0.0874 min 0.0874 ; tstop méd nan min nan ; ρ méd 1.42e-09 max 1.68e-09 ; h méd 4.13 ; traînée 0 %
+  R   10–16    n    121 dt méd 0.0874 min 0.0874 ; tstop méd nan min nan ; ρ méd 8.01e-09 max 1.26e-08 ; h méd 2.32 ; traînée 0 %
+  R   16–25    n   1507 dt méd 0.0874 min 0.0874 ; tstop méd nan min nan ; ρ méd 2.08e-08 max 3.32e-08 ; h méd 1.69 ; traînée 0 %
+  R   25–40    n   5263 dt méd 0.3496 min 0.0874 ; tstop méd nan min nan ; ρ méd 1.61e-08 max 3.34e-08 ; h méd 1.84 ; traînée 0 %
+  R   40–60    n   8318 dt méd 0.3496 min 0.0874 ; tstop méd nan min nan ; ρ méd 7.48e-09 max 1.8e-08 ; h méd 2.37 ; traînée 0 %
+  R   60–80    n   8671 dt méd 0.1748 min 0.0874 ; tstop méd nan min nan ; ρ méd 3.78e-09 max 9.04e-09 ; h méd 2.98 ; traînée 0 %
+  R   80–120   n  14166 dt méd 0.1748 min 0.0874 ; tstop méd nan min nan ; ρ méd 1.39e-09 max 5.03e-09 ; h méd 4.16 ; traînée 0 %
+  R  120–100000 n   6570 dt méd 0.1748 min 0.0874 ; tstop méd nan min nan ; ρ méd 1.74e-10 max 8.77e-10 ; h méd 8.32 ; traînée 0 %
+  plus petit pas (17000 part.) : puits le plus proche (en rayons de Hill relatifs) -> {np.int64(0): np.int64(16893), np.int64(1): np.int64(1), np.int64(2): np.int64(19), np.int64(3): np.int64(87)} ; distance méd à ce puits (UA) 87.172
+
+=== poussière : 22643 particules ; dt min 0.0437 code (2.54 j)
+  dt =     1.398 :     14 ; R méd   41.1 UA ; |z|/R méd 0.0018 ; ρ méd 8.64e-10 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  dt =    0.6992 :    843 ; R méd   36.5 UA ; |z|/R méd 0.0018 ; ρ méd 1.73e-09 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  dt =    0.3496 :   7773 ; R méd   62.5 UA ; |z|/R méd 0.0018 ; ρ méd 8.54e-10 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  dt =    0.1748 :   4613 ; R méd   41.0 UA ; |z|/R méd 0.0020 ; ρ méd 1.73e-09 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  dt =    0.0874 :   9388 ; R méd   39.7 UA ; |z|/R méd 0.0020 ; ρ méd 2.83e-09 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  dt =    0.0437 :     12 ; R méd   20.8 UA ; |z|/R méd 0.0006 ; ρ méd 8.1e-07 ; tstop méd nan ; 0,9 tstop/dt méd nan ; Courant(cs)/dt méd inf
+  pas limité par la traînée (dt ≈ 0,9 tstop à un rang près) : 0 (0.0 %)
+  R   10–16    n      2 dt méd 0.0874 min 0.0874 ; tstop méd nan min nan ; ρ méd 3.69e-11 max 5.21e-11 ; h méd 3.95 ; traînée 0 %
+  R   16–25    n   5846 dt méd 0.0874 min 0.0437 ; tstop méd nan min nan ; ρ méd 1.02e-07 max 8.75e-06 ; h méd 0.27 ; traînée 0 %
+  R   25–40    n   3487 dt méd 0.3496 min 0.0874 ; tstop méd nan min nan ; ρ méd 2.4e-09 max 2.64e-07 ; h méd 0.941 ; traînée 0 %
+  R   40–60    n   3864 dt méd 0.3496 min 0.0874 ; tstop méd nan min nan ; ρ méd 9.28e-10 max 1.92e-08 ; h méd 1.29 ; traînée 0 %
+  R   60–80    n   4327 dt méd 0.3496 min 0.0874 ; tstop méd nan min nan ; ρ méd 7.45e-10 max 5.26e-08 ; h méd 1.39 ; traînée 0 %
+  R   80–120   n   5111 dt méd 0.1748 min 0.0874 ; tstop méd nan min nan ; ρ méd 3.51e-10 max 5.47e-09 ; h méd 1.79 ; traînée 0 %
+  R  120–100000 n      6 dt méd 0.2185 min 0.0874 ; tstop méd nan min nan ; ρ méd 1.78e-13 max 2.19e-13 ; h méd 22.4 ; traînée 0 %
+  plus petit pas (12 part.) : puits le plus proche (en rayons de Hill relatifs) -> {np.int64(0): np.int64(12)} ; distance méd à ce puits (UA) 20.775
+
+=== rapport poussière/gaz local (ρ issues de h), poussière au plan médian
+  R 10–16 : ρ_poussière méd 3.69e-11 (max 5.21e-11) ; ρ_gaz méd 8.01e-09 (max 1.26e-08)
+  R 16–25 : ρ_poussière méd 1.02e-07 (max 8.75e-06) ; ρ_gaz méd 2.08e-08 (max 3.32e-08)
+  R 25–40 : ρ_poussière méd 2.4e-09 (max 2.64e-07) ; ρ_gaz méd 1.61e-08 (max 3.34e-08)
+  R 40–60 : ρ_poussière méd 9.28e-10 (max 1.92e-08) ; ρ_gaz méd 7.48e-09 (max 1.8e-08)
+  R 60–80 : ρ_poussière méd 7.45e-10 (max 5.26e-08) ; ρ_gaz méd 3.78e-09 (max 9.04e-09)
+  R 80–120 : ρ_poussière méd 3.51e-10 (max 5.47e-09) ; ρ_gaz méd 1.39e-09 (max 5.03e-09)
+== etat/run/phantom_1796002483.log : derniers résumés des contraintes de pas
+|* ptmass: number of accreted particles                                     *|
+| sink no |  # steps | max # acc  | total # | # unconditionally              |
+--
+|** Number of steps since last summary:                   7569             **|
+|** Wall time since last summary:                       18.736 minutes     **|
+------------------------------------------------------------------------------
+|* force: timesteps constraining dt compared to Courant by factor of:       *|
+| dt                 |  #times     | mean # part | mean fac    | max fac     |
+| dtdrag (gas)       |         4401|       672.47|         5.78|        36.13|
+| dtdrag (dust)      |         1167|         2.96|         1.21|         2.38|
+------------------------------------------------------------------------------
+|* force: Dust warnings                                                     *|
+|         |  #times  | mean # part |  mean fac   |   max fac                 |
+| h>cs*ts |      4401|      2520.62|       299.39|      3074.97              |
+------------------------------------------------------------------------------
+|* particles woken                                                          *|
+| #steps  | mean # part/step |  max # part/step                              |
+|     7213|            320.53|            13973                              |
+------------------------------------------------------------------------------
+|* ptmass: number of accreted particles                                     *|
+| sink no |  # steps | max # acc  | total # | # unconditionally              |
+--
+|** Number of steps since last summary:                   7064             **|
+|** Wall time since last summary:                       17.925 minutes     **|
+------------------------------------------------------------------------------
+|* force: timesteps constraining dt compared to Courant by factor of:       *|
+| dt                 |  #times     | mean # part | mean fac    | max fac     |
+| dtdrag (gas)       |         4136|       686.31|         7.23|        64.84|
+| dtdrag (dust)      |         1279|         4.69|         1.28|         2.25|
+------------------------------------------------------------------------------
+|* force: Dust warnings                                                     *|
+|         |  #times  | mean # part |  mean fac   |   max fac                 |
+| h>cs*ts |      4136|      2348.63|       382.72|      4552.95              |
+------------------------------------------------------------------------------
+|* particles woken                                                          *|
+| #steps  | mean # part/step |  max # part/step                              |
+|     6687|            357.67|            16776                              |
+------------------------------------------------------------------------------
+|* ptmass: number of accreted particles                                     *|
+| sink no |  # steps | max # acc  | total # | # unconditionally              |
+> step 6144 / 8192 t = 11724.09 dt = 0.044 moved 68510 in 4.8 cpu-s <
+> step 7168 / 8192 t = 11768.84 dt = 0.044 moved 68493 in 4.9 cpu-s <
+> step 8192 / 8192 t = 11813.59 dt = 0.044 moved 68477 in 5.0 cpu-s <
+== etat/run/phantom_1796019503.log : derniers résumés des contraintes de pas
+|* ptmass: number of accreted particles                                     *|
+| sink no |  # steps | max # acc  | total # | # unconditionally              |
+--
+|** Number of steps since last summary:                   6846             **|
+|** Wall time since last summary:                       35.920 minutes     **|
+------------------------------------------------------------------------------
+|* force: timesteps constraining dt compared to Courant by factor of:       *|
+| dt                 |  #times     | mean # part | mean fac    | max fac     |
+| dtdrag (gas)       |         4096|       865.80|         6.51|        42.88|
+| dtdrag (dust)      |         2428|         6.73|         1.24|         2.58|
+------------------------------------------------------------------------------
+|* force: Dust warnings                                                     *|
+|         |  #times  | mean # part |  mean fac   |   max fac                 |
+| h>cs*ts |      4096|      2158.86|       330.49|      4032.36              |
+------------------------------------------------------------------------------
+|* particles woken                                                          *|
+| #steps  | mean # part/step |  max # part/step                              |
+|     6223|            482.11|            20979                              |
+------------------------------------------------------------------------------
+|* ptmass: number of accreted particles                                     *|
+| sink no |  # steps | max # acc  | total # | # unconditionally              |
+--
+|** Number of steps since last summary:                  12273             **|
+|** Wall time since last summary:                        1.096 hours       **|
+------------------------------------------------------------------------------
+|* force: timesteps constraining dt compared to Courant by factor of:       *|
+| dt                 |  #times     | mean # part | mean fac    | max fac     |
+| dtdrag (gas)       |        10779|       522.37|        48.57|       208.38|
+| dtdrag (dust)      |         9544|        16.29|         2.08|         7.37|
+------------------------------------------------------------------------------
+|* force: Dust warnings                                                     *|
+|         |  #times  | mean # part |  mean fac   |   max fac                 |
+| h>cs*ts |     10779|      1398.96|      3389.24|     20040.32              |
+------------------------------------------------------------------------------
+|* particles woken                                                          *|
+| #steps  | mean # part/step |  max # part/step                              |
+|    10246|            397.18|            24209                              |
+------------------------------------------------------------------------------
+|* ptmass: number of accreted particles                                     *|
+| sink no |  # steps | max # acc  | total # | # unconditionally              |
+> step 12288 / 16384 t = 13514.03 dt = 0.022 moved 67718 in 4.5 cpu-s <
+> step 14336 / 16384 t = 13558.78 dt = 0.022 moved 67700 in 4.6 cpu-s <
+> step 8192 / 8192 t = 13603.53 dt = 0.044 moved 67677 in 4.6 cpu-s <
+== etat/run/phantom_1796030491.log : derniers résumés des contraintes de pas
+|* ptmass: number of accreted particles                                     *|
+| sink no |  # steps | max # acc  | total # | # unconditionally              |
+--
+|** Number of steps since last summary:                   8698             **|
+|** Wall time since last summary:                        1.143 hours       **|
+------------------------------------------------------------------------------
+|* force: timesteps constraining dt compared to Courant by factor of:       *|
+| dt                 |  #times     | mean # part | mean fac    | max fac     |
+| dtdrag (gas)       |         6616|       693.43|        18.43|        88.22|
+| dtdrag (dust)      |         5263|         7.54|         1.54|         4.02|
+------------------------------------------------------------------------------
+|* force: Dust warnings                                                     *|
+|         |  #times  | mean # part |  mean fac   |   max fac                 |
+| h>cs*ts |      6617|      1613.61|      1234.53|      7442.50              |
+------------------------------------------------------------------------------
+|* particles woken                                                          *|
+| #steps  | mean # part/step |  max # part/step                              |
+|     7537|            412.33|            25476                              |
+------------------------------------------------------------------------------
+|* ptmass: number of accreted particles                                     *|
+| sink no |  # steps | max # acc  | total # | # unconditionally              |
+--
+|** Number of steps since last summary:                   8295             **|
+|** Wall time since last summary:                        1.074 hours       **|
+------------------------------------------------------------------------------
+|* force: timesteps constraining dt compared to Courant by factor of:       *|
+| dt                 |  #times     | mean # part | mean fac    | max fac     |
+| dtdrag (gas)       |         6488|       712.43|        17.93|       109.25|
+| dtdrag (dust)      |         5529|         5.98|         1.58|         5.94|
+------------------------------------------------------------------------------
+|* force: Dust warnings                                                     *|
+|         |  #times  | mean # part |  mean fac   |   max fac                 |
+| h>cs*ts |      6488|      1580.34|      1133.01|      8386.52              |
+------------------------------------------------------------------------------
+|* particles woken                                                          *|
+| #steps  | mean # part/step |  max # part/step                              |
+|     7253|            433.76|            24440                              |
+------------------------------------------------------------------------------
+|* ptmass: number of accreted particles                                     *|
+| sink no |  # steps | max # acc  | total # | # unconditionally              |
+> step 6144 / 8192 t = 14587.99 dt = 0.044 moved 67299 in 6.0 cpu-s <
+> step 7168 / 8192 t = 14632.74 dt = 0.044 moved 67284 in 6.0 cpu-s <
+> step 8192 / 8192 t = 14677.49 dt = 0.044 moved 67267 in 6.0 cpu-s <
