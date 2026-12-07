@@ -104,6 +104,21 @@ def patchwork(src, ok, H, W, T=32, recouvre=10, frac=0.97, latmax=50, graine=GRA
     return A[T // 2:T // 2 + H] / np.maximum(P[T // 2:T // 2 + H], 1e-9)[..., None]
 
 
+def sans_eventail(pn, lat0=42., lat1=58.):
+    """Au-delà de lat0, le patchwork est relu dans un repère tourné de 90° (le pôle ramené sur
+    l'équateur) : une fenêtre équirectangulaire posée près du pôle s'étirait en éventail de
+    rayons sur le globe (revue d'usage du 07/12, C27) ; fondu en cosinus de lat0 à lat1."""
+    from scipy import ndimage
+    H, W = pn.shape[:2]
+    lat = np.radians(90 - (np.arange(H) + .5) * 180 / H)[:, None]; lon = np.radians(-180 + (np.arange(W) + .5) * 360 / W)[None, :]
+    x, y, z = np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat) * np.ones_like(lon)
+    lat2, lon2 = np.arcsin(np.clip(-x, -1, 1)), np.arctan2(y, z)          # v' = (z, y, -x)
+    r = (np.pi / 2 - lat2) / np.pi * H - .5; c = (lon2 + np.pi) / (2 * np.pi) * W - .5
+    tourne = np.stack([ndimage.map_coordinates(pn[..., k], [r, c], order=1, mode="grid-wrap") for k in range(3)], -1)
+    u = np.clip((np.degrees(np.abs(lat)) - lat0) / (lat1 - lat0), 0, 1); u = .5 - .5 * np.cos(np.pi * u)
+    return (1 - u[..., None]) * pn + u[..., None] * tourne
+
+
 def fondu(masque, rayon=3):
     """Poids 0–1 qui monte de 0 à 1 sur rayon pixels à l'intérieur du masque (transition douce)."""
     from scipy import ndimage
@@ -127,11 +142,11 @@ def main():
     print(f"terres {terre.mean()*100:.1f} % ; nues {nu.sum()} px ; vertes {vert.sum()} px ; glaces {glace.sum()} px")
     from scipy import ndimage
     nu_coeur = ndimage.binary_erosion(nu, iterations=1)
-    pn = patchwork(bm, nu_coeur, H, W, graine=GRAINE)
+    pn = sans_eventail(patchwork(bm, nu_coeur, H, W, graine=GRAINE))
     k = fondu(nu, 3)[..., None]
     sol_nu = k * bm + (1 - k) * pn
     terre_vive = terre & ~glace
-    pv = patchwork(bm, ndimage.binary_erosion(vert, iterations=1), H, W, frac=0.9, latmax=60, graine=GRAINE + 1)
+    pv = sans_eventail(patchwork(bm, ndimage.binary_erosion(vert, iterations=1), H, W, frac=0.9, latmax=60, graine=GRAINE + 1))
     k = fondu(terre_vive, 3)[..., None]
     sol_vert = k * bm + (1 - k) * pv
     for nom, im in (("sol-nu.jpg", sol_nu), ("sol-vert.jpg", sol_vert)):

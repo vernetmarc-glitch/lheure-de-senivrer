@@ -1,0 +1,5 @@
+Revue d'usage sur téléphone (390 × 844), 07/12/2026 : contrôles montrés en échec sur la page et les données de 7188601 (avant correction).
+C4 : scintillement des couleurs de surface (textures de 0,25° sans pyramide, plus fines qu'un point du globe).
+C27 : éventails polaires (patchwork équirectangulaire posé près du pôle, étiré en rayons sur le globe à 540 et 445 Ma).
+ÉCHEC C4  pixels plus sombres que leurs deux voisins, 5 passes : 0.249 %, 0.249 %, 0.249 %, 0.249 %, 0.249 % (pire à 252.5 Ma ; seuil 0,2 %)
+ÉCHEC C27  alignement sur les méridiens actuels de la croûte aujourd'hui > 60° sous les glaces : 540 Ma +0.135 (3862 px ; sous 45° : -0.025) ✗ ; 445 Ma +0.111 (2951 px ; sous 45° : -0.042) ✗ ; 300 Ma +0.112 (1293 px ; sous 45° : -0.11) ✗ ; 250 Ma +0.072 (1367 px ; sous 45° : -0.097) ✗ (seuil +0,05)

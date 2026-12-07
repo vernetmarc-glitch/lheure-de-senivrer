@@ -454,7 +454,7 @@ void main(){
   o = vec4(c, 0., 0., 1.); }`;
 // Passe globe : vue lointaine (quasi orthographique), relief éclairé, mer teintée, atmosphère.
 const FS_GLOBE = COMMUN + `
-uniform sampler2D etat, actuel, surface, solNu, solVert, atlas, indir, grainFin, couvTex; uniform float vegetation, photoPoids, glaceLat, glaceLatN, finesse, fineW, atlasPret, lodGrain; uniform vec2 taille, ecran; uniform float rayon, decal; uniform mat3 vue; uniform vec3 soleil;
+uniform sampler2D etat, actuel, surface, solNu, solVert, atlas, indir, grainFin, couvTex; uniform float vegetation, photoPoids, glaceLat, glaceLatN, finesse, fineW, atlasPret, lodGrain, lodSol; uniform vec2 taille, ecran; uniform float rayon, decal; uniform mat3 vue; uniform vec3 soleil;
 in vec2 uv; out vec4 o;
 float h(vec2 ll){   // ll = (lat, lon) degrés -> élévation (m), bilinéaire
   float x = (ll.y + 180.) / 360. * taille.x - .5, y = (ll.x + 90.) / 180. * taille.y - .5;
@@ -480,7 +480,9 @@ vec2 ici(vec2 ll){   // position actuelle (lat, lon) du morceau de croûte vu en
                    clamp(floor((ll.x + 90.) / 180. * taille.y), 0., taille.y - 1.));
   vec4 c = texelFetch(actuel, ij, 0);
   return vec2((c.b * 255. * 256. + c.a * 255.) / 65535. * 180. - 90., (c.r * 255. * 256. + c.g * 255.) / 65535. * 360. - 180.); }
-vec3 lire(sampler2D s, vec2 a){ return lin(texture(s, vec2((a.y + 180.) / 360., (90. - a.x) / 180.)).rgb); }
+// couleurs de la surface (0,25°, ≈ 28 km) : niveau de détail fixé par l'échelle de la vue (revue du
+// 07/12, C4) — sans pyramide, un texel plus petit qu'un point scintillait quand la plaque glissait
+vec3 lire(sampler2D s, vec2 a){ return lin(textureLod(s, vec2((a.y + 180.) / 360., (90. - a.x) / 180.), lodSol).rgb); }
 // Couleur continue, portée par la croûte (30/11) : les quatre texels voisins de l'état donnent
 // chacun la position actuelle de leur morceau de croûte, prolongée du décalage sous-texel ;
 // leurs couleurs sont fondues en bilinéaire (plus de carreaux de 28 km en vue rapprochée, et la
@@ -730,7 +732,8 @@ async function chargerImage(f, lisse) {
   const bm = await createImageBitmap(await (await fetch("donnees/" + f)).blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
   gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bm); bm.close && bm.close();
   const filtre = lisse ? gl.LINEAR : gl.NEAREST;
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filtre); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filtre);
+  if (lisse === "pyramide") gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, lisse === "pyramide" ? gl.LINEAR_MIPMAP_LINEAR : filtre); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filtre);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   return tex;
 }
@@ -746,7 +749,8 @@ async function chargerSurface() {
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bm); bm.close && bm.close();
   }
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -1143,7 +1147,8 @@ function dessinerGlobe() {
   gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, texGrain); gl.uniform1i(u.grainFin, 7);
   gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, texCouvert); gl.uniform1i(u.couvTex, 8);
   gl.uniform1f(u.fineW, poidsFin()); gl.uniform1f(u.atlasPret, FIN.atlas ? 1 : 0);
-  gl.uniform1f(u.lodGrain, Math.max(0, Math.log2(kmParPoint() / g.dpr / 0.5) - 1));   // texels de 0,5 km : niveau 0 jusqu'à 1 km par point
+  gl.uniform1f(u.lodGrain, Math.max(0, Math.log2(kmParPoint() / g.dpr / 0.5) - 1));
+  gl.uniform1f(u.lodSol, Math.max(0, Math.log2(kmParPoint() / g.dpr / 27.8) + LOD_SOL));   // texels de 0,25°   // texels de 0,5 km : niveau 0 jusqu'à 1 km par point
   { const tg = tCalcule ?? etat.t; gl.uniform1f(u.glaceLat, glaces(tg)); gl.uniform1f(u.glaceLatN, glacesNord(tg)); gl.uniform1f(u.finesse, Math.min(Math.max((ZOOM - 3) / 10, 0), 1)); }
   { const tv = tCalcule ?? etat.t;   // photographie d'aujourd'hui : s'efface en ~10 Ma (dérive)
     gl.uniform1f(u.vegetation, vegetation(tv)); gl.uniform1f(u.photoPoids, Math.exp(-tv / 10)); }
@@ -1169,6 +1174,7 @@ async function rendre() {
 // lieu de laisser défiler les plaques à des centaines de km par seconde de lecture.
 const zoome = () => ZOOM > 1.5;
 const kmParPoint = () => 6371 / geometrie().r;
+let LOD_SOL = 0.5;
 function lireActuel(i0, j0, w, h) {        // texels [i0, i0+w[ × [j0, j0+h[ de la position actuelle (raccord en longitude)
   const W = man.W, out = new Uint8Array(w * h * 4);
   j0 = Math.max(0, j0); h = Math.min(man.H - j0, h); if (h <= 0) return { out, i0, j0, w, h: 0 };
@@ -1528,7 +1534,7 @@ async function demarrer() {
     gl.useProgram(pCouvert.p); gl.uniform1fv(pCouvert.u["couv[0]"], new Float32Array(ct.table.flat())); couvPret = true; } catch (e) { console.warn("couvert", e.message); }
   try { FIN.index = new Set((await (await fetch("donnees/fin/index.json")).json()).tuiles.map(([r, c]) => r + "-" + c)); } catch (e) { FIN.index = null; }
   [texDetail, texNu, texVert] = await Promise.all([chargerImage("detail-relief.png", false),
-    chargerImage("sol-nu.jpg", true), chargerImage("sol-vert.jpg", true)]);
+    chargerImage("sol-nu.jpg", "pyramide"), chargerImage("sol-vert.jpg", "pyramide")]);
   texGrain = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texGrain);       // neutre jusqu'au premier zoom
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);

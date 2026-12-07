@@ -103,6 +103,17 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
       passé est pris ailleurs, au Hoggar et au miombo), au plus 3 fois la médiane de tous les lieux
       réels (« du même ordre », Marc, 30/11)
 
+  Revue d'usage sur téléphone du 07/12, montrée en échec sur 7188601 (controles/echec-usage-0712-avant.txt) :
+  C27 pas d'éventail : sur le globe (caméra automatique), le grain des couleurs portées par la
+      croûte qui est aujourd'hui au-delà de 60° de latitude, sous les glaces (couleurs tissées
+      d'autres lieux, pas photographie du lieu), ne s'aligne pas sur les méridiens
+      actuels (une fenêtre équirectangulaire posée près du pôle s'étirait en rayons) : alignement
+      moyen (cohérence du tenseur de structure × cos 2Δθ avec la direction du méridien actuel,
+      > 0 : traits le long des méridiens, 0 : grain sans direction) ≤ +0,05, à 540, 445, 300 et
+      250 Ma ; la croûte aujourd'hui sous 45° est affichée pour mémoire (non bloquant : elle porte
+      elle-même un biais de -0,02 à -0,11 selon l'époque, une première forme du contrôle qui s'y
+      rapportait était donc mal posée)
+
 Usage : python3 app/public/labo/terre/controles.py   (code de sortie 0 si tout passe)
 """
 import asyncio, base64, functools, http.server, json, math, socket, sys, threading, pathlib
@@ -312,6 +323,42 @@ async def croute_centre(pg):
     return float(np.degrees(np.arcsin(s[2]))), float(np.degrees(np.arctan2(s[1], s[0])))
 
 
+async def alignement_meridiens(pg):
+    """C27 : alignement du grain de luminance du globe rendu sur les méridiens ACTUELS de la croûte,
+    pour la croûte aujourd'hui au-delà de 60° et pour celle aujourd'hui sous 45° (référence)."""
+    from scipy import ndimage as ndi
+    rgb = await ecran(pg); geo = await pg.evaluate("terre.disque()"); v = await pg.evaluate("terre.etat()")
+    s0 = await pg.evaluate("terre.soleil()"); e = await etat(pg, v["t"]); act = await actuel(pg)
+    H, W = rgb.shape[:2]; yy, xx = np.mgrid[0:H, 0:W]
+    x = (xx + .5 - geo["cx"]) / geo["r"]; y = -(yy + .5 - geo["cy"]) / geo["r"]; r2 = x * x + y * y
+    z = np.sqrt(np.clip(1 - r2, 0, 1)); la, lo = np.radians(v["lat"]), np.radians(v["lon"])
+    ee = np.array([-np.sin(lo), np.cos(lo), 0]); nn = np.array([-np.sin(la) * np.cos(lo), -np.sin(la) * np.sin(lo), np.cos(la)])
+    cc = np.array([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)])
+    P = x[..., None] * ee + y[..., None] * nn + z[..., None] * cc
+    sl, so = np.radians(s0["lat"]), np.radians(s0["lon"])
+    S = np.array([np.cos(sl) * np.cos(so), np.cos(sl) * np.sin(so), np.sin(sl)])
+    lat = np.degrees(np.arcsin(np.clip(P[..., 2], -1, 1))); lon = np.degrees(np.arctan2(P[..., 1], P[..., 0]))
+    he, we = e.shape
+    jj = np.clip(((90 - lat) / 180 * he).astype(int), 0, he - 1); ii = np.clip(((lon + 180) / 360 * we).astype(int), 0, we - 1)
+    m = ndi.binary_erosion((r2 < 0.75) & (e[jj, ii] > 50) & (P @ S > 0.2), iterations=4)    # loin des côtes et du limbe
+    A = act[..., 0][jj, ii]
+    L = np.log(lum(np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)) + 0.004)
+    L = ndi.gaussian_filter(L, 0.7); gx, gy = ndi.sobel(L, 1), ndi.sobel(L, 0)
+    Jxx, Jyy, Jxy = (ndi.gaussian_filter(a, 3.0) for a in (gx * gx, gy * gy, gx * gy))
+    coh = ((Jxx - Jyy) ** 2 + 4 * Jxy ** 2) / np.maximum((Jxx + Jyy) ** 2, 1e-12)
+    As = ndi.gaussian_filter(np.where(m, A, 0.), 4) / np.maximum(ndi.gaussian_filter(m * 1., 4), 1e-6)
+    thA = np.arctan2(ndi.sobel(As, 0), ndi.sobel(As, 1)); thJ = 0.5 * np.arctan2(2 * Jxy, Jxx - Jyy)
+    al = -coh * np.cos(2 * (thJ - thA))       # > 0 : traits le long des méridiens actuels
+    # croûte polaire dont la couleur portée n'est pas une photographie du lieu : aujourd'hui sous
+    # la glace (Blue Marble de juin : L* > 72 et chroma < 14, ou au-delà de 60° S), comme dans prepa/sols.py
+    bm = np.asarray(Image.open(ICI / "controles" / "blue-marble-juin-2004.png").convert("RGB")) / 255; hb, wb = bm.shape[:2]
+    Lb = lab(bm[np.clip(((90 - A) / 180 * hb).astype(int), 0, hb - 1), np.clip(((act[..., 1][jj, ii] + 180) / 360 * wb).astype(int), 0, wb - 1)])
+    glace = ((Lb[..., 0] > 72) & (np.hypot(Lb[..., 1], Lb[..., 2]) < 14)) | (A < -60)
+    pol, bas = m & (np.abs(A) > 60) & glace, m & (np.abs(A) < 45)
+    f = lambda k: (float(np.mean(al[k])), int(k.sum())) if k.sum() > 150 else (None, int(k.sum()))
+    return f(pol), f(bas)
+
+
 def srgb(x):
     return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.clip(x, 0, None) ** (1 / 2.4) - 0.055)
 
@@ -424,7 +471,7 @@ async def main():
         except Exception as e:
             note("C1", False, f"page non chargée : {e}".splitlines()[0])
             for c in ("C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17",
-                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26"):
+                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27"):
                 note(c, False, "page non chargée")
             await nav.close(); srv.shutdown(); return 1
 
@@ -972,6 +1019,17 @@ async def main():
                     await pg.evaluate("terre.vueRapprochee(null)")
                 note("C26", ok26, "énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : " + " ; ".join(det26) +
                      f" (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à {haut / (bas / 0.6):.1f})")
+
+        # ---- C27 pas d'éventail polaire
+        if veut("C27"):
+            det27, ok27 = [], True
+            for t in [x for x in (540, 445, 300, 250) if dans(x)]:
+                await pg.evaluate("t => terre.regler({t, auto: true})", float(t))
+                (ap, np_), (ab, nb) = await alignement_meridiens(pg)
+                if ap is None: det27.append(f"{t} Ma : {np_} px de croûte polaire visibles, non mesuré"); continue
+                ok = ap <= 0.05; ok27 &= ok
+                det27.append(f"{t} Ma {ap:+.3f} ({np_} px ; sous 45° : {ab if ab is None else round(ab, 3):+})" + ("" if ok else " ✗"))
+            note("C27", ok27, "alignement sur les méridiens actuels de la croûte aujourd'hui > 60° sous les glaces : " + " ; ".join(det27) + " (seuil +0,05)")
 
         # ---- C1 (en dernier : couvre toute la session)
         gl2 = await pg.evaluate("!!document.createElement('canvas').getContext('webgl2')")
