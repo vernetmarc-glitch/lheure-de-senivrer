@@ -1,12 +1,12 @@
-Accrétion, ensemble REBOUND, étape 2 — Mon Dec  7 16:12:09 UTC 2026
-runs/g11.log : t = 18,871,500 ans, 3 corps, 61 événements, 121 s
-runs/g12.log : t = 11,650,000 ans, 2 corps, 62 événements, 120 s
+Accrétion, ensemble REBOUND, étape 3 — Mon Dec  7 16:14:55 UTC 2026
+runs/g11.log : t = 20,013,500 ans, 2 corps, 62 événements, 121 s
+runs/g12.log : t = 13,067,000 ans, 2 corps, 62 événements, 121 s
 runs/g13.log : t = 29,557,500 ans, 4 corps, 60 événements, 9159 s
 runs/g14.log : t = 29,195,500 ans, 3 corps, 61 événements, 121 s
-runs/g15.log : t = 23,585,500 ans, 2 corps, 62 événements, 121 s
-runs/g16.log : t = 22,314,500 ans, 3 corps, 61 événements, 121 s
-runs/g17.log : t = 12,962,500 ans, 3 corps, 61 événements, 120 s
-runs/g18.log : t = 20,652,500 ans, 3 corps, 61 événements, 121 s
+runs/g15.log : t = 25,030,000 ans, 2 corps, 62 événements, 121 s
+runs/g16.log : t = 23,416,000 ans, 3 corps, 61 événements, 121 s
+runs/g17.log : t = 14,388,500 ans, 2 corps, 62 événements, 121 s
+runs/g18.log : t = 21,743,000 ans, 3 corps, 61 événements, 121 s
 Traceback (most recent call last):
   File "/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/app/public/labo/planetes/sim/assembler.py", line 172, in <module>
     main()
