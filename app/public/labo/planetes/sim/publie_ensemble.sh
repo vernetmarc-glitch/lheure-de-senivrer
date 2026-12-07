@@ -2,7 +2,7 @@
 # Accrétion : bilan de l'ensemble après l'étape $ETAPE, assemblage du meilleur calcul, dépôt (et promotion dans donnees/ si PROMEUT).
 set -uo pipefail
 SIM=app/public/labo/planetes/sim
-DEST=$SIM/ensemble
+DEST=${DEST:-$SIM/ensemble}
 rm -rf nouv && mkdir -p nouv
 { echo "Accrétion, ensemble REBOUND, étape $ETAPE — $(date -u)"
   for f in runs/*.log; do echo "$f : $(grep -v Warn "$f" | grep '^t = ' | tail -1)"; done

@@ -146,7 +146,9 @@ def assemble(run, sortie, choix=None):
         "menage": info["menage"],
         "choix": choix,
         "hypotheses": ["rayons des corps grossis (collisions plus rapides), calendrier recalé sur les âges publiés",
-                       "Σ solides = 10 g/cm² (r/1 UA)^-1,5, appauvrie ×4 au-delà de 1,2 UA (Walsh et al. 2011 ; Hansen 2009)",
+                       f"Σ solides = {str(ev.get('sigma', 10.0)).replace('.', ',')} g/cm² (r/1 UA)^-1,5"
+                       + (" (nébuleuse de masse minimale, Hayashi 1981)" if abs(ev.get("sigma", 10.0) - 7.1) < 0.01 else "")
+                       + ", appauvrie ×4 au-delà de 1,2 UA (Walsh et al. 2011 ; Hansen 2009)",
                        "fusion parfaite à chaque collision", "Jupiter et Saturne sur leurs orbites actuelles"],
     }
     with open(os.path.join(sortie, "accretion.json"), "w", encoding="utf-8") as f:
