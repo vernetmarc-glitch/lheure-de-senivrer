@@ -86,6 +86,9 @@ def realisations(configs):
                     f"après {-c.get('plaine_debut_ma', 0):g} Ma (hypothèse)")
         if c.get("phi_sed") and c["phi_sed"][1] < 10:
             dep += f", décollement faible dans la couverture ({c['phi_sed'][0]:g}° → {c['phi_sed'][1]:g}°)"
+        if c.get("rupture2_ma") is not None:
+            dep += (f", second détachement du panneau européen sous la chaîne à {-c['rupture2_ma']:g} Ma, dès "
+                    f"{c.get('rupture2_prof_km', 80):g} km de profondeur (Lippitsch et al. 2003 ; Fox et al. 2015 ; hypothèse)")
         return f"{nom} : Kf {kf * 1e6:.2f} × 10⁻⁶ m^0,2/an, graine {c.get('graine', 0)}, {dep}".replace(".", ",")
     return ("Réalisations publiées : à 10 km de maille, le calcul dépend fortement du bruit initial des marqueurs (la "
             "même physique donne des chaînes de 2 à 8 km selon le tirage). Pour chaque coupe, on publie, parmi les "
