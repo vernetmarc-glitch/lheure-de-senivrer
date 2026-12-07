@@ -33,29 +33,35 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : relief réel et simulation recalculés par workflow (19/11) ; relancé le 23/11.
 
 ## S7b — Orogenèse géodynamique
-Étape (07/12, 15 h UTC, passage 7 en cours) : publication **retenue** (revue d'usage du maître, 7 h : mer sur
-Belledonne à −5 Ma). Page servie **39/42** : rouges R14, R17 (données : le paquet publié est encore celui du
-balayage 11) et R18 corrigé depuis (à revérifier en fin de passage). Balayage 14 en cours sur les machines GitHub.
-- Contrôles nouveaux (montrés en échec, puis corrigés quand c'est la page) :
-  - R14 (passage 6) chaîne émergée de −12 Ma à aujourd'hui (massifs externes, zone interne, sud-est de Grenoble).
-  - R16 lecture du compteur (« temps arrêté ») et échelle de la carte lisibles sur relief clair (2,29 → 6,44) : liseré.
-  - R17 chaînes subalpines (Chartreuse, Vercors, Bauges, Dévoluy) et sud/sud-ouest de Grenoble émergés depuis
-    −6 Ma — le « bras de mer au sud de Grenoble » à −2,7 Ma vu par le maître, que R14 (sud-est) ne voyait pas.
-  - R18 coupe bornée par sa surface calculée (1 470 px de roche dressée au-dessus, 100–300 px d'air dessous → 0).
-  - R2 (rouge depuis l'ancre mobile) : une étiquette qu'on cache, si sa place d'avant tombe sur une ville, s'efface
-    d'un coup au lieu d'un fondu. Vert.
-- Physique : `apport_m_an` (apport axial, Molasse et Pô) commence à −34 Ma (`apport_debut_ma`) : appliqué dès −84 Ma
-  (balayage 12) il comblait la Téthys et la « fermait » vers −55 à −70 Ma. Balayage 13 (48 coupes) : fermetures
-  −30 à −41 Ma ; meilleure combinaison (H55b Argentera, S13Ag162 Grenoble, S13Bg162 Valais) R14 vert (chaîne ≥ 261 m,
-  sud-est ≥ 90 m) mais R17 rouge (Vercors −33 m, sud de Grenoble −150 m à −5/−4 Ma) et D5 (sommet 6 804 m).
-  Nouveau levier, `plaine_europe_m` (balayage 14) : après la fin de la Molasse marine (≈ 14 Ma), l'apport comble
-  l'avant-pays européen (côté européen du Briançonnais) jusqu'au niveau de base du fleuve axial (300 m), pas
-  jusqu'à la mer ; hypothèse signalée sur la page.
-- Ce qui manque / connu : R4 à tout instant (sillons côté Adria) ; physique fragile à 10 km (l'avant-pays proche
-  monte et descend de 1 à 2 km d'un million d'années à l'autre selon la graine) ; pas encore la 3D.
-- Prochaine étape : relever le balayage 14 (`choisir.py`, R14 et R17 inclus), assembler, page servie verte, planche 4.
-- Planche : `chantiers/planches/orogenese-3.png` (la 4 viendra avec le paquet vert).
-- Question au maître : aucune.
+Étape (07/12, 21 h UTC, fin du passage 8) : **page servie 43/43, publiable** (commit indiqué dans le rapport au
+maître et dans le journal de la branche : « paquet du balayage 15 … page servie 43/43 »). Planche
+`chantiers/planches/orogenese-4.png`.
+- Balayage 14 relevé (`choisir.py`, R14 et R17 inclus) : aucune combinaison verte (balayages 12 à 14 : 965
+  combinaisons, meilleures 11/13, R17 rouge partout : Vercors −60 m, sud de Grenoble −149 m). Sur 11 réalisations de
+  Grenoble–Turin, 7 avaient un avant-pays proche à −1 à −9 km : le panneau européen tirait encore.
+- Levier physique suivant (balayage 15, hypothèse signalée sur la page) : **second détachement du panneau européen
+  sous les Alpes occidentales à −10 Ma** (`rupture2_ma`, `rupture2_prof_km` 80, `rupture2_marge_km` 50 dans
+  `geodyn.py` : toute lithosphère plongeante à l'est du Briançonnais − 50 km cesse de tirer dès 80 km ; Lippitsch et
+  al. 2003, Fox et al. 2015). Coupes Grenoble–Turin et Argentera–Ligurie, physiques B et C, 6 graines : 21/24 calculs
+  aboutis ; la physique B donne 2 Grenoble–Turin entièrement émergées (S15Bg195, S15Bg250).
+- Choix (`choisir.py S14 S15`) : 576 combinaisons après le tri, 16 à 13/13 ; retenue Argentera S14Cg173,
+  Grenoble–Turin S15Bg250, Valais S14Dg184, Grisons S14Cg162 (Téthys fermée à −32 Ma ; villes d'aujourd'hui les moins
+  loin du réel). R14 : minimum Belledonne 627 m, Viso 171 m, sud-est 238 m ; R17 : Vercors 872 m, sud 521 m.
+- Contrôles du passage : R18 corrigé (le filet du haut de la coupe, porté par le canevas, était lu comme roche par la
+  capture arrondie : porté par le panneau, 3 px de nuit) ; **R19 nouveau** (revue d'usage en lecture : « Valais » sous
+  la lecture du compteur, « Restes de l'océan » coupé par le bord) montré en échec (18 fautes) puis vert ; **R10
+  adapté** : le cadre resserré de −6 et −4 Ma n'a plus de rivage, le rivage est mesuré au même grossissement (≤ 405 km)
+  en zoomant à la molette sur la côte de −10 et −8 Ma, même seuil 0,5 km (0,06 et 0,02 km). À relire par le maître.
+- Revue d'usage (390 × 844, −84, −35, −12, −8, −5, −2,7, −1 Ma, aujourd'hui, coupe) : chaîne et subalpins émergés,
+  noms lisibles et entiers. Vu, non bloquant : à −2,7 Ma le cadre resserré est un beige presque uni (peu de relief
+  lisible) ; noms de villes parfois au ras du bord droit ; Lyon dans un golfe à −8 Ma.
+- Ce qui manque / connu : la carte est encore chaotique d'un instant à l'autre (98 % de mer à −45 Ma, 0,3 % à −12 Ma,
+  14 % à −10 Ma ; pas de Méditerranée au sud de la carte aujourd'hui, invisible car le cadre est alors resserré sur
+  Grenoble) ; villes du modèle trop hautes avant le raccord au réel (Grenoble 2 147 m à −2 Ma) ; R4 à tout instant ;
+  pas encore la 3D.
+- Prochaine étape : publication par le maître ; puis un contrôle des altitudes des villes et de l'avant-pays aux
+  instants intermédiaires (−2 Ma) et de la stabilité de la mer d'un instant à l'autre, et un balayage pour les tenir.
+- Question au maître : aucune (R10 adapté sans changer de seuil : à confirmer à la relecture).
 
 ## S8 — Glaciers
 Étape : données Seguinot 2018 préparées, contrôles écrits (0/8 sur page vide) ; relancé le 23/11.
