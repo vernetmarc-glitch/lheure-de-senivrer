@@ -403,6 +403,13 @@ def controles_page(base, paquet):
         controles_zoom(page, meta, O, h)
         controles_chaine(page, meta, O)
         controles_lisibilite(page, O)
+        # R16 revue d'usage du 07/12 (13 h) : « temps arrêté » (sous le compteur) et l'échelle de la carte, blancs,
+        # se perdaient sur le relief beige clair du cadre resserré (−5, −2,7 Ma) ; même mesure que R15
+        page.evaluate(f"{O}.pause()")
+        controles_lisibilite(page, O, ".compteur-temps .lecture, .compteur-temps .sens, #echelle-carte .txt",
+                             ".compteur-temps .lecture, .compteur-temps .sens, #echelle-carte .txt{color:transparent !important}",
+                             "R16 lecture du compteur et échelle de la carte lisibles sur le fond réel : contraste WCAG ≥ 4,5 sur 90 % du tracé des lettres (7 instants dont −2,7 Ma)", 14)
+        controles_subalpins(page, meta, O)
         ok("P9 aucune erreur dans la console", not erreurs, "; ".join(erreurs)[:200])
         nav.close()
 
@@ -665,7 +672,40 @@ def controles_chaine(page, meta, O):
        + ", ".join(f"{n.split(' (')[0]} {z:.0f} m" for n, z in pire.items()))
 
 
-def controles_lisibilite(page, O):
+# R17 — chaînes subalpines (sommets publiés, IGN) : Chartreuse, Vercors, Bauges, Dévoluy, plissées et émergées au
+# Miocène supérieur (Kalifi et al. 2021, Solid Earth 12, 2735 ; dernière molasse marine des synclinaux du
+# Vercors et de la Chartreuse : Burdigalien–Serravallien). La ria pliocène n'a envahi que le couloir rhodanien, à
+# l'ouest : aucun dépôt marin pliocène entre le Vercors et l'Oisans (cartes géologiques BRGM 1/50 000, Grenoble,
+# Vif, Mens). Tous les nœuds de 30 km à l'ouest à 60 km à l'est de Grenoble, jusqu'à 60 km au sud, à l'air libre.
+SUBALPINS = {"Chartreuse (Chamechaude)": (5.787, 45.288), "Vercors (Grand Veymont)": (5.524, 44.867),
+             "Bauges (Arcalod)": (6.207, 45.677), "Dévoluy (Obiou)": (5.857, 44.765)}
+
+
+def controles_subalpins(page, meta, O):
+    """Revue d'usage du maître (07/12, 7 h) puis du chantier (07/12, 13 h) : à −2,7 Ma, un bras de mer au sud et au
+    sud-ouest de Grenoble, dans le Vercors et le Trièves, que R14 (sud-est seulement) ne voyait pas."""
+    o = meta["carte"].get("origine_lonlat", [5.72, 45.19]); c = meta["carte"]
+    pts = {n: ((lo - o[0]) * 111.32 * np.cos(np.radians(o[1])), (la - o[1]) * 110.57) for n, (lo, la) in SUBALPINS.items()}
+    sud = [(float(x), float(y)) for x in np.arange(c["x0_km"], c["x0_km"] + c["nx"] * c["pas_km"], c["pas_km"])
+           for y in np.arange(c["y0_km"], c["y0_km"] + c["ny"] * c["pas_km"], c["pas_km"]) if -30 <= x <= 60 and -60 <= y < 0]
+    fautes, pire = [], {}
+    for t in sorted(set(np.round(np.arange(-6, 0.001, 0.5), 2).tolist() + [-2.7])):
+        page.evaluate(f"{O}.aller({t})")
+        a = page.evaluate(f"pts => pts.map(([x, y]) => {O}.sonde(x, y).altitude_m)", list(pts.values()) + sud)
+        for n, z in zip(pts, a[:len(pts)]):
+            pire[n] = min(pire.get(n, 1e9), z)
+            if z <= 0:
+                fautes.append(f"{n} {z:.0f} m à {t:g} Ma")
+        zs = np.array(a[len(pts):])
+        pire["sud de Grenoble"] = min(pire.get("sud de Grenoble", 1e9), float(zs.min()))
+        if (zs <= 0).any():
+            fautes.append(f"sud de Grenoble : {(zs <= 0).sum()} nœuds sous la mer à {t:g} Ma (min {zs.min():.0f} m)")
+    ok("R17 chaînes subalpines (Chartreuse, Vercors, Bauges, Dévoluy) et sud de Grenoble (−30 à +60 km, 60 km au sud) à l'air libre de −6 Ma à aujourd'hui",
+       not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]) + " ; minimums : "
+       + ", ".join(f"{n.split(' (')[0]} {z:.0f} m" for n, z in pire.items()))
+
+
+def controles_lisibilite(page, O, selecteur=".lieu", cacher=".lieu{color:transparent !important}", nom_ctrl=None, min_n=20):
     """Revue d'usage du 07/12 (7 h) : à −2,7 Ma, les noms des villes (blancs) se perdaient sur le relief beige clair.
     Chaque nom affiché (villes et fragments), sur le fond réel de la page : capture normale et capture où le texte
     est rendu transparent (halo et ombre conservés : ils font partie du fond que voit le lecteur). Les pixels du
@@ -683,13 +723,13 @@ def controles_lisibilite(page, O):
         page.evaluate(f"{O}.aller({t})")
         page.wait_for_timeout(800)
         boites = page.evaluate("""() => { const c = document.getElementById('carte').getBoundingClientRect();
-            return [...document.querySelectorAll('.lieu')].filter(e => +getComputedStyle(e).opacity > 0.2).map(e => {
+            return [...document.querySelectorAll(SEL)].filter(e => +getComputedStyle(e).opacity > 0.2).map(e => {
               const b = e.getBoundingClientRect();
               return [e.textContent.trim(), Math.max(b.left, c.left), Math.max(b.top, c.top), Math.min(b.right, c.right), Math.min(b.bottom, c.bottom)]; })
-              .filter(b => b[0] && b[3] - b[1] > 4 && b[4] - b[2] > 4); }""")
+              .filter(b => b[0] && b[3] - b[1] > 4 && b[4] - b[2] > 4); }""".replace("SEL", repr(selecteur)))
         dpr = page.evaluate("devicePixelRatio")
         vu = np.asarray(Image.open(io.BytesIO(page.screenshot())).convert("RGB"), float)
-        h = page.add_style_tag(content=".lieu{color:transparent !important}")
+        h = page.add_style_tag(content=cacher)
         page.wait_for_timeout(150)
         fond = np.asarray(Image.open(io.BytesIO(page.screenshot())).convert("RGB"), float)
         h.evaluate("e => e.remove()")
@@ -704,8 +744,8 @@ def controles_lisibilite(page, O):
             k = (np.maximum(lv, lf) + 0.05) / (np.minimum(lv, lf) + 0.05)
             pires.append((float(np.percentile(k, 10)), t, nom)); n_mes += 1
     pires.sort()
-    ok("R15 chaque nom (villes, fragments) lisible sur le fond réel de la carte : contraste WCAG ≥ 4,5 sur 90 % du tracé des lettres (7 instants dont −2,7 Ma)",
-       n_mes >= 20 and all(p >= 4.5 for p, _, _ in pires),
+    ok(nom_ctrl or "R15 chaque nom (villes, fragments) lisible sur le fond réel de la carte : contraste WCAG ≥ 4,5 sur 90 % du tracé des lettres (7 instants dont −2,7 Ma)",
+       n_mes >= min_n and all(p >= 4.5 for p, _, _ in pires),
        f"{n_mes} noms × instants ; pires : " + " ; ".join(f"{nom} à {t:g} Ma {p:.2f}" for p, t, nom in pires[:5]))
 
 
