@@ -1,4 +1,4 @@
-Accrétion, ensemble REBOUND, étape 2 — Tue Dec  8 01:08:14 UTC 2026
+Accrétion, ensemble REBOUND, étape 3 — Tue Dec  8 01:08:55 UTC 2026
 runs/g21.log : t = 29,393,000 ans, 4 corps, 71 événements, 13160 s
 runs/g22.log : t = 16,889,000 ans, 3 corps, 72 événements, 10151 s
 runs/g23.log : t = 29,894,500 ans, 5 corps, 70 événements, 12672 s
