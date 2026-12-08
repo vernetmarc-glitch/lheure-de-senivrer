@@ -22,7 +22,7 @@ entre instants 0 → 80 000 ans) ; à 0,3 Ma, transition effondrement → disque
 épars autour d'un vide).
 
 ## S2 — Planètes et Lune
-Étape (08/12, 7 h 50 UTC, agent S2 relancé) : page `labo/planetes` **22/22 contrôles verts sur la page servie**
+Étape (08/12, 7 h 10 UTC, agent S2 relancé) : page `labo/planetes` **22/22 contrôles verts sur la page servie**
 (branche `chantier/planetes`, commit de ce passage) ; **prête à publier**. Planche `chantiers/planches/planetes-2.png`.
 - Accrétion retenue : **g64** (ensemble à deux modèles, run 47962387406, étape 1 déposée à 6 h 46 et promue dans
   `donnees/`) — modèle de l'anneau de Hansen (2009) + ceinture primitive : Terre 0,971 M⊕ à 1,061 UA, 60 → 3 corps,
