@@ -22,7 +22,7 @@ entre instants 0 → 80 000 ans) ; à 0,3 Ma, transition effondrement → disque
 épars autour d'un vide).
 
 ## S2 — Planètes et Lune (`chantier/planetes`)
-**Publié le 08/12, ≈ 9 h 45 UTC (maître de secours), première mise en ligne** : labo/planetes, **22/22 contrôles
+**Publié le 08/12, ≈ 9 h 30 UTC (maître de secours), première mise en ligne** : labo/planetes, **22/22 contrôles
 revérifiés par le maître** sur la page servie (12eb137). Accrétion REBOUND retenue : g64 (anneau de Hansen 2009 +
 ceinture primitive ; Terre 0,971 M⊕ à 1,061 UA, 60 → 3 corps, rien au-delà de 2 UA, énergie 7,6e-05) ; Théia
 0,157 M⊕, choc à 4,51 Ga ; SPH 118 354 particules. Revue d'usage de l'agent → P13–P15 (durées du récit, Théia
@@ -35,17 +35,18 @@ Vénus ou un Mars plus proches des vrais, les nommer ; sinon, finitions.
 Étape : passage 2 (23/11) ; la suite est S3b, même page.
 
 ## S3b — Terre en mécanique des roches (`chantier/terre-mecanique`)
-**Republié le 08/12, ≈ 9 h 40 UTC (maître de secours)** : labo/terre, 540 Ma → aujourd'hui, **34/34 contrôles
+**Republié le 08/12, ≈ 9 h 30 UTC (maître de secours)** : labo/terre, 540 Ma → aujourd'hui, **34/34 contrôles
 revérifiés par le maître** sur la page servie (5fff2c0 = page de a689b6a ; C4 cinq passes 0,124 %). Nouveau :
 terres mises au jour (C32, longitude de référence refaite), îlots des côtes qui ne clignotent plus, hauts plateaux
 couleur des sols, limite des neiges selon la latitude. Planche `terre-8.png` (faite sur l'essai 1,8 Ga).
 Plage 1,8 Ga → 540 Ma : essai 31/33 + C34 rouge (C33 neige sur chaînes de 5–7 km à 600 Ma ; C19 à 650 Ma sous
 l'inlandsis marinoen ; C34 trapèzes d'océan aux bords droits, polygones de Cao, à 1,6–1 Ga).
-**Réponse du maître à la question C19 (08/12)** : la glace lisse d'une glaciation « boule de neige » est réelle ;
-C19 mesure le relief sur les terres **sans glace** de la vue rapprochée (même seuil 60 %, mêmes instants) ; si à un
-instant moins de 20 % des terres vues sont libres de glace, l'instant est remplacé par le plus proche (±25 Ma)
-qui en a davantage, et le rapport le dit. Ce n'est pas un desserrement : C19 vise le relief des roches, pas la
-glace. Prochaine étape : C34 (bords de croûte de Cao déplacés par un champ fractal), C33 (moins de hautes terres à
+**Réponse du maître à la question C19 (08/12)** : C19 vient d'un retour de Marc (30/11) ; on ne change ni sa
+mesure ni ses instants. La glace lisse d'une « boule de neige » est réelle : c'est la **vue rapprochée par défaut**
+de la page qui, aux instants glaciaires, se pose sur les terres libres de glace les plus proches du centre de la
+vue (choix de caméra, signalé dans le récit si besoin), comme le ferait un regard qui cherche le relief. Si aucune
+terre libre de glace n'existe à 650 Ma dans la vue, le dire au maître avec les chiffres : ce serait alors à Marc.
+Prochaine étape : C34 (bords de croûte de Cao déplacés par un champ fractal), C33 (moins de hautes terres à
 600 Ma, sans toucher C14), C19 selon cette réponse ; puis avant 1,8 Ga.
 
 ## S4 — Climat et glaces
@@ -63,7 +64,7 @@ rien ne bloque. Prochaine étape : jonction avec le globe de S3.
 Étape : passage 3 publié (23/11).
 
 ## S7b — Orogenèse géodynamique (`chantier/orogenese`)
-**Publié le 08/12, ≈ 9 h 55 UTC (maître de secours), première mise en ligne** : labo/orogenese, **51/51 contrôles
+**Publié le 08/12, ≈ 9 h 30 UTC (maître de secours), première mise en ligne** : labo/orogenese, **51/51 contrôles
 revérifiés par le maître** sur la page servie (64e8f2a). La revue du maître du 08/12 est traitée : Nice sur la
 côte de la Méditerranée et golfe du Pô marin (R20, R21), mer sans saut (R22), relief fin de 2 km par érosion
 fluviale en plan (vallées ramifiées, R23 selon D-52), rivages sans escalier (R25), aucune mer close (R24). D4 et D8
@@ -99,4 +100,4 @@ ria du Rhône jusqu'à Lyon (Clauzon 1982), à regarder avec R26. Prochaine éta
   sans relief lisible). S2 attend son run. Relancés : S7b, S3b, S2.
 - 08/12 7 h UTC : maître de secours. Relancés S7b, S3b, S2. Publiés : **labo/planetes** (première mise en ligne,
   22/22), **labo/terre** (34/34, 540 Ma → 0), **labo/orogenese** (première mise en ligne, 51/51 après D-52 : R23 à
-  −20 Ma sur la chaîne). Tout revérifié par le maître sur la page servie. Réponse donnée à S3b sur C19.
+  −20 Ma sur la chaîne). Tout revérifié par le maître sur la page servie. Réponse à S3b sur C19 : contrôle inchangé, vue rapprochée posée hors des glaces.
