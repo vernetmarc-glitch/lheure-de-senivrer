@@ -1,1 +1,7 @@
 # balayage (diagnostic) : nom puis variables MECA_* ; vide = pas de balayage
+# 08/12 : C33 (plateaux au plafond de 70 km, 4,7 % des terres > 4 500 m à 600 Ma ; Terre actuelle ≈ 1,5 %)
+eps05 MECA_EPS=0.05
+kap6k MECA_KAPPA=6000
+eps05kap6k MECA_EPS=0.05 MECA_KAPPA=6000
+eps08kap4k MECA_EPS=0.08 MECA_KAPPA=4000
+h65 MECA_H_MAX=65

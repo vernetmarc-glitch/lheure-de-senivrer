@@ -91,3 +91,13 @@ if __name__ == "__main__":
                 cc = act @ xyz(la, lo); z_ = c[np.arccos(np.clip(cc, -1, 1)) * 6371 < 400]
             r.append((t, float(z_.max()), float(np.percentile(z_, 90))))
         print(nom, "(max/90e c., comme C14)", " ".join(f"{t}:{mx:.0f}/{p9:.0f}" for t, mx, p9 in r), flush=True)
+    # hypsométrie (C33, revue du 08/12) : part des terres au-dessus de 2 000 et 4 500 m, latitude
+    # médiane des hautes terres ; Terre actuelle : ≈ 11 % et ≈ 1,5 % (Tibet)
+    r = []
+    for t in (1600, 1400, 1200, 1000, 900, 750, 700, 650, 620, 600, 580, 560):
+        if t > S["t1"]: continue
+        c = carte(t); terre_ = c > 0; ht = c > 4500; lat = np.broadcast_to(g.lat, c.shape)
+        sw = (W * terre_).sum() or 1
+        r.append(f"{t}:{(W*(c>2000)).sum()/sw*100:.1f}/{(W*ht).sum()/sw*100:.1f}%"
+                 + (f"@{np.median(np.abs(lat[ht])):.0f}°" if ht.any() else ""))
+    print("Hypsométrie (> 2 000 / > 4 500 m, |lat| médiane des > 4 500 m)", " ".join(r), flush=True)

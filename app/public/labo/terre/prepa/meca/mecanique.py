@@ -52,7 +52,9 @@ H0, ISO = 35.5, 150.0                     # km ; m d'élévation par km d'épais
 NV, NE = 64, 128                          # nside : vitesses, érosion
 LISSAGE = np.radians(5.0)                 # largeur à mi-hauteur du lissage des vitesses
 K_SPL, M_SPL = E("K", 3.0e-5), 0.4        # loi de puissance du courant, n = 2 (m^0,2/an)
-KAPPA = 1500.0                            # km²/Ma, étalement de la croûte épaisse
+KAPPA = E("KAPPA", 1500.0)                # km²/Ma, étalement de la croûte épaisse
+# vitesse de déformation de la croûte bornée (1/Ma) : 0,15 = ±0,3 par pas de 2 Ma (forme d'avant)
+EPS = E("EPS", 0.15)
 # km : plateau du Tibet ; croûte amincie des rifts (-1,1 km). Revue d'usage du 08/12 : à 75 km,
 # l'isostasie donnait 5 925 m, et des plaques entières de plateau, au-dessus de la limite des
 # neiges, s'affichaient en polygones blancs (600 et 750 Ma) ; le Tibet, 70 km de croûte, est à
@@ -279,7 +281,7 @@ def main():
         # l'extension d'une plaque se fait surtout à la dorsale (croûte océanique neuve) : la croûte
         # continentale ne s'amincit que d'une fraction EXTENSION de la divergence lissée (rifts)
         dv = np.where(dv > 0, EXTENSION * dv, dv)
-        Hc[a] = np.clip(Hc[a] * np.exp(np.clip(-dv * DT, -0.3, 0.3)), H_MIN, H_MAX)
+        Hc[a] = np.clip(Hc[a] * np.exp(np.clip(-dv * DT, -EPS * DT, EPS * DT)), H_MIN, H_MAX)
         # les racines des chaînes ne durent pas : effondrement gravitaire, fluage de la croûte
         # inférieure, délamination — la croûte épaissie revient vers 38 km en ~80 Ma
         if TAU_MAT > 0:
@@ -293,7 +295,7 @@ def main():
         sa = np.bincount(px, weights=w_aire[a], minlength=len(PE))
         Hp = np.bincount(px, weights=w_aire[a] * Hc[a], minlength=len(PE)) / np.maximum(sa, 1e-9)
         cont = sa > 0.3 * aireE / 1e6
-        Hs = etaler(np.where(cont, Hp, 0.0), cont, voisE, dE, KAPPA, float(DT), 40.0, 8)
+        Hs = etaler(np.where(cont, Hp, 0.0), cont, voisE, dE, KAPPA, float(DT), 40.0, int(max(8, np.ceil(8 * KAPPA / 1500.0))))
         e = np.where(cont, ISO * (Hs - H0), -4000.0)
         fixe = ~cont | (e <= 0)
         delta = spl(e, fixe, voisE, dE * 1e3, aireE, K_SPL, M_SPL, DT * 1e6)
@@ -329,7 +331,7 @@ def main():
     # ---------------------------------------------------------------- paquet de la page
     ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz)
     (OUT / "diagnostic-mecanique.json").write_text(json.dumps(
-        {"parametres": {"K_spl": K_SPL, "m": M_SPL, "n": 2, "tau_racine_Ma": TAU_RACINE, "dv_porte": DV_PORTE, "H_juv_km": H_JUV, "lisse": LISSE, "H_mat_km": H_MAT, "tau_mat_Ma": TAU_MAT, "kappa_km2_Ma": KAPPA, "lissage_deg": 5.0, "H0_km": H0,
+        {"parametres": {"K_spl": K_SPL, "m": M_SPL, "n": 2, "tau_racine_Ma": TAU_RACINE, "dv_porte": DV_PORTE, "H_juv_km": H_JUV, "lisse": LISSE, "H_mat_km": H_MAT, "tau_mat_Ma": TAU_MAT, "kappa_km2_Ma": KAPPA, "eps_max_par_Ma": EPS, "lissage_deg": 5.0, "H0_km": H0,
                         "iso_m_par_km": ISO, "dt_Ma": DT}, "instants": diag}, ensure_ascii=False, indent=0))
     log("fin")
 
