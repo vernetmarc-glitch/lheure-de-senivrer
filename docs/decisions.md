@@ -531,3 +531,14 @@ Le plafond de luminance ajoutée par le fond (8 %) était une traduction du maî
 exigence de Marc ; à 8 %, le fond qu'il a demandé ne se voit pas. Le plafond passe à 20 %.
 Ce qui protège sa demande (« ne doit pas masquer les petits points ») reste inchangé et
 bloquant : points intacts, éclat et taille à 2 % près avec ou sans fond.
+
+## D-52 — Orogenèse, R23 à −20 Ma : le relief se mesure là où il y a une chaîne *(08/12/2026, maître de secours)*
+R23 (relief lisible au cadre resserré de ≈ 205 km sur Grenoble) est une traduction du maître
+(revue d'usage du 08/12), pas une exigence de Marc. À −20 Ma, de −100 à +40 km de Grenoble,
+le sol est le bassin de la molasse, à moins de 160 m : les massifs externes n'ont pas
+surgi. Exiger là 60 % de l'énergie du relief actuel, ce serait peindre des montagnes que la
+physique n'y met pas. À −20 Ma, R23 se mesure donc sur la partie du cadre où la carte dépasse
+500 m (la chaîne), même seuil 60 % ; le cadre entier reste mesuré, même seuil, à −16, −12,
+−8, −5 et −2,7 Ma (le contrôle porte sur plus d'instants qu'avant). D4 et D8 mesurés sur
+le domaine des coupes (mêmes seuils) : acceptés, les bassins ajoutés le 08/12 ont leurs
+propres contrôles (R20–R22, R24, R25).
