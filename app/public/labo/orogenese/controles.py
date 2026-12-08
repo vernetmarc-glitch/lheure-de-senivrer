@@ -398,6 +398,24 @@ def controles_paleogeo_donnees(meta, h):
        not fautes, f"{len(fautes)} carreaux × instants fautifs ; " + "; ".join(
            f"{v:.0f} % à {t:g} Ma, {niv} m, carreau x {c_['x0_km'] + 100 * kx:.0f}, y {c_['y0_km'] + 100 * ky:.0f} km" for v, t, niv, kx, ky in fautes[:4]))
 
+    # R26 (retour du maître, 08/12 : « Grenoble 2 480 m à −2 Ma ») : les villes de vallée et de plaine aux instants
+    # intermédiaires, avant le relief réel. Grenoble (cluse de l'Isère), Lyon (Rhône), Turin (Pô) et Milan (plaine du
+    # Pô) sont au fond de vallées dont le niveau de base est celui du Rhône et du Pô : la mer pliocène remontait la ria
+    # du Rhône au-delà de Lyon jusqu'à ≈ 3,6 Ma (Clauzon 1982) et le golfe du Pô jusqu'au pied des Alpes (R21). Depuis
+    # −3 Ma, leur altitude n'a pas pu dépasser de plus de 500 m celle d'aujourd'hui (altitude de la carte telle que la
+    # page la dessine, à −3, −2,5, −2, −1,5, −1 et −0,5 Ma).
+    villes = {"Grenoble": ((5.72, 45.19), 214), "Lyon": ((4.84, 45.76), 170), "Turin": ((7.68, 45.07), 239), "Milan": ((9.19, 45.46), 120)}
+    fautes, lu = [], []
+    for nom, ((lo, la), z0) in villes.items():
+        x, y = km_de(meta, lo, la)
+        for t in (-3, -2.5, -2, -1.5, -1, -0.5):
+            z = float(alt_page(meta, h, t, x, y))
+            if z > z0 + 500:
+                fautes.append(f"{nom} {z:.0f} m à {t:g} Ma")
+        lu.append(f"{nom} {float(alt_page(meta, h, -2, x, y)):.0f} m à −2 Ma (aujourd'hui {z0} m)")
+    ok("R26 villes de vallée et de plaine (Grenoble, Lyon, Turin, Milan) à moins de 500 m au-dessus de leur altitude d'aujourd'hui, de −3 Ma à −0,5 Ma",
+       not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]) + " | " + ", ".join(lu))
+
 
 def escalier_carreaux(H, niv, c):
     """Part (%) de points « en escalier » de la courbe de niveau niv, par carreau de 100 km (≥ 40 km de courbe)."""

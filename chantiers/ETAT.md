@@ -63,6 +63,10 @@ mesuré sur la partie du cadre > 500 m, 50 % du cadre, 87 % ; cadre entier à �
   R4 à tout instant ; la 3D.
 - Prochaine étape : publication par le maître ; puis un contrôle des altitudes des villes et de
   l'avant-pays aux instants intermédiaires (vallée de l'Isère à −2 Ma) et un balayage pour les tenir.
+- Après le commit à publier (64e8f2a) : **R26 nouveau, montré en échec** (données, 19/20) — villes de vallée et de
+  plaine (Grenoble, Lyon, Turin, Milan) à moins de 500 m au-dessus de leur altitude d'aujourd'hui de −3 à −0,5 Ma
+  (niveau de base du Rhône et du Pô ; ria pliocène, Clauzon 1982) : 12 fautes, Grenoble 2 480 m et Lyon 832 m à −2 Ma.
+  Correction à venir (passage suivant) : la page publiée est celle de 64e8f2a, la batterie de ce commit-ci a un rouge.
 - Question au maître : aucune (R23 tranchée par D-52).
 
 ## S8 — Glaciers
