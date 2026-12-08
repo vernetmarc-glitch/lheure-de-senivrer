@@ -53,7 +53,11 @@ NV, NE = 64, 128                          # nside : vitesses, érosion
 LISSAGE = np.radians(5.0)                 # largeur à mi-hauteur du lissage des vitesses
 K_SPL, M_SPL = E("K", 3.0e-5), 0.4        # loi de puissance du courant, n = 2 (m^0,2/an)
 KAPPA = 1500.0                            # km²/Ma, étalement de la croûte épaisse
-H_MAX, H_MIN = 75.0, 28.0                 # km : plateau du Tibet ; croûte amincie des rifts (-1,1 km)
+# km : plateau du Tibet ; croûte amincie des rifts (-1,1 km). Revue d'usage du 08/12 : à 75 km,
+# l'isostasie donnait 5 925 m, et des plaques entières de plateau, au-dessus de la limite des
+# neiges, s'affichaient en polygones blancs (600 et 750 Ma) ; le Tibet, 70 km de croûte, est à
+# ≈ 5 000 m : 70 km -> 5 175 m (hypothèse)
+H_MAX, H_MIN = E("H_MAX", 70.0), 28.0
 EXTENSION = 0.2
 V_MAX = 200.0                             # km/Ma (20 cm/an)
 COUPLAGE = 0.05
