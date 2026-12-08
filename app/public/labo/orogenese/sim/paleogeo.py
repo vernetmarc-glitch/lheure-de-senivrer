@@ -58,6 +58,7 @@ TRANSGRESSIONS = [
     (-5.45, -5.25, -4.2, -3.4, 120.0, "ria", "sud", "sud", "ria pliocène du Rhône"),
 ]
 RAMPE_MA = 3.0
+LISSAGE_PLAN = 1.5           # nœuds (σ = 6 km) : lissage en plan hors du domaine des coupes
 ANTI_REPLIEMENT = 1           # passes du filtre temporel 1-2-1 sur la carte des coupes
 FOSSE_KM = 50.0
 FOND_APENNINS_M = -300.0
@@ -163,15 +164,20 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
     # poids lissés (σ = une maille) : raccord sans couture avec la carte des coupes
     # raccords : étroit sur les côtes d'aujourd'hui (mer ligure, Adriatique : le rivage reste à sa place), large
     # au pied des reliefs (Pô, Apennins)
-    w = {k: ndimage.gaussian_filter(m.astype(float), sg) for k, m, sg in (("L", L, 1.0), ("P", P, 2.0), ("ADR", ADR, 1.0), ("A", A, 2.0))}
+    # Le poids des coupes (reste) est lissé depuis le complément de l'union des bassins : là où deux bassins se
+    # touchent (golfe du Pô et Adriatique), les coupes n'ont aucun poids — des poids lissés bassin par bassin y
+    # laissaient passer 15 % du plateau adriatique des coupes (+ 1 300 m) et dessinaient une crête de 400 m le long
+    # de la côte, en escalier sur les nœuds du masque (R25). Les bassins se partagent le reste selon leurs masques
+    # lissés d'une maille.
+    U_ = (L | P | ADR | A)
+    a_ = ndimage.gaussian_filter((L | ADR).astype(float), 3.0) / np.maximum(ndimage.gaussian_filter(U_.astype(float), 3.0), 1e-6)
+    hors = (~U_).astype(float)
+    reste = np.clip(a_ * ndimage.gaussian_filter(hors, 1.5) + (1 - a_) * ndimage.gaussian_filter(hors, 2.0), 0, 1)
+    g_ = {k: ndimage.gaussian_filter(m.astype(float), 1.0) + 1e-6 for k, m in (("L", L), ("P", P), ("ADR", ADR), ("A", A))}
+    sg_ = sum(g_.values())
+    w = {k: (1 - reste) * g / sg_ for k, g in g_.items()}
     tot = sum(w.values())
-    reste = np.clip(1 - tot, 0, 1)
-    # anti-repliement : la carte publie un instant par million d'années ; la surface calculée y est moyennée sur
-    # ± 1 Ma (filtre binomial 1-2-1, nul à la fréquence de Nyquist de l'échantillonnage) — les coupes, elles, montrent
-    # l'instant calculé
     H = H.astype(float)
-    for _ in range(ANTI_REPLIEMENT):
-        H[1:-1] = 0.25 * H[:-2] + 0.5 * H[1:-1] + 0.25 * H[2:]
     te = np.interp(lo, *zip(*EMERSION_PO))                       # âge d'émersion du golfe du Pô
     # avant-pays européen
     ax, ay = np.array(arc_km, float).T
@@ -183,6 +189,18 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
     regle = (Narc < -30.0) & ~bassins
     wE = ndimage.gaussian_filter(lisse01((-30.0 - Narc) / 25.0) * ~bassins, 2.0)
     weu = lisse01((nE + 20.0 - Narc) / 30.0)                      # avant-pays européen : mode numérique retiré
+    # poids du domaine « coupes » (la carte y est la coupe calculée, instant par instant : D8) ; ailleurs, filtre
+    # d'anti-repliement en temps et lissage en plan (voir plus bas)
+    purw = np.clip(reste, 0, 1) * (1 - np.clip(wE, 0, 1)) * (1 - weu)
+    # anti-repliement : la carte publie un instant par million d'années ; la surface calculée y est moyennée sur
+    # ± 1 Ma (filtre binomial 1-2-1, nul à la fréquence de Nyquist de l'échantillonnage), partout (déclaré dans
+    # meta.carte.anti_repliement : D8 compare la carte aux coupes passées au même filtre) ; les coupes montrent
+    # l'instant calculé
+    for _ in range(ANTI_REPLIEMENT):
+        H[1:-1] = 0.25 * H[:-2] + 0.5 * H[1:-1] + 0.25 * H[2:]
+    wEc = ndimage.gaussian_filter(E.astype(float), 1.5)
+    # lissage en plan : hors du domaine des coupes et hors des bassins (dont la géographie, lue sur ETOPO1, est déjà lisse)
+    lisw = (1 - purw) * (1 - np.clip(tot, 0, 1))            # plafond de l'avant-pays, sans bord de maille
     Hl = ndimage.gaussian_filter1d(H.astype(float), SIGMA_EU_MA / float(np.median(np.diff(T))), axis=0, mode="nearest")
     H = H.astype(float) * (1 - weu) + Hl * weu
     # zones des transgressions : l'avant-fosse (bande de 80 km au pied de la chaîne), le couloir rhodanien
@@ -242,27 +260,40 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
             sec0 = (~(P | L | ADR | A) & (H[-1] >= 0)) | A | P
             d0 = ndimage.distance_transform_edt(~sec0) * pas
         rampe = np.clip((t - te) / 0.5, 0, 1)
-        hP = np.where(emerge, 2 + (np.maximum(R, 2) - 2) * rampe, profil_mer(d))
+        # terres émergées du golfe : le relief d'aujourd'hui (≥ 0 dans P), sans plancher à 2 m qui dessinait le rivage
+        # adriatique sur les nœuds du masque (R25)
+        hP = np.where(emerge, 2 * (1 - rampe) + np.maximum(R, 0) * rampe, profil_mer(d))
         hADR = R + np.minimum(0, profil_mer(d) - profil_mer(d0))
         h = hs * reste + w["L"] * hL + w["P"] * hP + w["ADR"] * hADR + w["A"] * hA
         h = h / np.maximum(reste + tot, 1e-6)
         # avant-pays européen : plaine alluviale (pas de mer) sauf transgressions publiées
-        mer_t = np.zeros(h.shape, bool); hmer = np.zeros(h.shape)
+        wm = np.zeros(h.shape); hmer = np.zeros(h.shape)
         fen, idx = fenetres_mer(t, avec_index=True)
         for (zone, prof, av, m_av, pa, re, m_re, pr), (zm, c_av, c_re) in zip(fen, [coord_tr[q] for q in idx]):
             # derrière le front de la mer, la profondeur croît sur la distance que le front parcourt en ≈ 1,5 Ma : le
             # rivage avance d'un instant publié à l'autre au lieu de basculer d'un coup
             prog = lisse01((av - c_av) / pa) * lisse01((re - c_re) / pr)
-            dedans = zm & (prog > 0)
+            # zone de la transgression adoucie à l'échelle de la maille (σ = 6 km) : le rivage suit l'avancée de la mer,
+            # pas les nœuds du masque (R25)
+            wz = ndimage.gaussian_filter(zm.astype(float), LISSAGE_PLAN) * prog
             zp = -np.maximum(20.0, prof * (prof_rel if zone != "ria" else 1.0))
             zp = np.minimum(zp, np.maximum(h, -1500.0))             # avant-fosse plus profonde dans le calcul
             z = -2.0 + (zp + 2.0) * prog
-            hmer = np.where(dedans & (z < hmer), z, hmer); mer_t |= dedans
+            hmer = np.where((wz > 0.01) & (z < hmer), z, hmer); wm = np.maximum(wm, wz)
+        mer_t = wm > 0.5
         dmer = ndimage.distance_transform_edt(~(((h < 0) & ~regle) | mer_t)) * pas
         plaine = PLAINE_M + PLAINE_PENTE * dmer
-        terre_E = np.where(E, np.clip(h, plaine, PLAFOND_AVANT_PAYS), np.maximum(h, plaine))
-        hE = np.where(mer_t, hmer, terre_E)
+        # plafond doux de l'avant-pays (au-dessus de 600 m, l'altitude tend vers 800 m) : un écrêtage net dessinait un
+        # plateau à 800 m exactement, bordé par les nœuds du masque (R25)
+        hp = np.maximum(h, plaine)
+        c0 = PLAFOND_AVANT_PAYS - 200.0
+        doux = np.where(hp > c0, c0 + 200.0 * np.tanh((hp - c0) / 200.0) + 0.1 * (hp - c0), hp)   # sans palier plat
+        terre_E = hp * (1 - wEc) + doux * wEc
+        hE = terre_E * (1 - wm) + hmer * wm
         h = h * (1 - wE) + hE * wE
+        # hors du domaine des coupes, lissage en plan à l'échelle de la maille (σ = 6 km) : les masques des bassins et
+        # des transgressions sont posés nœud par nœud ; sans lui, rivages et paliers en escalier (R25)
+        h = h * (1 - lisw) + ndimage.gaussian_filter(h, LISSAGE_PLAN, mode="nearest") * lisw
         H2[k] = h
         # fragments des terres des bassins : Europe (bloc corso-provençal), Adria (Pô, Apennins)
         F2[k] = np.where(L & (h >= 0), 1, F2[k])
@@ -290,6 +321,10 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
         "(Kuhlemann et Kempf 2002), ria pliocène du Rhône 5,3–3,6 Ma.",
         "Une dépression sous le niveau de la mer sans communication avec la mer ouverte, entre deux coupes, est un "
         "artefact de l'interpolation en plan : elle est comblée jusqu'au niveau de la mer (hypothèse).",
+        "Rendu de la carte : un instant par million d'années, surface moyenne sur ± 1 Ma (filtre 1-2-1, anti-repliement) ; "
+        "hors du domaine des coupes et des bassins, altitude lissée en plan à l'échelle de la maille (σ = 6 km), "
+        "transgressions et comblements adoucis d'une maille, plafond de l'avant-pays progressif au-dessus de 600 m : les "
+        "masques posés nœud par nœud dessinaient des rivages en escalier.",
     ]
     # mer close : comblée jusqu'au niveau de la mer + 5 m, aux instants publiés et entre eux (la page interpole
     # linéairement deux instants : une mer ouverte à chaque instant peut se fermer entre les deux)
@@ -302,9 +337,13 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
                 cl = mers_closes(hk)
                 if cl.any():
                     change = True
-                    H2[k][cl] = np.maximum(H2[k][cl], 5.0)
-                    if w_ > 0:
-                        H2[k + 1][cl] = np.maximum(H2[k + 1][cl], 5.0)
+                    for kk in ((k,) if w_ == 0 else (k, k + 1)):
+                        # comblement adouci sur une maille autour de la mer close : un comblement nœud par nœud
+                        # laissait des marches d'escalier là où elle touchait la mer ouverte (R25)
+                        lift = ndimage.gaussian_filter(ndimage.maximum_filter(np.where(cl, np.maximum(5.0 - H2[kk], 0), 0), size=3), 1.0)
+                        H2[kk] = np.where(H2[kk] < 5.0, np.minimum(H2[kk] + lift, 5.0), H2[kk])
+                        H2[kk][cl] = np.maximum(H2[kk][cl], 5.0)
+                        H2[kk] = np.round(H2[kk])
         if not change:
             break
     # domaines publiés (contrôles) : 0 carte des coupes telle quelle, 1 bassin liguro-provençal, 2 golfe du Pô,

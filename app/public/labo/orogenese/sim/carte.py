@@ -275,6 +275,7 @@ def main(cfgf, dsim, dout):
         temps_ma=[round(float(t), 3) for t in T],
         carte=dict(fichier="carte.bin.gz", nx=nx, ny=ny, pas_km=pas, x0_km=c["x0_km"], y0_km=c["y0_km"],
                    origine_lonlat=o, niveau_mer_m=0,
+                   anti_repliement=(int(paleogeo.ANTI_REPLIEMENT) if DOMAINES is not None else 0),
                    domaines=(dict(fichier="domaines.bin.gz", codes={"0": "coupes", "1": "bassin liguro-provençal", "2": "golfe du Pô",
                                                                     "3": "Adriatique", "4": "Apennins", "5": "avant-pays européen", "6": "raccord"})
                              if DOMAINES is not None else None),

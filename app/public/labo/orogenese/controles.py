@@ -188,6 +188,10 @@ def controles_donnees(base):
         (xa, ya), (xb, yb) = cp["trace"]
         for k in (it(-60), it(-30), it(-10), len(T) - 1):
             z, _ = surface_coupe(m, k)
+            # la carte déclare un filtre d'anti-repliement en temps (1-2-1, passes) : la coupe y est passée aussi
+            for _ in range(int(c.get("anti_repliement", 0))):
+                if 0 < k < len(T) - 1:
+                    z = 0.25 * surface_coupe(m, k - 1)[0] + 0.5 * z + 0.25 * surface_coupe(m, k + 1)[0]
             xf = cp.get("x_front_t_km", [cp["x_front_km"]] * len(T))[k]      # ancre mobile (07/12)
             xs = xf + np.linspace(-200, 200, 41)
             u = (xs - xf + 200) / 400
@@ -200,7 +204,7 @@ def controles_donnees(base):
             zc = np.interp(xs, (np.arange(m[0].shape[2]) + 0.5) * cp["pas_km"], z)
             err += list(np.abs(h[k][i[dedans], j[dedans]] - zc[dedans]))
     e90 = float(np.percentile(err, 90)) if err else np.inf
-    ok("D8 la carte est faite des coupes calculées (90 % des points de trace du domaine des coupes à ± 300 m, ≥ 100 points)",
+    ok("D8 la carte est faite des coupes calculées (90 % des points de trace du domaine des coupes à ± 300 m, ≥ 100 points ; filtre en temps déclaré par le paquet)",
        e90 <= 300 and len(err) >= 100, f"P90 = {e90:.0f} m sur {len(err)} points")
 
     # D9 le modèle bouge vraiment : les coupes changent et la chaîne monte puis s'use
@@ -380,7 +384,7 @@ def controles_paleogeo_donnees(meta, h):
     # et des paliers d'altitude crénelés : des masques posés nœud par nœud. Mesure : la courbe (0, 300, 800, 1 500 m) de
     # l'altitude telle que la page la dessine (bilinéaire, linéaire dans le temps), rééchantillonnée au km ; un point
     # est « en escalier » quand sa tangente à 2 km est alignée sur la maille (± 8°) et s'écarte de plus de 20° de la
-    # tangente à 12 km. Par carreau de 100 km portant ≥ 40 km de courbe : ≤ 5 % de points en escalier (rivages
+    # tangente à 12 km, avec, à moins de 4 km le long de la courbe, des marches dans les deux directions de la maille. Par carreau de 100 km portant ≥ 40 km de courbe : ≤ 5 % de points en escalier (rivages
     # naturels d'ETOPO1 à la même maille : 0 à 3 %), de −84 Ma à aujourd'hui, pas de 0,5 Ma.
     fautes = []
     for niv in (0, 300, 800, 1500):
@@ -411,8 +415,14 @@ def escalier_carreaux(H, niv, c):
         q = np.arange(0, s[-1], 1.0); xq = np.interp(q, s, x); yq = np.interp(q, s, y); L = 6
         a = np.arctan2(yq[2:] - yq[:-2], xq[2:] - xq[:-2])[L - 1: len(q) - 2 - L + 1]
         A = np.arctan2(yq[2 * L:] - yq[:-2 * L], xq[2 * L:] - xq[:-2 * L])
-        dev = np.degrees(np.abs(np.angle(np.exp(1j * (a - A))))); ad = np.degrees(a) % 90
-        e = (np.minimum(ad, 90 - ad) <= 8) & (dev > 20)
+        dev = np.degrees(np.abs(np.angle(np.exp(1j * (a - A))))); ad = np.degrees(a) % 180
+        hz = (np.minimum(ad, 180 - ad) <= 8) & (dev > 20)              # marche horizontale
+        vt = (np.abs(ad - 90) <= 8) & (dev > 20)                       # marche verticale
+        # escalier : marches horizontales ET verticales à moins de 4 km le long de la courbe (un méandre qui passe une
+        # fois par la direction de la maille n'en est pas un)
+        k4 = np.ones(9)
+        n_ = hz.size
+        e = (hz | vt) & (np.convolve(hz, k4)[4: 4 + n_] > 0) & (np.convolve(vt, k4)[4: 4 + n_] > 0)
         for kx, ky, v in zip((xq[L:-L] // 100).astype(int), (yq[L:-L] // 100).astype(int), e):
             r = res.setdefault((int(kx), int(ky)), [0, 0]); r[0] += 1; r[1] += int(v)
     return {k: 100.0 * v[1] / v[0] for k, v in res.items() if v[0] >= 40}
