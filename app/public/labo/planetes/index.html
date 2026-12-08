@@ -690,6 +690,9 @@ const nVivants = x => { let n = 0; for (let i = 10; i < NID; i++) { let k = 0; w
 const n46 = nVivants(4.6e7), nFin = ACC.planetes.length;
 const enLettres = n => ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"][n] ?? String(n);
 const mTh = ACC.terre.theia.m;
+// vitesse d'arrivée de Théia : celle du calcul SPH publié (v/v_lib × vitesse de libération mutuelle)
+const V_CHOC_KMS = (() => { const I = TH && TH.impact; if (!I) return 9;
+  return Math.round(I.v_sur_vesc * Math.sqrt(2 * 6.674e-11 * (I.M_cible + I.M_theia) / (I.R_cible + I.R_theia)) / 1e3); })();
 // taille de Théia dite d'après le calcul (masse de Mars 0,1074 M⊕, de la Lune 0,0123 M⊕)
 function tailleTheia(m) {
   const r = m / 0.1074;
@@ -711,7 +714,7 @@ const RECITS = [
     ? `Il ne reste que ${enLettres(n46)} planètes rocheuses. ${fracTerre46 >= 0.85 ? "La Terre a presque toute sa masse." : "La Terre grandit encore."}`
     : `Encore ${n46} mondes rocheux ; la Terre grandit.`],
   [1, tc - 2e6, `Un dernier monde vient vers la Terre : Théia, ${tailleTheia(mTh)}.`],
-  [2, tA, `${AVANT_CONTACT_H < 0.9 ? "Quarante minutes" : "Une heure"} avant le choc. Théia arrive de biais, à neuf kilomètres par seconde.`],
+  [2, tA, `Les dernières minutes avant le choc. Théia arrive de biais, à ${enLettres(V_CHOC_KMS)} kilomètres par seconde.`],
   [2, tc, "Les deux mondes se touchent. Le choc fond leurs manteaux."],
   [2, tc + brasH * H_AN, "Un bras de roche en fusion se déroule dans l'espace : Théia surtout, un peu de la Terre arrachée."],
   ...(satH ? [[2, tc + satH * H_AN, "Le bras se brise en amas. Au-delà de la limite où la Terre les déchirerait, ils survivent : les germes de la Lune."]] : []),

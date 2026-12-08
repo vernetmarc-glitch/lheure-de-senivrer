@@ -50,6 +50,12 @@ quel que soit le calcul ; l'ensemble 21–36 donnait des Théia de 0,36 M⊕, pl
   P12 la taille de Théia dite par le récit, lu à l'écran, est celle du dernier impact géant du
       calcul d'accrétion publié, à 35 % près (« de la taille de Mars » = 1 masse de Mars,
       0,1074 M⊕ ; « N fois plus massive que Mars » ; « N fois la masse de la Lune », 0,0123 M⊕).
+Ajouté le 08/12/2026 matin, revue d'usage (à 12 min du choc, le récit disait « Quarante minutes avant
+le choc » à côté de l'horloge « 12 min avant le choc ») :
+  P13 le récit de l'impact ne contredit pas l'horloge : à chaque instant échantillonné du chapitre de
+      l'impact, une durée dite par le récit (« N minutes / une heure avant / après le choc ») est celle
+      que lit l'horloge à 25 % près (au moins 5 min) ; une vitesse dite (« N kilomètres par seconde »)
+      est celle du calcul SPH publié (v/v_lib × vitesse de libération mutuelle), à 10 % près.
 """
 import functools
 import http.server
@@ -549,6 +555,53 @@ def controles_page():
         except Exception as e:  # noqa: BLE001
             note("S2-P12", "N5", False, f"exception : {e}")
 
+        # P13 — le récit de l'impact ne contredit pas l'horloge ni le calcul SPH
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            rec = page.evaluate(f"{P}.recits()")
+            th = page.evaluate(f"{P}.theia()")
+            imp = charge("theia/theia.json")["impact"]
+            G = 6.674e-11
+            v_sph = imp["v_sur_vesc"] * math.sqrt(2 * G * (imp["M_cible"] + imp["M_theia"]) / (imp["R_cible"] + imp["R_theia"])) / 1e3
+            mots = {"une": 1, "un": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8,
+                    "neuf": 9, "dix": 10, "onze": 11, "douze": 12, "quinze": 15, "vingt": 20, "trente": 30,
+                    "quarante": 40, "cinquante": 50}
+            def nombre(x):
+                x = x.lower().replace(" ", "")
+                return float(x.replace(",", ".")) if re.fullmatch(r"[\d,.]+", x) else mots.get(x)
+            ch2 = sorted([r for r in rec if r[0] == 2], key=lambda r: r[1])
+            t_fin = cal["contact"] + max(th["instants_h"]) / 8766
+            pb, n_vus, vit = [], 0, []
+            for k, (c, t0, x) in enumerate(ch2):
+                t1 = ch2[k + 1][1] if k + 1 < len(ch2) else t_fin
+                for f in (0.02, 0.25, 0.5, 0.75, 0.98):
+                    page.evaluate(f"{P}.regle({t0 + f * (t1 - t0)})"); page.wait_for_timeout(40)
+                    lu = page.locator("#recit").inner_text()
+                    horl = page.locator("#temps").inner_text()
+                    n_vus += 1
+                    m = re.search(r"\b(\d+(?:,\d+)?|" + "|".join(mots) + r")\s+(minutes?|heures?)\s+(avant|après) le choc", lu, re.I)
+                    if m:
+                        dit = nombre(m.group(1))
+                        dit = None if dit is None else dit * (60 if m.group(2).startswith("heure") else 1)
+                        mh = re.search(r"(?:(\d+) h(?: (\d+))?|(\d+) min) (avant|après) le choc", horl)
+                        if mh is None or dit is None:
+                            pb.append(f"« {m.group(0)} » sans horloge lisible (« {horl[-30:]} »)")
+                        else:
+                            hl = int(mh.group(1)) * 60 + int(mh.group(2) or 0) if mh.group(1) else int(mh.group(3))
+                            if mh.group(4) != m.group(3).lower() or abs(dit - hl) > max(5, 0.25 * hl):
+                                pb.append(f"récit « {m.group(0)} », horloge « {hl} min {mh.group(4)} le choc »")
+                    mv = re.search(r"\b(\d+(?:,\d+)?|" + "|".join(mots) + r")\s+kilomètres par seconde", lu, re.I)
+                    if mv:
+                        dv = nombre(mv.group(1))
+                        vit.append(dv)
+                        if dv is None or abs(dv - v_sph) > 0.1 * v_sph:
+                            pb.append(f"récit « {mv.group(0)} », calcul SPH {v_sph:.1f} km/s")
+            note("S2-P13", "N5", not pb and n_vus >= 15,
+                 f"{n_vus} instants de l'impact lus ; vitesse SPH {v_sph:.1f} km/s, dite {sorted(set(v for v in vit if v)) or 'nulle part'} ; "
+                 + ("aucune contradiction" if not pb else " ; ".join(sorted(set(pb))[:3])))
+        except Exception as e:  # noqa: BLE001
+            note("S2-P13", "N5", False, f"exception : {e}")
+
         page.wait_for_timeout(200)
         note("S2-P01", "N20", gl2 and not erreurs, f"WebGL2 {gl2} ; erreurs JavaScript : {erreurs[:3] or 'aucune'}")
         nav.close()
@@ -571,7 +624,7 @@ def main():
         note("S2-P01", "N20", False, f"page non contrôlable : {e}")
     attendus = ["S2-D01", "S2-D02", "S2-D03", "S2-D04", "S2-D05", "S2-D06", "S2-D07",
                 "S2-P01", "S2-P02", "S2-P03", "S2-P04", "S2-P05", "S2-P06", "S2-P07", "S2-P08", "S2-P09",
-                "S2-P10", "S2-P11", "S2-P12"]
+                "S2-P10", "S2-P11", "S2-P12", "S2-P13"]
     vus = {r[0]: r for r in RES}
     for c in attendus:
         if c not in vus:
