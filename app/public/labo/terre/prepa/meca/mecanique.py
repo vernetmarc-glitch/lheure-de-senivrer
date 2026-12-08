@@ -402,6 +402,15 @@ def ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz):
         if len(kk): ppx[(mm == m_) & (pp == 0)] = pp[kk[np.argmax(compte[kk])]]
     PAS_ROT = 2
     TM = np.arange(540, T_HAUT + 1, PAS_ROT)
+    # export compact pour régler le raccord hors du workflow : rotations Cao des paires de 540 à
+    # 1100 Ma, plaque PALEOMAP de chaque paire, nombre de points et centre actuel
+    rp = rowH[pts] - 1
+    nb = np.bincount(rp, minlength=len(paires)).astype(np.float64)
+    cen = np.stack([np.bincount(rp, weights=gv2[pts][:, c], minlength=len(paires)) for c in range(3)], -1)
+    cen /= np.maximum(np.linalg.norm(cen, axis=1, keepdims=True), 1e-12)
+    qx = QC[mm][:, 540:1101]; qx = np.where(qx[..., 3:4] < 0, -qx, qx)
+    np.savez_compressed(ICI / "raccord-cao.npz", ppx=ppx, pp=pp, mm=mm, n=nb, centre=cen.astype(np.float32),
+                        qc=np.round(np.clip(qx, -1, 1) * 32767).astype("<i2"), t0=540)
     QH = np.zeros((nH, len(TM), 4)); QH[0, :, 3] = 1
     # raccord Cao -> PALEOMAP : de 540 + RACCORD à 540 Ma, chaque morceau passe continûment de sa
     # rotation Cao à sa rotation PALEOMAP (même position ET même vitesse à 540 Ma que le segment
