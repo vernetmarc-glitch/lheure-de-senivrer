@@ -22,22 +22,27 @@ entre instants 0 → 80 000 ans) ; à 0,3 Ma, transition effondrement → disque
 épars autour d'un vide).
 
 ## S2 — Planètes et Lune
-Étape (08/12, 1 h 30 UTC, agent S2 relancé) : page `labo/planetes` **14/18 contrôles verts sur la page servie**
-(relancés ce passage) ; les 4 rouges (D02, D03, D04, P08) attendent l'accrétion REBOUND retenue. Théia SPH
-(variante c) sur la page ; revue d'usage du 07/12 faite (P10, P11).
-- Ensemble 21–36 (run 47900938837, fini à 1 h 09) : **aucun des 16 calculs ne passe**. Les Terres ont la bonne
-  masse mais naissent trop loin (1,17–1,24 UA : la matière de 1,2–2 UA les tire dehors) ; les deux seules à la
-  bonne place et à la bonne masse (g21 : 0,93 M⊕ à 1,00 UA ; g29 : 0,92 M⊕ à 1,07 UA) laissent 93 % et 29 % de
-  la ceinture au-delà de 2 UA (seuil ≤ 20 %). Le bilan écrivait « ménage 93 % » pour ce qui *reste* : libellé
-  corrigé (« reste au-delà de 2 UA »), le contrôle D04 n'a jamais été en cause.
-- Nouvel ensemble lancé (run 47962387406, 1 h 25 UTC) : 32 calculs, deux modèles publiés, 60 Ma au plus, trois
-  étapes de 5 h 20 chaînées ; dépôt direct dans `donnees/` du premier calcul qui passe (p1/p2/p3) :
-  lots a–d (graines 37–52), même disque qu'avant (nébuleuse de masse minimale, Hayashi 1981, appauvrie ×4
-  au-delà de 1,2 UA) ; lots e–h (graines 53–68), **anneau de Hansen (2009)** : 2 M⊕ en 40 corps égaux entre 0,7
-  et 1,0 UA (disque tronqué par le grand virement de bord, Walsh et al. 2011), plus la ceinture primitive 2–3 UA
-  (même Σ appauvrie) — c'est le modèle publié qui met la Terre à 1 UA et Vénus à 0,7. Aucun seuil touché.
-Prochaine étape : relever p1 (≈ 7 h UTC), puis p2 ; dès qu'un calcul passe, `controles.py` complet sur la page
-servie, revue d'usage 390 × 844, planche planetes-2.
+Étape (08/12, 7 h 50 UTC, agent S2 relancé) : page `labo/planetes` **22/22 contrôles verts sur la page servie**
+(branche `chantier/planetes`, commit de ce passage) ; **prête à publier**. Planche `chantiers/planches/planetes-2.png`.
+- Accrétion retenue : **g64** (ensemble à deux modèles, run 47962387406, étape 1 déposée à 6 h 46 et promue dans
+  `donnees/`) — modèle de l'anneau de Hansen (2009) + ceinture primitive : Terre 0,971 M⊕ à 1,061 UA, 60 → 3 corps,
+  rien au-delà de 2 UA, énergie 7,6e-05 ; Théia 0,157 M⊕ venue de la ceinture (2,3 UA), choc à 4,51 Ga. D02, D03,
+  D04, P08 passent. Limites dites honnêtement par la page (aucun nom donné aux corps hormis Terre et Théia) : le
+  troisième corps (0,35 M⊕ à 0,75 UA) et « Vénus » (0,85 M⊕ à 0,84 UA) ne sont pas les vraies ; pas de Mars ni de
+  Mercure dans ce calcul.
+- Revue d'usage sur téléphone 390 × 844 (ouverture, ménage, Théia, Lune, lecture) → trois contrôles, montrés en
+  échec puis corrigés : **P13** le récit de l'impact ne contredit ni l'horloge (« Quarante minutes avant le choc »
+  à côté de « 12 min avant le choc ») ni la vitesse du calcul SPH (9,0 km/s, désormais calculée) ; **P14** Théia est
+  vue quand le récit la nomme (avant : nommée pendant la plongée, hors du cadre ; maintenant le cadre s'élargit à
+  2,75 UA à 36 Ma, étiquettes « Terre » et « Théia », récit tiré des données : « Plus loin, dans la ceinture… son
+  orbite s'étirera jusqu'à croiser celle de la Terre », puis « Le regard plonge vers la Terre. Il lui manque encore
+  un sixième de sa masse. ») ; **P15** chaque récit se lit pendant la lecture (le récit de Théia restait 0,3 s, celui
+  de 1,4 Ga 1,1 s) : horloge du film qui ralentit sur les récits denses, ≥ max(3 s, mots/4).
+- Étape 2 du run 47962387406 : 7 lots sur 8 finis, le lot a (g37–g40) tourne jusqu'à ≈ 12 h 05 UTC, puis dépôt p2
+  (avec promotion si un calcul passe et se classe mieux : la page est entièrement tirée des données, mais la
+  batterie doit être rejouée après ce dépôt avant toute publication).
+Prochaine étape : le maître revérifie 22/22 et publie ; après le dépôt p2 (≈ 12 h 10 UTC), relancer la batterie
+(le calcul retenu peut changer) ; ensuite, si une Vénus/un Mars plus justes apparaissent dans p2/p3, les nommer.
 
 ## S3 — Terre, continents
 Étape : passage 2 (23/11) ; la suite est S3b, même page.
