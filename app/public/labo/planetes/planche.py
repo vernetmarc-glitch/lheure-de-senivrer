@@ -45,7 +45,7 @@ def main():
         cal = pg.evaluate("window.__planetes.calendrier()")
         tc, H = cal["contact"], 1 / 8766
         instants = sys.argv[2:] and [float(x) for x in sys.argv[2:]] or [
-            1.0e6, 3.0e6, 6.0e6, 1.5e7, 3.5e7, tc - 4e5, tc - 0.5 * H, tc + 1.333 * H, tc + 2.333 * H, tc + 6 * H,
+            1.0e6, 3.0e6, 6.0e6, 1.5e7, 4.0e7, 4.6e7, tc - 0.5 * H, tc + 1.333 * H, tc + 2.333 * H, tc + 6 * H,
             tc + 3e4, tc + 3e7, AGE_SS - 2.46e9, AGE_SS - 1.4e9, AGE_SS]
         for t in instants:
             pg.evaluate(f"window.__planetes.regle({t})")

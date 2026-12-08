@@ -44,6 +44,8 @@ h1 { font-family: var(--f-titre); font-weight: 600; font-size: 16px; letter-spac
 #barre { height: 2px; background: rgba(230,232,240,0.8); margin: 0 0 4px auto; }
 #source { position: absolute; left: 16px; bottom: calc(118px + env(safe-area-inset-bottom)); width: 50%; font-size: 10px; line-height: 1.3;
   color: rgba(214,218,232,0.88); pointer-events: none; text-shadow: 0 1px 3px #000; }
+.etq { position: absolute; display: none; font-size: 11px; letter-spacing: 0.04em; color: rgba(232,236,246,0.92); pointer-events: none;
+  text-shadow: 0 1px 3px #000, 0 0 8px #000; white-space: nowrap; }
 #charge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--doux); pointer-events: none; }
 </style>
 </head>
@@ -56,6 +58,8 @@ h1 { font-family: var(--f-titre); font-weight: 600; font-size: 16px; letter-spac
   <div id="recit"></div>
   <div id="jour" style="display:none"></div>
 </div>
+<div id="etqTerre" class="etq">Terre</div>
+<div id="etqTheia" class="etq">Théia</div>
 <div id="echelle"><div id="barre"></div><span id="barreTxt"></span></div>
 <div id="source"></div>
 <div id="bas">
@@ -163,6 +167,9 @@ function sDeT(t) {
   if (d <= 1e8) return S_B + (S_C - S_B) * (Math.log10(d) - L_B) / (L_C - L_B);
   return Math.min(1, S_C + (1 - S_C) * (d - 1e8) / (D_FIN - 1e8));
 }
+// récit de la fin de l'accrétion : le cadre s'élargit quand Théia est nommée (elle tourne au-delà de 2 UA), puis plonge
+const T_CHOCS = 1.2e7, T_RESTE = 3.3e7, T_THEIA = 3.6e7;
+const S_TH = sDeT(T_THEIA), S_W0 = S_TH - 0.010, S_W1 = S_TH - 0.002, DL_TH = 2.75;
 $("borneA").style.left = `${100 * S_A}%`; $("borneB").style.left = `${100 * S_B}%`;
 
 // ------------------------------------------------------------------ état de l'accrétion à l'instant t
@@ -488,7 +495,8 @@ function vueI(s) {
   const dl0 = 6.5, dl1 = 1.85, dlT = 9 * R_T / UA;
   let dl = Math.exp(Math.log(dl0) + (Math.log(dl1) - Math.log(dl0)) * lisse(s / S_Z1));
   let w = 0;
-  if (s > S_Z2) { w = lisse((s - S_Z2) / (S_A - S_Z2)); dl = Math.exp(Math.log(dl1) + (Math.log(dlT) - Math.log(dl1)) * w); }
+  if (s > S_W0) dl = Math.exp(Math.log(dl1) + (Math.log(DL_TH) - Math.log(dl1)) * lisse((s - S_W0) / (S_W1 - S_W0)));
+  if (s > S_Z2) { w = lisse((s - S_Z2) / (S_A - S_Z2)); dl = Math.exp(Math.log(DL_TH) + (Math.log(dlT) - Math.log(DL_TH)) * w); }
   return { dl, w };
 }
 // état complet de la vue à l'instant t
@@ -499,7 +507,7 @@ function vue(t, s) {
     const { dl, w } = vueI(s);
     V.dl = dl * zoomU; V.incl = INCL1 + dIncl; V.az = AZ1 + dAz; V.unite = "UA";
     V.cam = [0, 0, 0];
-    if (w > 0) { const p = posKepler(ID_T); const g = 1 - Math.pow(dl / 1.85, 1.5); V.cam = [p[0] * g, p[1] * g, p[2] * g]; V.incl = INCL1 + (INCL2 - INCL1) * w + dIncl; }
+    if (w > 0) { const p = posKepler(ID_T); const g = 1 - Math.pow(dl / DL_TH, 1.5); V.cam = [p[0] * g, p[1] * g, p[2] * g]; V.incl = INCL1 + (INCL2 - INCL1) * w + dIncl; }
   } else if (ch === 2) {
     V.dl = 9 * R_T * zoomU; V.incl = INCL2 + dIncl; V.az = AZ2 + dAz; V.unite = "km"; V.cam = [0, 0, 0];
   } else {
@@ -685,11 +693,20 @@ const satI = apresContact.filter(i => i.satellite && i.satellite.masse_lunes > 0
 const brasH = brasI ? brasI.h : 1.2, satH = satI && (!brasI || satI.h > brasI.h) ? satI.h : null;
 const nEject = ACC.evenements.filter(e => e.type === "ejection").length, nSoleil = ACC.evenements.filter(e => e.type === "soleil").length;
 const aMenage = nEject && nSoleil ? "est jeté au loin, ou vers le Soleil" : nEject ? "est jeté hors du Système solaire" : nSoleil ? "tombe dans le Soleil" : "voit son orbite chahutée";
-const fracTerre46 = (() => { let k = 0; while (k < KI - 1 && AGES[k + 1] <= 4.6e7) k++; const m = ELEM[(k * NID + ID_T) * NC]; return m / ACC.terre.m_finale; })();
+const elemA = (i, x, c) => { let k = 0; while (k < KI - 1 && AGES[k + 1] <= x) k++; return ELEM[(k * NID + i) * NC + c]; };
+const fracTerre46 = elemA(ID_T, T_RESTE, 0) / ACC.terre.m_finale;
 const nVivants = x => { let n = 0; for (let i = 10; i < NID; i++) { let k = 0; while (k < KI - 1 && AGES[k + 1] <= x) k++; if (ELEM[(k * NID + i) * NC] > 0) n++; } return n; };
-const n46 = nVivants(4.6e7), nFin = ACC.planetes.length;
+const n46 = nVivants(T_RESTE), nFin = ACC.planetes.length;
 const enLettres = n => ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"][n] ?? String(n);
-const mTh = ACC.terre.theia.m;
+const mTh = ACC.terre.theia.m, ID_TH = ACC.terre.theia.id;
+const aTh = elemA(ID_TH, T_THEIA, 1), aTe = elemA(ID_T, T_THEIA, 1);
+const lieuTh = aTh > 1.8 ? "Plus loin, dans la ceinture, tourne encore un monde" : aTh > aTe ? "Plus loin tourne encore un monde" : "Plus près du Soleil tourne encore un monde";
+// ce qui manque à la Terre avant Théia, dit en fraction simple (données : masse avant le choc / masse finale)
+const manque = (() => { const f = 1 - ACC.terre.theia.m_terre_avant / ACC.terre.m_finale;
+  if (f < 0.07) return "Il ne lui manque presque rien.";
+  const n = [2, 3, 4, 5, 6, 7, 8, 9, 10].reduce((b, k) => Math.abs(1 / k - f) < Math.abs(1 / b - f) ? k : b, 2);
+  const nom = { 2: "la moitié", 3: "un tiers", 4: "un quart", 5: "un cinquième", 6: "un sixième", 7: "un septième", 8: "un huitième", 9: "un neuvième", 10: "un dixième" }[n];
+  return `Il lui manque encore ${nom} de sa masse.`; })();
 // vitesse d'arrivée de Théia : celle du calcul SPH publié (v/v_lib × vitesse de libération mutuelle)
 const V_CHOC_KMS = (() => { const I = TH && TH.impact; if (!I) return 9;
   return Math.round(I.v_sur_vesc * Math.sqrt(2 * 6.674e-11 * (I.M_cible + I.M_theia) / (I.R_cible + I.R_theia)) / 1e3); })();
@@ -709,11 +726,12 @@ const RECITS = [
   [1, 2.4e6, "La lumière du Soleil évapore le gaz, de l'intérieur vers le dehors. Il ne restera que la roche."],
   [1, GAZ_FIN, "Plus rien ne freine les orbites. Elles s'étirent, se croisent ; les mondes se heurtent et se fondent."],
   [1, 9e6, `Jupiter fait le ménage : ce qui s'aventure trop près de lui ${aMenage}.`],
-  [1, 2.2e7, "Entre deux chocs, des millions d'années. Chaque éclair est une collision de planètes."],
-  [1, 4.6e7, n46 <= 8
+  [1, T_CHOCS, "Entre deux chocs, des millions d'années. Chaque éclair est une collision de planètes."],
+  [1, T_RESTE, n46 <= 8
     ? `Il ne reste que ${enLettres(n46)} planètes rocheuses. ${fracTerre46 >= 0.85 ? "La Terre a presque toute sa masse." : "La Terre grandit encore."}`
     : `Encore ${n46} mondes rocheux ; la Terre grandit.`],
-  [1, tc - 2e6, `Un dernier monde vient vers la Terre : Théia, ${tailleTheia(mTh)}.`],
+  [1, T_THEIA, `${lieuTh} : Théia, ${tailleTheia(mTh)}. Son orbite s'étirera jusqu'à croiser celle de la Terre.`],
+  [1, tDeS(S_Z2), `Le regard plonge vers la Terre. ${manque}`],
   [2, tA, `Les dernières minutes avant le choc. Théia arrive de biais, à ${enLettres(V_CHOC_KMS)} kilomètres par seconde.`],
   [2, tc, "Les deux mondes se touchent. Le choc fond leurs manteaux."],
   [2, tc + brasH * H_AN, "Un bras de roche en fusion se déroule dans l'espace : Théia surtout, un peu de la Terre arrachée."],
@@ -754,8 +772,22 @@ function etiquettes(V, hSph) {
     const mT = ETAT[12 * ID_T + 8] > 0 ? ETAT[12 * ID_T] : 0;
     j.textContent = `${nCorps} mondes rocheux · la Terre : ${vf(mT, 2)} masse terrestre`;
   } else j.style.display = "none";
+  etiquettesCorps(V);
   const s = sDeT(t);
   $("poignee").style.left = `${100 * s}%`; $("fait").style.width = `${100 * s}%`;
+}
+// Terre et Théia nommées sur l'écran, du moment où le récit nomme Théia jusqu'au début de la plongée
+function etiquettesCorps(V) {
+  const zone = V.ch === 1 && V.s >= S_W0 && V.s < S_Z2 + 0.3 * (S_A - S_Z2);
+  const haut = $("tete").getBoundingClientRect().bottom, bas = Math.min($("source").getBoundingClientRect().top, $("echelle").getBoundingClientRect().top);
+  for (const [id, el] of [[ID_T, $("etqTerre")], [ID_TH, $("etqTheia")]]) {
+    let p = null;
+    if (zone && ETAT[12 * id + 8] > 0) p = versEcran(posKepler(id), V);
+    if (!p || p[0] < 4 || p[0] > cv.clientWidth - 4 || p[1] < haut || p[1] > bas) { if (el.style.display !== "none") el.style.display = "none"; continue; }
+    el.style.display = "block";
+    const w = el.offsetWidth, gauche = p[0] + 9 + w > cv.clientWidth - 6;
+    el.style.left = `${gauche ? p[0] - 9 - w : p[0] + 9}px`; el.style.top = `${p[1] - 17}px`;
+  }
 }
 function kmLisible(km) {
   if (km >= 1e6) { const m = km / 1e6; return `${m < 10 ? vf(m, 1) : nb(m)} million${m >= 2 ? "s" : ""} de km`; }
@@ -812,10 +844,37 @@ cv.addEventListener("wheel", ev => { ev.preventDefault(); zoomU = Math.min(4, Ma
 cv.addEventListener("dblclick", () => { zoomU = 1; dIncl = 0; dAz = 0; sale = true; });
 addEventListener("resize", () => { sale = true; });
 
+// horloge du film : l'allure de base parcourt le curseur en DUREE_LECTURE s ; un récit reste à l'écran au moins
+// max(3,4 s, mots / 3,3 par seconde) (le dernier excepté), le film ralentit d'autant sur son segment
+const FILM = (() => {
+  const r = RECITS.map(x => [sDeT(x[1]), x[2].split(/\s+/).length]).sort((a, b) => a[0] - b[0]);
+  const b = [], mots = [];
+  for (const [x, m] of r) { if (b.length && x - b[b.length - 1] < 1e-9) { mots[mots.length - 1] = m; continue; } b.push(x); mots.push(m); }
+  if (b[0] > 0) { b.unshift(0); mots.unshift(0); }
+  b.push(1);
+  const d = [], cum = [0];
+  for (let i = 0; i < b.length - 1; i++) {
+    const base = DUREE_LECTURE * (b[i + 1] - b[i]);
+    d.push(i < b.length - 2 ? Math.max(base, mots[i] ? Math.max(3.4, mots[i] / 3.3) : 0) : base);
+    cum.push(cum[i] + d[i]);
+  }
+  return { b, d, cum };
+})();
+function segFilm(s) { let i = 0; while (i < FILM.d.length - 1 && FILM.b[i + 1] <= s) i++; return i; }
+function tempsFilm(s) { s = Math.min(1, Math.max(0, s)); const i = segFilm(s); return FILM.cum[i] + FILM.d[i] * (s - FILM.b[i]) / (FILM.b[i + 1] - FILM.b[i]); }
+function avanceFilm(s, dt) {
+  let i = segFilm(s);
+  while (dt > 0 && i < FILM.d.length) {
+    const v = (FILM.b[i + 1] - FILM.b[i]) / FILM.d[i], reste = (FILM.b[i + 1] - s) / v;
+    if (dt < reste) return s + v * dt;
+    dt -= reste; s = FILM.b[i + 1]; i++;
+  }
+  return Math.min(1, s);
+}
 function boucle(n) {
   const dt = Math.min((n - dernierInst) / 1000, 0.1); dernierInst = n;
   if (lecture) {
-    const s = sDeT(t) + dt / DUREE_LECTURE;
+    const s = avanceFilm(sDeT(t), dt);
     if (s >= 1) { regle(AGE_SS); joue(false); } else regle(tDeS(s));
   }
   const vInst = dt > 0 ? (t - dernierT) / dt : 0; dernierT = t;
@@ -846,6 +905,7 @@ S.ecranCorps = i => { const s = sDeT(t); if (s >= S_A) return null; etatAccretio
 S.corpsDessines = x => etatAccretion(x, Math.min(sDeT(x), S_A));
 S.masseTerre = x => { etatAccretion(x, Math.min(sDeT(x), S_A)); return ETAT[12 * ID_T + 8] > 0 ? ETAT[12 * ID_T] : 0; };
 S.tDeS = tDeS; S.sDeT = sDeT;
+S.tempsFilm = tempsFilm; S.film = () => ({ bornes: FILM.b, durees: FILM.d });
 S.recits = () => RECITS.map(r => [r[0], r[1], r[2]]);
 S.theiaInstants = () => TH ? TH.instants : [];
 
