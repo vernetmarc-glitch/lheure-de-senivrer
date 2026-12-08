@@ -25,6 +25,7 @@ FRAGMENTS = [
 ]
 VOILE_KM = 2.0
 PREPARE = None          # cache des coupes préparées (choisir.py)
+BASSINS = True          # bassins hors des coupes (paleogeo.py) ; False : carte des seules coupes
 LITHOLOGIES = [
     {"id": 1, "nom": "sédiments", "couleur": "#e8d49a"},
     {"id": 2, "nom": "croûte supérieure", "couleur": "#c47f5a"},
@@ -251,11 +252,21 @@ def main(cfgf, dsim, dout):
         f = fz[c1, ii, jj]
         H[t] = np.round(np.clip(h, -12000, 12000)).astype(np.int16)
         F[t] = f
+    # bassins hors des coupes (mer liguro-provençale, golfe du Pô, Adriatique, Apennins) : paleogeo.py
+    hyp_bassins, DOMAINES = [], None
+    f_reel = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reel", "etopo1_cadre.npz")
+    if os.path.exists(f_reel) and BASSINS:
+        import paleogeo
+        H, F, hyp_bassins, dom_ = paleogeo.appliquer(T, H, F, dict(c, origine=o), np.load(f_reel), np.c_[ax, ay])
+        DOMAINES = dom_["code"]
     if dout is None:                                             # choisir.py : paquet en mémoire, sans écriture
         return T, H, F, meta_coupes, coupes, suivi
     os.makedirs(dout, exist_ok=True)
     with gzip.open(os.path.join(dout, "carte.bin.gz"), "wb", 9) as g:
         g.write(H.astype("<i2").tobytes() + F.tobytes())
+    if DOMAINES is not None:
+        with gzip.open(os.path.join(dout, "domaines.bin.gz"), "wb", 9) as g:
+            g.write(DOMAINES.tobytes())
     for m, cc in zip(meta_coupes, coupes):
         with gzip.open(os.path.join(dout, m["fichier"]), "wb", 9) as g:
             g.write(cc["img"].astype(np.uint8).tobytes() + np.round(cc["topo"]).astype("<i2").tobytes())
@@ -263,9 +274,17 @@ def main(cfgf, dsim, dout):
         titre="L'orogenèse géodynamique des Alpes, 84 Ma → aujourd'hui",
         temps_ma=[round(float(t), 3) for t in T],
         carte=dict(fichier="carte.bin.gz", nx=nx, ny=ny, pas_km=pas, x0_km=c["x0_km"], y0_km=c["y0_km"],
-                   origine_lonlat=o, niveau_mer_m=0, arc_km=[[round(float(a), 1), round(float(b), 1)] for a, b in zip(ax, ay)]),
+                   origine_lonlat=o, niveau_mer_m=0,
+                   domaines=(dict(fichier="domaines.bin.gz", codes={"0": "coupes", "1": "bassin liguro-provençal", "2": "golfe du Pô",
+                                                                    "3": "Adriatique", "4": "Apennins", "5": "avant-pays européen", "6": "raccord"})
+                             if DOMAINES is not None else None),
+                   arc_km=[[round(float(a), 1), round(float(b), 1)] for a, b in zip(ax, ay)]),
         coupes=meta_coupes, suivi=suivi, fragments=FRAGMENTS, lithologies=LITHOLOGIES,
         glaciaire_m=[0.0] * nt,
+        # événements brusques du calcul, signalés (la part de mer de la carte peut y changer vite)
+        evenements=([[-29.0, -27.0, "Émersion de la chaîne après la rupture du panneau plongeant (imposée à −32 Ma dans "
+                      "le calcul ; von Blanckenburg et Davies 1995, Tectonics 14, 120) : délestée, la chaîne remonte en "
+                      "1 à 2 Ma et sort de la mer."]] if DOMAINES is not None else []),
         modele=dict(code="geodyn.py : Stokes visco-plastique 2D, différences finies décalées, marqueurs, air collant + FSSA, "
                          "chaleur implicite, érosion FastScape (fastscapelib SPL, m = 0,4, n = 1) + sédimentation marine",
                     pas_km=float(coupes[0]["xr"][1] - coupes[0]["xr"][0]) * 2,
@@ -275,7 +294,10 @@ def main(cfgf, dsim, dout):
                                 "Repère de lecture : l'arc d'aujourd'hui porte, à chaque instant, le front de la chaîne de ce moment-là — la coupe est lue à x_front(t) + n, où x_front suit le marqueur Briançonnais (zone interne). La chaîne du modèle migre vers l'Europe de quelques dizaines de kilomètres depuis l'Oligocène : ce repère la garde à sa place géographique, au lieu de la faire traverser la carte.",
                                 "Fragment affiché : la plaque sous un voile de sédiments de la chaîne de moins de 2 km.",
                                 "Niveau de la mer 200 m sous la surface d'un continent de référence de 35 km de croûte (les plaines continentales émergent).",
-                                realisations(configs)]))
+                                realisations(configs)] + hyp_bassins
+                               + (["Événement signalé, −29 à −27 Ma : émersion rapide de la chaîne après la rupture du "
+                                   "panneau plongeant (imposée à −32 Ma ; von Blanckenburg et Davies 1995) — la part de mer "
+                                   "de la carte y baisse de plus de 5 points en 0,5 Ma."] if DOMAINES is not None else [])))
     json.dump(meta, open(os.path.join(dout, "meta.json"), "w"), ensure_ascii=False)
     print("paquet :", {f: os.path.getsize(os.path.join(dout, f)) for f in os.listdir(dout)})
 
