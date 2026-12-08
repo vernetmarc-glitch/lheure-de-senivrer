@@ -50,7 +50,7 @@ T_HAUT, T_BAS, DT, PAS_CLE = int(os.environ.get("MECA_T_HAUT", 1800)), 540, 2, 1
 E = lambda k, d: float(os.environ.get("MECA_" + k, d))      # paramètres (balayage : variantes.txt)
 H0, ISO = 35.5, 150.0                     # km ; m d'élévation par km d'épaisseur
 NV, NE = 64, 128                          # nside : vitesses, érosion
-LISSAGE = np.radians(5.0)                 # largeur à mi-hauteur du lissage des vitesses
+LISSAGE = np.radians(E("LISSAGE", 5.0))   # largeur à mi-hauteur du lissage des vitesses (degrés)
 K_SPL, M_SPL = E("K", 3.0e-5), 0.4        # loi de puissance du courant, n = 2 (m^0,2/an)
 KAPPA = E("KAPPA", 1500.0)                # km²/Ma, étalement de la croûte épaisse
 # vitesse de déformation de la croûte bornée (1/Ma) : 0,15 = ±0,3 par pas de 2 Ma (forme d'avant)
@@ -331,7 +331,7 @@ def main():
     # ---------------------------------------------------------------- paquet de la page
     ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz)
     (OUT / "diagnostic-mecanique.json").write_text(json.dumps(
-        {"parametres": {"K_spl": K_SPL, "m": M_SPL, "n": 2, "tau_racine_Ma": TAU_RACINE, "dv_porte": DV_PORTE, "H_juv_km": H_JUV, "lisse": LISSE, "H_mat_km": H_MAT, "tau_mat_Ma": TAU_MAT, "kappa_km2_Ma": KAPPA, "eps_max_par_Ma": EPS, "lissage_deg": 5.0, "H0_km": H0,
+        {"parametres": {"K_spl": K_SPL, "m": M_SPL, "n": 2, "tau_racine_Ma": TAU_RACINE, "dv_porte": DV_PORTE, "H_juv_km": H_JUV, "lisse": LISSE, "H_mat_km": H_MAT, "tau_mat_Ma": TAU_MAT, "kappa_km2_Ma": KAPPA, "eps_max_par_Ma": EPS, "lissage_deg": float(np.degrees(LISSAGE)), "H0_km": H0,
                         "iso_m_par_km": ISO, "dt_Ma": DT}, "instants": diag}, ensure_ascii=False, indent=0))
     log("fin")
 

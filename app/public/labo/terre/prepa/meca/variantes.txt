@@ -1,7 +1,7 @@
 # balayage (diagnostic) : nom puis variables MECA_* ; vide = pas de balayage
-# 08/12 : C33 (plateaux au plafond de 70 km, 4,7 % des terres > 4 500 m à 600 Ma ; Terre actuelle ≈ 1,5 %)
-eps05 MECA_EPS=0.05
-kap6k MECA_KAPPA=6000
-eps05kap6k MECA_EPS=0.05 MECA_KAPPA=6000
-eps08kap4k MECA_EPS=0.08 MECA_KAPPA=4000
-h65 MECA_H_MAX=65
+# 08/12 : C33 (neige sur 4–7 % des terres > 4 500 m à 600 Ma, Terre actuelle ≈ 1,5 %) ; la vitesse
+# de déformation et l'étalement n'y changent presque rien (balayage du run 48010413454) : largeur
+# des zones de déformation (lissage des vitesses) et plafond de la croûte
+lis3 MECA_LISSAGE=3.0
+lis3h65 MECA_LISSAGE=3.0 MECA_H_MAX=65
+lis4h65 MECA_LISSAGE=4.0 MECA_H_MAX=65

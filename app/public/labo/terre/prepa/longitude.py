@@ -18,7 +18,7 @@ partant de 0 aujourd'hui (la Terre actuelle est à sa vraie longitude). Lissage 
 Écrit donnees/longitude-reference.json : δ(t), rotation autour de l'axe des pôles appliquée aux
 terres de l'époque t ; δ(0) = 0.
 
-Usage : python3 prepa/longitude.py
+Usage : python3 prepa/longitude.py [--reprendre]   (--reprendre : reprend les mesures enregistrées)
 """
 import asyncio, json, pathlib, sys
 import numpy as np
@@ -28,7 +28,10 @@ ICI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI.parent))
 import controles as C          # noqa: E402
 
-PAS, SIGMA, DL, PENALITE = 2.5, 10.0, 2.5, 0.004
+# (08/12, suite) pénalité 0,05 par pas de 2,5° et lissage de 40 Ma : la rotation d'ensemble ne sert
+# que là où elle met des terres au jour et reste lente (≤ 0,15°/Ma presque partout) ; à 0,8°/Ma, les
+# fines coutures et les côtes glissaient d'un point par demi-Ma et C4 comptait des fantômes
+PAS, SIGMA, DL, PENALITE = 2.5, 40.0, 2.5, 0.05
 LON_SOLEIL, OBLIQUITE = -10.0, 23.44
 
 
@@ -80,6 +83,9 @@ def chemin(F, k0):
 
 
 async def main():
+    fF = ICI / "intermediaires" / "longitude-F.npy"
+    if "--reprendre" in sys.argv and fF.exists():          # chemin seul, sans refaire les mesures
+        return finir(np.load(fF))
     from playwright.async_api import async_playwright
     port = C.port_libre(); srv = C.servir(port)
     async with async_playwright() as p:
@@ -95,7 +101,12 @@ async def main():
         await nav.close()
     srv.shutdown()
     F = np.array(F)
-    np.save(ICI / "intermediaires" / "longitude-F.npy", F)
+    np.save(fF, F)
+    finir(F)
+
+
+def finir(F):
+    temps = np.arange(len(F)) * PAS; T = temps[-1]
     k0 = int(np.argmin(np.abs(((LS - LON_SOLEIL) + 180) % 360 - 180)))     # aujourd'hui : δ = 0
     ks = chemin(F, k0)
     ls = np.degrees(np.unwrap(np.radians(LS[ks])))
@@ -105,7 +116,7 @@ async def main():
     d -= d[0]
     sortie = ICI.parent / "donnees" / "longitude-reference.json"
     sortie.write_text(json.dumps({"pas": PAS, "sigma_Ma": SIGMA, "jusqua": T,
-                                  "source": "longitude qui met au jour le plus de terres vues (C32), chemin à ≤ 1°/Ma ; prepa/longitude.py",
+                                  "source": "longitude qui met au jour le plus de terres vues (C32) ; chemin à ≤ 1°/Ma, chaque pas de 2,5° pénalisé de 0,05, lissé sur 40 Ma (C4) ; prepa/longitude.py",
                                   "d": [round(float(v), 3) for v in d]}))
     gain = F[np.arange(len(temps)), ks].mean()
     r = np.abs(np.diff(ls)) / PAS
