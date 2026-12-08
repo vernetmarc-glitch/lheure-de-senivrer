@@ -22,23 +22,22 @@ entre instants 0 → 80 000 ans) ; à 0,3 Ma, transition effondrement → disque
 épars autour d'un vide).
 
 ## S2 — Planètes et Lune
-Étape (07/12, 20 h UTC, agent S2) : page `labo/planetes` construite (WebGL2, points lumineux), **14/18 contrôles
-verts sur la page servie** ; les 4 rouges (D02, D03, D04, P08) attendent tous le même fichier : l'accrétion
-REBOUND retenue. Théia en SPH publiée sur la page (variante c, 52,5°, 118 354 particules, 28 instants complets
-jusqu'à 9,5 h ; P02 vert : bras à 4,3 R⊕, amas détaché, ΔE 59). Revue d'usage 390 × 844 faite ; trois défauts
-→ contrôles P10 (le récit suit les données) et P11 (nombres lisibles), montrés en échec puis verts.
-- Ensemble REBOUND 11–18 (Σ = 10 g/cm²) : **aucun calcul ne passe** (Terres de 1,3 à 1,9 M⊕ ou hors 0,85–1,15 UA,
-  énergie > 1e-3 : les fusions n'étaient pas comptées) ; assemblé dans `sim/ensemble-11-18/`.
-- Nouvel ensemble (16 graines 21–36, Σ = 7,1 g/cm² de Hayashi 1981 → 1,9 M⊕ d'embryons ; énergie dissipée des
-  fusions portée au compte : erreur 1e-9) : run 47900938837, étape 2 en cours. Le premier calcul qui passe
-  (Terre 0,9–1,1 M⊕ à 0,85–1,15 UA, ≤ 6 corps, ménage ≥ 80 %, énergie ≤ 1e-3) est déposé **directement dans
-  `donnees/`** par le workflow (p2/p3) ; il suffit alors de relancer `controles.py`.
-- Théia variante b (3,16e5 particules, 45°) déposée jusqu'à 5,3 h (le calcul a atteint la limite de 6 h) ; gardée
-  en réserve, c reste sur la page (plus longue, amas plus net).
-- Constat pour le maître : depuis ≈ 14 h UTC les push du bac à sable ne déclenchent les workflows qu'avec
-  ≈ 15 min de retard ; `gh workflow run <id> --ref chantier/planetes` déclenche tout de suite. Un push retardé a
-  annulé un run lancé à la main (concurrence) : annulé à son tour avec `gh run cancel`.
-Prochaine étape : relever le dépôt de l'étape 2/3 de l'ensemble, contrôles complets, planche planetes-2.
+Étape (08/12, 1 h 30 UTC, agent S2 relancé) : page `labo/planetes` **14/18 contrôles verts sur la page servie**
+(relancés ce passage) ; les 4 rouges (D02, D03, D04, P08) attendent l'accrétion REBOUND retenue. Théia SPH
+(variante c) sur la page ; revue d'usage du 07/12 faite (P10, P11).
+- Ensemble 21–36 (run 47900938837, fini à 1 h 09) : **aucun des 16 calculs ne passe**. Les Terres ont la bonne
+  masse mais naissent trop loin (1,17–1,24 UA : la matière de 1,2–2 UA les tire dehors) ; les deux seules à la
+  bonne place et à la bonne masse (g21 : 0,93 M⊕ à 1,00 UA ; g29 : 0,92 M⊕ à 1,07 UA) laissent 93 % et 29 % de
+  la ceinture au-delà de 2 UA (seuil ≤ 20 %). Le bilan écrivait « ménage 93 % » pour ce qui *reste* : libellé
+  corrigé (« reste au-delà de 2 UA »), le contrôle D04 n'a jamais été en cause.
+- Nouvel ensemble lancé (run 47962387406, 1 h 25 UTC) : 32 calculs, deux modèles publiés, 60 Ma au plus, trois
+  étapes de 5 h 20 chaînées ; dépôt direct dans `donnees/` du premier calcul qui passe (p1/p2/p3) :
+  lots a–d (graines 37–52), même disque qu'avant (nébuleuse de masse minimale, Hayashi 1981, appauvrie ×4
+  au-delà de 1,2 UA) ; lots e–h (graines 53–68), **anneau de Hansen (2009)** : 2 M⊕ en 40 corps égaux entre 0,7
+  et 1,0 UA (disque tronqué par le grand virement de bord, Walsh et al. 2011), plus la ceinture primitive 2–3 UA
+  (même Σ appauvrie) — c'est le modèle publié qui met la Terre à 1 UA et Vénus à 0,7. Aucun seuil touché.
+Prochaine étape : relever p1 (≈ 7 h UTC), puis p2 ; dès qu'un calcul passe, `controles.py` complet sur la page
+servie, revue d'usage 390 × 844, planche planetes-2.
 
 ## S3 — Terre, continents
 Étape : passage 2 (23/11) ; la suite est S3b, même page.
