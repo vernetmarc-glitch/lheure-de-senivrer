@@ -52,6 +52,30 @@ Prochaine étape : S3b (Cao 2024, couche mince + FastScape) sur ce globe ; si l'
 Merdith d'ici là, combler les terres du PaleoDEM de 540 Ma non atteintes par le nuage.
 
 ## S3b — Terre en mécanique des roches (branche `chantier/terre-mecanique`)
+**Passage 7 (08/12, relancé par le maître de secours à 1 h 30) — en cours.** Publié sur main : 454f204
+(540 Ma → aujourd'hui, 31/31). Étape 2 (1,8 Ga → 540 Ma) :
+- Relevé de départ (essai local `publie: 1800` sur 451ff73, `controles/batterie-0812-essai1800-avant.txt`) :
+  29/31, C13 (Rodinia 72 %, Gondwana 71 %) et C14 (Grenville 3 731 → 455 m) **verts** depuis les données
+  du 30/11 ; rouges : C4 (0,396 % à 575 Ma) et C20 (sol nu à 1 600 Ma ΔE 10,6, seuil 10).
+- C4, cause trouvée : (1) Cao et PALEOMAP diffèrent de 80–110° par morceau, surtout par une rotation commune
+  presque autour de l'axe des pôles ; (2) le modèle de Cao fait sauter d'un bloc (80–170°) des plaques dont
+  la croûte n'est pas encore née, à 610, 810 et 1 010 Ma (raccords de ses fichiers), et le relief de 540 Ma
+  porté par ces plaques traversait l'écran ; (3) un écart proche de 180° basculait de l'autre côté du globe ;
+  (4) dans la page, le détail réel et le micro-relief étaient lus à la position actuelle *moyenne* du pixel,
+  qui saute sous les chevauchements ; des fentes d'un pixel s'ouvraient aux coutures. Corrigé (981839a) :
+  `prepa/meca/raccord.py` (Cao tourné de φ0 = 77° autour de l'axe des pôles, longitude libre ; écart propre
+  fondu de 540 à 750 Ma à vitesse presque constante, chemin continu ; plaques gelées avant la naissance de
+  leur croûte) ; sauts de Cao étalés sur ± 25 Ma ; page : détail et micro-relief portés par chaque point,
+  poids croissant avec l'altitude, noyau de 1,7 pixel. Fantômes (une passe, vue de C4) : 541 0,026 %,
+  575 0,082 %, 600 0,168 %, 620 0,164 %, 660 0,150 %, 755 0,087 %, 995 0,070 % (seuil 0,2 %).
+- Revue d'usage du 08/12 (1,6 Ga, 1 Ga, 750, 600 Ma, `controles/echec-usage-0812-avant.txt`) : C32 (à 1,6 Ga
+  Nuna est dans la nuit : la vue montre 54 % des terres de jour, 89 % possibles ; 450 Ma aussi en échec) et
+  C33 (plateaux blancs anguleux à 600 Ma, 4,7 %) montrés en échec. Corrections en cours : longitude de
+  référence refaite (`prepa/longitude.py`, chemin qui met au jour le plus de terres, ≤ 1°/Ma) ; croûte bornée
+  à 70 km (5 175 m, Tibet) au lieu de 75 (5 925 m, au-dessus des neiges).
+- Reste vu, pas encore traité : côtes protérozoïques en segments droits (polygones de Cao) ; mers peu
+  profondes mouchetées à 750 Ma.
+
 **Passage 6 (07/12 soir) : page publiable, commit 454f204, 31/31 contrôles verts** sur la page
 servie, plage 540 Ma → aujourd'hui, batterie complète (C4 cinq passes : 0,147 %) :
 `controles/dernier-resultat.json`, journal `controles/batterie-0712-soir.txt`. Planche
