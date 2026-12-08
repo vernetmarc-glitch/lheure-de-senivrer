@@ -1,0 +1,9 @@
+{
+ "note": "Paquet publié : pour chaque coupe, la réalisation retenue parmi les balayages (essais_coupes), copiée dans calculs/ ; assemblage : python3 assembler.py. Choix par choisir.py S14 S15 (07/12, 21 h) : contrôles de données de la page (D1–D5b, D8, D9, R1, R4, R9, R14, R17) appliqués à la carte assemblée en mémoire, pour les 576 combinaisons des balayages 14 et 15 qui passent le tri préalable (océan de chaque coupe fermé entre −44 et −27 Ma, sommet ≤ 7 000 m, villes, chaîne et chaînes subalpines estimées au-dessus de −150 m) : 16 combinaisons 13/13, toutes avec Grenoble–Turin S15Bg250 (second détachement du panneau à −10 Ma). Retenue, parmi celles dont la Téthys se ferme le plus tôt (−32 Ma), celle dont les villes d'aujourd'hui sont le moins loin de leurs altitudes réelles (somme des écarts).",
+ "choix": {
+  "Argentera–Ligurie": "S14Cg173_Argentera",
+  "Grenoble–Turin": "S15Bg250_Grenoble",
+  "Valais–Ossola": "S14Dg184_Valais",
+  "Grisons": "S14Cg162_Grisons"
+ }
+}

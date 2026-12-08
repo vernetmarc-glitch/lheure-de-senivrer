@@ -1,0 +1,53 @@
+Contrôles S7b sur http://127.0.0.1:8830/labo/orogenese/
+  OK   D0 paquet publié lisible (meta.json, carte, coupes) — 85 instants de -84 à 0 Ma, carte 200×150, 4 coupes
+  OK   D1 convergence Europe–Adria = Le Breton et al. 2021 (680 km depuis 84 Ma ; 420 puis 260 km) à 10 % — 12 mesures ; pire : Argentera–Ligurie -84→-35 Ma 431 km pour 420
+  OK   D2 Téthys ouverte à −84 Ma (≥ 20 000 km² d'océan) et fermée vers 35 Ma (< 5 % entre −42 et −30 Ma, et après) — océan à −84 Ma : 164672 km² ; < 5 % à -32.0 Ma ; à 0 Ma : 0 km²
+  OK   D3 au moins deux fragments bougent de ≥ 50 km par rapport à l'Europe après −35 Ma, sur chaque coupe — Argentera–Ligurie : Adria 260 km, Briançonnais 60 km, Liguro-piémontais 184 km ; Grenoble–Turin : Adria 255 km, Valais 9 km, Briançonnais 50 km, Liguro-piémontais 203 km ; Valais–Ossola : Adria 261 km, Valais 22 km, Briançonnais 171 km, Liguro-piémontais 206 km ; Grisons : Adria 257 km, Valais 14 km, Briançonnais 134 km, Liguro-piémontais 231 km
+  OK   D4 relief à −20 Ma décorrélé du relief final (corrélation < 0,3) — r = 0.03
+  OK   D5 altitudes miocènes : moyenne de la chaîne 1 900–2 850 m, sommets 2 500–6 500 m (Krsnik et al. 2021) — moyenne 2781 m, sommet 5838 m
+  OK   D5b aucune altitude au-dessus de 7 000 m, à aucun instant — max carte 6751 m
+  OK   D6 aucune érosion glaciaire avant −2,6 Ma — érosion glaciaire avant −2,6 Ma : 0 m
+  OK   D7 couches continues : aucune maille vide dans les coupes, cinq couches présentes au départ — 0 mailles vides ; absentes : aucune
+  OK   D8 la carte est faite des coupes calculées (90 % des points de trace à ± 300 m) — P90 = 189 m
+  OK   D9 le modèle calcule : coupes qui changent (> 10 % des mailles), relief qui monte puis s'use quelque part — mailles changées 30%–31% ; altitude max 200 → 6751 m à 0 Ma
+  OK   R1 aujourd'hui, Lyon, Grenoble, Turin, Milan et Zurich sont à l'air libre (altitude > 0) — Lyon 1864 m, Grenoble 5100 m, Turin 2371 m, Milan 1112 m, Zurich 209 m
+  OK   R4 carte sans facettes ni coutures (dérivée seconde > 300 m sur ≤ 2 % des pixels, P99 ≤ 400 m) — 0.8%, P99 258 m
+  ÉCHEC R20 mer liguro-provençale au sud de Nice (25–45 km) et Nice sur le rivage (± 6 km), de −20 Ma à aujourd'hui (données publiées, pas de 0,5 Ma) — 82 fautes ; -20 Ma : 12/12 points au sud de Nice émergés (max 615 m); -20 Ma : Nice dans les terres (706 m); -19.5 Ma : 12/12 points au sud de Nice émergés (max 914 m); -19.5 Ma : Nice dans les terres (999 m)
+  ÉCHEC R21 golfe marin du Pô : Milan et Plaisance sous la mer de −20 à −1,5 Ma, Asti jusqu'à −3,5 Ma, à l'air libre après −0,5 et −2,5 Ma (Muttoni et al. 2003 ; Carraro 1996) — 107 fautes ; Milan émergé à -20 Ma (1234 m); Milan émergé à -19.5 Ma (1485 m); Milan émergé à -19 Ma (1736 m); Milan émergé à -18.5 Ma (1558 m) | Milan 1573 m à −12 Ma, Plaisance 1488 m à −12 Ma, Asti 2275 m à −12 Ma
+  ÉCHEC R22 part de mer de la carte sans saut de plus de 5 points en 0,5 Ma, de −84 Ma à aujourd'hui (hors événement signalé) — 58 sauts ; pire -13.5 → -13 Ma : -22.3 points ; mer à −45 Ma 99 %, −12 Ma 0 %, −10 Ma 14 %, aujourd'hui 2 %
+  ÉCHEC R24 aucune mer close sur la carte (toute étendue sous le niveau de la mer communique avec la mer ouverte), −84 Ma à aujourd'hui — 53 instants fautifs ; -65 Ma : 1 mer(s) close(s), 1152 km²; -56 Ma : 4 mer(s) close(s), 192 km²; -55.5 Ma : 4 mer(s) close(s), 112 km²; -55 Ma : 1 mer(s) close(s), 7760 km²
+  OK   D10 paquet ≤ 10 Mo avant la première image — 3.9 Mo
+  OK   P1 page prête (paquet chargé)
+  OK   P2 vue des Alpes entières : 600–1 000 km de large à l'ouverture — 800 km × 600 km
+  OK   P3 la page affiche le paquet publié (60 sondes : altitude à 1 m, fragment exact) — 0 écarts
+  OK   P4 fragments et reliefs qui changent à l'écran (écart moyen ≥ 3 niveaux entre époques) — 23.4, 37.9, 36.0, 46.0
+  OK   P5 bouton coupe : ≥ 5 couches du modèle visibles, échelle en km — 7 couches visibles, échelle « 600 km de large · 156 km de haut · exagération verticale ×2 · coupe Grenoble–Turin »
+  OK   R3 coupe centrée sur la chaîne (sommet lissé à ≥ 100 km des bords de la fenêtre, à −40, −20 et 0 Ma quand la chaîne dépasse 500 m) — 268 km, 288 km, 278 km
+  OK   R18 coupe bornée par sa surface calculée : aucune roche au-dessus, aucun trou d'air dessous (à −35, −15, −5 et 0 Ma, à 3 px près) — -35 Ma : 0 px de roche au-dessus, 0 px de fond dessous ; -15 Ma : 0 px de roche au-dessus, 0 px de fond dessous ; -5 Ma : 0 px de roche au-dessus, 0 px de fond dessous ; 0 Ma : 0 px de roche au-dessus, 0 px de fond dessous
+  OK   R2 étiquettes des fragments sans chevaucher les villes (6 époques) — chevauchements [0, 0, 0, 0, 0, 0]
+  OK   R13 étiquettes des fragments sans se chevaucher entre elles (de −84 Ma à aujourd'hui, tous les 3 Ma) — aucun chevauchement
+  OK   Z1 le cadre se resserre vers Grenoble : 800 km à −12 Ma, décroissant, ≤ 210 km et centré sur Grenoble (± 10 km) aujourd'hui — -12 Ma : 800 km, -6 Ma : 405 km, -1 Ma : 205 km, 0 Ma : 205 km ; centre 0, 0 km
+  OK   Z2 raccord à S7 : relief réel (Copernicus) et mosaïque Sentinel-2 chargés, part du réel 0 avant −2 Ma, 100 % aujourd'hui — -3 Ma : 0.00, -1 Ma : 0.50, 0 Ma : 1.00
+  OK   P6 compteur : aiguille = vitesse réelle (à 1°), ≥ 100 px, ne masque pas les commandes — 1.5e+06 ans/s → attendu 31.8°, aiguille 31.8° ; 133 px
+  OK   P7 récit : ≥ 5 textes français de ≤ 220 signes qui suivent le temps — 9 textes, plus long 111 signes
+  OK   P8 date affichée en Ma = temps de la page — 47,3 Ma
+  OK   R5 noms des villes à leur place à toute échelle (pastille sur la ville à ± 3 px, cachés hors du cadre ; 5 époques) — toutes à leur place
+  OK   R6 la carte réagit au doigt : pincer zoome (×2 au moins, point sous les doigts fixe à 5 km), glisser déplace (à 10 %), noms suivis, double tap revient — zoom ×2.20, dérive 0.0 km ; glissé -93, 47 km pour -93, 47 ; villes mal placées aucune ; retour oui
+  OK   R7 échelle de la carte en km, juste à 2 % (ouverture, aujourd'hui, après un zoom) — juste
+  OK   P10 hypothèses du modèle signalées sur la page : bouton « hypothèses », liste complète du paquet, lisible à l'écran — 7/7 hypothèses lisibles ; visible True, dans l'écran True
+  OK   R8 légende de la coupe entièrement visible au-dessus des commandes — cachées : aucune
+  OK   R9 vues resserrées (−6, −4, −2 Ma) : Grenoble à terre, et Lyon quand il est dans le cadre (altitude > 0) — -6 Ma : Grenoble 1726 m, Lyon 169 m ; -4 Ma : Grenoble 1410 m, Lyon 545 m ; -2 Ma : Grenoble 2147 m, Lyon 807 m
+  OK   R10 cadre resserré (≤ 405 km) sans marches de la maille de 4 km : rivage dessiné à ≤ 0,5 km en moyenne du zéro de l'altitude interpolée — -10 Ma (378 km) : 0.06 km, -8 Ma (392 km) : 0.02 km
+  OK   R11 cadre resserré (−6 et −4 Ma), à l'arrêt : la maille de 4 km ne se voit pas (dérivée seconde de la luminance sur les lignes de nœuds ≤ 1,3 fois celle entre les lignes) — -6 Ma : 0.99 en x, 1.00 en y ; -4 Ma : 0.95 en x, 0.98 en y
+  OK   R12 récit jusqu'à aujourd'hui : un texte des glaciations (−1,5 Ma) et un texte d'aujourd'hui, distincts de celui de −4 Ma, sans « bientôt » — -4 Ma : « La chaîne s'use presque aussi vite qu'elle monte. Bientôt, l… » | -1.5 Ma : « Le froid est venu. Les glaciers descendent des sommets et cr… » | 0 Ma : « Aujourd'hui : Grenoble au pied de Belledonne. Les roches de … »
+  OK   R14 la chaîne émergée de −12 Ma à aujourd'hui (pas de 0,5 Ma) : massifs externes, zone interne et sud-est de Grenoble (60 km) à l'air libre — 0 fautes ;  ; minimums : Belledonne 627 m, Pelvoux–Oisans 2168 m, Beaufortain 2295 m, Mont-Blanc 1895 m, Vanoise 1886 m, Briançonnais 2183 m, Mont Viso 171 m, Grand Paradis 1919 m, sud-est de Grenoble 238 m
+  OK   R15 chaque nom (villes, fragments) lisible sur le fond réel de la carte : contraste WCAG ≥ 4,5 sur 90 % du tracé des lettres (7 instants dont −2,7 Ma) — 40 noms × instants ; pires : Turin à -45 Ma 5.10 ; Zurich à -84 Ma 5.16 ; Turin à -84 Ma 5.16 ; Zurich à -45 Ma 5.26 ; Lyon à 0 Ma 5.27
+  OK   R16 lecture du compteur et échelle de la carte lisibles sur le fond réel : contraste WCAG ≥ 4,5 sur 90 % du tracé des lettres (7 instants dont −2,7 Ma) — 14 noms × instants ; pires : 20 km à -2.7 Ma 6.43 ; 20 km à 0 Ma 6.45 ; 50 km à -6 Ma 6.45 ; 20 km à -1 Ma 6.47 ; 100 km à -45 Ma 6.86
+  OK   R17 chaînes subalpines (Chartreuse, Vercors, Bauges, Dévoluy) et sud de Grenoble (−30 à +60 km, 60 km au sud) à l'air libre de −6 Ma à aujourd'hui — 0 fautes ;  ; minimums : Chartreuse 1524 m, Vercors 872 m, Bauges 2664 m, Dévoluy 1717 m, sud de Grenoble 521 m
+  OK   R19 noms des fragments entiers dans le cadre, hors du compteur et de l'échelle (en lecture, −84 Ma à aujourd'hui) — 123 noms × instants ; 0 fautes ; 
+  ÉCHEC R20b à l'écran, la mer au sud de Nice (35 km) à chaque instant où Nice est dans le cadre du temps (−20 → −7 Ma) — 16 pixels mesurés ; -20 Ma, -10 km : [230, 210, 168]; -20 Ma, +0 km : [230, 210, 168]; -20 Ma, +10 km : [230, 210, 169]; -20 Ma, +20 km : [231, 211, 169]
+  ÉCHEC R21b à l'écran, Milan dans le golfe marin du Pô à −12 et −6 Ma — -12 Ma : [237, 216, 173] ; -6 Ma : [232, 214, 175]
+  ÉCHEC R23 relief lisible dans le cadre resserré (≈ 205 km sur Grenoble) : énergie de la carte à 2–20 km ≥ 60 % de celle du relief réel de S7 au même cadre (−20 Ma zoomé, −5, −2,7 Ma) — aujourd'hui (relief réel, 205 km) 82.2 ; -20 Ma (197 km) 0 % ✗ ; -5 Ma (211 km) 0 % ✗ ; -2.7 Ma (211 km) 0 % ✗
+  OK   P9 aucune erreur dans la console
+
+43/50 contrôles verts
