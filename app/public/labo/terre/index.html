@@ -225,6 +225,11 @@ uniform sampler2D m1, m2; uniform sampler2D rot;
 uniform int rotCols, rotLarg; uniform float seg0, t; uniform vec2 taille; uniform float tailleMax, pasDebut, dLon;
 uniform vec2 codeT, codeM, eff;
 uniform sampler2D mecaA, mecaB; uniform int chA, chB; uniform float wMeca, avecMeca, rotPas;
+// détail réel du relief d'aujourd'hui (passe-haut < 80 km), lu par CHAQUE point à sa propre position
+// actuelle (cumul flottant seulement ; kDetail reste 0 dans le repli par profondeur, qui l'ajoute
+// après) : lu à la position actuelle moyenne du pixel, il sautait là où deux morceaux se
+// chevauchent en glissant, et les plaines au ras de l'eau clignotaient (C4, 08/12)
+uniform sampler2D detail; uniform float kDetail;
 flat out float vh; flat out vec2 vpd; flat out vec3 vc; flat out float vfond; flat out float vw;
 float canal(vec4 c, int k){ return k == 0 ? c.r : k == 1 ? c.g : c.b; }
 vec4 Qf(int row, int c){ int k = row * rotCols + c; return texelFetch(rot, ivec2(k % rotLarg, k / rotLarg), 0); }
@@ -269,6 +274,8 @@ void main(){
   existe = existe && vw > 0.;
   // priorité : PaleoDEM porté vivant > croûte seule > PaleoDEM porté qui s'enfonce
   // entre croûte seule et PaleoDEM qui s'enfonce : le plus haut l'emporte (continu dans le temps)
+  if (kDetail > 0. && abs(h) < 80.) h += 25. * (.65 * bruit(q * 24.) + .35 * bruit(q * 61. + 7.)) * (1. - smoothstep(0., 80., abs(h)));
+  if (kDetail > 0.) h += (texture(detail, vec2((lon0 + 180.) / 360., (90. - lat0) / 180.)).r * 255. - 128.) * 10. * .30 * kDetail;
   vh = h; vfond = typeA && vie > 0. ? 0. : .5 + .45 * (1. - clamp((h + 3000.) / 8000., 0., 1.));
   int row = int(a2.r * 255. + .5) + 256 * int(a2.g * 255. + .5);
   vec2 l = latLon(normalize(qr(Q(row, t), q))); l.y = mod(l.y + dLon + 540., 360.) - 180.;
@@ -277,7 +284,7 @@ void main(){
   // n'importe quelle direction : en longitude il couvre 1/cos(lat) pixels
   float etire = 1. / max(cos(radians(l.x)), 1e-3);
   vc = vec3((l.y / 180. * .5 + .5) * taille.x, (l.x / 90. * .5 + .5) * taille.y, etire);
-  gl_PointSize = min(tailleMax, ceil(etire) + 1.); }`;
+  gl_PointSize = min(tailleMax, ceil(etire) + 3.); }`;   // noyau de 1,7 pixel (FS_CUMUL)
 // réduction : part de terres émergées par bloc (pour le barycentre des continents)
 const FS_REDUIT = COMMUN + `
 uniform sampler2D etat; uniform int bloc; out vec4 o;
@@ -322,11 +329,18 @@ flat in float vh; flat in vec3 vc; flat in float vw; flat in vec2 vpd;
 layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
 void main(){
   vec2 d = gl_FragCoord.xy - vc.xy;
-  if (abs(d.y) > 1.5 || abs(d.x) > .5 * vc.z + 1.) discard;
+  // noyau de 1,7 pixel (08/12) : deux morceaux voisins qui glissent l'un contre l'autre
+  // laissaient s'ouvrir et se fermer d'une image à l'autre des fentes d'un pixel (fond océanique
+  // sombre) le long de leur couture (C4) ; le poids reste concentré au centre
+  if (abs(d.y) > 2.2 || abs(d.x) > .5 * vc.z + 1.7) discard;
   d.x /= vc.z;
-  float k = vw * max(0., 1. - length(d) / 1.25);
+  float k = vw * max(0., 1. - length(d) / 1.7);
   if (k <= 1e-9) discard;
-  o = vec4(k * vh / 10000., k, 0., 0.); o2 = vec4(k * versXYZ(vpd.x, vpd.y), 0.); }`;
+  // poids croissant avec l'altitude (≈ e^(h/800 m)) : là où deux morceaux de croûte se
+  // chevauchent en glissant l'un sur l'autre, le plus haut l'emporte continûment — la moyenne
+  // simple faisait clignoter côtes et coutures entre terre et mer d'une image à l'autre (C4)
+  float e = exp(clamp(vh / 800., -8., 8.));
+  o = vec4(k * e * vh / 10000., k * e, k, 0.); o2 = vec4(k * e * versXYZ(vpd.x, vpd.y), 0.); }`;
 const FS_RESOLU_M = COMMUN + `
 uniform sampler2D cumul, cumul2, fond, cumulP540; uniform vec2 taille, codeT, codeM, eff; uniform float t, wP, dLon;
 uniform sampler2D detail; uniform float kDetail;
@@ -347,7 +361,7 @@ void main(){
   float a = smoothstep(0., 1., clamp((t - eff.x) / (eff.y - eff.x), 0., 1.));
   float hb = mix(min(h540, -1000.), -4200., a), wb = 1e-7;   // fond immobile, presque sans poids
   vec4 c = texelFetch(cumul, ij, 0);
-  float h = (c.r * 10000. + wb * hb) / (c.g + wb);
+  float h = (c.r * 10000. + wb * hb) / (c.g + wb);   // c.g : Σ poids, c.b : Σ noyau (couverture)
   // raccord 540 Ma : le PaleoDEM porté directement (segment P) cède la place au nuage M sur
   // 8 Ma : réunion des deux reliefs, celui du PaleoDEM s'abaissant (1500 m en 8 Ma)
   vec4 p = texelFetch(cumulP540, ij, 0);
@@ -357,15 +371,11 @@ void main(){
   // même micro-relief de ±25 m que le segment PALEOMAP (attaché à la position actuelle du
   // morceau de croûte, continu à 540 Ma) : les plaines basses ne se noient pas toutes au
   // même instant quand le relief de 540 Ma cède la place à celui de la mécanique
-  if (c.g > 1e-5 && dot(q, q) > 1e-12 && abs(h) < 80.) {
-    vec3 qn = normalize(q);
-    h += 25. * (.65 * bruit(qn * 24.) + .35 * bruit(qn * 61. + 7.)) * (1. - smoothstep(0., 80., abs(h)));
-  }
+  // (il est ajouté par chaque point à sa propre élévation, VS_POINTS_M : lu ici à la position
+  // actuelle moyenne du pixel, il sautait sous les chevauchements, comme le détail réel)
   o = vec4(c16((h - (${HMIN}.)) / (${HMAX}. - (${HMIN}.))), 0., 1.);
-  vec2 l = (c.g > 1e-5 && dot(q, q) > 1e-12) ? latLon(normalize(q)) : vec2(lat, lon);
-  if (c.g > 1e-5 && dot(q, q) > 1e-12) {
-    h += detailReel(l.x, l.y);
-    o = vec4(c16((h - (${HMIN}.)) / (${HMAX}. - (${HMIN}.))), 0., 1.); }
+  vec2 l = (c.b > 1e-5 && dot(q, q) > 1e-12) ? latLon(normalize(q)) : vec2(lat, lon);
+  // (le détail réel est déjà dans l'élévation de chaque point : VS_POINTS_M)
   o2 = vec4(c16((l.y + 180.) / 360.), c16((l.x + 90.) / 180.)); }`;
 // fond immobile du segment M : les océans du PaleoDEM de 540 Ma, qui s'approfondissent
 const FS_FOND_M = COMMUN + `
@@ -884,7 +894,7 @@ async function calculerEtatM(t) {
   gl.uniform1i(u.rotCols, R.cols); gl.uniform1i(u.rotLarg, R.larg); gl.uniform1f(u.seg0, R.t0);
   gl.uniform1f(u.t, t); gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.tailleMax, pointMax); gl.uniform1f(u.dLon, dLon(t));
   gl.uniform1f(u.pasDebut, S.pasDebut); gl.uniform2f(u.eff, S.effacement[0], S.effacement[1]);
-  uniformsMeca(u, t, S);
+  uniformsMeca(u, t, S); lierDetail(u);
   gl.uniform2f(u.codeT, man.codage.terre[0], 0); gl.uniform2f(u.codeM, man.codage.mer[0], man.codage.mer[1]);
   gl.drawArrays(gl.POINTS, 0, man.W * man.H * (S.couches || 1));
   const wP = 0;   // (raccord par réunion : désactivé, le noyau étroit suffit)
