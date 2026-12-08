@@ -150,6 +150,15 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
       polygones blancs. Dans la vue par défaut, terres éclairées (μ > 0,06) blanches (critère de C22)
       ≤ 2 % à 1600, 1400, 1000, 900, 750 et 600 Ma (hors des glaciations sturtienne et marinoenne)
 
+  Revue d'usage du 08/12 (suite, maître de secours), montrée en échec sur 0d3d6cb (essai 1,8 Ga,
+  controles/echec-usage-0812b-avant.txt) :
+  C34 pas de polygones : de 1,6 à 1 Ga, des océans profonds aux bords rectilignes (polygones de
+      croûte du modèle de plaques) se lisaient en trapèzes sombres au milieu des continents. Part
+      des bords de la croûte (contour -1 000 m, latitudes ±70°) qui appartiennent à un segment droit
+      (à 15 km près sur au moins 500 km, tangente lue à 120 km près à 15° près) ≤ 2 fois celle
+      d'aujourd'hui (même mesure sur la page à aujourd'hui), à 1600, 1400, 1200 et 1000 Ma ; 540 et
+      250 Ma affichés pour mémoire (bords des plates-formes du PaleoDEM, lisses à grande échelle)
+
 Usage : python3 app/public/labo/terre/controles.py   (code de sortie 0 si tout passe)
 """
 import asyncio, base64, functools, http.server, json, math, socket, sys, threading, pathlib
@@ -260,6 +269,42 @@ async def part_verte(pg):
     if sel.sum() < 200: return float("nan")
     L = lab(rgb[sel])
     return float((L[:, 1] < -4).mean())
+
+
+def segments_droits(e, seuil=-1000., r_dir=120., R=600., tol=15., dtheta=15., etendue=500., latmax=70.):
+    """Part du contour e = seuil (bord de la croûte) qui appartient à un segment droit : contour à
+    moins de `tol` km de la tangente, sur au moins `etendue` km d'un seul tenant (trous < 60 km),
+    tangentes voisines à `dtheta` degrés près (tangente : axe principal du contour à `r_dir` km)."""
+    from scipy.spatial import cKDTree
+    from scipy import ndimage
+    h, w = e.shape; m = e > seuil
+    bord = m & ~ndimage.binary_erosion(m, structure=np.ones((3, 3)), border_value=1)
+    j, i = np.where(bord)
+    lat = 90 - (j + .5) * 180 / h; lon = -180 + (i + .5) * 360 / w
+    ok = np.abs(lat) < latmax; la, lo = np.radians(lat[ok]), np.radians(lon[ok])
+    P = np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], -1)
+    if len(P) < 50: return 0.0, 0
+    arbre = cKDTree(P)
+    E1 = np.stack([-np.sin(lo), np.cos(lo), np.zeros_like(lo)], -1); E2 = np.cross(P, E1)
+    th = np.full(len(P), np.nan)
+    for k, v in enumerate(arbre.query_ball_point(P, r_dir / 6371.)):
+        if len(v) < 5: continue
+        X = np.stack([P[v] @ E1[k], P[v] @ E2[k]], -1); X -= X.mean(0)
+        _, vec = np.linalg.eigh(X.T @ X); th[k] = np.arctan2(vec[1, 1], vec[0, 1])
+    droit = np.zeros(len(P), bool); vu = np.isfinite(th)
+    for k, v in enumerate(arbre.query_ball_point(P, R / 6371.)):
+        if not vu[k]: continue
+        v = np.array(v); X = np.stack([P[v] @ E1[k], P[v] @ E2[k]], -1) * 6371.
+        X -= np.array([P[k] @ E1[k], P[k] @ E2[k]]) * 6371.
+        d = np.array([np.cos(th[k]), np.sin(th[k])])
+        along = X @ d; perp = np.abs(X @ np.array([-d[1], d[0]]))
+        dth = np.abs(((th[v] - th[k]) + np.pi / 2) % np.pi - np.pi / 2)
+        sel = (perp < tol) & (np.nan_to_num(dth, nan=9.) < np.radians(dtheta))
+        if sel.sum() < 5: continue
+        a = np.sort(along[sel])
+        for b in np.split(a, np.where(np.diff(a) > 60.)[0] + 1):
+            if b[0] <= 0 <= b[-1] and b[-1] - b[0] >= etendue: droit[k] = True; break
+    return float(droit[vu].mean()), int(vu.sum())
 
 
 def dim_fractale(m):
@@ -723,7 +768,7 @@ async def main():
         except Exception as e:
             note("C1", False, f"page non chargée : {e}".splitlines()[0])
             for c in ("C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17",
-                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29", "C30", "C31", "C32", "C33"):
+                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29", "C30", "C31", "C32", "C33", "C34"):
                 note(c, False, "page non chargée")
             await nav.close(); srv.shutdown(); return 1
 
@@ -1374,6 +1419,21 @@ async def main():
                 L = cielab(px); f_ = float(((L[:, 0] > 78) & (np.hypot(L[:, 1], L[:, 2]) < 12)).mean())
                 ok = f_ <= 0.02; ok33 &= ok; det33.append(f"{t} Ma {f_*100:.1f} %" + ("" if ok else " ✗"))
             note("C33", ok33, "terres éclairées blanches dans la vue par défaut, hors glaciation : " + ", ".join(det33) + " (seuil 2 %, comme C22)")
+
+        # ---- C34 pas de polygones (revue d'usage du 08/12, suite : trapèzes d'océan à 1,6–1 Ga)
+        if veut("C34"):
+            ts34 = [x for x in (1600, 1400, 1200, 1000) if dans(x)]
+            if not ts34:
+                note("C34", True, "hors de la plage affichée")
+            else:
+                f0, n0 = segments_droits(await etat(pg, 0.0)); det34, ok34 = [f"aujourd'hui {f0*100:.1f} % ({n0} pts)"], True
+                for t in ts34:
+                    f_, n_ = segments_droits(await etat(pg, float(t))); ok = f_ <= 2 * f0; ok34 &= ok
+                    det34.append(f"{t} Ma {f_*100:.1f} %" + ("" if ok else " ✗"))
+                for t in (540, 250):
+                    f_, _ = segments_droits(await etat(pg, float(t))); det34.append(f"pour mémoire {t} Ma {f_*100:.1f} %")
+                note("C34", ok34, "bords de croûte (-1 000 m) en segments droits de 500 km ou plus : " + ", ".join(det34)
+                     + " (seuil : 2 fois aujourd'hui)")
 
         # ---- C1 (en dernier : couvre toute la session)
         gl2 = await pg.evaluate("!!document.createElement('canvas').getContext('webgl2')")

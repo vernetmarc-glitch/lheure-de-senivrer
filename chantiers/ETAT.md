@@ -52,29 +52,65 @@ Prochaine étape : S3b (Cao 2024, couche mince + FastScape) sur ce globe ; si l'
 Merdith d'ici là, combler les terres du PaleoDEM de 540 Ma non atteintes par le nuage.
 
 ## S3b — Terre en mécanique des roches (branche `chantier/terre-mecanique`)
-**Passage 7 (08/12, relancé par le maître de secours à 1 h 30) — en cours.** Publié sur main : 454f204
-(540 Ma → aujourd'hui, 31/31). Étape 2 (1,8 Ga → 540 Ma) :
-- Relevé de départ (essai local `publie: 1800` sur 451ff73, `controles/batterie-0812-essai1800-avant.txt`) :
-  29/31, C13 (Rodinia 72 %, Gondwana 71 %) et C14 (Grenville 3 731 → 455 m) **verts** depuis les données
-  du 30/11 ; rouges : C4 (0,396 % à 575 Ma) et C20 (sol nu à 1 600 Ma ΔE 10,6, seuil 10).
-- C4, cause trouvée : (1) Cao et PALEOMAP diffèrent de 80–110° par morceau, surtout par une rotation commune
-  presque autour de l'axe des pôles ; (2) le modèle de Cao fait sauter d'un bloc (80–170°) des plaques dont
-  la croûte n'est pas encore née, à 610, 810 et 1 010 Ma (raccords de ses fichiers), et le relief de 540 Ma
-  porté par ces plaques traversait l'écran ; (3) un écart proche de 180° basculait de l'autre côté du globe ;
-  (4) dans la page, le détail réel et le micro-relief étaient lus à la position actuelle *moyenne* du pixel,
-  qui saute sous les chevauchements ; des fentes d'un pixel s'ouvraient aux coutures. Corrigé (981839a) :
-  `prepa/meca/raccord.py` (Cao tourné de φ0 = 77° autour de l'axe des pôles, longitude libre ; écart propre
-  fondu de 540 à 750 Ma à vitesse presque constante, chemin continu ; plaques gelées avant la naissance de
-  leur croûte) ; sauts de Cao étalés sur ± 25 Ma ; page : détail et micro-relief portés par chaque point,
-  poids croissant avec l'altitude, noyau de 1,7 pixel. Fantômes (une passe, vue de C4) : 541 0,026 %,
-  575 0,082 %, 600 0,168 %, 620 0,164 %, 660 0,150 %, 755 0,087 %, 995 0,070 % (seuil 0,2 %).
-- Revue d'usage du 08/12 (1,6 Ga, 1 Ga, 750, 600 Ma, `controles/echec-usage-0812-avant.txt`) : C32 (à 1,6 Ga
-  Nuna est dans la nuit : la vue montre 54 % des terres de jour, 89 % possibles ; 450 Ma aussi en échec) et
-  C33 (plateaux blancs anguleux à 600 Ma, 4,7 %) montrés en échec. Corrections en cours : longitude de
-  référence refaite (`prepa/longitude.py`, chemin qui met au jour le plus de terres, ≤ 1°/Ma) ; croûte bornée
-  à 70 km (5 175 m, Tibet) au lieu de 75 (5 925 m, au-dessus des neiges).
-- Reste vu, pas encore traité : côtes protérozoïques en segments droits (polygones de Cao) ; mers peu
-  profondes mouchetées à 750 Ma.
+**Passage 7 (08/12, maître de secours, 1 h 30 puis 7 h UTC).** Publié sur main : 454f204 (540 Ma →
+aujourd'hui, 31/31).
+**Plage 540 Ma → aujourd'hui : page publiable, 33/33 sur la page servie** (batterie complète,
+C4 cinq passes 0,124 %, commit a689b6a, `controles/batterie-0812-540.txt`, `dernier-resultat.json`) ;
+C34, ajouté ensuite, y est hors plage (vérifié seul). Plus belle et plus juste que 454f204 : terres
+au jour (C32), côtes sans îlots clignotants, plateaux aux couleurs des sols, neige selon la latitude.
+**Plage 1,8 Ga → aujourd'hui (essai local `"publie": 1800`) : 31/33 + C34 rouge, pas publiable**
+(`controles/batterie-0812-essai1800-apres.txt`, `echec-usage-0812b-avant.txt`).
+Planche `chantiers/planches/terre-8.png` (essai 1,8 Ga : 1,6 Ga, 1 Ga, 750, 600, 540, 250 Ma,
+445 Ma à 2,3 km/point, aujourd'hui).
+
+Ce qui marche (passage 7, tout dans la page ou les données, aucun seuil touché) :
+- C4 (1,8 Ga) : raccord Cao → PALEOMAP refait (981839a). Longitude de référence refaite
+  (`prepa/longitude.py`, mesures gardées dans `prepa/intermediaires/longitude-F.npy`,
+  `--reprendre` refait le chemin sans navigateur) : chemin qui met au jour le plus de terres, chaque
+  pas de 2,5° pénalisé de 0,05, lissé sur 40 Ma. Le premier chemin (≤ 1°/Ma, pénalité 0,004)
+  faisait tourner le globe à 0,8°/Ma : les coutures fines glissaient d'un point par demi-Ma
+  (fantômes 600 Ma 0,46 %). Puis anticrénelage : élévation lue en B-spline en vue d'ensemble, part
+  de mer continue dans le couvert végétal (des forêts s'allumaient), côtes sur une empreinte de
+  deux points (îlots de la plate-forme cimmérienne à 252,5 Ma), mer des pixels de côte jamais plus
+  claire que celle de 150 m. Pire : 252,5 Ma 0,124–0,126 % (seuil 0,2).
+- C32 vert (1600 Ma 86 % pour 89 % possibles ; 450 Ma 45/52). C20 vert (1600 Ma ΔE 6,3).
+- C15 : l'empreinte de deux points mêlait turquoise et sable (côtes vertes 1,4 % à 500 Ma) ;
+  corrigé par la mer de côte (0,5 %).
+- Neige : limite climatique selon la latitude (Hermes 1955, Charlesworth 1957 : 4,8 km à
+  l'équateur, 5,5 km vers 20–30°, 4,2 km à 40°, 2,8 à 50°), relevée de 1 200 m au cœur des
+  plateaux secs (Tibet, Altiplano) ; surfaces des hauts plateaux aux couleurs des sols nus.
+- Mécanique : vitesse de déformation, étalement et largeur des zones de déformation réglables
+  (`MECA_EPS`, `MECA_KAPPA`, `MECA_LISSAGE`) ; hypsométrie au bilan.
+
+Ce qui manque pour la plage 1,8 Ga :
+- C33 (600 Ma 4,0 %) : ce ne sont plus des plateaux gris mais de la neige vraie sur des chaînes de
+  5 à 7 km entre 35 et 48° S (juin = hiver austral), étroites (pourtour à 280 km : 300 m en
+  médiane). La mécanique met 6–7 % des terres au-dessus de 4 500 m à 600 Ma (Terre actuelle
+  ≈ 1,5 %) ; une partie vient du relief du PaleoDEM de 540 Ma porté en arrière (effacement
+  540–640 Ma). Balayages (runs 48010413454, 48015568460, `journal-balayage.txt`) : EPS, KAPPA,
+  LISSAGE 3–4°, H_MAX 65 n'y changent presque rien (6,7 → 3,7 % au mieux) et LISSAGE 3° casse C14
+  (Grenville). Pistes : effacement du PaleoDEM plus court au-dessus de 4 km ; effondrement des
+  racines sous convergence (DV_PORTE).
+- C19 (650 Ma 17 %) : la caméra suit désormais les terres au jour ; à 650 Ma (début du Marinoen
+  dans la page) les lieux de la vue rapprochée sont sous l'inlandsis, lisse à 2–20 km comme
+  l'intérieur de l'Antarctique. Voir la question ci-dessous.
+- C34 (nouveau, revue d'usage de ce passage) : à 1,6–1 Ga, trapèzes d'océan profond aux bords
+  droits au milieu des continents (polygones de croûte de Cao) : 17–21 % des bords de croûte en
+  segments droits de 500 km, aujourd'hui 3,8 % (seuil 2 fois aujourd'hui). Pour mémoire 250 Ma
+  14 %, 540 Ma 9 % (bords lisses du PaleoDEM). Piste : bords de croûte déplacés d'un champ fractal
+  porté par la croûte (comme les côtes, C18) dans `mecanique.py` ou dans la page.
+- Coutures claires et droites entre blocs, visibles en lecture à 1,55–1,45 Ga (même cause).
+
+Question au maître (C19, Marinoen) : pendant les glaciations « boule de neige », la terre est sous
+un inlandsis dont la surface est lisse à 2–20 km (réaliste) ; C19 exige 60 % du relief
+d'aujourd'hui « à toutes les époques » et passait à 650 Ma par hasard de caméra. Recommandation :
+C19 mesure le relief des terres sans glace (lieux choisis hors des glaces de l'époque) ou prend
+625 Ma au lieu de 650 Ma. C'est un changement de contrôle : décision du maître ou de Marc. En
+attendant, la plage 1,8 Ga reste en essai.
+
+Prochaine étape : le maître vérifie et publie a689b6a (540 Ma → aujourd'hui, 33/33 + C34 hors
+plage) ; puis C34 (bords fractals), C33 (hautes terres de 600 Ma), réponse sur C19 ; puis
+l'avant-1,8 Ga.
 
 **Passage 6 (07/12 soir) : page publiable, commit 454f204, 31/31 contrôles verts** sur la page
 servie, plage 540 Ma → aujourd'hui, batterie complète (C4 cinq passes : 0,147 %) :
