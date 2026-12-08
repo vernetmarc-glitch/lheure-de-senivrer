@@ -56,6 +56,16 @@ le choc » à côté de l'horloge « 12 min avant le choc ») :
       l'impact, une durée dite par le récit (« N minutes / une heure avant / après le choc ») est celle
       que lit l'horloge à 25 % près (au moins 5 min) ; une vitesse dite (« N kilomètres par seconde »)
       est celle du calcul SPH publié (v/v_lib × vitesse de libération mutuelle), à 10 % près.
+  P14 Théia est vue quand le récit la nomme (« Un dernier monde vient vers la Terre : Théia » s'affichait
+      pendant toute la plongée sur la Terre, Théia restant hors du cadre) : à 5 instants de chaque
+      récit du chapitre de l'accrétion qui nomme Théia, le corps de Théia (calcul publié) est vivant, dessiné
+      dans la zone libre de l'écran (sous l'en-tête, au-dessus des sources), brillant (luminance ≥ 0,25 à
+      4 px de sa position) et marqué d'une étiquette « Théia » à moins de 40 px.
+  P15 chaque récit se lit pendant la lecture (en lecture, le récit de Théia restait 0,3 s à l'écran, celui
+      du jour de 1,4 Ga 1,1 s) : chaque récit reste à l'écran au moins max(3 s, mots / 4 par seconde), le
+      dernier excepté (il reste après l'arrêt) ; durées lues sur l'horloge du film de la page
+      (window.__planetes.tempsFilm, à défaut l'allure uniforme de 80 s), vérifiée par une lecture réelle de
+      2 s dans le segment le plus ralenti (avance mesurée = horloge à 25 % près).
 """
 import functools
 import http.server
@@ -602,6 +612,92 @@ def controles_page():
         except Exception as e:  # noqa: BLE001
             note("S2-P13", "N5", False, f"exception : {e}")
 
+        # P14 — Théia est vue quand le récit la nomme
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            rec = sorted(page.evaluate(f"{P}.recits()"), key=lambda r: r[1])
+            if page.evaluate(f"typeof {P}.ecranCorps") != "function":
+                raise RuntimeError("la page n'expose pas la position des corps (window.__planetes.ecranCorps)")
+            id_th = page.evaluate(f"{P}.meta.terre.theia.id")
+            t_a = page.evaluate(f"{P}.tDeS(0.42)")
+            r1 = [r for r in rec if r[0] == 1]
+            nomme, pb, n_ok = 0, [], 0
+            for k, (c, t0, x) in enumerate(r1):
+                if "Théia" not in x:
+                    continue
+                t1 = min(r1[k + 1][1] if k + 1 < len(r1) else t_a, t_a)
+                for f in (0.02, 0.25, 0.5, 0.75, 0.98):
+                    tt = t0 + f * (t1 - t0)
+                    page.evaluate(f"{P}.regle({tt})"); page.wait_for_timeout(60)
+                    if "Théia" not in page.locator("#recit").inner_text():
+                        continue
+                    nomme += 1
+                    pos = page.evaluate(f"{P}.ecranCorps({id_th})")
+                    haut = page.evaluate("document.getElementById('tete').getBoundingClientRect().bottom")
+                    bas = page.evaluate("Math.min(document.getElementById('source').getBoundingClientRect().top, document.getElementById('echelle').getBoundingClientRect().top)")
+                    larg = page.evaluate("document.getElementById('ciel').clientWidth")
+                    age = f"{tt / 1e6:.1f} Ma"
+                    if pos is None:
+                        pb.append(f"{age} : Théia non dessinée"); continue
+                    px, py = pos
+                    if not (4 <= px <= larg - 4 and haut <= py <= bas):
+                        pb.append(f"{age} : Théia hors de la zone libre ({px:.0f}, {py:.0f} px)"); continue
+                    img = luma(capture(page))
+                    yy, xx = int(round(py)), int(round(px))
+                    l = float(img[max(0, yy - 4):yy + 5, max(0, xx - 4):xx + 5].max())
+                    etq = page.evaluate("""(() => { const e = document.getElementById('etqTheia');
+                        if (!e || getComputedStyle(e).display === 'none' || getComputedStyle(e).visibility === 'hidden' || +getComputedStyle(e).opacity < 0.5) return null;
+                        const r = e.getBoundingClientRect(); return [e.textContent.trim(), r.left, r.top, r.right, r.bottom]; })()""")
+                    d_etq = None
+                    if etq and etq[0] == "Théia":
+                        cx = min(max(px, etq[1]), etq[3]); cy = min(max(py, etq[2]), etq[4])
+                        d_etq = math.hypot(cx - px, cy - py)
+                    if l < 0.25:
+                        pb.append(f"{age} : Théia trop pâle (luminance {l:.2f})")
+                    elif d_etq is None or d_etq > 40:
+                        pb.append(f"{age} : pas d'étiquette « Théia » près d'elle")
+                    else:
+                        n_ok += 1
+            note("S2-P14", "N5", nomme >= 5 and n_ok == nomme,
+                 f"{nomme} instants où le récit nomme Théia avant le choc, {n_ok} où on la voit, brillante et étiquetée"
+                 + ("" if not pb else " ; " + " ; ".join(pb[:3])))
+        except Exception as e:  # noqa: BLE001
+            note("S2-P14", "N5", False, f"exception : {e}")
+
+        # P15 — chaque récit se lit pendant la lecture
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            rec = sorted(page.evaluate(f"{P}.recits()"), key=lambda r: r[1])
+            film = page.evaluate(f"typeof {P}.tempsFilm") == "function"
+            ss = [page.evaluate(f"{P}.sDeT({r[1]})") for r in rec] + [1.0]
+            tf = [page.evaluate(f"{P}.tempsFilm({x})") if film else 80 * x for x in ss]
+            courts, pire = [], None
+            for k, r in enumerate(rec[:-1]):
+                d = tf[k + 1] - tf[k]
+                besoin = max(3.0, len(r[2].split()) / 4)
+                marge = d / besoin
+                if pire is None or marge < pire[0]:
+                    pire = (marge, d, besoin, r[2][:36])
+                if d < besoin:
+                    courts.append(f"« {r[2][:30]}… » {d:.1f} s pour {besoin:.1f}")
+            # lecture réelle de 2 s dans le segment le plus ralenti : l'avance mesurée suit l'horloge du film
+            reel = "non mesurée"
+            ok_reel = True
+            if film:
+                k = max(range(len(rec) - 1), key=lambda k: (tf[k + 1] - tf[k]) / max(1e-9, 80 * (ss[k + 1] - ss[k])))
+                page.evaluate(f"{P}.regle({P}.tDeS({ss[k] + 0.1 * (ss[k + 1] - ss[k])}))")
+                m = page.evaluate(f"""() => new Promise(ok => {{ const S = {P}; const s0 = S.sDeT(S.t), w0 = performance.now();
+                    S.joue(true); setTimeout(() => {{ S.joue(false); ok([s0, S.sDeT(S.t), (performance.now() - w0) / 1000]); }}, 2000); }})""")
+                avance = page.evaluate(f"{P}.tempsFilm({m[1]}) - {P}.tempsFilm({m[0]})")
+                ok_reel = m[2] > 0 and abs(avance / m[2] - 1) <= 0.25
+                reel = f"{avance:.2f} s de film en {m[2]:.2f} s"
+            note("S2-P15", "N20", not courts and ok_reel and len(rec) >= 10,
+                 f"horloge du film : {'page' if film else 'allure uniforme 80 s'} ; plus juste : « {pire[3]}… » {pire[1]:.1f} s "
+                 f"pour {pire[2]:.1f} ; lecture réelle : {reel}"
+                 + ("" if not courts else f" ; {len(courts)} trop courts : " + " ; ".join(courts[:4])))
+        except Exception as e:  # noqa: BLE001
+            note("S2-P15", "N20", False, f"exception : {e}")
+
         page.wait_for_timeout(200)
         note("S2-P01", "N20", gl2 and not erreurs, f"WebGL2 {gl2} ; erreurs JavaScript : {erreurs[:3] or 'aucune'}")
         nav.close()
@@ -624,7 +720,7 @@ def main():
         note("S2-P01", "N20", False, f"page non contrôlable : {e}")
     attendus = ["S2-D01", "S2-D02", "S2-D03", "S2-D04", "S2-D05", "S2-D06", "S2-D07",
                 "S2-P01", "S2-P02", "S2-P03", "S2-P04", "S2-P05", "S2-P06", "S2-P07", "S2-P08", "S2-P09",
-                "S2-P10", "S2-P11", "S2-P12", "S2-P13"]
+                "S2-P10", "S2-P11", "S2-P12", "S2-P13", "S2-P14", "S2-P15"]
     vus = {r[0]: r for r in RES}
     for c in attendus:
         if c not in vus:

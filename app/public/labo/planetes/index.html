@@ -841,6 +841,8 @@ S.kmParPx = () => { etatAccretion(Math.min(t, tA), Math.min(sDeT(t), S_A)); cons
 S.ecranSoleil = () => { etatAccretion(Math.min(t, tA), Math.min(sDeT(t), S_A)); const V = vue(t, sDeT(t)); return V.ch === 1 ? versEcran([0, 0, 0], V) : null; };
 S.ecranTerre = () => { const s = sDeT(t); etatAccretion(Math.min(t, tA), Math.min(s, S_A)); const V = vue(t, s); if (V.ch === 1) { return ETAT[12 * ID_T + 8] > 0 ? versEcran(posKepler(ID_T), V) : null; } return versEcran([0, 0, 0], V); };
 S.ecranLune = () => { const s = sDeT(t), V = vue(t, s); return V.ch === 3 ? versEcran(posLune(t, s), V) : null; };
+S.ecranCorps = i => { const s = sDeT(t); if (s >= S_A) return null; etatAccretion(t, s); const V = vue(t, s);
+  return ETAT[12 * i + 8] > 0 ? versEcran(posKepler(i), V) : null; };
 S.corpsDessines = x => etatAccretion(x, Math.min(sDeT(x), S_A));
 S.masseTerre = x => { etatAccretion(x, Math.min(sDeT(x), S_A)); return ETAT[12 * ID_T + 8] > 0 ? ETAT[12 * ID_T] : 0; };
 S.tDeS = tDeS; S.sDeT = sDeT;
