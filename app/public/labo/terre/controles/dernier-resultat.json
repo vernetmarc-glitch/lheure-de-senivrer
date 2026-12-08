@@ -12,12 +12,12 @@
  {
   "code": "C4",
   "ok": true,
-  "detail": "pixels plus sombres que leurs deux voisins, 5 passes : 0.147 %, 0.147 %, 0.147 %, 0.147 %, 0.147 % (pire à 252.5 Ma ; seuil 0,2 %)"
+  "detail": "pixels plus sombres que leurs deux voisins, 5 passes : 0.124 %, 0.124 %, 0.124 %, 0.124 %, 0.124 % (pire à 252.5 Ma ; seuil 0,2 %)"
  },
  {
   "code": "C5",
   "ok": true,
-  "detail": "plus grand saut de surface émergée : 0.94 % (vers 255.5 Ma ; seuil 1 %)"
+  "detail": "plus grand saut de surface émergée : 1.00 % (vers 255.5 Ma ; seuil 1 %)"
  },
  {
   "code": "C6",
@@ -37,7 +37,7 @@
  {
   "code": "C9",
   "ok": true,
-  "detail": "glisser : lon 30.0→-4.6 ; lecture : 540→507.7 Ma"
+  "detail": "glisser : lon 30.0→-4.6 ; lecture : 540→506.1 Ma"
  },
  {
   "code": "C10",
@@ -52,7 +52,7 @@
  {
   "code": "C12",
   "ok": true,
-  "detail": "terres visibles éclairées : 0 Ma 98 %, 66 Ma 99 %, 250 Ma 99 %, 540 Ma 91 % (seuil 60 %)"
+  "detail": "terres visibles éclairées : 0 Ma 99 %, 66 Ma 100 %, 250 Ma 100 %, 540 Ma 93 % (seuil 60 %)"
  },
  {
   "code": "C13",
@@ -67,7 +67,7 @@
  {
   "code": "C15",
   "ok": true,
-  "detail": "terres éclairées vertes : 540 Ma 0.4 %, 500 Ma 0.8 %, 470 Ma 0.8 %, 420 Ma 0.4 %, 380 Ma 1.2 %, 340 Ma 10.2 %, 300 Ma 17.8 % (≤ 1 % jusqu'à 470 Ma ; +15 points de 420 à 300 Ma)"
+  "detail": "terres éclairées vertes : 540 Ma 0.3 %, 500 Ma 0.5 %, 470 Ma 0.5 %, 420 Ma 0.4 %, 380 Ma 0.7 %, 340 Ma 11.5 %, 300 Ma 17.6 % (≤ 1 % jusqu'à 470 Ma ; +15 points de 420 à 300 Ma)"
  },
  {
   "code": "C16",
@@ -82,27 +82,27 @@
  {
   "code": "C18",
   "ok": true,
-  "detail": "trait de côte, méthode des boîtes 1–64 px : 0 Ma D = 1.166, 66 Ma D = 1.234, 300 Ma D = 1.197, 445 Ma D = 1.184, 540 Ma D = 1.183 (fourchette 1,12–1,30 ; côtes réelles mesurées de même aujourd'hui)"
+  "detail": "trait de côte, méthode des boîtes 1–64 px : 0 Ma D = 1.166, 66 Ma D = 1.220, 300 Ma D = 1.192, 445 Ma D = 1.188, 540 Ma D = 1.181 (fourchette 1,12–1,30 ; côtes réelles mesurées de même aujourd'hui)"
  },
  {
   "code": "C19",
   "ok": true,
-  "detail": "énergie de l'ombrage, 2–20 km : aujourd'hui 9.07e-05, 66 Ma 277 %, 300 Ma 110 %, 445 Ma 204 %, 540 Ma 126 % (seuil 60 % d'aujourd'hui)"
+  "detail": "énergie de l'ombrage, 2–20 km : aujourd'hui 9.07e-05, 66 Ma 81 %, 300 Ma 116 %, 445 Ma 95 %, 540 Ma 155 % (seuil 60 % d'aujourd'hui)"
  },
  {
   "code": "C20",
   "ok": true,
-  "detail": "déserts d'aujourd'hui L*a*b* [51.2, 3.6, 21.7] ; 480 Ma ΔE 6.7 ([56.4, 3.2, 17.6]) ; 540 Ma ΔE 6.4 ([57.1, 3.3, 19.1]) (seuil 10)"
+  "detail": "déserts d'aujourd'hui L*a*b* [51.2, 3.6, 21.7] ; 480 Ma ΔE 6.8 ([56.2, 3.2, 17.2]) ; 540 Ma ΔE 6.0 ([56.5, 3.3, 19.0]) (seuil 10)"
  },
  {
   "code": "C21",
   "ok": true,
-  "detail": "écart type local de a* sur les terres vertes : aujourd'hui 0.87 (5276 px verts), 300 Ma 1.85 (4156 px), 200 Ma 1.49 (6767 px), 100 Ma 1.12 (4696 px) (seuil 60 % d'aujourd'hui)"
+  "detail": "écart type local de a* sur les terres vertes : aujourd'hui 0.87 (5275 px verts), 300 Ma 1.79 (4302 px), 200 Ma 1.40 (6520 px), 100 Ma 1.08 (4859 px) (seuil 60 % d'aujourd'hui)"
  },
  {
   "code": "C22",
   "ok": true,
-  "detail": "Hirnantien 444 Ma : 97 % blanc au-delà de 55° (827 px) ; fin du Paléozoïque 300 Ma : 100 % blanc au-delà de 50° (2663 px) ; 500 Ma : 0.0 % blanc ; 400 Ma : 0.0 % blanc ; 200 Ma : 0.0 % blanc ; 100 Ma : 0.0 % blanc"
+  "detail": "Hirnantien 444 Ma : 98 % blanc au-delà de 55° (1361 px) ; fin du Paléozoïque 300 Ma : 99 % blanc au-delà de 50° (3062 px) ; 500 Ma : 0.0 % blanc ; 400 Ma : 0.0 % blanc ; 200 Ma : 0.0 % blanc ; 100 Ma : 0.0 % blanc"
  },
  {
   "code": "C23",
@@ -112,7 +112,7 @@
  {
   "code": "C24",
   "ok": true,
-  "detail": "zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 181 Ma : la croûte au centre a glissé de 0 km (0.0 km/Ma)"
+  "detail": "zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 248 Ma : la croûte au centre a glissé de 2 km (0.0 km/Ma)"
  },
  {
   "code": "C25",
@@ -122,22 +122,22 @@
  {
   "code": "C26",
   "ok": true,
-  "detail": "énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : aujourd'hui (même lieu) : volga 0.74, ontario 0.68, hoggar 0.82, alpes 0.87 ; 300 Ma 1.05 / 1.00 ; 445 Ma 1.05 / 2.08 ; 540 Ma 1.25 / 1.10 (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à 4.4)"
+  "detail": "énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : aujourd'hui (même lieu) : volga 0.74, ontario 0.68, hoggar 0.82, alpes 0.87 ; 300 Ma 1.09 / 0.97 ; 445 Ma 0.95 / 0.84 ; 540 Ma 1.09 / 1.32 (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à 4.4)"
  },
  {
   "code": "C27",
   "ok": true,
-  "detail": "alignement sur les méridiens actuels de la croûte aujourd'hui > 60° sous les glaces : 540 Ma -0.029 (3982 px ; sous 45° : -0.028) ; 445 Ma -0.034 (2951 px ; sous 45° : -0.019) ; 300 Ma +0.009 (1293 px ; sous 45° : -0.09) ; 250 Ma +0.027 (1367 px ; sous 45° : -0.088) (seuil +0,05)"
+  "detail": "alignement sur les méridiens actuels de la croûte aujourd'hui > 60° sous les glaces : 540 Ma -0.028 (4115 px ; sous 45° : -0.029) ; 445 Ma -0.009 (4372 px ; sous 45° : -0.025) ; 300 Ma +0.013 (1146 px ; sous 45° : -0.079) ; 250 Ma +0.009 (1142 px ; sous 45° : -0.075) (seuil +0,05)"
  },
  {
   "code": "C28",
   "ok": true,
-  "detail": "mer en vue rapprochée (1.00 km/point), part de l'énergie du gradient alignée sur la grille (à 10° des axes, 2 × l'axe le moins chargé) : aujourd’hui 0.080 (129178 pts), 66 Ma 0.200 (129569 pts), 150 Ma 0.004 (112675 pts), 250 Ma 0.021 (90562 pts), 300 Ma 0.049 (148314 pts), 445 Ma 0.189 (131022 pts), 540 Ma 0.030 (148314 pts) (seuil 0,27 ; sans direction : 0,222 ; aujourd'hui pour mémoire)"
+  "detail": "mer en vue rapprochée (1.00 km/point), part de l'énergie du gradient alignée sur la grille (à 10° des axes, 2 × l'axe le moins chargé) : aujourd’hui 0.080 (129178 pts), 66 Ma 0.083 (129569 pts), 150 Ma 0.069 (84238 pts), 250 Ma 0.091 (90562 pts), 300 Ma 0.102 (143080 pts), 445 Ma 0.141 (95950 pts), 540 Ma 0.039 (148314 pts) (seuil 0,27 ; sans direction : 0,222 ; aujourd'hui pour mémoire)"
  },
  {
   "code": "C29",
   "ok": true,
-  "detail": "mers peu profondes, courbure de la couleur sur les lignes de la grille de l'état / au cœur des mailles : 66 Ma (8 km 1.04, 4 km 1.06, 2 km 1.01) ; 150 Ma (8 km 1.04, 4 km 1.00, 2 km 0.99) ; 250 Ma (8 km 1.05, 4 km 1.02, 2 km 1.00) ; 300 Ma (8 km 1.06, 4 km 1.00, 2 km 0.97) ; 445 Ma (8 km 1.09, 4 km 1.05, 2 km 0.99) ; 540 Ma (8 km 1.07, 4 km 1.05, 2 km 1.00) (seuil 1,2 ; sans grille : 1 ; mer d'aujourd'hui, photographie : 1,02–1,06)"
+  "detail": "mers peu profondes, courbure de la couleur sur les lignes de la grille de l'état / au cœur des mailles : 66 Ma (8 km 1.03, 4 km 1.05, 2 km 1.02) ; 150 Ma (8 km 1.03, 4 km 1.04, 2 km 1.01) ; 250 Ma (8 km 1.03, 4 km 1.02, 2 km 1.01) ; 300 Ma (8 km 1.06, 4 km 1.02, 2 km 0.99) ; 445 Ma (8 km 1.09, 4 km 1.05, 2 km 1.00) ; 540 Ma (8 km 1.06, 4 km 1.04, 2 km 1.02) (seuil 1,2 ; sans grille : 1 ; mer d'aujourd'hui, photographie : 1,02–1,06)"
  },
  {
   "code": "C30",
@@ -147,7 +147,17 @@
  {
   "code": "C31",
   "ok": true,
-  "detail": "verts voilés de gris-blanc sur la croûte aujourd'hui enneigée en juin, vue rapprochée (8 et 2 km par point) : 66 Ma Norvège 2 km 0.1 %, 66 Ma Alpes 2 km 0.6 %, 66 Ma Rocheuses 2 km 0.0 %, 100 Ma Norvège 2 km 0.3 %, 100 Ma Alpes 2 km 1.5 %, 100 Ma Rocheuses 2 km 0.1 %, 100 Ma Alaska 2 km 0.3 %, 200 Ma Norvège 2 km 0.1 %, 200 Ma Alpes 2 km 0.6 %, 200 Ma Alaska 2 km 3.2 % (seuil 4 % ; verts réels aujourd'hui, plaines et forêts tempérées et tropicales : 0–3 %)"
+  "detail": "verts voilés de gris-blanc sur la croûte aujourd'hui enneigée en juin, vue rapprochée (8 et 2 km par point) : 66 Ma Norvège 2 km 0.0 %, 66 Ma Alpes 2 km 0.5 %, 66 Ma Rocheuses 2 km 0.0 %, 100 Ma Norvège 2 km 0.1 %, 100 Ma Alpes 2 km 0.9 %, 100 Ma Rocheuses 2 km 0.0 %, 100 Ma Alaska 2 km 1.4 %, 200 Ma Norvège 2 km 0.1 %, 200 Ma Alpes 2 km 0.8 % (seuil 4 % ; verts réels aujourd'hui, plaines et forêts tempérées et tropicales : 0–3 %)"
+ },
+ {
+  "code": "C32",
+  "ok": true,
+  "detail": "part des terres émergées du globe que la vue par défaut montre de jour : 450 Ma 45 % (meilleure longitude 52 %) (seuil 80 % de ce que permettent la longitude libre du paléomagnétisme et une vue à moins de 60° du point subsolaire)"
+ },
+ {
+  "code": "C33",
+  "ok": true,
+  "detail": "terres éclairées blanches dans la vue par défaut, hors glaciation :  (seuil 2 %, comme C22)"
  },
  {
   "code": "C1",

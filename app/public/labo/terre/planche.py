@@ -1,6 +1,6 @@
-"""Planche du chantier S3b (08/12, terre-7) : la page servie sur un téléphone (390 × 844) —
-1,6 Ga (Nuna), 1 Ga (Grenville, Rodinia), 750 Ma, 600 Ma (raccord Cao → PALEOMAP), 540 Ma,
-445 Ma en vue rapprochée (mers peu profondes, ≈ 2 km par point), aujourd'hui.
+"""Planche du chantier S3b (08/12, terre-8) : la page servie sur un téléphone (390 × 844) —
+1,6 Ga (Nuna, au jour), 1 Ga (Grenville, Rodinia), 750 Ma, 600 Ma (raccord Cao → PALEOMAP),
+540 Ma, 250 Ma (Pangée), 445 Ma en vue rapprochée (mers peu profondes), aujourd'hui.
 Usage : python3 planche.py <sortie.png>"""
 import asyncio, sys, io, pathlib
 from PIL import Image, ImageDraw, ImageFont
@@ -41,7 +41,7 @@ async def main(sortie):
             d.text((16, im.height - 38), titre, fill=(230, 228, 220), font=police); vues.append(im)
 
         for t, titre in ((1600, "1,6 Ga, Nuna"), (1000, "1 Ga, Grenville, Rodinia"), (750, "750 Ma, Rodinia se fend"),
-                         (600, "600 Ma, raccord des modèles"), (540, "540 Ma")):
+                         (600, "600 Ma, raccord des modèles"), (540, "540 Ma"), (250, "250 Ma, Pangée")):
             await pg.evaluate("t => terre.regler({t, auto: true})", float(t)); await prise(titre)
         lieu = await lieu_peu_profond(pg, 445.0); await pg.evaluate("terre.regler({t: 445})"); await zoom(lieu)
         await prise(f"445 Ma, mer peu profonde, {6371 / (await pg.evaluate('terre.disque().r')):.1f} km/point")
