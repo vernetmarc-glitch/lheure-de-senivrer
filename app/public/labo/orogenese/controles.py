@@ -495,6 +495,10 @@ def controles_paleogeo_page(page, meta, O, h):
     # dans un cadre de ≈ 205 km centré sur Grenoble (−20 Ma zoomé à la molette, −5 Ma zoomé, −2,7 Ma), ≥ 60 % de celle
     # du relief réel de S7 (Copernicus ombré, drapé de Sentinel-2) que la page montre aujourd'hui au même cadre (seuil
     # de C19, labo/terre). Noms, trace, échelle et compteur masqués.
+    # Décision D-52 du maître (08/12) : le cadre ENTIER est mesuré à −16, −12, −8, −5 et −2,7 Ma ; à −20 Ma, la chaîne
+    # n'occupe qu'une partie du cadre (à l'ouest, l'avant-pays de la molasse, < 160 m) : on y mesure la partie du cadre
+    # où la carte dépasse 500 m (énergie moyenne de la luminance filtrée 2–20 km sur cette partie, comparée à la même
+    # mesure sur tout le cadre réel), même seuil 60 %, et sa part du cadre est affichée.
     def zoom_grenoble(t):
         page.evaluate(f"{O}.aller({t})")
         page.evaluate("document.getElementById('cadre').dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))")
@@ -518,15 +522,39 @@ def controles_paleogeo_page(page, meta, O, h):
             page.wait_for_function(f"{O}.raccord().fin", timeout=60000)
         except Exception:
             pass
+    def energie_zone(im, v, zone):
+        """Moyenne, sur la zone, du carré de la luminance filtrée entre 2 et 20 km (filtre de Fourier sur le cadre
+        prolongé en miroir : pas de bord artificiel)."""
+        lum = 0.2126 * im[..., 0] + 0.7152 * im[..., 1] + 0.0722 * im[..., 2]
+        s = im.shape[1] / v["largeur_km"]
+        hh, ww = lum.shape; ph, pw = hh // 2, ww // 2
+        L = np.pad(lum - lum.mean(), ((ph, ph), (pw, pw)), mode="reflect")
+        fy, fx = np.meshgrid(np.fft.fftfreq(L.shape[0]), np.fft.fftfreq(L.shape[1]), indexing="ij"); k = np.hypot(fx, fy)
+        B = np.real(np.fft.ifft2(np.fft.fft2(L) * ((k >= 1 / (20 * s)) & (k <= 1 / (2 * s)))))[ph: ph + hh, pw: pw + ww]
+        return float((B[zone] ** 2).mean()) if zone.any() else 0.0
+
     page.evaluate(f"{O}.aller(0)"); page.wait_for_timeout(600)
-    im0, v0 = capture(); e0 = energie(im0, v0)
+    im0, v0 = capture(); e0 = energie(im0, v0); z0 = energie_zone(im0, v0, np.ones(im0.shape[:2], bool))
     det, bon = [f"aujourd'hui (relief réel, {v0['largeur_km']:.0f} km) {e0:.3g}"], True
-    for t in (-20, -5, -2.7):
-        im, v = zoom_grenoble(t); e = energie(im, v)
+    for t in (-20, -16, -12, -8, -5, -2.7):
+        im, v = zoom_grenoble(t)
+        if t == -20:
+            hh, ww = im.shape[:2]; s = ww / v["largeur_km"]
+            X = v["centre_km"][0] - v["largeur_km"] / 2 + (np.arange(ww) + 0.5) / s
+            Y = v["centre_km"][1] + v["hauteur_km"] / 2 - (np.arange(hh) + 0.5) / s
+            XX, YY = np.meshgrid(X[::4], Y[::4])
+            zc = alt_page(meta, h, t, XX.ravel(), YY.ravel()).reshape(XX.shape)
+            zone = np.repeat(np.repeat(zc > 500, 4, 0), 4, 1)[:hh, :ww]
+            e = energie_zone(im, v, zone); r = e / max(z0, 1e-12)
+            okt = r >= 0.6 and v["largeur_km"] <= 215 and zone.any(); bon &= okt
+            det.append(f"{t:g} Ma ({v['largeur_km']:.0f} km), partie > 500 m ({100 * zone.mean():.0f} % du cadre) {100 * r:.0f} %"
+                       + ("" if okt else " ✗"))
+            continue
+        e = energie(im, v)
         okt = e >= 0.6 * e0 and v["largeur_km"] <= 215; bon &= okt
         det.append(f"{t:g} Ma ({v['largeur_km']:.0f} km) {100 * e / max(e0, 1e-12):.0f} %" + ("" if okt else " ✗"))
     page.evaluate("document.getElementById('cadre').dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))")
-    ok("R23 relief lisible dans le cadre resserré (≈ 205 km sur Grenoble) : énergie de la carte à 2–20 km ≥ 60 % de celle du relief réel de S7 au même cadre (−20 Ma zoomé, −5, −2,7 Ma)",
+    ok("R23 relief lisible dans le cadre resserré (≈ 205 km sur Grenoble) : énergie de la carte à 2–20 km ≥ 60 % de celle du relief réel de S7 au même cadre (cadre entier à −16, −12, −8, −5, −2,7 Ma ; partie > 500 m à −20 Ma, D-52)",
        bon, " ; ".join(det))
     cache.evaluate("e => e.remove()")
 

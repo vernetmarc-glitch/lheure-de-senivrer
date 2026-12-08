@@ -21,7 +21,7 @@ Contrôles S7b sur http://127.0.0.1:8832/labo/orogenese/
   OK   P1 page prête (paquet chargé)
   OK   P2 vue des Alpes entières : 600–1 000 km de large à l'ouverture — 800 km × 600 km
   OK   P3 la page affiche le paquet publié (60 sondes : altitude à 1 m, fragment exact) — 0 écarts
-  OK   P4 fragments et reliefs qui changent à l'écran (écart moyen ≥ 3 niveaux entre époques) — 14.1, 19.2, 24.0, 41.0
+  OK   P4 fragments et reliefs qui changent à l'écran (écart moyen ≥ 3 niveaux entre époques) — 14.2, 19.2, 24.0, 41.0
   OK   P5 bouton coupe : ≥ 5 couches du modèle visibles, échelle en km — 7 couches visibles, échelle « 600 km de large · 156 km de haut · exagération verticale ×2 · coupe Grenoble–Turin »
   OK   R3 coupe centrée sur la chaîne (sommet lissé à ≥ 100 km des bords de la fenêtre, à −40, −20 et 0 Ma quand la chaîne dépasse 500 m) — 268 km, 288 km, 278 km
   OK   R18 coupe bornée par sa surface calculée : aucune roche au-dessus, aucun trou d'air dessous (à −35, −15, −5 et 0 Ma, à 3 px près) — -35 Ma : 0 px de roche au-dessus, 0 px de fond dessous ; -15 Ma : 0 px de roche au-dessus, 0 px de fond dessous ; -5 Ma : 0 px de roche au-dessus, 0 px de fond dessous ; 0 Ma : 0 px de roche au-dessus, 0 px de fond dessous
@@ -45,11 +45,11 @@ Contrôles S7b sur http://127.0.0.1:8832/labo/orogenese/
   OK   R15 chaque nom (villes, fragments) lisible sur le fond réel de la carte : contraste WCAG ≥ 4,5 sur 90 % du tracé des lettres (7 instants dont −2,7 Ma) — 40 noms × instants ; pires : Zurich à -84 Ma 5.25 ; Turin à -84 Ma 5.27 ; Turin à -45 Ma 5.27 ; Lyon à 0 Ma 5.27 ; Grenoble à -45 Ma 5.28
   OK   R16 lecture du compteur et échelle de la carte lisibles sur le fond réel : contraste WCAG ≥ 4,5 sur 90 % du tracé des lettres (7 instants dont −2,7 Ma) — 14 noms × instants ; pires : 20 km à 0 Ma 6.45 ; 20 km à -2.7 Ma 6.45 ; 20 km à -1 Ma 6.46 ; 50 km à -6 Ma 6.48 ; 100 km à -84 Ma 6.88
   OK   R17 chaînes subalpines (Chartreuse, Vercors, Bauges, Dévoluy) et sud de Grenoble (−30 à +60 km, 60 km au sud) à l'air libre de −6 Ma à aujourd'hui — 0 fautes ;  ; minimums : Chartreuse 1893 m, Vercors 1097 m, Bauges 3071 m, Dévoluy 2042 m, sud de Grenoble 679 m
-  OK   R19 noms des fragments entiers dans le cadre, hors du compteur et de l'échelle (en lecture, −84 Ma à aujourd'hui) — 115 noms × instants ; 0 fautes ; 
+  OK   R19 noms des fragments entiers dans le cadre, hors du compteur et de l'échelle (en lecture, −84 Ma à aujourd'hui) — 109 noms × instants ; 0 fautes ; 
   OK   R20b à l'écran, la mer au sud de Nice (35 km) à chaque instant où Nice est dans le cadre du temps (−20 → −7 Ma) — 16 pixels mesurés ; tous en mer
   OK   R21b à l'écran, Milan dans le golfe marin du Pô à −12 et −6 Ma — -12 Ma : [65, 120, 151] ; -6 Ma : [65, 120, 151]
-  ÉCHEC R23 relief lisible dans le cadre resserré (≈ 205 km sur Grenoble) : énergie de la carte à 2–20 km ≥ 60 % de celle du relief réel de S7 au même cadre (−20 Ma zoomé, −5, −2,7 Ma) — aujourd'hui (relief réel, 205 km) 82.2 ; -20 Ma (197 km) 32 % ✗ ; -5 Ma (211 km) 118 % ; -2.7 Ma (211 km) 91 %
+  OK   R23 relief lisible dans le cadre resserré (≈ 205 km sur Grenoble) : énergie de la carte à 2–20 km ≥ 60 % de celle du relief réel de S7 au même cadre (cadre entier à −16, −12, −8, −5, −2,7 Ma ; partie > 500 m à −20 Ma, D-52) — aujourd'hui (relief réel, 205 km) 82.2 ; -20 Ma (197 km), partie > 500 m (50 % du cadre) 87 % ; -16 Ma (197 km) 62 % ; -12 Ma (197 km) 104 % ; -8 Ma (211 km) 137 % ; -5 Ma (211 km) 118 % ; -2.7 Ma (211 km) 91 %
   OK   P9 aucune erreur dans la console
 
-50/51 contrôles verts
-FIN 1
+51/51 contrôles verts
+FIN 0

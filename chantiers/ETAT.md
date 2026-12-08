@@ -33,8 +33,9 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : relief réel et simulation recalculés par workflow (19/11) ; relancé le 23/11.
 
 ## S7b — Orogenèse géodynamique
-Étape (08/12, passage 10, maître de secours) : **page servie 50/51** — seul rouge : R23 à −20 Ma (question au maître
-ci-dessous). Planche de revue d'usage `chantiers/planches/orogenese-5.png` (390 × 844 : ouverture, film en lecture,
+Étape (08/12, passage 10, maître de secours) : **page servie 51/51, prête à publier** (après D-52 : R23 à −20 Ma
+mesuré sur la partie du cadre > 500 m, 50 % du cadre, 87 % ; cadre entier à −16, −12, −8, −5, −2,7 Ma : 62, 104, 137,
+118, 91 % ; même seuil 60 %). D4 et D8 sur le domaine des coupes acceptés (D-52). Planche de revue d'usage `chantiers/planches/orogenese-5.png` (390 × 844 : ouverture, film en lecture,
 −45, −20, −20 zoomé, −12, −10, −5, −2,7 Ma, aujourd'hui, et les cadres de 205 km sur Grenoble). Relevé complet :
 `app/public/labo/orogenese/controles-passage10.txt`.
 - Revue du maître (0812) traitée : Méditerranée au sud de Nice, Nice sur la côte, golfe marin du Pô (R20, R20b, R21,
@@ -60,16 +61,9 @@ ci-dessous). Planche de revue d'usage `chantiers/planches/orogenese-5.png` (390 
   (−2 → 0 Ma) va d'un beige clair au vert sombre de Sentinel-2.
 - Ce qui manque : villes du modèle trop hautes aux instants intermédiaires (Grenoble 2 480 m à −2 Ma, Lyon 832 m) ;
   R4 à tout instant ; la 3D.
-- Prochaine étape : selon la réponse sur R23, publication ; puis un contrôle des altitudes des villes et de
+- Prochaine étape : publication par le maître ; puis un contrôle des altitudes des villes et de
   l'avant-pays aux instants intermédiaires (vallée de l'Isère à −2 Ma) et un balayage pour les tenir.
-- **Question au maître (R23 à −20 Ma)** : le relief fin pousse avec la chaîne ; l'énergie 2–20 km du cadre de 205 km
-  sur Grenoble vaut 4 % à −24 Ma, 32 % à −20, 62 % à −16, 104 % à −12, 137 % à −8, 118 % à −5, 91 % à −2,7 Ma. À −20 Ma
-  la moitié ouest du cadre est l'avant-pays (de −100 à +40 km de Grenoble, altitude < 160 m : bassin de la molasse,
-  mer burdigalienne dès 20,5 Ma) — les massifs externes n'ont pas encore surgi. Exiger 60 % du relief d'aujourd'hui à
-  −20 Ma demanderait un relief que la physique et la géologie n'y mettent pas (ou un ombrage forcé qui écraserait
-  −5 Ma). Recommandation : garder seuil et cadre, et mesurer R23 à −16, −5 et −2,7 Ma (au lieu de −20) ; ou à −20 Ma
-  sur la moitié montagneuse du cadre (altitude de la carte > 500 m). Je ne change rien sans ton accord (ce serait
-  desserrer une exigence).
+- Question au maître : aucune (R23 tranchée par D-52).
 
 ## S8 — Glaciers
 Étape : données Seguinot 2018 préparées, contrôles écrits (0/8 sur page vide) ; relancé le 23/11.
