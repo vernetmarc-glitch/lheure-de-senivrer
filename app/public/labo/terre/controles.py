@@ -137,6 +137,28 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
       L* > 35 et b* < 0,3 L*) ≤ 4 % (verts réels d'aujourd'hui, plaines et forêts tempérées et tropicales :
       0–3 %)
 
+  Revue d'usage du 08/12 (1,6 Ga, 1 Ga, 750 Ma, 600 Ma, téléphone), montrée en échec sur 981839a
+  (controles/echec-usage-0812-avant.txt) :
+  C32 terres face au jour : à 1,6 Ga, « Nuna, le premier grand continent » était dans la nuit du
+      solstice de juin, le globe montrait un océan vide et deux continents au limbe. Dans la vue
+      par défaut, part des terres émergées du globe vues de jour (face visible, μ > 0,12) ≥ 80 %
+      de la meilleure part que permettent la longitude libre du paléomagnétisme (rotation des terres
+      autour de l'axe des pôles) et une vue à moins de 60° du point subsolaire, à 1600, 1400, 1200,
+      1000, 900, 800, 700, 600 et 450 Ma
+  C33 pas de plateaux blancs hors glaciation : à 600 et 750 Ma, des plaques entières de plateau
+      (croûte de 75 km, 5 925 m par isostasie, au-dessus de la limite des neiges) s'affichaient en
+      polygones blancs. Dans la vue par défaut, terres éclairées (μ > 0,06) blanches (critère de C22)
+      ≤ 2 % à 1600, 1400, 1000, 900, 750 et 600 Ma (hors des glaciations sturtienne et marinoenne)
+
+  Revue d'usage du 08/12 (suite, maître de secours), montrée en échec sur 0d3d6cb (essai 1,8 Ga,
+  controles/echec-usage-0812b-avant.txt) :
+  C34 pas de polygones : de 1,6 à 1 Ga, des océans profonds aux bords rectilignes (polygones de
+      croûte du modèle de plaques) se lisaient en trapèzes sombres au milieu des continents. Part
+      des bords de la croûte (contour -1 000 m, latitudes ±70°) qui appartiennent à un segment droit
+      (à 15 km près sur au moins 500 km, tangente lue à 120 km près à 15° près) ≤ 2 fois celle
+      d'aujourd'hui (même mesure sur la page à aujourd'hui), à 1600, 1400, 1200 et 1000 Ma ; 540 et
+      250 Ma affichés pour mémoire (bords des plates-formes du PaleoDEM, lisses à grande échelle)
+
 Usage : python3 app/public/labo/terre/controles.py   (code de sortie 0 si tout passe)
 """
 import asyncio, base64, functools, http.server, json, math, socket, sys, threading, pathlib
@@ -247,6 +269,42 @@ async def part_verte(pg):
     if sel.sum() < 200: return float("nan")
     L = lab(rgb[sel])
     return float((L[:, 1] < -4).mean())
+
+
+def segments_droits(e, seuil=-1000., r_dir=120., R=600., tol=15., dtheta=15., etendue=500., latmax=70.):
+    """Part du contour e = seuil (bord de la croûte) qui appartient à un segment droit : contour à
+    moins de `tol` km de la tangente, sur au moins `etendue` km d'un seul tenant (trous < 60 km),
+    tangentes voisines à `dtheta` degrés près (tangente : axe principal du contour à `r_dir` km)."""
+    from scipy.spatial import cKDTree
+    from scipy import ndimage
+    h, w = e.shape; m = e > seuil
+    bord = m & ~ndimage.binary_erosion(m, structure=np.ones((3, 3)), border_value=1)
+    j, i = np.where(bord)
+    lat = 90 - (j + .5) * 180 / h; lon = -180 + (i + .5) * 360 / w
+    ok = np.abs(lat) < latmax; la, lo = np.radians(lat[ok]), np.radians(lon[ok])
+    P = np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], -1)
+    if len(P) < 50: return 0.0, 0
+    arbre = cKDTree(P)
+    E1 = np.stack([-np.sin(lo), np.cos(lo), np.zeros_like(lo)], -1); E2 = np.cross(P, E1)
+    th = np.full(len(P), np.nan)
+    for k, v in enumerate(arbre.query_ball_point(P, r_dir / 6371.)):
+        if len(v) < 5: continue
+        X = np.stack([P[v] @ E1[k], P[v] @ E2[k]], -1); X -= X.mean(0)
+        _, vec = np.linalg.eigh(X.T @ X); th[k] = np.arctan2(vec[1, 1], vec[0, 1])
+    droit = np.zeros(len(P), bool); vu = np.isfinite(th)
+    for k, v in enumerate(arbre.query_ball_point(P, R / 6371.)):
+        if not vu[k]: continue
+        v = np.array(v); X = np.stack([P[v] @ E1[k], P[v] @ E2[k]], -1) * 6371.
+        X -= np.array([P[k] @ E1[k], P[k] @ E2[k]]) * 6371.
+        d = np.array([np.cos(th[k]), np.sin(th[k])])
+        along = X @ d; perp = np.abs(X @ np.array([-d[1], d[0]]))
+        dth = np.abs(((th[v] - th[k]) + np.pi / 2) % np.pi - np.pi / 2)
+        sel = (perp < tol) & (np.nan_to_num(dth, nan=9.) < np.radians(dtheta))
+        if sel.sum() < 5: continue
+        a = np.sort(along[sel])
+        for b in np.split(a, np.where(np.diff(a) > 60.)[0] + 1):
+            if b[0] <= 0 <= b[-1] and b[-1] - b[0] >= etendue: droit[k] = True; break
+    return float(droit[vu].mean()), int(vu.sum())
 
 
 def dim_fractale(m):
@@ -613,6 +671,31 @@ def energie_ref(f, info, L, demi=128):
 cielab = lambda x: lab(x)
 
 
+def terres_au_jour(e, v, s0, pas=4):
+    """C32 : part des terres émergées du globe (aire) que la caméra montre éclairées (face visible
+    z > 0,05, Soleil μ > 0,12), et la meilleure part possible quand on choisit librement la
+    longitude des terres (rotation autour de l'axe des pôles : le paléomagnétisme ne donne pas la
+    longitude) et une vue à moins de 60° du point subsolaire (celles que la page s'autorise)."""
+    h, w = e.shape
+    la = np.radians(90 - (np.arange(0, h, pas) + .5) * 180 / h); lo = np.radians(-180 + (np.arange(0, w, pas) + .5) * 360 / w)
+    LA, LO = np.meshgrid(la, lo, indexing="ij")
+    m = e[::pas, ::pas] > 0; W = np.cos(LA)[m]
+    P = np.stack([np.cos(LA) * np.cos(LO), np.cos(LA) * np.sin(LO), np.sin(LA)], -1)[m]
+    if W.sum() <= 0: return False, 0.0, 0.0
+    u = lambda a, b: np.array([np.cos(np.radians(a)) * np.cos(np.radians(b)), np.cos(np.radians(a)) * np.sin(np.radians(b)), np.sin(np.radians(a))])
+    S = u(s0["lat"], s0["lon"]); c = u(v["lat"], v["lon"])
+    f_cam = float(W[(P @ c > 0.05) & (P @ S > 0.12)].sum() / W.sum())
+    best = 0.0
+    for ls in np.arange(0, 360, 10.0):                     # longitude libre : on tourne le Soleil
+        Sx = u(s0["lat"], ls); jour = P @ Sx > 0.12
+        for cl in np.arange(-60, 85, 8.0):
+            for cg in np.arange(ls - 60, ls + 61, 10.0):
+                cc = u(cl, cg)
+                if cc @ Sx < 0.5: continue
+                best = max(best, float(W[jour & (P @ cc > 0.05)].sum() / W.sum()))
+    return f_cam >= 0.8 * best, f_cam, best
+
+
 async def ecran(pg):
     b = await pg.locator("#globe").screenshot()
     import io
@@ -685,7 +768,7 @@ async def main():
         except Exception as e:
             note("C1", False, f"page non chargée : {e}".splitlines()[0])
             for c in ("C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17",
-                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29", "C30", "C31"):
+                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29", "C30", "C31", "C32", "C33", "C34"):
                 note(c, False, "page non chargée")
             await nav.close(); srv.shutdown(); return 1
 
@@ -1314,6 +1397,43 @@ async def main():
             await pg.evaluate("terre.zoomer(0)"); await pg.evaluate("terre.regler({auto: true})")
             note("C31", ok31, "verts voilés de gris-blanc sur la croûte aujourd'hui enneigée en juin, vue rapprochée (8 et 2 km par point) : "
                  + ", ".join(det31) + " (seuil 4 % ; verts réels aujourd'hui, plaines et forêts tempérées et tropicales : 0–3 %)")
+
+        # ---- C32 terres face au jour (revue d'usage du 08/12 : à 1,6 Ga, Nuna dans la nuit)
+        if veut("C32"):
+            det32, ok32 = [], True
+            for t in [x for x in (1600, 1400, 1200, 1000, 900, 800, 700, 600, 450) if dans(x)]:
+                await pg.evaluate("t => terre.regler({t, auto: true})", float(t))
+                e = await etat(pg, float(t)); v = await pg.evaluate("terre.etat()"); s0 = await pg.evaluate("terre.soleil()")
+                ok, f_cam, f_opt = terres_au_jour(e, v, s0)
+                ok32 &= ok; det32.append(f"{t} Ma {f_cam*100:.0f} % (meilleure longitude {f_opt*100:.0f} %)" + ("" if ok else " ✗"))
+            note("C32", ok32, "part des terres émergées du globe que la vue par défaut montre de jour : " + ", ".join(det32)
+                 + " (seuil 80 % de ce que permettent la longitude libre du paléomagnétisme et une vue à moins de 60° du point subsolaire)")
+
+        # ---- C33 pas de plateaux blancs hors glaciation (revue d'usage du 08/12 : 600 et 750 Ma)
+        if veut("C33"):
+            det33, ok33 = [], True
+            for t in [x for x in (1600, 1400, 1000, 900, 750, 600) if dans(x)]:
+                await pg.evaluate("t => terre.regler({t, auto: true})", float(t))
+                px = await pixels_terres(pg, mu=0.06)
+                if px is None: ok33 = False; det33.append(f"{t} Ma : pas de terres visibles"); continue
+                L = cielab(px); f_ = float(((L[:, 0] > 78) & (np.hypot(L[:, 1], L[:, 2]) < 12)).mean())
+                ok = f_ <= 0.02; ok33 &= ok; det33.append(f"{t} Ma {f_*100:.1f} %" + ("" if ok else " ✗"))
+            note("C33", ok33, "terres éclairées blanches dans la vue par défaut, hors glaciation : " + ", ".join(det33) + " (seuil 2 %, comme C22)")
+
+        # ---- C34 pas de polygones (revue d'usage du 08/12, suite : trapèzes d'océan à 1,6–1 Ga)
+        if veut("C34"):
+            ts34 = [x for x in (1600, 1400, 1200, 1000) if dans(x)]
+            if not ts34:
+                note("C34", True, "hors de la plage affichée")
+            else:
+                f0, n0 = segments_droits(await etat(pg, 0.0)); det34, ok34 = [f"aujourd'hui {f0*100:.1f} % ({n0} pts)"], True
+                for t in ts34:
+                    f_, n_ = segments_droits(await etat(pg, float(t))); ok = f_ <= 2 * f0; ok34 &= ok
+                    det34.append(f"{t} Ma {f_*100:.1f} %" + ("" if ok else " ✗"))
+                for t in (540, 250):
+                    f_, _ = segments_droits(await etat(pg, float(t))); det34.append(f"pour mémoire {t} Ma {f_*100:.1f} %")
+                note("C34", ok34, "bords de croûte (-1 000 m) en segments droits de 500 km ou plus : " + ", ".join(det34)
+                     + " (seuil : 2 fois aujourd'hui)")
 
         # ---- C1 (en dernier : couvre toute la session)
         gl2 = await pg.evaluate("!!document.createElement('canvas').getContext('webgl2')")

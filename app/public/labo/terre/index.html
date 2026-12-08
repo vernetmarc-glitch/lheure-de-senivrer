@@ -225,6 +225,11 @@ uniform sampler2D m1, m2; uniform sampler2D rot;
 uniform int rotCols, rotLarg; uniform float seg0, t; uniform vec2 taille; uniform float tailleMax, pasDebut, dLon;
 uniform vec2 codeT, codeM, eff;
 uniform sampler2D mecaA, mecaB; uniform int chA, chB; uniform float wMeca, avecMeca, rotPas;
+// détail réel du relief d'aujourd'hui (passe-haut < 80 km), lu par CHAQUE point à sa propre position
+// actuelle (cumul flottant seulement ; kDetail reste 0 dans le repli par profondeur, qui l'ajoute
+// après) : lu à la position actuelle moyenne du pixel, il sautait là où deux morceaux se
+// chevauchent en glissant, et les plaines au ras de l'eau clignotaient (C4, 08/12)
+uniform sampler2D detail; uniform float kDetail;
 flat out float vh; flat out vec2 vpd; flat out vec3 vc; flat out float vfond; flat out float vw;
 float canal(vec4 c, int k){ return k == 0 ? c.r : k == 1 ? c.g : c.b; }
 vec4 Qf(int row, int c){ int k = row * rotCols + c; return texelFetch(rot, ivec2(k % rotLarg, k / rotLarg), 0); }
@@ -269,6 +274,8 @@ void main(){
   existe = existe && vw > 0.;
   // priorité : PaleoDEM porté vivant > croûte seule > PaleoDEM porté qui s'enfonce
   // entre croûte seule et PaleoDEM qui s'enfonce : le plus haut l'emporte (continu dans le temps)
+  if (kDetail > 0. && abs(h) < 80.) h += 25. * (.65 * bruit(q * 24.) + .35 * bruit(q * 61. + 7.)) * (1. - smoothstep(0., 80., abs(h)));
+  if (kDetail > 0.) h += (texture(detail, vec2((lon0 + 180.) / 360., (90. - lat0) / 180.)).r * 255. - 128.) * 10. * .30 * kDetail;
   vh = h; vfond = typeA && vie > 0. ? 0. : .5 + .45 * (1. - clamp((h + 3000.) / 8000., 0., 1.));
   int row = int(a2.r * 255. + .5) + 256 * int(a2.g * 255. + .5);
   vec2 l = latLon(normalize(qr(Q(row, t), q))); l.y = mod(l.y + dLon + 540., 360.) - 180.;
@@ -277,7 +284,7 @@ void main(){
   // n'importe quelle direction : en longitude il couvre 1/cos(lat) pixels
   float etire = 1. / max(cos(radians(l.x)), 1e-3);
   vc = vec3((l.y / 180. * .5 + .5) * taille.x, (l.x / 90. * .5 + .5) * taille.y, etire);
-  gl_PointSize = min(tailleMax, ceil(etire) + 1.); }`;
+  gl_PointSize = min(tailleMax, ceil(etire) + 3.); }`;   // noyau de 1,7 pixel (FS_CUMUL)
 // réduction : part de terres émergées par bloc (pour le barycentre des continents)
 const FS_REDUIT = COMMUN + `
 uniform sampler2D etat; uniform int bloc; out vec4 o;
@@ -322,11 +329,18 @@ flat in float vh; flat in vec3 vc; flat in float vw; flat in vec2 vpd;
 layout(location = 0) out vec4 o; layout(location = 1) out vec4 o2;
 void main(){
   vec2 d = gl_FragCoord.xy - vc.xy;
-  if (abs(d.y) > 1.5 || abs(d.x) > .5 * vc.z + 1.) discard;
+  // noyau de 1,7 pixel (08/12) : deux morceaux voisins qui glissent l'un contre l'autre
+  // laissaient s'ouvrir et se fermer d'une image à l'autre des fentes d'un pixel (fond océanique
+  // sombre) le long de leur couture (C4) ; le poids reste concentré au centre
+  if (abs(d.y) > 2.2 || abs(d.x) > .5 * vc.z + 1.7) discard;
   d.x /= vc.z;
-  float k = vw * max(0., 1. - length(d) / 1.25);
+  float k = vw * max(0., 1. - length(d) / 1.7);
   if (k <= 1e-9) discard;
-  o = vec4(k * vh / 10000., k, 0., 0.); o2 = vec4(k * versXYZ(vpd.x, vpd.y), 0.); }`;
+  // poids croissant avec l'altitude (≈ e^(h/800 m)) : là où deux morceaux de croûte se
+  // chevauchent en glissant l'un sur l'autre, le plus haut l'emporte continûment — la moyenne
+  // simple faisait clignoter côtes et coutures entre terre et mer d'une image à l'autre (C4)
+  float e = exp(clamp(vh / 800., -8., 8.));
+  o = vec4(k * e * vh / 10000., k * e, k, 0.); o2 = vec4(k * e * versXYZ(vpd.x, vpd.y), 0.); }`;
 const FS_RESOLU_M = COMMUN + `
 uniform sampler2D cumul, cumul2, fond, cumulP540; uniform vec2 taille, codeT, codeM, eff; uniform float t, wP, dLon;
 uniform sampler2D detail; uniform float kDetail;
@@ -347,7 +361,7 @@ void main(){
   float a = smoothstep(0., 1., clamp((t - eff.x) / (eff.y - eff.x), 0., 1.));
   float hb = mix(min(h540, -1000.), -4200., a), wb = 1e-7;   // fond immobile, presque sans poids
   vec4 c = texelFetch(cumul, ij, 0);
-  float h = (c.r * 10000. + wb * hb) / (c.g + wb);
+  float h = (c.r * 10000. + wb * hb) / (c.g + wb);   // c.g : Σ poids, c.b : Σ noyau (couverture)
   // raccord 540 Ma : le PaleoDEM porté directement (segment P) cède la place au nuage M sur
   // 8 Ma : réunion des deux reliefs, celui du PaleoDEM s'abaissant (1500 m en 8 Ma)
   vec4 p = texelFetch(cumulP540, ij, 0);
@@ -357,15 +371,11 @@ void main(){
   // même micro-relief de ±25 m que le segment PALEOMAP (attaché à la position actuelle du
   // morceau de croûte, continu à 540 Ma) : les plaines basses ne se noient pas toutes au
   // même instant quand le relief de 540 Ma cède la place à celui de la mécanique
-  if (c.g > 1e-5 && dot(q, q) > 1e-12 && abs(h) < 80.) {
-    vec3 qn = normalize(q);
-    h += 25. * (.65 * bruit(qn * 24.) + .35 * bruit(qn * 61. + 7.)) * (1. - smoothstep(0., 80., abs(h)));
-  }
+  // (il est ajouté par chaque point à sa propre élévation, VS_POINTS_M : lu ici à la position
+  // actuelle moyenne du pixel, il sautait sous les chevauchements, comme le détail réel)
   o = vec4(c16((h - (${HMIN}.)) / (${HMAX}. - (${HMIN}.))), 0., 1.);
-  vec2 l = (c.g > 1e-5 && dot(q, q) > 1e-12) ? latLon(normalize(q)) : vec2(lat, lon);
-  if (c.g > 1e-5 && dot(q, q) > 1e-12) {
-    h += detailReel(l.x, l.y);
-    o = vec4(c16((h - (${HMIN}.)) / (${HMAX}. - (${HMIN}.))), 0., 1.); }
+  vec2 l = (c.b > 1e-5 && dot(q, q) > 1e-12) ? latLon(normalize(q)) : vec2(lat, lon);
+  // (le détail réel est déjà dans l'élévation de chaque point : VS_POINTS_M)
   o2 = vec4(c16((l.y + 180.) / 360.), c16((l.x + 90.) / 180.)); }`;
 // fond immobile du segment M : les océans du PaleoDEM de 540 Ma, qui s'approfondissent
 const FS_FOND_M = COMMUN + `
@@ -447,7 +457,11 @@ void main(){
   float mar = 0.;
   for (int k = 0; k < 8; k++) {
     float a = float(k) * .7853982 + .39; vec3 dir = cos(a) * est + sin(a) * nord;
-    mar += .6 * step(h(latLon(normalize(P + .10 * dir))), 0.) + .4 * step(h(latLon(normalize(P + .25 * dir))), 0.); }
+    // part de mer continue en altitude (± 150 m autour du rivage) : avec un simple seuil, la part
+    // sautait par huitièmes quand une côte glissait sous un point de lecture, et des forêts
+    // s'allumaient puis s'éteignaient d'une image à l'autre (C4, 08/12, 252,5 Ma)
+    mar += .6 * (1. - smoothstep(-150., 150., h(latLon(normalize(P + .10 * dir)))))
+         + .4 * (1. - smoothstep(-150., 150., h(latLon(normalize(P + .25 * dir))))); }
   float fl = clamp(abs(ll.x) / 5., 0., 16.999), fm = clamp(mar / 8. * 10., 0., 9.999);
   int il = int(fl), im = int(fm); float u = fl - float(il), v = fm - float(im);
   float c = mix(mix(couv[il * 11 + im], couv[il * 11 + im + 1], v), mix(couv[il * 11 + 11 + im], couv[il * 11 + 12 + im], v), u);
@@ -541,14 +555,31 @@ vec2 iciFin(){ int k = 0; float m = VW.x; if (VW.y > m) { m = VW.y; k = 1; } if 
 // relief fin (vue rapprochée) : mouvement brownien fractionnaire (H = 0,7 : spectre des reliefs
 // réels, Huang & Turcotte 1989), d'amplitude proportionnelle à la rugosité locale
 float fbm(vec3 p){ float a = .5, s = 0.; for (int i = 0; i < 6; i++) { s += a * bruit(p); p = p * 2.03 + 1.7; a *= .616; } return s; }
-vec3 terre(float z, float pente, float lat){
+vec3 terre(float z, float pente, float lat, float sec){
   // roche nue : plaines basses ocre sombre, plateaux sable, hautes terres de roche grise,
   // neige au-dessus de la limite des neiges (≈ 5 km sous les tropiques, plus bas vers les pôles)
   vec3 c = mix(lin(vec3(.42,.33,.24)), lin(vec3(.63,.53,.39)), smoothstep(0., 700., z));
   c = mix(c, lin(vec3(.56,.50,.44)), smoothstep(900., 2600., z));
   c = mix(c, lin(vec3(.46,.43,.41)), smoothstep(.10, .45, pente));
-  float neige = 5200. - 3800. * smoothstep(25., 75., abs(lat));
+  // limite climatique des neiges selon la latitude (compilations classiques, Hermes 1955,
+  // Charlesworth 1957 ; revue du 08/12, C33) : ≈ 4,8 km sous l'équateur humide, la plus haute
+  // (≈ 5,6 km) sous les anticyclones secs vers 25° (Altiplano, Tibet : plateaux de 5 km sans
+  // neige en juin), 4,2 km à 40°, 2,8 km à 50°, 1,6 km à 60°, 0,7 km à 70° ; la forme d'avant
+  // (5,2 km jusqu'à 25°, puis descente) enneigeait les plateaux de 5 km dès 30°
+  float al = min(abs(lat), 89.99) / 10., fl = floor(al);
+  int k0 = int(fl);
+  const float LN[10] = float[10](4800., 5000., 5500., 5450., 4200., 2800., 1600., 700., 250., 0.);
+  float neige = mix(LN[k0], LN[min(k0 + 1, 9)], al - fl);
+  // au cœur des grands plateaux, à l'abri des pluies, la limite des neiges monte d'environ 1 200 m
+  // (Tibet : 4,8–5 km sur le front himalayen humide, 5,8–6,2 km à l'intérieur ; Altiplano ≈ 6 km)
+  neige += 1200. * sec;
   return mix(c, lin(vec3(.90,.91,.93)), smoothstep(neige - 500., neige + 400., z) * (1. - .5 * smoothstep(.3, .9, pente))); }
+// part de neige seule (mêmes règles que terre()) : la neige des très hauts reliefs est posée à part
+float neigeK(float z, float pente, float lat, float sec){
+  float al = min(abs(lat), 89.99) / 10., fl = floor(al); int k0 = int(fl);
+  const float LN[10] = float[10](4800., 5000., 5500., 5450., 4200., 2800., 1600., 700., 250., 0.);
+  float neige = mix(LN[k0], LN[min(k0 + 1, 9)], al - fl) + 1200. * sec;
+  return smoothstep(neige - 500., neige + 400., z) * (1. - .5 * smoothstep(.3, .9, pente)); }
 // couverture végétale du passé (hypothèse climatique simple) : forêts dans la ceinture
 // équatoriale humide et aux latitudes tempérées, steppes et déserts sous les anticyclones
 // subtropicaux (circulation de Hadley) ; la photographie d'aujourd'hui prend le relais
@@ -588,16 +619,25 @@ void main(){
       VJ = vec2(fbm(Pj + 3.1), fbm(Pj + 8.7)) * 1.2 * kW; }
     vec2 llv = ll; ll += dW;                        // llv : lieu vrai (couleurs portées) ; ll : lieu du relief
     float d = 180. / taille.y;                      // pas de la texture (degrés)
-    float z = h(ll);
+    // vue d'ensemble : un point de l'écran couvre plus d'un texel de l'état ; l'élévation y est
+    // lue en B-spline (filtre passe-bas) et non en bilinéaire, sinon le relief plus fin que le point
+    // crénelait et scintillait quand les plaques glissent (C4, 08/12) ; bilinéaire en vue rapprochée
+    float z = finesse < 1. ? mix(hLisse(ll), h(ll), finesse) : h(ll);
     // anticrénelage des côtes (01/12) : la part de terre et la couleur de la mer sont prises sur
-    // quatre points du pixel ; un golfe plus petit qu'un point ne clignote plus en glissant
+    // quatre points du pixel ; un golfe plus petit qu'un point ne clignote plus en glissant.
+    // (08/12) Empreinte de ≈ 2 points (à ± 0,55 point) au lieu d'un : les îlots d'une plate-forme
+    // au ras de l'eau qui glissent d'un point par demi-Ma s'allumaient et s'éteignaient (C4)
     float zl = z < 400. ? hLisse(ll) : z;              // profondeur lissée (couleur de la mer)
     float lf = step(0., z); vec3 merMoy = mer(min(zl, -1.)); float wMer = 0.;
     if (abs(z) < 400. && finesse < 1.) { float zs[4]; float zm = 0.; lf = 0.; merMoy = vec3(0.);
       for (int k = 0; k < 4; k++) {
-        vec2 q = px + (vec2(k % 2, k / 2) - .5) * .5 / rayon; float rq = dot(q, q);
-        zs[k] = rq < 1. ? h(latLon(vue * vec3(q, sqrt(1. - rq))) + dW) : z; zm += zs[k] * .25; }
-      float w = 1.;
+        vec2 q = px + (vec2(k % 2, k / 2) - .5) * 1.1 / rayon; float rq = dot(q, q);
+        vec2 lq = latLon(vue * vec3(q, sqrt(1. - rq))) + dW;
+        zs[k] = rq < 1. ? (finesse > 0. ? mix(hLisse(lq), h(lq), finesse) : hLisse(lq)) : z; zm += zs[k] * .25; }
+      // rivage fondu sur ± 20 m au moins (estrans, vasières) : sur les plates-formes au ras de
+      // l'eau, le moindre écart de rééchantillonnage d'une image à l'autre allumait et éteignait
+      // des îlots d'un point (C4, 08/12, 252,5 Ma : mer de la Néotéthys)
+      float w = 40.;
       for (int k = 0; k < 4; k++) w = max(w, 2. * abs(zs[k] - zm));
       float zsm = 0.;
       for (int k = 0; k < 4; k++) { float sk = clamp(.5 + zs[k] / w, 0., 1.); lf += .25 * sk;
@@ -606,7 +646,10 @@ void main(){
       // couleur de la mer la plus claire (turquoise) à toute côte ; la part de mer d'un point de
       // côte prend la profondeur de ses propres échantillons de mer ; au large, la B-spline (C29)
       zsm /= max(wMer, 1e-6);
-      merMoy = mer(min(mix(zl, min(zl, zsm), smoothstep(0., .25, lf)), -1.)); }
+      // (08/12) et jamais plus claire que la mer de 150 m : avec l'empreinte de deux points, le
+      // turquoise des hauts-fonds mêlé au sable des côtes donnait des côtes vertes avant les
+      // plantes (C15 : 1,4 % à 500 Ma)
+      merMoy = mer(min(mix(zl, min(min(zl, zsm), -150.), smoothstep(0., .15, lf)), -1.)); }
     float cl = max(cos(radians(ll.x)), .02);
     float m = 6371000. * radians(d);                // mètres par pas en latitude
     float dzn = (h(ll + vec2(d, 0.)) - h(ll - vec2(d, 0.))) / (2. * m);
@@ -654,8 +697,22 @@ void main(){
       // sol nu : couleurs des déserts et roches d'aujourd'hui, portées avec la croûte ; relief
       // et neige des sommets ; végétation : verts d'aujourd'hui, selon les ceintures humides
       vec3 nu = lire4(solNu), ve = vegetation > 0. ? lire4(solVert) : nu;
-      vec3 rel = terre(z, pente * E, ll.x), base = lin(vec3(.60,.51,.38));
-      alb = mix(nu, rel, smoothstep(2800., 4800., z) * .7);   // roche et neige des très hauts reliefs
+      // plateau sec : tout le pourtour à ≈ 280 km est lui aussi au-dessus de 2,5–4 km
+      float sec = 0.;
+      if (z > 3000.) { float zmin = 1e5;
+        for (int k = 0; k < 8; k++) { float a = float(k) * .7853982;
+          zmin = min(zmin, h(ll + 2.5 * vec2(sin(a), cos(a) / max(cos(radians(ll.x)), .2)))); }
+        sec = smoothstep(2500., 4000., zmin); }
+      vec3 base = lin(vec3(.60,.51,.38));
+      // roche des très hauts reliefs : sur les pentes ; les surfaces des plateaux gardent les sols
+      // nus des déserts (Tibet, Altiplano vus de l'espace : ocre et brun, pas gris) — revue du
+      // 08/12, C33 : des plateaux entiers de roche grise, plein Soleil, se lisaient en polygones blancs
+      // (part de roche indépendante de la pente : lue sur la pente de l'état, elle clignotait d'une
+      // image à l'autre, C4 ; la pente grise est déjà dans terre())
+      float kh = smoothstep(2800., 4800., z) * .7;
+      vec3 roche = terre(z, pente * E, ll.x, sec);
+      float kn = neigeK(z, pente * E, ll.x, sec);
+      alb = mix(nu, roche, kh * mix(.4, 1., kn));   // la neige, elle, couvre aussi les plateaux
       // couvert végétal de l'époque (passe FS_COUVERT, grille de 1°)
       float kv = 0.;
       if (vegetation > 0. && photoPoids < .999) {
@@ -884,7 +941,7 @@ async function calculerEtatM(t) {
   gl.uniform1i(u.rotCols, R.cols); gl.uniform1i(u.rotLarg, R.larg); gl.uniform1f(u.seg0, R.t0);
   gl.uniform1f(u.t, t); gl.uniform2f(u.taille, man.W, man.H); gl.uniform1f(u.tailleMax, pointMax); gl.uniform1f(u.dLon, dLon(t));
   gl.uniform1f(u.pasDebut, S.pasDebut); gl.uniform2f(u.eff, S.effacement[0], S.effacement[1]);
-  uniformsMeca(u, t, S);
+  uniformsMeca(u, t, S); lierDetail(u);
   gl.uniform2f(u.codeT, man.codage.terre[0], 0); gl.uniform2f(u.codeM, man.codage.mer[0], man.codage.mer[1]);
   gl.drawArrays(gl.POINTS, 0, man.W * man.H * (S.couches || 1));
   const wP = 0;   // (raccord par réunion : désactivé, le noyau étroit suffit)

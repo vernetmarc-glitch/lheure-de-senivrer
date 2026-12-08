@@ -1,0 +1,6 @@
+# Revue d'usage du 08/12 (suite) : trapèzes d'océan aux bords droits à 1,6–1 Ga ; C34 montré en échec sur 0d3d6cb + c2afc7d, essai local "publie": 1800
+plage publiée : 1800 Ma -> aujourd'hui
+ÉCHEC C34  bords de croûte (-1 000 m) en segments droits de 500 km ou plus : aujourd'hui 3.8 % (15047 pts), 1600 Ma 17.9 % ✗, 1400 Ma 20.3 % ✗, 1200 Ma 20.8 % ✗, 1000 Ma 16.8 % ✗, pour mémoire 540 Ma 9.0 %, pour mémoire 250 Ma 14.2 % (seuil : 2 fois aujourd'hui)
+OK    C1  WebGL2 True ; 0 erreur(s) 
+
+1/2 contrôles passés

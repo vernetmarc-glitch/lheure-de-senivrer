@@ -39,6 +39,8 @@ PREPA = ICI.parent; TERRE = PREPA.parent
 sys.path.insert(0, str(PREPA))
 import cuire
 from cuire import xyz, qmul, qconj, qrot, qslerp_id, coder, decoder, Grille, ecrire_rot, lisser_sauts, bruit_spherique
+sys.path.insert(0, str(ICI))
+import raccord
 
 SRC, INTER_L, OUT = (pathlib.Path(a) for a in sys.argv[1:4])
 T0 = time.time()
@@ -48,13 +50,18 @@ T_HAUT, T_BAS, DT, PAS_CLE = int(os.environ.get("MECA_T_HAUT", 1800)), 540, 2, 1
 E = lambda k, d: float(os.environ.get("MECA_" + k, d))      # paramètres (balayage : variantes.txt)
 H0, ISO = 35.5, 150.0                     # km ; m d'élévation par km d'épaisseur
 NV, NE = 64, 128                          # nside : vitesses, érosion
-LISSAGE = np.radians(5.0)                 # largeur à mi-hauteur du lissage des vitesses
+LISSAGE = np.radians(E("LISSAGE", 5.0))   # largeur à mi-hauteur du lissage des vitesses (degrés)
 K_SPL, M_SPL = E("K", 3.0e-5), 0.4        # loi de puissance du courant, n = 2 (m^0,2/an)
-KAPPA = 1500.0                            # km²/Ma, étalement de la croûte épaisse
-H_MAX, H_MIN = 75.0, 28.0                 # km : plateau du Tibet ; croûte amincie des rifts (-1,1 km)
+KAPPA = E("KAPPA", 1500.0)                # km²/Ma, étalement de la croûte épaisse
+# vitesse de déformation de la croûte bornée (1/Ma) : 0,15 = ±0,3 par pas de 2 Ma (forme d'avant)
+EPS = E("EPS", 0.15)
+# km : plateau du Tibet ; croûte amincie des rifts (-1,1 km). Revue d'usage du 08/12 : à 75 km,
+# l'isostasie donnait 5 925 m, et des plaques entières de plateau, au-dessus de la limite des
+# neiges, s'affichaient en polygones blancs (600 et 750 Ma) ; le Tibet, 70 km de croûte, est à
+# ≈ 5 000 m : 70 km -> 5 175 m (hypothèse)
+H_MAX, H_MIN = E("H_MAX", 70.0), 28.0
 EXTENSION = 0.2
 V_MAX = 200.0                             # km/Ma (20 cm/an)
-RACCORD = 160.0                           # Ma : Cao -> PALEOMAP de 700 à 540 Ma
 COUPLAGE = 0.05
 TAU_RACINE, H_REF = E("TAU", 60.0), 38.0  # Ma, km : effondrement et délamination des racines (hypothèse)
 # les racines ne s'effondrent qu'une fois la convergence finie (effondrement post-orogénique,
@@ -197,7 +204,9 @@ def main():
     ids = cao["ids"]; id2row = {int(p): r for r, p in enumerate(ids)}
     # sauts de plus de 4°/Ma (≈ 45 cm/an, deux fois la plaque la plus rapide connue) : raccords
     # de fichiers de rotation (1000 Ma) ou de plaques, étalés en rotation continue
-    QC = lisser_sauts(cao["q"].astype(np.float64), ids, seuil=4.0, demi=4)       # [rangée, Ma, 4]
+    # (08/12) étalés sur ± 25 Ma au lieu de ± 4 : une plaque de Cao qui saute de 54° à 1 000 Ma
+    # (raccord des deux fichiers de rotation) traversait l'écran à 13°/Ma ; à ± 25 Ma, ≈ 1°/Ma
+    QC = lisser_sauts(cao["q"].astype(np.float64), ids, seuil=4.0, demi=25)      # [rangée, Ma, 4]
     st, st_t = cao["statiques"].ravel().astype(np.int64), np.vstack([[0, 1e4, 0], cao["statiques_table"]])
     co = cao["continents"].ravel().astype(np.int64)
     co_t = np.vstack([np.zeros((1, 3)), cao["continents_table"].reshape(-1, 3)])
@@ -272,7 +281,7 @@ def main():
         # l'extension d'une plaque se fait surtout à la dorsale (croûte océanique neuve) : la croûte
         # continentale ne s'amincit que d'une fraction EXTENSION de la divergence lissée (rifts)
         dv = np.where(dv > 0, EXTENSION * dv, dv)
-        Hc[a] = np.clip(Hc[a] * np.exp(np.clip(-dv * DT, -0.3, 0.3)), H_MIN, H_MAX)
+        Hc[a] = np.clip(Hc[a] * np.exp(np.clip(-dv * DT, -EPS * DT, EPS * DT)), H_MIN, H_MAX)
         # les racines des chaînes ne durent pas : effondrement gravitaire, fluage de la croûte
         # inférieure, délamination — la croûte épaissie revient vers 38 km en ~80 Ma
         if TAU_MAT > 0:
@@ -286,7 +295,7 @@ def main():
         sa = np.bincount(px, weights=w_aire[a], minlength=len(PE))
         Hp = np.bincount(px, weights=w_aire[a] * Hc[a], minlength=len(PE)) / np.maximum(sa, 1e-9)
         cont = sa > 0.3 * aireE / 1e6
-        Hs = etaler(np.where(cont, Hp, 0.0), cont, voisE, dE, KAPPA, float(DT), 40.0, 8)
+        Hs = etaler(np.where(cont, Hp, 0.0), cont, voisE, dE, KAPPA, float(DT), 40.0, int(max(8, np.ceil(8 * KAPPA / 1500.0))))
         e = np.where(cont, ISO * (Hs - H0), -4000.0)
         fixe = ~cont | (e <= 0)
         delta = spl(e, fixe, voisE, dE * 1e3, aireE, K_SPL, M_SPL, DT * 1e6)
@@ -322,7 +331,7 @@ def main():
     # ---------------------------------------------------------------- paquet de la page
     ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz)
     (OUT / "diagnostic-mecanique.json").write_text(json.dumps(
-        {"parametres": {"K_spl": K_SPL, "m": M_SPL, "n": 2, "tau_racine_Ma": TAU_RACINE, "dv_porte": DV_PORTE, "H_juv_km": H_JUV, "lisse": LISSE, "H_mat_km": H_MAT, "tau_mat_Ma": TAU_MAT, "kappa_km2_Ma": KAPPA, "lissage_deg": 5.0, "H0_km": H0,
+        {"parametres": {"K_spl": K_SPL, "m": M_SPL, "n": 2, "tau_racine_Ma": TAU_RACINE, "dv_porte": DV_PORTE, "H_juv_km": H_JUV, "lisse": LISSE, "H_mat_km": H_MAT, "tau_mat_Ma": TAU_MAT, "kappa_km2_Ma": KAPPA, "eps_max_par_Ma": EPS, "lissage_deg": float(np.degrees(LISSAGE)), "H0_km": H0,
                         "iso_m_par_km": ISO, "dt_Ma": DT}, "instants": diag}, ensure_ascii=False, indent=0))
     log("fin")
 
@@ -402,18 +411,30 @@ def ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz):
         if len(kk): ppx[(mm == m_) & (pp == 0)] = pp[kk[np.argmax(compte[kk])]]
     PAS_ROT = 2
     TM = np.arange(540, T_HAUT + 1, PAS_ROT)
+    # export compact pour régler le raccord hors du workflow : rotations Cao des paires de 540 à
+    # 1100 Ma, plaque PALEOMAP de chaque paire, nombre de points et centre actuel
+    rp = rowH[pts] - 1
+    nb = np.bincount(rp, minlength=len(paires)).astype(np.float64)
+    cen = np.stack([np.bincount(rp, weights=gv2[pts][:, c], minlength=len(paires)) for c in range(3)], -1)
+    cen /= np.maximum(np.linalg.norm(cen, axis=1, keepdims=True), 1e-12)
+    qx = QC[mm][:, 540:1101]; qx = np.where(qx[..., 3:4] < 0, -qx, qx)
+    np.savez_compressed(ICI / "raccord-cao.npz", ppx=ppx, pp=pp, mm=mm, n=nb, centre=cen.astype(np.float32),
+                        qc=np.round(np.clip(qx, -1, 1) * 32767).astype("<i2"), t0=540)
     QH = np.zeros((nH, len(TM), 4)); QH[0, :, 3] = 1
-    # raccord Cao -> PALEOMAP : de 540 + RACCORD à 540 Ma, chaque morceau passe continûment de sa
-    # rotation Cao à sa rotation PALEOMAP (même position ET même vitesse à 540 Ma que le segment
-    # PALEOMAP : plus de cassure de mouvement au raccord)
-    for k, t in enumerate(TM):
-        s = np.clip((t - 540) / RACCORD, 0, 1); s = s * s * s * (s * (6 * s - 15) + 10)
-        if t <= 750 and s < 1:
-            A = QP[ppx, t]; B = QC[mm, t]
-            D = qmul(B, qconj(A))
-            QH[1:, k] = np.where((ppx == 0)[:, None], B, qmul(qslerp_id(D, 1 - s), A))
-        else:
-            QH[1:, k] = QC[mm, t]
+    # raccord Cao -> PALEOMAP (prepa/meca/raccord.py, 08/12) : Cao tourné de φ0 autour de l'axe
+    # des pôles, écart propre de chaque morceau fondu de 540 à 750 Ma à vitesse presque constante,
+    # plaques de Cao gelées avant la naissance de leur croûte
+    debC0 = np.full(NN, 0.0); debC0[I] = debI
+    deb_pts = np.minimum(np.where(croute2 & (debC0 < T_HAUT), debC0, 1e4), 2040)
+    _, vieux = raccord.naissances(rowH, deb_pts, croute2 & pts, len(paires))
+    gel = np.where(vieux > 0, vieux, 1e4)
+    QCm = QC[mm]
+    def B_t(t):
+        return QCm[np.arange(len(mm)), np.minimum(t, gel).astype(np.int64)]
+    phi = raccord.phi0(QP, B_t, ppx, nb, cen=cen)
+    log(f"raccord : Cao tourné de {phi:.0f}° autour de l'axe des pôles")
+    QH[1:] = raccord.construire(QP, B_t, ppx, TM, phi, vieux, raccord.T1, raccord.BORD)
+    RACCORD_FIN = raccord.T1
     ecrire_rot(OUT / "rot-C.bin", QH)
     # élévations mécaniques aux points (type a hors croûte Cao : relief de 540 Ma maintenu, hypothèse)
     ts = sorted(cles)
@@ -447,9 +468,9 @@ def ecrire_paquet(g, N, I, rI, debI, croute, ids, QC, cles, nz):
     Image.fromarray(im1, "RGB").save(OUT / "C-points-1.png", optimize=True)
     Image.fromarray(im2, "RGB").save(OUT / "C-points-2.png", optimize=True)
     man = json.loads((OUT / "manifeste.json").read_text())
-    man["segments"]["C"] = {"_raccord_Ma": RACCORD,"t0": 540, "t1": T_HAUT, "rot": "rot-C.bin", "rangees": int(nH), "cols": len(TM),
+    man["segments"]["C"] = {"t0": 540, "t1": T_HAUT, "rot": "rot-C.bin", "rangees": int(nH), "cols": len(TM),
                             "pasRot": PAS_ROT, "couches": L, "points": ["C-points-1.png", "C-points-2.png"],
-                            "fond": "cles/P0540.png", "pasDebut": 8, "raccord": [540, 540 + int(RACCORD)], "effacement": [540, 640],
+                            "fond": "cles/P0540.png", "pasDebut": 8, "raccord": [540, int(RACCORD_FIN)], "_phi0": float(phi), "effacement": [540, 640],
                             "meca": {"t0": int(ts[0]), "pas": PAS_CLE, "n": len(ts), "fichiers": fichiers}}
     src = "Cao et al. 2024, Geoscience Frontiers 15, 101922, Zenodo 13628813"
     if src not in man["sources"]: man["sources"].append(src)

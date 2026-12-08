@@ -1,0 +1,11 @@
+# Revue d usage du 08/12 (1,6 Ga, 1 Ga, 750 Ma, 600 Ma ; 390 x 844), contrôles nouveaux montrés en échec sur 981839a/62e2362, essai local "publie": 1800
+plage publiée : 1800 Ma -> aujourd'hui
+ÉCHEC C32  part des terres émergées du globe que la vue par défaut montre de jour : 1600 Ma 54 % (meilleure longitude 89 %) ✗, 1400 Ma 40 % (meilleure longitude 91 %) ✗, 1200 Ma 46 % (meilleure longitude 61 %) ✗, 1000 Ma 75 % (meilleure longitude 79 %), 900 Ma 55 % (meilleure longitude 59 %), 800 Ma 61 % (meilleure longitude 69 %), 700 Ma 56 % (meilleure longitude 64 %), 600 Ma 56 % (meilleure longitude 56 %), 450 Ma 38 % (meilleure longitude 52 %) ✗ (seuil 80 % de ce que permettent la longitude libre du paléomagnétisme et une vue à moins de 60° du point subsolaire)
+OK    C1  WebGL2 True ; 0 erreur(s) 
+
+1/2 contrôles passés
+plage publiée : 1800 Ma -> aujourd'hui
+ÉCHEC C33  terres éclairées blanches dans la vue par défaut, hors glaciation : 1600 Ma : pas de terres visibles, 1400 Ma : pas de terres visibles, 1000 Ma 1.0 %, 900 Ma 0.0 %, 750 Ma 0.5 %, 600 Ma 4.7 % ✗ (seuil 2 %, comme C22)
+OK    C1  WebGL2 True ; 0 erreur(s) 
+
+1/2 contrôles passés
