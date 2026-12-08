@@ -77,6 +77,16 @@ def decoder(base, meta):
     return h, f, coupes
 
 
+def domaines_paquet(base, meta):
+    """Domaines du modèle publiés avec la carte (0 coupes, 1 bassin liguro-provençal, 2 golfe du Pô, 3 Adriatique,
+    4 Apennins, 5 avant-pays européen, 6 raccord), ou None."""
+    d = (meta["carte"].get("domaines") or {}).get("fichier")
+    if not d:
+        return None
+    c = meta["carte"]
+    return np.frombuffer(gzip.decompress(lire(base + "donnees/" + d)), np.uint8)[: c["nx"] * c["ny"]].reshape(c["ny"], c["nx"])
+
+
 def surface_coupe(c, k):
     """Altitude publiée (m) et code du premier matériau rocheux de chaque colonne d'une coupe, à l'instant k."""
     m, topo = c
@@ -131,9 +141,16 @@ def controles_donnees(base):
        rel and all(sum(v >= 50 for v in r.values()) >= 2 for r in rel.values()),
        " ; ".join(f"{n} : " + ", ".join(f"{k} {v:.0f} km" for k, v in r.items()) for n, r in rel.items()))
 
-    # D4 relief à −20 Ma décorrélé du relief final
-    r = np.corrcoef(h[it(-20)].ravel(), h[-1].ravel())[0, 1]
-    ok("D4 relief à −20 Ma décorrélé du relief final (corrélation < 0,3)", r < 0.3, f"r = {r:.2f}")
+    # D4 relief à −20 Ma décorrélé du relief final, mesuré là où le relief vient des coupes (domaines « coupes »,
+    # « avant-pays européen » et « raccord » du paquet, ≥ 50 % de la carte). Depuis le 08/12, les bassins hors des
+    # coupes (mer liguro-provençale, Pô, Adriatique, Apennins) sont menés sur la géographie d'aujourd'hui (hypothèse
+    # signalée) : leur fond, à −2 500 m aux deux instants, rendait la corrélation triviale (0,99 dans le bassin
+    # liguro-provençal) sans rien dire de la chaîne, que ce contrôle vise.
+    dom = domaines_paquet(base, meta)
+    zone = np.isin(dom, (0, 5, 6)) if dom is not None else np.ones(h[0].shape, bool)
+    r = np.corrcoef(h[it(-20)][zone], h[-1][zone])[0, 1]
+    ok("D4 relief à −20 Ma décorrélé du relief final (corrélation < 0,3), sur le domaine des coupes (≥ 50 % de la carte)",
+       r < 0.3 and zone.mean() >= 0.5, f"r = {r:.2f} sur {zone.mean():.0%} de la carte")
 
     # D5 altitudes : moyenne de la chaîne et sommets au Miocène, comparés aux estimations publiées
     moy, som = [], []
@@ -163,6 +180,8 @@ def controles_donnees(base):
        vides == 0 and not manque, f"{vides} mailles vides ; absentes : {manque or 'aucune'}")
 
     # D8 la carte est faite des coupes : altitude de la carte le long de chaque trace = coupe (± 300 m)
+    # Mesuré sur les points de trace du domaine « coupes » du paquet (la carte y est la coupe, ni bassin, ni
+    # avant-pays lissé, ni raccord), au moins 100 points ; ailleurs les domaines ont leurs propres contrôles (R20–R25).
     c = meta["carte"]
     err = []
     for cp, m in zip(meta["coupes"], coupes):
@@ -176,10 +195,13 @@ def controles_donnees(base):
             i = np.round((Y - c["y0_km"]) / c["pas_km"]).astype(int)
             j = np.round((X - c["x0_km"]) / c["pas_km"]).astype(int)
             dedans = (i >= 0) & (i < c["ny"]) & (j >= 0) & (j < c["nx"])
+            if dom is not None:
+                dedans &= dom[np.clip(i, 0, c["ny"] - 1), np.clip(j, 0, c["nx"] - 1)] == 0
             zc = np.interp(xs, (np.arange(m[0].shape[2]) + 0.5) * cp["pas_km"], z)
             err += list(np.abs(h[k][i[dedans], j[dedans]] - zc[dedans]))
     e90 = float(np.percentile(err, 90)) if err else np.inf
-    ok("D8 la carte est faite des coupes calculées (90 % des points de trace à ± 300 m)", e90 <= 300, f"P90 = {e90:.0f} m")
+    ok("D8 la carte est faite des coupes calculées (90 % des points de trace du domaine des coupes à ± 300 m, ≥ 100 points)",
+       e90 <= 300 and len(err) >= 100, f"P90 = {e90:.0f} m sur {len(err)} points")
 
     # D9 le modèle bouge vraiment : les coupes changent et la chaîne monte puis s'use
     chg = [float(((m[it(-60)] != m[-1])).mean()) for m, _ in coupes]
@@ -352,6 +374,48 @@ def controles_paleogeo_donnees(meta, h):
             fautes.append(f"{t:g} Ma : {len(closes)} mer(s) close(s), {aire:.0f} km²")
     ok("R24 aucune mer close sur la carte (toute étendue sous le niveau de la mer communique avec la mer ouverte), −84 Ma à aujourd'hui",
        not fautes, f"{len(fautes)} instants fautifs ; " + "; ".join(fautes[:4]))
+
+    # R25 (revue d'usage du 08/12, passage 10) : rivages et courbes de niveau sans escalier de la maille de 4 km. La
+    # revue montrait la mer de la molasse (−20 Ma), la ria du Rhône (−5 Ma) et la côte adriatique en marches d'escalier,
+    # et des paliers d'altitude crénelés : des masques posés nœud par nœud. Mesure : la courbe (0, 300, 800, 1 500 m) de
+    # l'altitude telle que la page la dessine (bilinéaire, linéaire dans le temps), rééchantillonnée au km ; un point
+    # est « en escalier » quand sa tangente à 2 km est alignée sur la maille (± 8°) et s'écarte de plus de 20° de la
+    # tangente à 12 km. Par carreau de 100 km portant ≥ 40 km de courbe : ≤ 5 % de points en escalier (rivages
+    # naturels d'ETOPO1 à la même maille : 0 à 3 %), de −84 Ma à aujourd'hui, pas de 0,5 Ma.
+    fautes = []
+    for niv in (0, 300, 800, 1500):
+        for t in ts:
+            for (kx, ky), v in escalier_carreaux(champ_page(meta, h, t), niv, meta["carte"]).items():
+                if v > 5:
+                    fautes.append((v, t, niv, kx, ky))
+    fautes.sort(reverse=True)
+    c_ = meta["carte"]
+    ok("R25 rivages et courbes de niveau (0, 300, 800, 1 500 m) sans escalier de la maille : ≤ 5 % de points en escalier par carreau de 100 km, −84 Ma à aujourd'hui",
+       not fautes, f"{len(fautes)} carreaux × instants fautifs ; " + "; ".join(
+           f"{v:.0f} % à {t:g} Ma, {niv} m, carreau x {c_['x0_km'] + 100 * kx:.0f}, y {c_['y0_km'] + 100 * ky:.0f} km" for v, t, niv, kx, ky in fautes[:4]))
+
+
+def escalier_carreaux(H, niv, c):
+    """Part (%) de points « en escalier » de la courbe de niveau niv, par carreau de 100 km (≥ 40 km de courbe)."""
+    from skimage import measure
+    from scipy import ndimage
+    U, P = 4, c["pas_km"]
+    Z = ndimage.zoom(H.astype(float), U, order=1, mode="nearest", grid_mode=False)
+    fy, fx = P * (H.shape[0] - 1) / (Z.shape[0] - 1), P * (H.shape[1] - 1) / (Z.shape[1] - 1)
+    res = {}
+    for ct in measure.find_contours(Z, niv):
+        y, x = ct[:, 0] * fy, ct[:, 1] * fx
+        s = np.r_[0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
+        if s[-1] < 14:
+            continue
+        q = np.arange(0, s[-1], 1.0); xq = np.interp(q, s, x); yq = np.interp(q, s, y); L = 6
+        a = np.arctan2(yq[2:] - yq[:-2], xq[2:] - xq[:-2])[L - 1: len(q) - 2 - L + 1]
+        A = np.arctan2(yq[2 * L:] - yq[:-2 * L], xq[2 * L:] - xq[:-2 * L])
+        dev = np.degrees(np.abs(np.angle(np.exp(1j * (a - A))))); ad = np.degrees(a) % 90
+        e = (np.minimum(ad, 90 - ad) <= 8) & (dev > 20)
+        for kx, ky, v in zip((xq[L:-L] // 100).astype(int), (yq[L:-L] // 100).astype(int), e):
+            r = res.setdefault((int(kx), int(ky)), [0, 0]); r[0] += 1; r[1] += int(v)
+    return {k: 100.0 * v[1] / v[0] for k, v in res.items() if v[0] >= 40}
 
 
 def energie_bande(img, l0, l1):
