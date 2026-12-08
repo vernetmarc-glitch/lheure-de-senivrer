@@ -45,6 +45,11 @@ devient un contrôle avant correction) :
       calcul SPH a ≥ 1 masse lunaire au-delà de la limite de Roche ; un nombre de planètes dit
       par le récit (« quelques », « trois »…) est celui que la page compte à cet instant ;
   P11 les nombres affichés se lisent : au plus 4 chiffres significatifs (pas de « 74 798 935 km »).
+Ajouté le 08/12/2026, revue d'usage du relancé (le récit de Théia disait « de la taille de Mars »
+quel que soit le calcul ; l'ensemble 21–36 donnait des Théia de 0,36 M⊕, plus de trois Mars) :
+  P12 la taille de Théia dite par le récit, lu à l'écran, est celle du dernier impact géant du
+      calcul d'accrétion publié, à 35 % près (« de la taille de Mars » = 1 masse de Mars,
+      0,1074 M⊕ ; « N fois plus massive que Mars » ; « N fois la masse de la Lune », 0,0123 M⊕).
 """
 import functools
 import http.server
@@ -519,6 +524,31 @@ def controles_page():
         except Exception as e:  # noqa: BLE001
             note("S2-P11", "N20", False, f"exception : {e}")
 
+        # P12 — la taille de Théia dite par le récit est celle du calcul
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            rec = page.evaluate(f"{P}.recits()")
+            mth = page.evaluate(f"{P}.meta.terre.theia.m")
+            r_th = [r for r in rec if r[0] == 1 and "Théia" in r[2]]
+            if not r_th:
+                raise RuntimeError("aucun récit ne nomme Théia avant le choc")
+            page.evaluate(f"{P}.regle({r_th[0][1]} + 1)"); page.wait_for_timeout(60)
+            lu = page.locator("#recit").inner_text()
+            mots = {"une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8,
+                    "neuf": 9, "dix": 10}
+            dit = None
+            if "taille de Mars" in lu:
+                dit = 0.1074
+            elif (m := re.search(r"Théia, (\w+) fois( et demie)? plus massive que Mars", lu)):
+                dit = 0.1074 * (mots.get(m.group(1), 0) + (0.5 if m.group(2) else 0))
+            elif (m := re.search(r"Théia, (\w+) fois la masse de la Lune", lu)):
+                dit = 0.0123 * mots.get(m.group(1), 0)
+            ok = dit is not None and dit > 0 and abs(math.log(dit / mth)) <= math.log(1.35)
+            note("S2-P12", "N5", ok, f"récit lu : « {lu.strip()[:70]} » ; dit {dit if dit is None else round(dit, 3)} M⊕, "
+                 f"calcul : Théia {mth:.3f} M⊕ (à 35 %)")
+        except Exception as e:  # noqa: BLE001
+            note("S2-P12", "N5", False, f"exception : {e}")
+
         page.wait_for_timeout(200)
         note("S2-P01", "N20", gl2 and not erreurs, f"WebGL2 {gl2} ; erreurs JavaScript : {erreurs[:3] or 'aucune'}")
         nav.close()
@@ -541,7 +571,7 @@ def main():
         note("S2-P01", "N20", False, f"page non contrôlable : {e}")
     attendus = ["S2-D01", "S2-D02", "S2-D03", "S2-D04", "S2-D05", "S2-D06", "S2-D07",
                 "S2-P01", "S2-P02", "S2-P03", "S2-P04", "S2-P05", "S2-P06", "S2-P07", "S2-P08", "S2-P09",
-                "S2-P10", "S2-P11"]
+                "S2-P10", "S2-P11", "S2-P12"]
     vus = {r[0]: r for r in RES}
     for c in attendus:
         if c not in vus:

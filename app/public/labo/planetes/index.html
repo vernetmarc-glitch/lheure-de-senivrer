@@ -690,6 +690,17 @@ const nVivants = x => { let n = 0; for (let i = 10; i < NID; i++) { let k = 0; w
 const n46 = nVivants(4.6e7), nFin = ACC.planetes.length;
 const enLettres = n => ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"][n] ?? String(n);
 const mTh = ACC.terre.theia.m;
+// taille de Théia dite d'après le calcul (masse de Mars 0,1074 M⊕, de la Lune 0,0123 M⊕)
+function tailleTheia(m) {
+  const r = m / 0.1074;
+  if (r >= 0.75 && r <= 1.35) return "de la taille de Mars";
+  if (r > 1.35) {
+    const d = Math.round(2 * r) / 2, n = Math.floor(d);
+    return `${n === 1 ? "une" : enLettres(n)} fois${d > n ? " et demie" : ""} plus massive que Mars`;
+  }
+  const k = Math.max(1, Math.round(m / 0.0123));
+  return `${k === 1 ? "une" : enLettres(k)} fois la masse de la Lune`;
+}
 const RECITS = [
   [1, T_DEBUT, "Autour du jeune Soleil, le gaz tourne encore. Dans ses replis, des dizaines de mondes naissants, de la taille de la Lune à celle de Mars."],
   [1, 2.4e6, "La lumière du Soleil évapore le gaz, de l'intérieur vers le dehors. Il ne restera que la roche."],
@@ -699,7 +710,7 @@ const RECITS = [
   [1, 4.6e7, n46 <= 8
     ? `Il ne reste que ${enLettres(n46)} planètes rocheuses. ${fracTerre46 >= 0.85 ? "La Terre a presque toute sa masse." : "La Terre grandit encore."}`
     : `Encore ${n46} mondes rocheux ; la Terre grandit.`],
-  [1, tc - 2e6, "Un dernier monde vient vers la Terre : Théia, de la taille de Mars."],
+  [1, tc - 2e6, `Un dernier monde vient vers la Terre : Théia, ${tailleTheia(mTh)}.`],
   [2, tA, `${AVANT_CONTACT_H < 0.9 ? "Quarante minutes" : "Une heure"} avant le choc. Théia arrive de biais, à neuf kilomètres par seconde.`],
   [2, tc, "Les deux mondes se touchent. Le choc fond leurs manteaux."],
   [2, tc + brasH * H_AN, "Un bras de roche en fusion se déroule dans l'espace : Théia surtout, un peu de la Terre arrachée."],
