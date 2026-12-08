@@ -467,6 +467,19 @@ float h(vec2 ll){   // ll = (lat, lon) degrés -> élévation (m), bilinéaire
   vec4 r = vec4(A.r, B.r, C.r, D.r) * 255. * 256. + vec4(A.g, B.g, C.g, D.g) * 255.;
   r = r / 65535. * (${HMAX}. - ${HMIN}.) + ${HMIN}.;
   return mix(mix(r.x, r.y, f.x), mix(r.z, r.w, f.x), f.y); }
+// profondeur de la mer (revue d'usage du 07/12, C29) : B-spline cubique sur 4 × 4 texels de l'état. La
+// bilinéaire plie la couleur sur les lignes de la grille (0,25°) : les mers peu profondes, où la
+// couleur varie vite avec la profondeur, se lisaient en carreaux pâles en vue rapprochée.
+float hT(int i, int j){ vec4 A = texelFetch(etat, ivec2(i, j), 0); return (A.r * 255. * 256. + A.g * 255.) / 65535. * (${HMAX}. - ${HMIN}.) + ${HMIN}.; }
+vec4 bspl(float t){ float t2 = t * t, t3 = t2 * t; return vec4((1. - t) * (1. - t) * (1. - t), 3. * t3 - 6. * t2 + 4., -3. * t3 + 3. * t2 + 3. * t + 1., t3) / 6.; }
+float hLisse(vec2 ll){
+  float x = (ll.y + 180.) / 360. * taille.x - .5, y = (ll.x + 90.) / 180. * taille.y - .5;
+  float x0 = floor(x), y0 = floor(y); vec4 wx = bspl(x - x0), wy = bspl(y - y0);
+  int W = int(taille.x), H = int(taille.y); float s = 0.;
+  for (int b = 0; b < 4; b++) { int j = clamp(int(y0) + b - 1, 0, H - 1); float r = 0.;
+    for (int a = 0; a < 4; a++) r += wx[a] * hT(((int(x0) + a - 1) % W + W) % W, j);
+    s += wy[b] * r; }
+  return s; }
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
 vec3 photo(vec2 ll){   // couleur de Blue Marble (juin) à la position actuelle du morceau de croûte
   ivec2 ij = ivec2(clamp(floor((ll.y + 180.) / 360. * taille.x), 0., taille.x - 1.),
@@ -578,16 +591,22 @@ void main(){
     float z = h(ll);
     // anticrénelage des côtes (01/12) : la part de terre et la couleur de la mer sont prises sur
     // quatre points du pixel ; un golfe plus petit qu'un point ne clignote plus en glissant
-    float lf = step(0., z); vec3 merMoy = mer(min(z, -1.)); float wMer = 0.;
+    float zl = z < 400. ? hLisse(ll) : z;              // profondeur lissée (couleur de la mer)
+    float lf = step(0., z); vec3 merMoy = mer(min(zl, -1.)); float wMer = 0.;
     if (abs(z) < 400. && finesse < 1.) { float zs[4]; float zm = 0.; lf = 0.; merMoy = vec3(0.);
       for (int k = 0; k < 4; k++) {
         vec2 q = px + (vec2(k % 2, k / 2) - .5) * .5 / rayon; float rq = dot(q, q);
         zs[k] = rq < 1. ? h(latLon(vue * vec3(q, sqrt(1. - rq))) + dW) : z; zm += zs[k] * .25; }
       float w = 1.;
       for (int k = 0; k < 4; k++) w = max(w, 2. * abs(zs[k] - zm));
+      float zsm = 0.;
       for (int k = 0; k < 4; k++) { float sk = clamp(.5 + zs[k] / w, 0., 1.); lf += .25 * sk;
-        merMoy += (1. - sk) * mer(min(zs[k], -1.)); wMer += 1. - sk; }
-      merMoy /= max(wMer, 1e-6); }
+        wMer += 1. - sk; zsm += (1. - sk) * zs[k]; }
+      // au rivage (07/12, C15) : la B-spline, tirée vers le haut par la terre voisine, donnait la
+      // couleur de la mer la plus claire (turquoise) à toute côte ; la part de mer d'un point de
+      // côte prend la profondeur de ses propres échantillons de mer ; au large, la B-spline (C29)
+      zsm /= max(wMer, 1e-6);
+      merMoy = mer(min(mix(zl, min(zl, zsm), smoothstep(0., .25, lf)), -1.)); }
     float cl = max(cos(radians(ll.x)), .02);
     float m = 6371000. * radians(d);                // mètres par pas en latitude
     float dzn = (h(ll + vec2(d, 0.)) - h(ll - vec2(d, 0.))) / (2. * m);
@@ -1171,9 +1190,18 @@ function dessinerGlobe() {
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 let sale = true, calculEnAttente = false;
+// Lecture sur un appareil lent (07/12, C11) : quand le calcul d'un état prend plus de 100 ms
+// (processeur graphique logiciel, appareil chargé), on le fait au plus une image sur deux en durée :
+// entre deux calculs, le globe garde le dernier instant calculé et les images légères laissent
+// vivre l'interface (aiguille du compteur, doigt). Sans effet quand le calcul tient dans une image.
+const CADENCE = { debut: 0, duree: 0, prochain: 0 };
 async function rendre() {
   if (calculEnAttente) return;
-  if (tCalcule !== etat.t) {
+  const now = performance.now();
+  if (CADENCE.debut) { CADENCE.duree = now - CADENCE.debut; CADENCE.debut = 0;
+    CADENCE.prochain = CADENCE.duree > 100 ? now + CADENCE.duree : 0; }
+  if (tCalcule !== etat.t && !(etat.lecture && tCalcule !== null && now < CADENCE.prochain)) {
+    if (etat.lecture) CADENCE.debut = now;
     calculEnAttente = true;
     try { await etatSuivi(etat.t); } finally { calculEnAttente = false; }
   }

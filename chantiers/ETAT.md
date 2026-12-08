@@ -21,18 +21,22 @@ publiée (il ne dépose que sur la branche). Prochaine étape : animer le creuse
 entre instants 0 → 80 000 ans) ; à 0,3 Ma, transition effondrement → disque encore creuse (anneau de points
 épars autour d'un vide).
 
-## S2 — Planètes et Lune
-Étape : à lancer (vague 2).
+## S2 — Planètes et Lune (`chantier/planetes`)
+Étape (07/12, 20 h UTC) : page labo/planetes 14/18 sur la page servie ; les 4 rouges (D02, D03, D04, P08)
+attendent l'accrétion REBOUND retenue (run 47900938837, étape 2 : e2 (b) et (c) encore en cours à 1 h UTC le
+08/12, a et d finis). Théia SPH (variante c) sur la page. Planche planetes-1. Détail dans la section de la branche.
 
 ## S3 — Terre, continents
 Étape : passage 2 (23/11) ; la suite est S3b, même page.
 
 ## S3b — Terre en mécanique des roches (`chantier/terre-mecanique`)
-**Publié le 07/12 (maître de secours)** : labo/terre, 540 Ma → aujourd'hui, 28/28 contrôles revérifiés
-par le maître sur la page servie (46ada17) ; planche terre-5. Remplace la publication du 24/11 (17/17).
-Prochaine étape (relancé le 07/12 7 h 30) : étape 2, 1,8 Ga → 540 Ma (13/17 à l'essai) ; défauts vus à la
-revue d'usage du 07/12 à transformer en contrôles (carreaux pâles des mers peu profondes à 445 Ma, fenêtres
-rouges répétées du patchwork des sols, brume des verts en vue rapprochée).
+**Publié le 08/12, 1 h 30 UTC (maître de secours)** : labo/terre, 540 Ma → aujourd'hui, **31/31 contrôles
+revérifiés par le maître** sur la page servie (454f204 ; C4 cinq passes 0,147 %). Ajoute C29–C31 (carreaux
+pâles des mers peu profondes, fenêtres rouges répétées, brume des verts) et C15/C11 remis au vert. Planches
+`terre-6.png` et `terre-revue-maitre-0812.png` (revue d'usage 390 × 844 : ouverture, 500, 300, 66 Ma,
+aujourd'hui, zoom et glisser, 250 Ma zoomé, lecture ; aucune erreur JS).
+Prochaine étape : étape 2, 1,8 Ga → 540 Ma : C4 (fantômes du raccord Cao → PALEOMAP 540–700 Ma, pistes dans
+la section de la branche), Rodinia (C13 58 %), Grenville (C14) ; puis caméra et relief lisible ; puis avant 1,8 Ga.
 
 ## S4 — Climat et glaces
 Étape : attend S3.
@@ -49,13 +53,22 @@ rien ne bloque. Prochaine étape : jonction avec le globe de S3.
 Étape : passage 3 publié (23/11).
 
 ## S7b — Orogenèse géodynamique (`chantier/orogenese`)
-Étape (07/12) : page servie 37/37, revérifiée par le maître. **Publication retenue par la revue d'usage
-du maître (07/12, 7 h UTC)** : dans le cadre resserré, à −5 Ma, de la mer à −843 m et −704 m à 35–70 km
-à l'est et au nord-est de Grenoble (Belledonne, Beaufortain) — les Alpes occidentales internes et les massifs
-cristallins externes sont émergés depuis l'Oligocène ; à −2,7 Ma, encore un bras de mer au sud de Grenoble.
-Aucun contrôle ne le voit (R9 ne sonde que Grenoble et Lyon). Noms des villes blancs sur relief clair
-(beige) peu lisibles à −2,7 Ma. → Deux contrôles à écrire, montrés en échec, puis la correction (relancé le
-07/12 7 h 30).
+Étape (08/12, 1 h 30 UTC) : page servie **43/43 revérifiée par le maître** (4745782, balayage 15). R10 adapté
+(rivage mesuré au même grossissement sur la côte de −10/−8 Ma, même seuil) : accepté, ce n'est pas un
+desserrement. La mer sur Belledonne de −5 Ma a disparu (R14, R17). **Publication encore retenue par la revue
+d'usage du maître** (planche `orogenese-revue-maitre-0812.png`) :
+1. À −12 Ma (cadre de 800 km), presque toute la carte est émergée : **Nice à l'intérieur des terres, pas de
+   Méditerranée au sud** (le bassin liguro-provençal est ouvert depuis ≈ 20 Ma), plaine du Pô émergée autour de
+   Milan (golfe marin du Pô jusqu'au Pliocène–Pléistocène ancien), un petit lac bleu isolé. Faux à l'œil.
+2. La mer saute d'un instant à l'autre (98 % à −45 Ma, 0,3 % à −12, 14 % à −10 Ma) : visible en lecture.
+3. Dans les cadres resserrés (−20 Ma zoomé, −5, −2,7 Ma), un beige presque uni à rayures pâles parallèles et
+   traînées roses : ni beau ni lisible comme relief (pas d'ombrage de vallées) ; à −20 Ma zoomé, une tache
+   bleue elliptique isolée.
+→ Contrôles à écrire, montrés en échec, puis la correction : mer liguro-provençale au sud de Nice de −20 Ma à
+aujourd'hui (et Nice sur la côte) ; golfe du Pô marin aux instants où la littérature le place (citer la source) ;
+part de mer sans saut > 5 points entre deux instants de 0,5 Ma hors événement signalé ; relief lisible dans le
+cadre resserré (énergie de l'ombrage 2–20 km comparable au relief réel de S7, comme C19 de S3b).
+Ensuite : altitudes des villes aux instants intermédiaires (Grenoble 2 147 m à −2 Ma).
 
 ## S8 — Glaciers
 Étape : données Seguinot 2018 préparées, contrôles écrits (0/8 sur page vide) ; relancé le 23/11.
@@ -77,3 +90,7 @@ Aucun contrôle ne le voit (R9 ne sonde que Grenoble et Lyon). Noms des villes b
   par la revue d'usage (mer sur Belledonne à −5 Ma) ; S1 18/19 (P09). S7b, S3b, S1 relancés.
 - 07/12 13 h UTC : maître de secours. **labo/soleil publié** (19/19 revérifiés). S6 passage 9 déjà en ligne.
   S3b sans commit depuis la relance de 7 h 30 ; S7b : R14 rouge, balayage 12 déposé à 8 h 18. Relancés : S7b, S3b, S2.
+- 07/12 18 h 57 UTC : maître de secours (ligne d'en-tête seulement ; rien d'autre consigné).
+- 08/12 1 h UTC : maître de secours. **labo/terre republié** (S3b, 31/31 revérifiés). S7b 43/43 revérifiés
+  mais encore retenu par la revue d'usage (pas de Méditerranée à −12 Ma, mer qui saute, cadres resserrés
+  sans relief lisible). S2 attend son run. Relancés : S7b, S3b, S2.
