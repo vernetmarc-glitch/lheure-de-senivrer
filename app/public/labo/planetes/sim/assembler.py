@@ -126,7 +126,7 @@ def assemble(run, sortie, choix=None):
         pl["nom"] = noms.get(pl["id"])
     meta = {
         "description": "Accrétion des planètes telluriques, calcul REBOUND (MERCURIUS), rayons grossis, calendrier recalé.",
-        "graine": ev["graine"], "grossi": ev["grossi"], "n_embryons": ev["n_embryons"],
+        "graine": ev["graine"], "grossi": ev["grossi"], "modele": ev.get("modele", "mmsn"), "n_embryons": ev["n_embryons"],
         "m_embryons_initiale": ev["m_embryons_initiale"], "erreur_energie": ev["erreur_energie"],
         "t_calcul_fin": float(T[-1]),
         "fichier": "accretion.bin", "n_id": int(E.shape[1]), "n_champs": 8,
@@ -146,9 +146,13 @@ def assemble(run, sortie, choix=None):
         "menage": info["menage"],
         "choix": choix,
         "hypotheses": ["rayons des corps grossis (collisions plus rapides), calendrier recalé sur les âges publiés",
-                       f"Σ solides = {str(ev.get('sigma', 10.0)).replace('.', ',')} g/cm² (r/1 UA)^-1,5"
-                       + (" (nébuleuse de masse minimale, Hayashi 1981)" if abs(ev.get("sigma", 10.0) - 7.1) < 0.01 else "")
-                       + ", appauvrie ×4 au-delà de 1,2 UA (Walsh et al. 2011 ; Hansen 2009)",
+                       ("anneau de 2 M⊕ de corps égaux entre 0,7 et 1,0 UA (Hansen 2009), disque tronqué par le "
+                        "grand virement de bord de Jupiter (Walsh et al. 2011) ; ceinture primitive 2–3 UA, "
+                        f"Σ = {str(ev.get('sigma', 7.1)).replace('.', ',')} g/cm² (r/1 UA)^-1,5 appauvrie ×4"
+                        if ev.get("modele") == "anneau" else
+                        f"Σ solides = {str(ev.get('sigma', 10.0)).replace('.', ',')} g/cm² (r/1 UA)^-1,5"
+                        + (" (nébuleuse de masse minimale, Hayashi 1981)" if abs(ev.get("sigma", 10.0) - 7.1) < 0.01 else "")
+                        + ", appauvrie ×4 au-delà de 1,2 UA (Walsh et al. 2011 ; Hansen 2009)"),
                        "fusion parfaite à chaque collision", "Jupiter et Saturne sur leurs orbites actuelles"],
     }
     with open(os.path.join(sortie, "accretion.json"), "w", encoding="utf-8") as f:
@@ -162,7 +166,7 @@ def main():
         sortie, runs = sys.argv[2], sys.argv[3:]
         res = [r for r in (analyse(x) for x in runs) if r is not None]
         for r in sorted(res, key=lambda r: (not r["ok"], r["ecart"])):
-            print(f"{r['run']}: Terre {r['mT']:.3f} M⊕ à {r['aT']:.3f} UA, {r['n_final']} corps, ménage {100*r['menage']:.0f} %, "
+            print(f"{r['run']}: Terre {r['mT']:.3f} M⊕ à {r['aT']:.3f} UA, {r['n_final']} corps, reste au-delà de 2 UA {100*r['menage']:.0f} %, "
                   f"écart {r['ecart']:.2f}, énergie {r['eE']:.1e}, Vénus {r['venus_m']} M⊕ à {r['venus_a']} UA, Mars {r['mars_m']} M⊕ à {r['mars_a']} UA, "
               f"t {r['t_fin']:,.0f} ans, {'retenu possible' if r['ok'] else 'non'}")
         bons = sorted(res, key=lambda r: (not r["ok"], r["ecart"]))

@@ -9,6 +9,11 @@ avec Jupiter et Saturne sur leurs orbites actuelles. Calcul à N corps réel (RE
 intégrateur hybride MERCURIUS : WHFast loin des rencontres, IAS15 pendant les rencontres
 proches), collisions détectées et fusionnées (masse et quantité de mouvement conservées).
 
+Deux modèles (--modele) :
+  « mmsn »   : disque de la nébuleuse de masse minimale, 0,5–3 UA, appauvri au-delà de 1,2 UA ;
+  « anneau » : anneau étroit de 2 M⊕ entre 0,7 et 1,0 UA (Hansen 2009 ; Walsh et al. 2011),
+               plus la ceinture primitive 2–3 UA.
+
 Hypothèses, signalées sur la page :
   - densité de surface des solides Σ = 7,1 g/cm² (r/1 UA)^-1,5 (nébuleuse de masse minimale,
     Hayashi 1981 ; masse totale des embryons ≈ 1,9 M⊕, proche des quatre planètes
@@ -44,23 +49,47 @@ def rayon(m, f):
     return f * (3 * m * MSOL_G / (4 * math.pi * 4.0)) ** (1 / 3) / UA_CM
 
 
-def conditions_initiales(sim, rng, f, sigma1):
-    sim.add(m=1.0, r=0.00465, name="0")
-    sim.add(m=9.5479e-4, a=5.2026, e=0.0484, inc=0.0228, Omega=1.753, omega=4.78, M=0.3, r=4.67e-4, name="1")
-    sim.add(m=2.8588e-4, a=9.5549, e=0.0555, inc=0.0434, Omega=1.984, omega=5.92, M=5.5, r=3.89e-4, name="2")
-    a, n = 0.5, 0
-    while a < 3.0:
-        sig = sigma1 * a ** -1.5 * (1.0 if a < 1.2 else 0.25)
+def anneau_embryons(sim, rng, f, sigma1, a0, a1, appauvri_apres, facteur):
+    """Embryons à l'isolement, espacés de 7 rayons de Hill mutuels, de a0 à a1 (UA)."""
+    a, n = a0, 0
+    while a < a1:
+        sig = sigma1 * a ** -1.5 * (1.0 if a < appauvri_apres else facteur)
         m = 0.05 * M_TERRE
         for _ in range(40):   # masse de l'anneau de largeur 7 R_H mutuels
             da = 7 * a * (2 * m / 3) ** (1 / 3)
             m = 2 * math.pi * a * da * UA_CM ** 2 * sig / MSOL_G
         sim.add(m=m, a=a, e=rng.uniform(0, 0.03), inc=rng.uniform(0, 0.015),
                 Omega=rng.uniform(0, 2 * math.pi), omega=rng.uniform(0, 2 * math.pi),
-                M=rng.uniform(0, 2 * math.pi), r=rayon(m, f), name=str(10 + n))
+                M=rng.uniform(0, 2 * math.pi), r=rayon(m, f), name=str(10 + n_noms[0]))
+        n_noms[0] += 1
         a += da
         n += 1
     return n
+
+
+n_noms = [0]
+
+
+def conditions_initiales(sim, rng, f, sigma1, modele="mmsn"):
+    sim.add(m=1.0, r=0.00465, name="0")
+    sim.add(m=9.5479e-4, a=5.2026, e=0.0484, inc=0.0228, Omega=1.753, omega=4.78, M=0.3, r=4.67e-4, name="1")
+    sim.add(m=2.8588e-4, a=9.5549, e=0.0555, inc=0.0434, Omega=1.984, omega=5.92, M=5.5, r=3.89e-4, name="2")
+    n_noms[0] = 0
+    if modele == "anneau":
+        # Hansen 2009 : 2 M⊕ en corps égaux entre 0,7 et 1,0 UA (disque tronqué par le grand
+        # virement de bord de Jupiter, Walsh et al. 2011) ; 40 embryons de 0,05 M⊕ (Hansen : 400
+        # de 0,005) ; au-delà, la ceinture d'astéroïdes primitive, 2–3 UA, nébuleuse de masse
+        # minimale appauvrie ×4 comme dans le modèle « mmsn ».
+        for _ in range(40):
+            m = 0.05 * M_TERRE
+            sim.add(m=m, a=rng.uniform(0.7, 1.0), e=rng.uniform(0, 0.01), inc=rng.uniform(0, 0.005),
+                    Omega=rng.uniform(0, 2 * math.pi), omega=rng.uniform(0, 2 * math.pi),
+                    M=rng.uniform(0, 2 * math.pi), r=rayon(m, f), name=str(10 + n_noms[0]))
+            n_noms[0] += 1
+        anneau_embryons(sim, rng, f, sigma1, 2.0, 3.0, 0.0, 0.25)
+        return n_noms[0]
+    anneau_embryons(sim, rng, f, sigma1, 0.5, 3.0, 1.2, 0.25)
+    return n_noms[0]
 
 
 def main():
@@ -68,6 +97,7 @@ def main():
     ap.add_argument("--graine", type=int, default=1)
     ap.add_argument("--grossi", type=float, default=10.0)
     ap.add_argument("--sigma", type=float, default=7.1)       # g/cm² à 1 UA (Hayashi 1981)
+    ap.add_argument("--modele", default="mmsn", choices=["mmsn", "anneau"])
     ap.add_argument("--duree", type=float, default=3e6)       # années simulées au plus
     ap.add_argument("--mur", type=float, default=3600)        # secondes de calcul au plus
     ap.add_argument("--pas_sortie", type=float, default=500)  # années entre deux sorties
@@ -102,7 +132,7 @@ def main():
         sim = rebound.Simulation()
         sim.units = ("yr", "AU", "Msun")
         rng = np.random.default_rng(o.graine)
-        n_emb = conditions_initiales(sim, rng, f, o.sigma)
+        n_emb = conditions_initiales(sim, rng, f, o.sigma, o.modele)
         m0 = sum(p.m for p in sim.particles[3:]) / M_TERRE
         sim.move_to_com()
     sim.integrator = "mercurius"
@@ -170,7 +200,7 @@ def main():
         sim.save_to_file(arch)          # instantané de reprise, au même instant que les sorties
         np.savez_compressed(os.path.join(o.sortie, "etat.npz"), t=np.array(T), elem=np.array(ELEM))
         with open(os.path.join(o.sortie, "evenements.json"), "w") as fh:
-            json.dump({"graine": o.graine, "grossi": f, "sigma": getattr(o, "sigma", 10.0), "n_embryons": n_emb,
+            json.dump({"graine": o.graine, "grossi": f, "sigma": getattr(o, "sigma", 10.0), "modele": o.modele, "n_embryons": n_emb,
                        "m_embryons_initiale": m0, "t": sim.t, "N": sim.N,
                        "erreur_energie": abs(sim.energy() / E0 - 1) if E0 else None, "E0": E0,
                        "evenements": evts}, fh)
