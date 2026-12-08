@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planètes et Lune — L'Heure de s'enivrer (labo)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --nuit: #000; --texte: #e6e8f0; --doux: rgba(214,218,232,0.86); --trait: rgba(150,170,220,0.28);
+  --voile: rgba(6, 8, 14, 0.74);
+  --f-titre: "Cinzel", "Times New Roman", serif;
+  --f-corps: "Jost", "Helvetica Neue", Arial, sans-serif;
+}
+html, body { height: 100%; margin: 0; background: var(--nuit); color: var(--texte); font-family: var(--f-corps); overflow: hidden;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#ciel { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#voileHaut { position: absolute; left: 0; right: 0; top: 0; height: 200px; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(6,8,14,0.66) 50%, rgba(6,8,14,0)); }
+#voileBas { position: absolute; left: 0; right: 0; bottom: 0; height: calc(270px + env(safe-area-inset-bottom)); pointer-events: none;
+  background: linear-gradient(to top, rgba(4,5,10,0.88) 62%, rgba(4,5,10,0)); }
+#tete { position: absolute; top: 12px; left: 14px; right: 158px; pointer-events: none; }
+h1 { font-family: var(--f-titre); font-weight: 600; font-size: 16px; letter-spacing: 0.03em; margin: 0; text-shadow: 0 1px 4px #000; }
+#recit { margin-top: 8px; font-size: 14px; line-height: 1.38; color: var(--texte); text-shadow: 0 1px 4px #000, 0 0 12px #000;
+  min-height: 58px; }
+#bas { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--voile) 65%, rgba(6,8,14,0)); }
+#ligne { display: flex; align-items: center; gap: 12px; }
+#lecture { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--trait); background: rgba(20,22,30,0.7);
+  color: var(--texte); font: 500 16px var(--f-corps); display: flex; align-items: center; justify-content: center; padding: 0; }
+#curseur { position: relative; flex: 1; height: 44px; touch-action: none; }
+#rail { position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: rgba(120,130,150,0.35); border-radius: 1px; }
+#fait { position: absolute; left: 0; top: 21px; height: 2px; background: rgba(255,200,130,0.85); border-radius: 1px; }
+.borne { position: absolute; top: 15px; width: 1px; height: 14px; background: rgba(255,210,150,0.55); }
+#poignee { position: absolute; top: 13px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
+  background: #ffd9a0; box-shadow: 0 0 10px rgba(255,190,110,0.8); }
+#temps { font: 500 14px var(--f-corps); margin: 2px 0 0; }
+#age { font-size: 12px; color: var(--doux); margin-top: 2px; }
+#jour { margin-top: 6px; font-size: 13px; color: #f3e7cf; text-shadow: 0 1px 4px #000, 0 0 10px #000; }
+#echelle { position: absolute; right: 16px; bottom: calc(118px + env(safe-area-inset-bottom)); text-align: right; font-size: 11px; color: var(--doux);
+  pointer-events: none; text-shadow: 0 1px 3px #000; max-width: 46%; }
+#barre { height: 2px; background: rgba(230,232,240,0.8); margin: 0 0 4px auto; }
+#source { position: absolute; left: 16px; bottom: calc(118px + env(safe-area-inset-bottom)); width: 50%; font-size: 10px; line-height: 1.3;
+  color: rgba(214,218,232,0.88); pointer-events: none; text-shadow: 0 1px 3px #000; }
+.etq { position: absolute; display: none; font-size: 11px; letter-spacing: 0.04em; color: rgba(232,236,246,0.92); pointer-events: none;
+  text-shadow: 0 1px 3px #000, 0 0 8px #000; white-space: nowrap; }
+#charge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--doux); pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="ciel"></canvas>
+<div id="voileHaut"></div>
+<div id="voileBas"></div>
+<div id="tete">
+  <h1>Planètes et Lune</h1>
+  <div id="recit"></div>
+  <div id="jour" style="display:none"></div>
+</div>
+<div id="etqTerre" class="etq">Terre</div>
+<div id="etqTheia" class="etq">Théia</div>
+<div id="echelle"><div id="barre"></div><span id="barreTxt"></span></div>
+<div id="source"></div>
+<div id="bas">
+  <div id="ligne">
+    <button id="lecture" aria-label="lecture">▶</button>
+    <div id="curseur"><div id="rail"></div><div id="fait"></div><div class="borne" id="borneA"></div><div class="borne" id="borneB"></div><div id="poignee"></div></div>
+  </div>
+  <div id="temps"></div>
+  <div id="age"></div>
+</div>
+<div id="charge">la poussière se rassemble…</div>
+
+<script type="module">
+import { creeCompteur, angleVitesse } from "../../commun/compteur.js";
+
+const S = window.__planetes = { pret: false, erreurs: [] };
+const $ = id => document.getElementById(id);
+const AGE_SS = 4.5673e9;          // âge du Système solaire (premiers solides, Connelly et al. 2012), ans
+const T_DEBUT = 1.0e6;            // la page reprend où s'arrête la naissance du Soleil (disque d'un million d'années)
+const R_T = 6371, R_L = 1737.4;   // km
+const UA = 1.495978707e8;         // km
+const H_AN = 1 / 8766;            // une heure, en années
+const DUREE_LECTURE = 80;         // secondes pour parcourir toute l'échelle
+// curseur s ∈ [0, 1] : I accrétion (log du temps), II impact (heures, linéaire),
+// III Lune (log du temps depuis le choc jusqu'à 100 Ma, puis linéaire jusqu'à aujourd'hui)
+const S_A = 0.42, S_B = 0.62, S_C = 0.80;
+const K_TOURS = 40;               // tours visuels à 1 UA sur tout le curseur (orbites « tournées pour être vues »)
+const TOURS_LUNE = 12;            // tours visuels de la Lune sur le chapitre III
+
+// ------------------------------------------------------------------ données
+const [ACC, LUNE] = await Promise.all([
+  fetch("donnees/accretion.json").then(r => r.json()),
+  fetch("donnees/lune.json").then(r => r.json()),
+]);
+S.meta = ACC; S.lune = LUNE;
+let TH = null;
+try { TH = await (await fetch("donnees/theia/theia.json")).json(); } catch (e) { TH = null; }
+// chapitre II : de l'arrivée de Théia au dernier instant publié du calcul SPH (heures autour du contact)
+const AVANT_CONTACT_H = TH ? -TH.instants[0].h : 1, APRES_CONTACT_H = TH ? TH.instants[TH.instants.length - 1].h : 10;
+const NID = ACC.n_id, NC = ACC.n_champs, KI = ACC.instants.length;
+const ELEM = new Float32Array(await (await fetch("donnees/" + ACC.fichier)).arrayBuffer());
+const AGES = ACC.ages;
+const tc = ACC.terre.theia.age;   // contact de Théia (ans depuis les premiers solides)
+const tA = tc - AVANT_CONTACT_H * H_AN, tB = tc + APRES_CONTACT_H * H_AN;
+const ID_T = ACC.terre.id;
+// absorbé → âge de sa disparition ; reste → âges des chocs (éclairs)
+const FIN = new Float64Array(NID).fill(Infinity);
+const CHOCS = [];
+for (const e of ACC.evenements) {
+  if (e.absorbe >= 0 && e.absorbe < NID) FIN[e.absorbe] = Math.min(FIN[e.absorbe], e.age);
+  if (e.type === "fusion") CHOCS.push([e.reste, e.age, e.m_absorbe]);
+}
+
+// trajectoire du jeune Soleil (Baraffe et al. 2015, 1 M☉) : log âge, Teff, log L
+const BHAC = [[6.0018,4377,0.285],[6.1221,4366,0.199],[6.2441,4355,0.113],[6.3620,4343,0.031],[6.4822,4330,-0.053],[6.6017,4316,-0.134],
+  [6.7252,4309,-0.211],[6.8406,4315,-0.274],[6.9593,4344,-0.325],[7.0824,4418,-0.352],[7.2032,4566,-0.339],[7.3203,4847,-0.258],
+  [7.4407,5342,-0.085],[7.5611,5628,-0.101],[7.7991,5532,-0.168],[8.4448,5570,-0.146],[8.8187,5581,-0.135],[9.0166,5593,-0.124],
+  [9.2551,5619,-0.102],[9.4682,5659,-0.066],[9.6108,5699,-0.027],[9.6850,5725,0.003]];
+function interp(xs, ys, x) {
+  if (x <= xs[0]) return ys[0];
+  if (x >= xs[xs.length - 1]) return ys[ys.length - 1];
+  let a = 0, b = xs.length - 1;
+  while (b - a > 1) { const m = (a + b) >> 1; if (xs[m] <= x) a = m; else b = m; }
+  return ys[a] + (ys[b] - ys[a]) * (x - xs[a]) / (xs[b] - xs[a]);
+}
+const soleilT = t => interp(BHAC.map(r => r[0]), BHAC.map(r => r[1]), Math.log10(Math.max(t, 1e6)));
+const soleilL = t => Math.pow(10, interp(BHAC.map(r => r[0]), BHAC.map(r => r[2]), Math.log10(Math.max(t, 1e6))));
+
+// gaz du disque : solution visqueuse autosemblable (Lynden-Bell & Pringle 1974 ; Hartmann et al. 1998),
+// M(t) ∝ (1 + t/tν)^−½, rayon caractéristique R1·(1 + t/tν) ; puis la photoévaporation par le Soleil
+// ouvre un trou vers 1,5 UA qui s'élargit vers l'extérieur et emporte le reste (Alexander et al. 2006) :
+// gaz parti à 3,8 Ma (Wang et al. 2017). tν, R1, durée du balayage : hypothèses.
+const GAZ_FIN = 3.8e6, GAZ_TROU = 3.4e6, T_NU = 2e5, R1 = 20;
+function poidsGaz(t) {
+  if (t >= GAZ_FIN) return 0;
+  return Math.pow((1 + t / T_NU) / (1 + T_DEBUT / T_NU), -0.5);
+}
+function rayonTrou(t) {   // UA ; 0 avant l'ouverture, ∞ à la fin
+  if (t < GAZ_TROU) return 0;
+  const x = (t - GAZ_TROU) / (GAZ_FIN - GAZ_TROU);
+  return 1.5 * Math.pow(60, x) - 1.5 * (1 - x) * 0 ;
+}
+
+// Lune : table du modèle de marées recalé (temps avant aujourd'hui → distance, jour)
+const LT = LUNE.table;   // [τ avant aujourd'hui, a km, jour h, mois j], τ décroissant
+const lTau = LT.map(r => r[0]).reverse(), lA = LT.map(r => r[1]).reverse(), lJ = LT.map(r => r[2]).reverse();
+function distanceLune(t) { return interp(lTau, lA, Math.max(AGE_SS - t, 0)); }
+function jour(t) { return interp(lTau, lJ, Math.max(AGE_SS - t, 0)); }
+S.distanceLune = distanceLune; S.jour = jour; S.poidsGaz = poidsGaz;
+
+// ------------------------------------------------------------------ échelle du curseur
+const L0 = Math.log10(T_DEBUT), LA_ = Math.log10(tA);
+const D_B = APRES_CONTACT_H * H_AN, L_B = Math.log10(D_B), L_C = 8, D_FIN = AGE_SS - tc;
+function tDeS(s) {
+  s = Math.min(1, Math.max(0, s));
+  if (s <= S_A) return Math.pow(10, L0 + (LA_ - L0) * s / S_A);
+  if (s <= S_B) return tA + (tB - tA) * (s - S_A) / (S_B - S_A);
+  if (s <= S_C) return tc + Math.pow(10, L_B + (L_C - L_B) * (s - S_B) / (S_C - S_B));
+  return tc + 1e8 + (D_FIN - 1e8) * (s - S_C) / (1 - S_C);
+}
+function sDeT(t) {
+  if (t <= tA) return Math.max(0, S_A * (Math.log10(Math.max(t, T_DEBUT)) - L0) / (LA_ - L0));
+  if (t <= tB) return S_A + (S_B - S_A) * (t - tA) / (tB - tA);
+  const d = t - tc;
+  if (d <= 1e8) return S_B + (S_C - S_B) * (Math.log10(d) - L_B) / (L_C - L_B);
+  return Math.min(1, S_C + (1 - S_C) * (d - 1e8) / (D_FIN - 1e8));
+}
+// récit de la fin de l'accrétion : le cadre s'élargit quand Théia est nommée (elle tourne au-delà de 2 UA), puis plonge
+const T_CHOCS = 1.2e7, T_RESTE = 3.3e7, T_THEIA = 3.6e7;
+const S_TH = sDeT(T_THEIA), S_W0 = S_TH - 0.010, S_W1 = S_TH - 0.002, DL_TH = 2.75;
+$("borneA").style.left = `${100 * S_A}%`; $("borneB").style.left = `${100 * S_B}%`;
+
+// ------------------------------------------------------------------ état de l'accrétion à l'instant t
+const ETAT = new Float32Array(NID * 12);   // m, a, e, i | Ω, ω, M, origine | vivant, éclair, rang, 0
+function etatAccretion(t, s) {
+  let k = 0;
+  if (t >= AGES[KI - 1]) k = KI - 2;
+  else if (t > AGES[0]) { let a = 0, b = KI - 1; while (b - a > 1) { const m = (a + b) >> 1; if (AGES[m] <= t) a = m; else b = m; } k = a; }
+  const f = t <= AGES[0] ? 0 : t >= AGES[KI - 1] ? 1 : Math.min(1, Math.max(0, (t - AGES[k]) / (AGES[k + 1] - AGES[k])));
+  const tours = K_TOURS * s;
+  let n = 0;
+  for (let i = 0; i < NID; i++) {
+    const o0 = (k * NID + i) * NC, o1 = ((k + 1) * NID + i) * NC;
+    const m0 = ELEM[o0], m1 = ELEM[o1];
+    let vivant = (i === 1 || i === 2 || i >= 10) && m0 > 0 && t < FIN[i];
+    if (vivant && m1 <= 0 && FIN[i] === Infinity) vivant = f < 1;
+    const j = 12 * i;
+    if (!vivant) { ETAT[j + 8] = 0; continue; }
+    // la masse saute au choc (âge de l'événement), les éléments glissent entre deux sorties
+    let m = m0;
+    if (m1 > 0) { for (const c of CHOCS) if (c[0] === i && c[1] > AGES[k] && c[1] <= t) m = m1; if (t >= AGES[KI - 1]) m = m1; }
+    const g = m1 > 0 ? f : 0;
+    const a = ELEM[o0 + 1] + (ELEM[o1 + 1] - ELEM[o0 + 1]) * g;
+    const e = ELEM[o0 + 2] + (ELEM[o1 + 2] - ELEM[o0 + 2]) * g;
+    if (!(a > 0) || !(e < 0.97)) { ETAT[j + 8] = 0; continue; }
+    const ang = (x0, x1) => { let d = x1 - x0; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); return x0 + d * g; };
+    ETAT[j] = m; ETAT[j + 1] = a; ETAT[j + 2] = e; ETAT[j + 3] = ELEM[o0 + 3] + (ELEM[o1 + 3] - ELEM[o0 + 3]) * g;
+    ETAT[j + 4] = ang(ELEM[o0 + 4], ELEM[o1 + 4]); ETAT[j + 5] = ang(ELEM[o0 + 5], ELEM[o1 + 5]);
+    // anomalie moyenne : celle de la sortie, avancée de tours visuels (∝ a^−3/2)
+    { const Mv = ELEM[o0 + 6] + 2 * Math.PI * tours * Math.pow(a, -1.5); ETAT[j + 6] = Mv - 2 * Math.PI * Math.floor(Mv / (2 * Math.PI)); }   // réduit : sin/cos du GPU restent justes
+    ETAT[j + 7] = m1 > 0 ? ELEM[o0 + 7] + (ELEM[o1 + 7] - ELEM[o0 + 7]) * g : ELEM[o0 + 7];
+    // éclair : chaque choc s'allume puis s'éteint sur ≈ 0,4 % du curseur
+    let ecl = 0;
+    for (const c of CHOCS) if (c[0] === i && c[1] <= t) { const ds = s - sDeT(c[1]); if (ds < 0.012) ecl = Math.max(ecl, Math.exp(-ds / 0.004) * Math.min(1, 6 * c[2])); }
+    ETAT[j + 8] = 1; ETAT[j + 9] = ecl; ETAT[j + 10] = ((i * 2654435761) >>> 0) / 4294967296;
+    if (i >= 10) n++;
+  }
+  return n;
+}
+function posKepler(i) {   // position (UA) du corps i, depuis ETAT
+  const j = 12 * i, a = ETAT[j + 1], e = ETAT[j + 2], inc = ETAT[j + 3], Om = ETAT[j + 4], om = ETAT[j + 5], M = ETAT[j + 6];
+  let E = M; for (let q = 0; q < 8; q++) E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  const co = Math.cos(om), so = Math.sin(om), cO = Math.cos(Om), sO = Math.sin(Om), ci = Math.cos(inc), si = Math.sin(inc);
+  const xp = co * x - so * y, yp = so * x + co * y;
+  return [cO * xp - sO * ci * yp, sO * xp + cO * ci * yp, si * yp];
+}
+
+// ------------------------------------------------------------------ WebGL
+const cv = $("ciel");
+const gl = cv.getContext("webgl2", { antialias: false, alpha: false, preserveDrawingBuffer: true, premultipliedAlpha: false });
+if (!gl) { $("charge").textContent = "WebGL2 est nécessaire pour cette page."; throw new Error("WebGL2 indisponible"); }
+const flottant = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
+function prog(vs, fs) {
+  const p = gl.createProgram();
+  for (const [ty, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const sh = gl.createShader(ty); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+    gl.attachShader(p, sh);
+  }
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  return p;
+}
+const unif = (p, noms) => Object.fromEntries(noms.map(n => [n, gl.getUniformLocation(p, n)]));
+// palette des températures de la page du Soleil (bornes fixes, log T de 10 K à 400 K)
+const PAL = `
+  vec3 palette(float t) {
+    vec3 c1 = vec3(0.36, 0.34, 0.95), c2 = vec3(0.66, 0.34, 0.92), c3 = vec3(0.98, 0.38, 0.32),
+         c4 = vec3(1.0, 0.70, 0.32), c5 = vec3(1.0, 0.93, 0.70), c6 = vec3(1.0);
+    if (t < 0.25) return mix(c1, c2, t / 0.25);
+    if (t < 0.50) return mix(c2, c3, (t - 0.25) / 0.25);
+    if (t < 0.72) return mix(c3, c4, (t - 0.50) / 0.22);
+    if (t < 0.88) return mix(c4, c5, (t - 0.72) / 0.16);
+    return mix(c5, c6, clamp((t - 0.88) / 0.12, 0.0, 1.0));
+  }`;
+// couleur de l'origine de la matière : du chaud (près du Soleil) au froid (au-delà de 2,5 UA, riche en eau)
+const ORIG = `
+  vec3 origine(float a) {
+    vec3 c1 = vec3(1.0, 0.62, 0.34), c2 = vec3(1.0, 0.90, 0.74), c3 = vec3(0.70, 0.84, 1.0), c4 = vec3(0.45, 0.66, 1.0);
+    if (a < 0.9) return mix(c1, c2, clamp((a - 0.5) / 0.4, 0.0, 1.0));
+    if (a < 1.8) return mix(c2, c3, (a - 0.9) / 0.9);
+    return mix(c3, c4, clamp((a - 1.8) / 1.0, 0.0, 1.0));
+  }`;
+const VUE = `
+  uniform mat3 rot; uniform vec3 cam; uniform float demiLarg; uniform vec2 res;
+  vec4 projette(vec3 p) { vec3 v = rot * (p - cam); return vec4(v.x / demiLarg, v.y / demiLarg * res.x / res.y, 0.0, 1.0); }`;
+const KEPLER = `
+  vec3 kepler(float a, float e, float inc, float Om, float om, float M) {
+    float E = M; for (int q = 0; q < 6; q++) E = E - (E - e * sin(E) - M) / (1.0 - e * cos(E));
+    float x = a * (cos(E) - e), y = a * sqrt(1.0 - e * e) * sin(E);
+    float xp = cos(om) * x - sin(om) * y, yp = sin(om) * x + cos(om) * y;
+    return vec3(cos(Om) * xp - sin(Om) * cos(inc) * yp, sin(Om) * xp + cos(Om) * cos(inc) * yp, sin(inc) * yp);
+  }`;
+// accumulation des points : couleur × poids, poids (densité de lumière) → ton à bornes fixes
+const FS_PT = `#version 300 es
+  precision highp float; in vec3 vc; in float vw; out vec4 o;
+  void main() { vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = 9.0 * dot(d, d); if (r2 > 9.0) discard;
+    float g = vw * exp(-0.5 * r2); o = vec4(vc * g, g); }`;
+// traînées des orbites (accumulées) : un point par pas d'anomalie derrière le corps
+const TRAIN = 160;
+const pTrain = prog(`#version 300 es
+  in vec4 el0; in vec4 el1; in vec4 el2; in float j;
+  uniform float poids, part, pxPt; out vec3 vc; out float vw;
+  ${VUE} ${KEPLER} ${ORIG}
+  void main() {
+    if (el2.x < 0.5 || el2.z > part) { gl_Position = vec4(2.0); gl_PointSize = 0.0; vw = 0.0; vc = vec3(0.0); return; }
+    float f = j / ${TRAIN}.0;
+    vec3 p = kepler(el0.y, el0.z, el0.w, el1.x, el1.y, el1.z - 0.72 * 6.2831853 * f);
+    gl_Position = projette(p);
+    gl_PointSize = pxPt * 3.0;
+    bool geante = el0.x > 50.0;
+    vc = geante ? vec3(0.95, 0.80, 0.62) : origine(el1.w);
+    vw = poids * (1.0 - f) * (1.0 - f) * (geante ? 0.8 : clamp(0.35 + 1.6 * pow(el0.x, 0.5), 0.35, 1.6));
+  }`, FS_PT);
+const UTr = unif(pTrain, ["rot", "cam", "demiLarg", "res", "poids", "part", "pxPt"]);
+// gaz : points tirés une fois de la densité de surface, tournant à leur vitesse képlérienne visuelle
+const NGAZ = 40000;
+const pGaz = prog(`#version 300 es
+  in vec4 g; uniform float poids, part, trou, tours, lsol, pxPt; out vec3 vc; out float vw;
+  ${VUE} ${PAL}
+  void main() {
+    float r = g.x; if (g.w > part || r < trou) { gl_Position = vec4(2.0); gl_PointSize = 0.0; vw = 0.0; vc = vec3(0.0); return; }
+    float ph = g.y + 6.2831853 * fract(tours * pow(r, -1.5));
+    vec3 p = vec3(r * cos(ph), r * sin(ph), g.z);
+    gl_Position = projette(p);
+    gl_PointSize = pxPt * 3.0;
+    float lt = 2.4445 + 0.25 * lsol - 0.5 * log(r) / 2.302585;   // éclairement du Soleil, T = 278 K (L/L☉)^¼ r^−½
+    vc = palette(clamp((lt - 1.0) / 1.6, 0.0, 1.0));
+    float bord = smoothstep(trou, trou * 1.25 + 0.05, r);
+    vw = poids * (trou > 0.0 ? bord : 1.0);
+  }`, FS_PT);
+const UG = unif(pGaz, ["rot", "cam", "demiLarg", "res", "poids", "part", "trou", "tours", "lsol", "pxPt"]);
+// corps : disques lumineux, taille physique (au moins un point), couleur de l'origine, éclair des chocs
+const pCorps = prog(`#version 300 es
+  in vec4 el0; in vec4 el1; in vec4 el2;
+  uniform float pxParUA, part, dpr, seule; out vec3 vc; out float va; out float vr;
+  ${VUE} ${KEPLER} ${ORIG}
+  void main() {
+    if (el2.x < 0.5 || el2.z > part) { gl_Position = vec4(2.0); gl_PointSize = 0.0; va = 0.0; vc = vec3(0.0); vr = 1.0; return; }
+    vec3 p = kepler(el0.y, el0.z, el0.w, el1.x, el1.y, el1.z);
+    gl_Position = projette(p);
+    bool geante = el0.x > 50.0;
+    float rk = geante ? (el0.x > 200.0 ? 69911.0 : 58232.0) : 6371.0 * pow(el0.x, 0.27);   // rayon (km), loi masse–rayon des planètes rocheuses
+    float rp = rk / ${UA.toFixed(1)} * pxParUA;   // pixels physiques
+    if (rp > 5.0 * dpr) { gl_Position = vec4(2.0); gl_PointSize = 0.0; va = 0.0; vc = vec3(0.0); vr = 1.0; return; }
+    float taille = max(rp * 2.0 + 2.0, (geante ? 7.0 : 2.6 + 6.5 * pow(el0.x, 0.36)) * dpr) * (1.0 + 2.5 * el2.y);
+    gl_PointSize = taille * 2.2;
+    vr = taille / (taille * 2.2);
+    vc = geante ? vec3(1.0, 0.86, 0.66) : origine(el1.w);
+    va = (geante ? 0.9 : 1.0) * (1.0 + 2.0 * el2.y);
+  }`, `#version 300 es
+  precision highp float; in vec3 vc; in float va; in float vr; out vec4 o;
+  void main() { float d = length(gl_PointCoord * 2.0 - 1.0);
+    float coeur = smoothstep(vr, vr * 0.82, d), halo = exp(-6.0 * d * d / (vr * vr)) * 0.55 + exp(-2.2 * d / vr) * 0.12;
+    float g = va * (coeur + halo); if (g < 0.004) discard;
+    o = vec4(mix(vc, vec3(1.0), 0.35 * coeur) * g, 1.0); }`);
+const UC = unif(pCorps, ["rot", "cam", "demiLarg", "res", "pxParUA", "part", "dpr", "seule"]);
+// particules SPH de l'impact : u32 (x 11, y 11, z 10 bits) de deux instants, matière
+const pSph = prog(`#version 300 es
+  in uint q0; in uint q1; in float mat; in float rang;
+  uniform float L0, L1, f, poids, part, pxPt, seule; uniform vec3 c0, c1;
+  out vec3 vc; out float vw;
+  ${VUE}
+  vec3 dec(uint q, float L) { return (vec3(float(q & 2047u) / 2047.0, float((q >> 11) & 2047u) / 2047.0, float((q >> 22) & 1023u) / 1023.0) * 2.0 - 1.0) * L; }
+  void main() {
+    bool cache = q0 == 0xFFFFFFFFu || q1 == 0xFFFFFFFFu || rang > part
+      || (seule > 0.5 && seule < 1.5 && mat < 1.5) || (seule > 1.5 && mat > 1.5);
+    if (cache) { gl_Position = vec4(2.0); gl_PointSize = 0.0; vw = 0.0; vc = vec3(0.0); return; }
+    vec3 p = mix(dec(q0, L0) + c0, dec(q1, L1) + c1, f);
+    gl_Position = projette(p);
+    gl_PointSize = pxPt * 3.0;
+    // matières : noyau de la Terre (blanc acier), manteau de la Terre (bleu pâle), noyau de Théia (rouge), manteau de Théia (orangé)
+    vc = mat < 0.5 ? vec3(0.86, 0.88, 0.95) : mat < 1.5 ? vec3(0.50, 0.70, 1.0) : mat < 2.5 ? vec3(1.0, 0.34, 0.22) : vec3(1.0, 0.66, 0.26);
+    vw = poids;
+  }`, FS_PT);
+const US = unif(pSph, ["rot", "cam", "demiLarg", "res", "L0", "L1", "f", "c0", "c1", "poids", "part", "pxPt", "seule"]);
+// spirale de la Lune : positions passées (rayon réel, angle visuel), accumulées
+const NSP = 3000;
+const pSpir = prog(`#version 300 es
+  in float u; uniform sampler2D tabA; uniform float s0, s1, sCur, tours, poids, pxPt, part; out vec3 vc; out float vw;
+  ${VUE}
+  void main() {
+    float s = s0 + (sCur - s0) * u;
+    float rang = fract(u * 7919.0 * 0.6180339);
+    if (sCur <= s0 || rang > part) { gl_Position = vec4(2.0); gl_PointSize = 0.0; vw = 0.0; vc = vec3(0.0); return; }
+    float a = texture(tabA, vec2((s - s0) / (1.0 - s0), 0.5)).r;
+    float th = 6.2831853 * fract(tours * (s - s0) / (1.0 - s0));
+    gl_Position = projette(vec3(a * cos(th), a * sin(th), 0.0));
+    gl_PointSize = pxPt * 3.0;
+    vc = vec3(0.78, 0.80, 0.86);
+    vw = poids * (0.25 + 0.75 * u * u);
+  }`, FS_PT);
+const USp = unif(pSpir, ["rot", "cam", "demiLarg", "res", "tabA", "s0", "s1", "sCur", "tours", "poids", "pxPt", "part"]);
+// sphères éclairées (Terre, Lune) : disque, éclairage de Lambert par le Soleil, plancher de lumière cendrée
+const pSphere = prog(`#version 300 es
+  in vec2 xy; uniform vec2 centre, res; uniform float rayon; out vec2 v;
+  void main() { v = xy; gl_Position = vec4((centre + xy * rayon) / res * 2.0 - 1.0, 0.0, 1.0); }`,
+  `#version 300 es
+  precision highp float; in vec2 v; uniform vec3 couleur, lumiere, braise; uniform float halo; out vec4 o;
+  void main() { float d2 = dot(v, v);
+    if (d2 > 1.0) { float h = halo * exp(-8.0 * (sqrt(d2) - 1.0)); if (h < 0.004) discard; o = vec4(couleur * h, 1.0); return; }
+    vec3 n = vec3(v, sqrt(1.0 - d2));
+    float l = max(dot(n, normalize(lumiere)), 0.0);
+    o = vec4(couleur * (0.04 + 0.96 * l) + braise, 1.0); }`);
+const USph = unif(pSphere, ["centre", "res", "rayon", "couleur", "lumiere", "braise", "halo"]);
+// ton : densité de lumière → luminance, bornes fixes ; puis le Soleil
+const pTon = prog(`#version 300 es
+  out vec2 uv; void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`,
+  `#version 300 es
+  precision highp float; in vec2 uv; uniform sampler2D acc; uniform float lnS1, gam;
+  uniform vec2 soleil, res; uniform float eclat, halo; uniform vec3 couleur; out vec4 o;
+  void main() {
+    vec4 a = texture(acc, uv);
+    vec3 c = a.a > 0.0 ? a.rgb / a.a : vec3(0.0);
+    vec3 col = c * pow(clamp(log(1.0 + a.a) / lnS1, 0.0, 1.0), gam);
+    if (eclat > 0.0) {
+      float d = length((uv - soleil) * res);
+      float h = halo * halo;
+      col += vec3(3.0) * exp(-0.5 * d * d / 3.0) + couleur * eclat * (0.55 * exp(-d / h) + 0.25 * h * h / (h * h + d * d));
+    }
+    const vec3 Y3 = vec3(0.2126, 0.7152, 0.0722);
+    float Y = dot(col, Y3);
+    if (Y > 1e-6) { float Yt = 1.0 - exp(-1.15 * Y); col *= Yt / Y;
+      float mx = max(col.r, max(col.g, col.b));
+      if (mx > 1.0) { col /= mx; float yy = dot(col, Y3); col = mix(col, vec3(1.0), clamp((Yt - yy) / max(1.0 - yy, 1e-4), 0.0, 1.0)); } }
+    o = vec4(pow(col, vec3(1.0 / 1.1)), 1.0);
+  }`);
+const UT = unif(pTon, ["acc", "lnS1", "gam", "soleil", "res", "eclat", "halo", "couleur"]);
+const DYN = 60.0, GAMMA = 0.7;
+
+// tampons : corps (instanciés), traînées, gaz, SPH, spirale, sphère
+const vboEtat = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboEtat); gl.bufferData(gl.ARRAY_BUFFER, ETAT.byteLength, gl.DYNAMIC_DRAW);
+const vboJ = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vboJ); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...Array(TRAIN + 1).keys()]), gl.STATIC_DRAW);
+function vaoCorps(p) {
+  const v = gl.createVertexArray(); gl.bindVertexArray(v);
+  gl.bindBuffer(gl.ARRAY_BUFFER, vboEtat);
+  ["el0", "el1", "el2"].forEach((n, q) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 48, 16 * q); gl.vertexAttribDivisor(l, 1); });
+  const lj = gl.getAttribLocation(p, "j");
+  if (lj >= 0) { gl.bindBuffer(gl.ARRAY_BUFFER, vboJ); gl.enableVertexAttribArray(lj); gl.vertexAttribPointer(lj, 1, gl.FLOAT, false, 0, 0); }
+  return v;
+}
+const vaoTr = vaoCorps(pTrain), vaoC = vaoCorps(pCorps);
+// gaz : Σ ∝ r^−1 e^(−r/R1) (γ = 1) → r suit une loi exponentielle ; tirage fixe (graine)
+let graine = 12345; const alea = () => (graine = (graine * 1664525 + 1013904223) >>> 0) / 4294967296;
+const GZ = new Float32Array(NGAZ * 4);
+for (let i = 0; i < NGAZ; i++) {
+  let r; do { r = -R1 * Math.log(1 - alea()); } while (r < 0.08 || r > 60);
+  const h = 0.033 * Math.pow(r, 1.25);   // épaisseur du disque évasé (Chiang & Goldreich 1997, H/r ≈ 0,033 (r/UA)^¼)
+  const z = h * Math.sqrt(-2 * Math.log(1 - alea() * 0.999)) * Math.cos(2 * Math.PI * alea());
+  GZ.set([r, 2 * Math.PI * alea(), z, alea()], 4 * i);
+}
+const vaoG = gl.createVertexArray(); gl.bindVertexArray(vaoG);
+{ const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, GZ, gl.STATIC_DRAW);
+  const l = gl.getAttribLocation(pGaz, "g"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 0, 0); }
+// spirale de la Lune : table a(s) sur le chapitre III (texture 1D)
+const NTAB = 1024, TABA = new Float32Array(NTAB);
+for (let i = 0; i < NTAB; i++) TABA[i] = distanceLune(tDeS(S_B + (1 - S_B) * i / (NTAB - 1)));
+const texA = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texA);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, NTAB, 1, 0, gl.RED, gl.FLOAT, TABA);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+const vaoSp = gl.createVertexArray(); gl.bindVertexArray(vaoSp);
+{ const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([...Array(NSP).keys()].map(i => i / (NSP - 1))), gl.STATIC_DRAW);
+  const l = gl.getAttribLocation(pSpir, "u"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 1, gl.FLOAT, false, 0, 0); }
+const vaoSph = gl.createVertexArray(); gl.bindVertexArray(vaoSph);
+{ const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1.6, -1.6, 1.6, -1.6, -1.6, 1.6, 1.6, 1.6]), gl.STATIC_DRAW);
+  const l = gl.getAttribLocation(pSphere, "xy"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); }
+const vaoVide = gl.createVertexArray();
+
+// SPH : toutes les images dans un seul tampon (chargées au fil de l'eau)
+let SPH = null;
+async function chargeSph() {
+  if (!TH) return;
+  const N = TH.n_particules, base = "donnees/theia/";
+  const mat = new Uint8Array(await (await fetch(base + "theia_mat.bin")).arrayBuffer());
+  const vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, 4 * N * TH.instants.length, gl.STATIC_DRAW);
+  const vaoS = gl.createVertexArray(); gl.bindVertexArray(vaoS);
+  const bm = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bm); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(mat), gl.STATIC_DRAW);
+  const lm = gl.getAttribLocation(pSph, "mat"); gl.enableVertexAttribArray(lm); gl.vertexAttribPointer(lm, 1, gl.FLOAT, false, 0, 0);
+  const br = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, br);
+  gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({ length: N }, (_, i) => ((i * 2654435761) >>> 0) / 4294967296), gl.STATIC_DRAW);
+  const lr = gl.getAttribLocation(pSph, "rang"); gl.enableVertexAttribArray(lr); gl.vertexAttribPointer(lr, 1, gl.FLOAT, false, 0, 0);
+  SPH = { N, vbo, vao: vaoS, pret: new Array(TH.instants.length).fill(false), h: TH.instants.map(i => i.h) };
+  await Promise.all(TH.instants.map(async (ins, k) => {
+    const b = await (await fetch(base + ins.fichier)).arrayBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, 4 * N * k, new Uint8Array(b));
+    SPH.pret[k] = true; sale = true;
+  }));
+}
+
+let fbo = null, texAcc = null, W = 0, H = 0;
+function redim() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+  if (w === W && h === H) return;
+  W = cv.width = w; H = cv.height = h;
+  if (texAcc) gl.deleteTexture(texAcc);
+  texAcc = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texAcc);
+  if (flottant) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  if (!fbo) fbo = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texAcc, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  sale = true;
+}
+
+// ------------------------------------------------------------------ vue
+const INCL1 = 38 * Math.PI / 180, AZ1 = 0.3;     // chapitre I : système vu de biais
+const INCL2 = 22 * Math.PI / 180, AZ2 = 0.0;     // chapitre II : plan de l'impact, presque de face
+const INCL3 = 0, AZ3 = 0;                         // chapitre III : de face (les distances se lisent en vraie grandeur)
+let dIncl = 0, dAz = 0, zoomU = 1, part = 1.0, seule = 0;
+function matrice(incl, az) {
+  const ca = Math.cos(az), sa = Math.sin(az), ci = Math.cos(incl), si = Math.sin(incl);
+  const ex = [ca, sa, 0], ey = [-sa * ci, ca * ci, si];
+  const ez = [ex[1] * ey[2] - ex[2] * ey[1], ex[2] * ey[0] - ex[0] * ey[2], ex[0] * ey[1] - ex[1] * ey[0]];
+  return [ex[0], ey[0], ez[0], ex[1], ey[1], ez[1], ex[2], ey[2], ez[2]];
+}
+const lisse = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+const S_Z1 = 0.13, S_Z2 = 0.392;   // le cadre se resserre sur les planètes rocheuses, puis plonge vers la Terre
+// cadre du chapitre I (UA) et centre
+function vueI(s) {
+  const dl0 = 6.5, dl1 = 1.85, dlT = 9 * R_T / UA;
+  let dl = Math.exp(Math.log(dl0) + (Math.log(dl1) - Math.log(dl0)) * lisse(s / S_Z1));
+  let w = 0;
+  if (s > S_W0) dl = Math.exp(Math.log(dl1) + (Math.log(DL_TH) - Math.log(dl1)) * lisse((s - S_W0) / (S_W1 - S_W0)));
+  if (s > S_Z2) { w = lisse((s - S_Z2) / (S_A - S_Z2)); dl = Math.exp(Math.log(DL_TH) + (Math.log(dlT) - Math.log(DL_TH)) * w); }
+  return { dl, w };
+}
+// état complet de la vue à l'instant t
+function vue(t, s) {
+  let ch = s < S_A ? 1 : s < S_B ? 2 : 3;
+  const V = { ch, s, t };
+  if (ch === 1) {
+    const { dl, w } = vueI(s);
+    V.dl = dl * zoomU; V.incl = INCL1 + dIncl; V.az = AZ1 + dAz; V.unite = "UA";
+    V.cam = [0, 0, 0];
+    if (w > 0) { const p = posKepler(ID_T); const g = 1 - Math.pow(dl / DL_TH, 1.5); V.cam = [p[0] * g, p[1] * g, p[2] * g]; V.incl = INCL1 + (INCL2 - INCL1) * w + dIncl; }
+  } else if (ch === 2) {
+    V.dl = 9 * R_T * zoomU; V.incl = INCL2 + dIncl; V.az = AZ2 + dAz; V.unite = "km"; V.cam = [0, 0, 0];
+  } else {
+    const a = distanceLune(t);
+    V.dl = Math.max(1.4 * a, 9 * R_T) * zoomU; V.incl = INCL3 + dIncl; V.az = AZ3 + dAz; V.unite = "km"; V.cam = [0, 0, 0];
+  }
+  V.incl = Math.min(Math.PI / 2, Math.max(0, V.incl));
+  V.rot = matrice(V.incl, V.az);
+  return V;
+}
+function versEcran(p, V) {
+  const m = V.rot, d = [p[0] - V.cam[0], p[1] - V.cam[1], p[2] - V.cam[2]];
+  const x = m[0] * d[0] + m[3] * d[1] + m[6] * d[2], y = m[1] * d[0] + m[4] * d[1] + m[7] * d[2];
+  const cw = cv.clientWidth, ch = cv.clientHeight;
+  return [cw / 2 + x / V.dl * cw / 2, ch / 2 - y / V.dl * cw / 2];
+}
+function uniformsVue(U, V) {
+  gl.uniformMatrix3fv(U.rot, false, new Float32Array(V.rot));
+  gl.uniform3f(U.cam, V.cam[0], V.cam[1], V.cam[2]);
+  gl.uniform1f(U.demiLarg, V.dl); gl.uniform2f(U.res, W, H);
+}
+
+// ------------------------------------------------------------------ SPH : instant
+function instantSph(h) {
+  const hs = SPH.h; let k = 0;
+  if (h >= hs[hs.length - 1]) k = hs.length - 2;
+  else if (h > hs[0]) { while (k < hs.length - 2 && hs[k + 1] <= h) k++; }
+  const f = Math.min(1, Math.max(0, (h - hs[k]) / (hs[k + 1] - hs[k])));
+  return [k, f];
+}
+function centreSph(h) {   // centre de la Terre (km) dans le repère du centre de masse
+  const [k, f] = instantSph(h), a = TH.instants[k].centre_km, b = TH.instants[k + 1].centre_km;
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+
+// ------------------------------------------------------------------ dessin
+let t = T_DEBUT, lecture = false, sale = true, dernierT = t, dernierInst = performance.now(), vitesse = 0, dureeImage = 0;
+let nCorps = 0, VUE_C = null;
+const dprF = () => Math.min(window.devicePixelRatio || 1, 2);
+function dessine() {
+  const t0 = performance.now();
+  redim();
+  const s = sDeT(t);
+  nCorps = etatAccretion(Math.min(t, tA), Math.min(s, S_A));   // avant la vue : la caméra suit la Terre
+  const V = vue(t, s), dpr = dprF();
+  VUE_C = V;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, W, H);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  const pxParUnite = W / (2 * V.dl);
+  // fondus entre chapitres (sur ≈ 1 % du curseur)
+  const fI = V.ch === 1 ? 1 : 0;
+  const fII = V.ch === 2 ? lisse((s - S_A) / 0.0015) * (1 - lisse((s - S_B + 0.004) / 0.004)) : 0;
+  const fIII = V.ch === 3 ? lisse((s - S_B) / 0.006) : 0;
+  if (V.ch === 1) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, vboEtat); gl.bufferSubData(gl.ARRAY_BUFFER, 0, ETAT);
+    const wg = poidsGaz(t);
+    if (wg > 0) {
+      gl.useProgram(pGaz); gl.bindVertexArray(vaoG); uniformsVue(UG, V);
+      // poids : lumière par point ∝ masse du gaz restante / aire d'un pixel (UA²), loi fixe
+      gl.uniform1f(UG.poids, 0.05 * wg * pxParUnite * pxParUnite / 900);
+      gl.uniform1f(UG.part, part); gl.uniform1f(UG.trou, rayonTrou(t)); gl.uniform1f(UG.tours, K_TOURS * s);
+      gl.uniform1f(UG.lsol, Math.log10(soleilL(t))); gl.uniform1f(UG.pxPt, 0.7 * dpr);
+      gl.drawArrays(gl.POINTS, 0, NGAZ);
+    }
+    gl.useProgram(pTrain); gl.bindVertexArray(vaoTr); uniformsVue(UTr, V);
+    gl.uniform1f(UTr.poids, 0.9); gl.uniform1f(UTr.part, part); gl.uniform1f(UTr.pxPt, 0.75 * dpr);
+    gl.drawArraysInstanced(gl.POINTS, 0, TRAIN + 1, NID);
+  }
+  let hSph = null;
+  if (V.ch === 2 && SPH) {
+    hSph = (t - tc) / H_AN;
+    const [k, f] = instantSph(hSph);
+    if (SPH.pret[k] && SPH.pret[k + 1]) {
+      gl.useProgram(pSph); gl.bindVertexArray(SPH.vao); uniformsVue(US, V);
+      const c = centreSph(hSph), a = TH.instants[k], b = TH.instants[k + 1];
+      gl.uniform3f(US.cam, c[0], c[1], c[2]);
+      gl.uniform3f(US.c0, a.centre_km[0], a.centre_km[1], a.centre_km[2]); gl.uniform3f(US.c1, b.centre_km[0], b.centre_km[1], b.centre_km[2]);
+      gl.uniform1f(US.L0, a.L_km); gl.uniform1f(US.L1, b.L_km); gl.uniform1f(US.f, f);
+      // poids : masse d'une particule / aire d'un pixel (km²), en unités d'une colonne de référence ; loi fixe
+      const mP = TH.masse_totale_kg / SPH.N, SIG_SPH = 9.3e14;   // kg/km² par unité de lumière
+      gl.uniform1f(US.poids, mP * pxParUnite * pxParUnite / SIG_SPH * fII);
+      gl.uniform1f(US.part, part); gl.uniform1f(US.pxPt, 0.9 * dpr); gl.uniform1f(US.seule, seule);
+      const lq = gl.getAttribLocation(pSph, "q0"), lq1 = gl.getAttribLocation(pSph, "q1");
+      gl.bindBuffer(gl.ARRAY_BUFFER, SPH.vbo);
+      gl.enableVertexAttribArray(lq); gl.vertexAttribIPointer(lq, 1, gl.UNSIGNED_INT, 0, 4 * SPH.N * k);
+      gl.enableVertexAttribArray(lq1); gl.vertexAttribIPointer(lq1, 1, gl.UNSIGNED_INT, 0, 4 * SPH.N * (k + 1));
+      gl.drawArrays(gl.POINTS, 0, SPH.N);
+    }
+  }
+  if (V.ch === 3) {
+    gl.useProgram(pSpir); gl.bindVertexArray(vaoSp); uniformsVue(USp, V);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA); gl.uniform1i(USp.tabA, 0);
+    gl.uniform1f(USp.s0, S_B); gl.uniform1f(USp.sCur, s); gl.uniform1f(USp.tours, TOURS_LUNE);
+    gl.uniform1f(USp.poids, 0.55 * fIII); gl.uniform1f(USp.pxPt, 0.75 * dpr); gl.uniform1f(USp.part, part);
+    gl.drawArrays(gl.POINTS, 0, NSP);
+  }
+  // ton
+  gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H);
+  gl.useProgram(pTon); gl.bindVertexArray(vaoVide);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texAcc); gl.uniform1i(UT.acc, 0);
+  gl.uniform1f(UT.lnS1, Math.log(1 + DYN)); gl.uniform1f(UT.gam, GAMMA); gl.uniform2f(UT.res, W, H);
+  const ps = V.ch === 1 ? versEcran([0, 0, 0], V) : null;
+  if (ps && ps[0] > -200 && ps[0] < cv.clientWidth + 200 && ps[1] > -200 && ps[1] < cv.clientHeight + 200) {
+    gl.uniform2f(UT.soleil, ps[0] / cv.clientWidth, 1 - ps[1] / cv.clientHeight);
+    const l = Math.log10(soleilL(t));
+    gl.uniform1f(UT.eclat, Math.min(1.4, Math.max(0.3, 0.7 + 0.3 * l)));
+    gl.uniform1f(UT.halo, Math.sqrt(Math.max(1.5, (3.2 + 2.2 * l) * dpr)));
+    const c = corpsNoir(soleilT(t)); gl.uniform3f(UT.couleur, c[0], c[1], c[2]);
+  } else gl.uniform1f(UT.eclat, 0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  // corps (par-dessus, lumière ajoutée)
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  if (V.ch === 1) {
+    gl.useProgram(pCorps); gl.bindVertexArray(vaoC); uniformsVue(UC, V);
+    gl.uniform1f(UC.pxParUA, pxParUnite); gl.uniform1f(UC.part, part); gl.uniform1f(UC.dpr, dpr);
+    gl.drawArraysInstanced(gl.POINTS, 0, 1, NID);
+    // la Terre résolue (plongée finale) : sphère éclairée par le Soleil, roche sombre encore chaude des chocs
+    if (ETAT[12 * ID_T + 8] > 0) {
+      const p = posKepler(ID_T), rT = 6371 * Math.pow(ETAT[12 * ID_T], 0.27) / UA * pxParUnite;
+      if (rT > 5 * dpr) {
+        const pe = versEcran(p, V), n = Math.hypot(p[0], p[1], p[2]);
+        const m = V.rot, d = [-p[0] / n, -p[1] / n, -p[2] / n];   // vers le Soleil, dans le repère de l'écran
+        const lx = m[0] * d[0] + m[3] * d[1] + m[6] * d[2], ly = m[1] * d[0] + m[4] * d[1] + m[7] * d[2], lz = m[2] * d[0] + m[5] * d[1] + m[8] * d[2];
+        sphere(pe, rT, [0.46, 0.40, 0.36], [lx, ly, lz], [0.05, 0.012, 0.0], 0.25, 1);
+      }
+    }
+  }
+  if (V.ch === 3) {
+    const lum = [-0.8, 0.35, 0.5];
+    const dt = t - tc;
+    // la Terre : océan de magma qui se refroidit (≈ 1 000 ans à l'incandescence, croûte sombre ensuite), océans
+    // d'eau liquide dès 4,4 Ga (zircons de Jack Hills, Wilde et al. 2001) — hypothèse de couleurs
+    const braise = Math.exp(-dt / 2000) * 0.9, eau = lisse((dt - 1.0e8) / 1.0e8);
+    const coulT = [0.32 + (0.20 - 0.32) * eau, 0.28 + (0.42 - 0.28) * eau, 0.26 + (0.78 - 0.26) * eau];
+    const pt = versEcran([0, 0, 0], V);
+    sphere(pt, Math.max(R_T * pxParUnite, 3.2 * dpr), coulT, lum, [braise, braise * 0.32, braise * 0.08], 0.5 * fIII, fIII);
+    const pl = versEcran(posLune(t, s), V);
+    sphere(pl, Math.max(R_L * pxParUnite, 2.0 * dpr), [0.78, 0.77, 0.74], lum, [0, 0, 0], 0.5 * fIII, fIII);
+  }
+  gl.disable(gl.BLEND);
+  etiquettes(V, hSph); barre(V);
+  dureeImage = 0.9 * dureeImage + 0.1 * (performance.now() - t0);
+}
+function sphere(p, rayonPx, coul, lum, braise, halo, f) {
+  gl.useProgram(pSphere); gl.bindVertexArray(vaoSph);
+  const dpr = dprF();
+  gl.uniform2f(USph.centre, p[0] * dpr, H - p[1] * dpr); gl.uniform2f(USph.res, W, H); gl.uniform1f(USph.rayon, rayonPx);
+  gl.uniform3f(USph.couleur, coul[0] * f, coul[1] * f, coul[2] * f); gl.uniform3f(USph.lumiere, lum[0], lum[1], lum[2]);
+  gl.uniform3f(USph.braise, braise[0] * f, braise[1] * f, braise[2] * f); gl.uniform1f(USph.halo, halo);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+function posLune(t, s) {
+  const a = distanceLune(t), th = 2 * Math.PI * TOURS_LUNE * (s - S_B) / (1 - S_B);
+  return [a * Math.cos(th), a * Math.sin(th), 0];
+}
+function corpsNoir(T) {
+  const x = Math.min(Math.max(T, 1500), 12000) / 100;
+  let r = x <= 66 ? 1 : 1.2929 * Math.pow(x - 60, -0.1332);
+  let g = x <= 66 ? 0.3901 * Math.log(x) - 0.6318 : 1.1298 * Math.pow(x - 60, -0.0755);
+  let b = x >= 66 ? 1 : x <= 19 ? 0 : 0.5432 * Math.log(x - 10) - 1.1963;
+  return [r, g, b].map(v => Math.min(1, Math.max(0, v)));
+}
+
+// ------------------------------------------------------------------ textes
+const nb = x => Math.round(x).toLocaleString("fr-FR").replace(/[  ]/g, " ");
+const vf = (x, d = 1) => x.toLocaleString("fr-FR", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+function duree(x) {
+  if (x >= 1e9) return `${vf(x / 1e9, x >= 1e10 ? 0 : 2)} milliard${x >= 2e9 ? "s" : ""} d'années`;
+  if (x >= 1e6) { const m = x / 1e6; return `${m < 10 ? vf(m, 1) : nb(m)} million${m >= 2 ? "s" : ""} d'années`; }
+  if (x >= 2) { const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(x)) - 1)); return `${nb(Math.round(x / p) * p)} ans`; }
+  if (x >= 1) return "un an";
+  const j = x * 365.25; if (j >= 2) return `${nb(j)} jours`;
+  const h = x * 8766; return h >= 1 ? `${nb(h)} heure${h >= 2 ? "s" : ""}` : `${nb(h * 60)} minutes`;
+}
+function hm(h) { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); if (hh === 0 && mm < 60) return `${mm} min`; return mm === 60 ? `${hh + 1} h` : `${hh} h ${String(mm).padStart(2, "0")}`; }
+// récit tiré des données : rien n'y est affirmé que les calculs publiés ne montrent
+const apresContact = TH ? TH.instants.filter(i => i.h > 0 && i.h <= 24) : [];
+const brasI = apresContact.find(i => i.hors_roche_lunes >= 1);                       // débris au-delà de la limite de Roche
+const satI = apresContact.filter(i => i.satellite && i.satellite.masse_lunes > 0)
+  .reduce((b, i) => !b || i.satellite.masse_lunes > b.satellite.masse_lunes ? i : b, null);   // le plus gros amas détaché
+const brasH = brasI ? brasI.h : 1.2, satH = satI && (!brasI || satI.h > brasI.h) ? satI.h : null;
+const nEject = ACC.evenements.filter(e => e.type === "ejection").length, nSoleil = ACC.evenements.filter(e => e.type === "soleil").length;
+const aMenage = nEject && nSoleil ? "est jeté au loin, ou vers le Soleil" : nEject ? "est jeté hors du Système solaire" : nSoleil ? "tombe dans le Soleil" : "voit son orbite chahutée";
+const elemA = (i, x, c) => { let k = 0; while (k < KI - 1 && AGES[k + 1] <= x) k++; return ELEM[(k * NID + i) * NC + c]; };
+const fracTerre46 = elemA(ID_T, T_RESTE, 0) / ACC.terre.m_finale;
+const nVivants = x => { let n = 0; for (let i = 10; i < NID; i++) { let k = 0; while (k < KI - 1 && AGES[k + 1] <= x) k++; if (ELEM[(k * NID + i) * NC] > 0) n++; } return n; };
+const n46 = nVivants(T_RESTE), nFin = ACC.planetes.length;
+const enLettres = n => ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"][n] ?? String(n);
+const mTh = ACC.terre.theia.m, ID_TH = ACC.terre.theia.id;
+const aTh = elemA(ID_TH, T_THEIA, 1), aTe = elemA(ID_T, T_THEIA, 1);
+const lieuTh = aTh > 1.8 ? "Plus loin, dans la ceinture, tourne encore un monde" : aTh > aTe ? "Plus loin tourne encore un monde" : "Plus près du Soleil tourne encore un monde";
+// ce qui manque à la Terre avant Théia, dit en fraction simple (données : masse avant le choc / masse finale)
+const manque = (() => { const f = 1 - ACC.terre.theia.m_terre_avant / ACC.terre.m_finale;
+  if (f < 0.07) return "Il ne lui manque presque rien.";
+  const n = [2, 3, 4, 5, 6, 7, 8, 9, 10].reduce((b, k) => Math.abs(1 / k - f) < Math.abs(1 / b - f) ? k : b, 2);
+  const nom = { 2: "la moitié", 3: "un tiers", 4: "un quart", 5: "un cinquième", 6: "un sixième", 7: "un septième", 8: "un huitième", 9: "un neuvième", 10: "un dixième" }[n];
+  return `Il lui manque encore ${nom} de sa masse.`; })();
+// vitesse d'arrivée de Théia : celle du calcul SPH publié (v/v_lib × vitesse de libération mutuelle)
+const V_CHOC_KMS = (() => { const I = TH && TH.impact; if (!I) return 9;
+  return Math.round(I.v_sur_vesc * Math.sqrt(2 * 6.674e-11 * (I.M_cible + I.M_theia) / (I.R_cible + I.R_theia)) / 1e3); })();
+// taille de Théia dite d'après le calcul (masse de Mars 0,1074 M⊕, de la Lune 0,0123 M⊕)
+function tailleTheia(m) {
+  const r = m / 0.1074;
+  if (r >= 0.75 && r <= 1.35) return "de la taille de Mars";
+  if (r > 1.35) {
+    const d = Math.round(2 * r) / 2, n = Math.floor(d);
+    return `${n === 1 ? "une" : enLettres(n)} fois${d > n ? " et demie" : ""} plus massive que Mars`;
+  }
+  const k = Math.max(1, Math.round(m / 0.0123));
+  return `${k === 1 ? "une" : enLettres(k)} fois la masse de la Lune`;
+}
+const RECITS = [
+  [1, T_DEBUT, "Autour du jeune Soleil, le gaz tourne encore. Dans ses replis, des dizaines de mondes naissants, de la taille de la Lune à celle de Mars."],
+  [1, 2.4e6, "La lumière du Soleil évapore le gaz, de l'intérieur vers le dehors. Il ne restera que la roche."],
+  [1, GAZ_FIN, "Plus rien ne freine les orbites. Elles s'étirent, se croisent ; les mondes se heurtent et se fondent."],
+  [1, 9e6, `Jupiter fait le ménage : ce qui s'aventure trop près de lui ${aMenage}.`],
+  [1, T_CHOCS, "Entre deux chocs, des millions d'années. Chaque éclair est une collision de planètes."],
+  [1, T_RESTE, n46 <= 8
+    ? `Il ne reste que ${enLettres(n46)} planètes rocheuses. ${fracTerre46 >= 0.85 ? "La Terre a presque toute sa masse." : "La Terre grandit encore."}`
+    : `Encore ${n46} mondes rocheux ; la Terre grandit.`],
+  [1, T_THEIA, `${lieuTh} : Théia, ${tailleTheia(mTh)}. Son orbite s'étirera jusqu'à croiser celle de la Terre.`],
+  [1, tDeS(S_Z2), `Le regard plonge vers la Terre. ${manque}`],
+  [2, tA, `Les dernières minutes avant le choc. Théia arrive de biais, à ${enLettres(V_CHOC_KMS)} kilomètres par seconde.`],
+  [2, tc, "Les deux mondes se touchent. Le choc fond leurs manteaux."],
+  [2, tc + brasH * H_AN, "Un bras de roche en fusion se déroule dans l'espace : Théia surtout, un peu de la Terre arrachée."],
+  ...(satH ? [[2, tc + satH * H_AN, "Le bras se brise en amas. Au-delà de la limite où la Terre les déchirerait, ils survivent : les germes de la Lune."]] : []),
+  [3, tc + 2 * D_B, "La Lune s'assemble, toute proche. Le jour ne dure que quelques heures."],
+  [3, tc + 3e5, "Les marées freinent la Terre et poussent la Lune au loin."],
+  [3, AGE_SS - 2.46e9, "Chaque année, la Lune gagne un peu de distance ; chaque jour s'allonge d'un rien."],
+  [3, AGE_SS - 1.5e9, "Il y a 1,4 milliard d'années, le jour durait dix-huit heures et demie."],
+  [3, AGE_SS - 1.2e9, "La Lune recule toujours ; le jour s'allonge encore, de deux millièmes de seconde par siècle."],
+  [3, AGE_SS - 2e8, "Aujourd'hui : 384 400 kilomètres. La Lune s'éloigne encore de 3,8 centimètres par an, comme poussent nos ongles."],
+].sort((a, b) => a[1] - b[1]);
+const SOURCES = {
+  1: `Accrétion : calcul à N corps (REBOUND), Jupiter et Saturne, ${ACC.n_embryons} embryons. Gaz : Hartmann et al. 1998, parti à 3,8 Ma (Wang et al. 2017). ` +
+     "Couleur : d'où vient la matière, de l'orangé (près du Soleil) au bleu. Hypothèses : rayons grossis et calendrier recalé, orbites tournées pour être vues.",
+  2: `Impact : hydrodynamique SPH (SWIFT, WoMa), ${nb(TH ? (TH.n_particules_calcul || TH.n_particules) : 0)} particules, scénario de Kegerreis et al. 2022 ` +
+     `(Théia ${TH ? vf(TH.impact.M_theia / 5.972e24, 2) : "0,13"} masse terrestre, calculée à part du calcul à N corps). Bleu : manteau de la Terre ; orangé : Théia ; blanc et rouge : leurs noyaux de fer.`,
+  3: "Distance et jour : modèle de marées recalé sur les tirs laser et la cyclostratigraphie (Meyers & Malinverno 2018 ; Lantink et al. 2022). " +
+     "Hypothèses : Terre et Lune agrandies sous un point, tours de la Lune réduits.",
+};
+function etiquettes(V, hSph) {
+  const avant = AGE_SS - t;
+  if (V.ch === 2) {
+    const h = (t - tc) / H_AN;
+    $("temps").textContent = h < 0 ? `il y a 4,51 milliards d'années — ${hm(-h)} avant le choc` : `il y a 4,51 milliards d'années — ${hm(h)} après le choc`;
+  } else $("temps").textContent = avant < 1e6 ? "aujourd'hui" : `il y a ${duree(avant)}`;
+  $("age").textContent = `le Système solaire a ${duree(Math.max(t, 1))}`;
+  let txt = RECITS[0][2];
+  for (const [ch, a, x] of RECITS) if (t >= a && ch <= V.ch) txt = x;
+  if ($("recit").textContent !== txt) $("recit").textContent = txt;
+  const src = SOURCES[V.ch];
+  if ($("source").textContent !== src) $("source").textContent = src;
+  const j = $("jour");
+  if (V.ch === 3) {
+    j.style.display = "";
+    j.textContent = `le jour dure ${hm(jour(t))} · la Lune est à ${nb(Math.round(distanceLune(t) / 100) * 100)} km`;
+  } else if (V.ch === 1 && t >= GAZ_FIN) {
+    j.style.display = "";
+    const mT = ETAT[12 * ID_T + 8] > 0 ? ETAT[12 * ID_T] : 0;
+    j.textContent = `${nCorps} mondes rocheux · la Terre : ${vf(mT, 2)} masse terrestre`;
+  } else j.style.display = "none";
+  etiquettesCorps(V);
+  const s = sDeT(t);
+  $("poignee").style.left = `${100 * s}%`; $("fait").style.width = `${100 * s}%`;
+}
+// Terre et Théia nommées sur l'écran, du moment où le récit nomme Théia jusqu'au début de la plongée
+function etiquettesCorps(V) {
+  const zone = V.ch === 1 && V.s >= S_W0 && V.s < S_Z2 + 0.3 * (S_A - S_Z2);
+  const haut = $("tete").getBoundingClientRect().bottom, bas = Math.min($("source").getBoundingClientRect().top, $("echelle").getBoundingClientRect().top);
+  for (const [id, el] of [[ID_T, $("etqTerre")], [ID_TH, $("etqTheia")]]) {
+    let p = null;
+    if (zone && ETAT[12 * id + 8] > 0) p = versEcran(posKepler(id), V);
+    if (!p || p[0] < 4 || p[0] > cv.clientWidth - 4 || p[1] < haut || p[1] > bas) { if (el.style.display !== "none") el.style.display = "none"; continue; }
+    el.style.display = "block";
+    const w = el.offsetWidth, gauche = p[0] + 9 + w > cv.clientWidth - 6;
+    el.style.left = `${gauche ? p[0] - 9 - w : p[0] + 9}px`; el.style.top = `${p[1] - 17}px`;
+  }
+}
+function kmLisible(km) {
+  if (km >= 1e6) { const m = km / 1e6; return `${m < 10 ? vf(m, 1) : nb(m)} million${m >= 2 ? "s" : ""} de km`; }
+  return `${nb(km)} km`;
+}
+function barre(V) {
+  const cw = cv.clientWidth, parPx = 2 * V.dl / cw, cible = 90 * parPx;
+  const p = Math.pow(10, Math.floor(Math.log10(cible)));
+  const v = [1, 2, 5, 10].map(x => x * p).filter(x => x <= cible * 1.3).pop() || p;
+  $("barre").style.width = `${v / parPx}px`;
+  if (V.unite === "UA" && v * UA < 2e6) { const km = 2 * V.dl * UA / cw * 90, pk = Math.pow(10, Math.floor(Math.log10(km))), vk = [1, 2, 5, 10].map(x => x * pk).filter(x => x <= km * 1.3).pop() || pk;
+    $("barre").style.width = `${vk / (UA * parPx)}px`; $("barreTxt").textContent = `${nb(vk)} km — ${vf(vk / R_T, 1)} rayons de la Terre`; }
+  else if (V.unite === "UA") $("barreTxt").textContent = v >= 1 ? `${vf(v, 1)} UA — distance Terre–Soleil × ${vf(v, 1)}` : `${vf(v, 2)} UA — ${kmLisible(v * UA)}`;
+  else $("barreTxt").textContent = `${nb(v)} km — ${vf(v / R_T, 1)} rayon${v / R_T >= 2 ? "s" : ""} de la Terre`;
+}
+
+// ------------------------------------------------------------------ interaction
+const cc = creeCompteur(document.body, { coin: "haut-droite", marge: 10 });
+const compteur = {
+  regle: v => cc.vitesse(Math.abs(v), v === 0 ? 0 : Math.sign(v)),
+  angle: () => cc.etat().angle,
+  angleCible: v => angleVitesse(Math.abs(v), v === 0 ? 0 : Math.sign(v)),
+  boite: () => cc.element.getBoundingClientRect(),
+  etat: () => cc.etat(),
+};
+S.compteur = compteur;
+function regle(nt) { t = Math.min(Math.max(nt, T_DEBUT), AGE_SS); sale = true; }
+function joue(on) { lecture = on; $("lecture").textContent = on ? "❚❚" : "▶"; $("lecture").setAttribute("aria-label", on ? "pause" : "lecture"); dernierInst = performance.now(); }
+$("lecture").addEventListener("click", () => { if (!lecture && t >= AGE_SS * 0.99999) regle(T_DEBUT); joue(!lecture); });
+const cur = $("curseur");
+function versS(ev) { const b = cur.getBoundingClientRect(); return Math.min(1, Math.max(0, (ev.clientX - b.left) / b.width)); }
+let tire = false;
+cur.addEventListener("pointerdown", ev => { tire = true; cur.setPointerCapture(ev.pointerId); regle(tDeS(versS(ev))); });
+cur.addEventListener("pointermove", ev => { if (tire) regle(tDeS(versS(ev))); });
+cur.addEventListener("pointerup", () => { tire = false; });
+let glisse = null;
+const doigts = new Map(); let pince = null;
+const ecart = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+cv.addEventListener("pointerdown", ev => {
+  doigts.set(ev.pointerId, [ev.clientX, ev.clientY]); cv.setPointerCapture(ev.pointerId);
+  if (doigts.size === 2) { pince = [ecart(), zoomU]; glisse = null; } else glisse = [ev.clientX, ev.clientY, dAz, dIncl];
+});
+cv.addEventListener("pointermove", ev => {
+  if (doigts.has(ev.pointerId)) doigts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+  if (pince && doigts.size === 2) { zoomU = Math.min(4, Math.max(0.15, pince[1] * pince[0] / Math.max(ecart(), 1))); sale = true; return; }
+  if (!glisse) return;
+  dAz = glisse[2] - (ev.clientX - glisse[0]) * 0.008;
+  dIncl = Math.min(1.4, Math.max(-0.6, glisse[3] - (ev.clientY - glisse[1]) * 0.008));
+  sale = true;
+});
+const leve = ev => { doigts.delete(ev.pointerId); if (doigts.size < 2) pince = null; if (!doigts.size) glisse = null; };
+cv.addEventListener("pointerup", leve); cv.addEventListener("pointercancel", leve);
+cv.addEventListener("wheel", ev => { ev.preventDefault(); zoomU = Math.min(4, Math.max(0.15, zoomU * Math.exp(ev.deltaY * 0.0015))); sale = true; }, { passive: false });
+cv.addEventListener("dblclick", () => { zoomU = 1; dIncl = 0; dAz = 0; sale = true; });
+addEventListener("resize", () => { sale = true; });
+
+// horloge du film : l'allure de base parcourt le curseur en DUREE_LECTURE s ; un récit reste à l'écran au moins
+// max(3,4 s, mots / 3,3 par seconde) (le dernier excepté), le film ralentit d'autant sur son segment
+const FILM = (() => {
+  const r = RECITS.map(x => [sDeT(x[1]), x[2].split(/\s+/).length]).sort((a, b) => a[0] - b[0]);
+  const b = [], mots = [];
+  for (const [x, m] of r) { if (b.length && x - b[b.length - 1] < 1e-9) { mots[mots.length - 1] = m; continue; } b.push(x); mots.push(m); }
+  if (b[0] > 0) { b.unshift(0); mots.unshift(0); }
+  b.push(1);
+  const d = [], cum = [0];
+  for (let i = 0; i < b.length - 1; i++) {
+    const base = DUREE_LECTURE * (b[i + 1] - b[i]);
+    d.push(i < b.length - 2 ? Math.max(base, mots[i] ? Math.max(3.4, mots[i] / 3.3) : 0) : base);
+    cum.push(cum[i] + d[i]);
+  }
+  return { b, d, cum };
+})();
+function segFilm(s) { let i = 0; while (i < FILM.d.length - 1 && FILM.b[i + 1] <= s) i++; return i; }
+function tempsFilm(s) { s = Math.min(1, Math.max(0, s)); const i = segFilm(s); return FILM.cum[i] + FILM.d[i] * (s - FILM.b[i]) / (FILM.b[i + 1] - FILM.b[i]); }
+function avanceFilm(s, dt) {
+  let i = segFilm(s);
+  while (dt > 0 && i < FILM.d.length) {
+    const v = (FILM.b[i + 1] - FILM.b[i]) / FILM.d[i], reste = (FILM.b[i + 1] - s) / v;
+    if (dt < reste) return s + v * dt;
+    dt -= reste; s = FILM.b[i + 1]; i++;
+  }
+  return Math.min(1, s);
+}
+function boucle(n) {
+  const dt = Math.min((n - dernierInst) / 1000, 0.1); dernierInst = n;
+  if (lecture) {
+    const s = avanceFilm(sDeT(t), dt);
+    if (s >= 1) { regle(AGE_SS); joue(false); } else regle(tDeS(s));
+  }
+  const vInst = dt > 0 ? (t - dernierT) / dt : 0; dernierT = t;
+  vitesse = Math.abs(vInst) < 1e-12 ? 0 : vInst;
+  compteur.regle(S.vitesseImposee ?? (lecture || tire ? vitesse : 0));
+  if (sale) { dessine(); sale = false; }
+  requestAnimationFrame(boucle);
+}
+
+// ------------------------------------------------------------------ accès pour les contrôles
+S.regle = x => { regle(x); dessine(); sale = false; };
+S.joue = joue;
+Object.defineProperty(S, "t", { get: () => t });
+S.masque = x => { part = x; dessine(); };
+S.seule = q => { seule = q === "theia" ? 2 : q === "terre" ? 1 : 0; dessine(); };
+S.vitesseCurseur = () => vitesse;
+S.dureeImage = () => dureeImage;
+S.mesureImages = n => { for (let i = 0; i < n; i++) dessine(); gl.finish(); return dureeImage; };
+S.vueParDefaut = () => { dIncl = 0; dAz = 0; zoomU = 1; dessine(); };
+S.calendrier = () => ({ gaz_fin: GAZ_FIN, theia: tc, contact: tc, aujourdhui: AGE_SS, debut: T_DEBUT, fin: AGE_SS });
+S.theia = () => TH ? { n_particules: TH.n_particules, contact: tc, instants_h: TH.instants.map(i => i.h) } : { n_particules: 0, contact: tc, instants_h: [] };
+S.kmParPx = () => { etatAccretion(Math.min(t, tA), Math.min(sDeT(t), S_A)); const V = vue(t, sDeT(t)); return 2 * V.dl * (V.unite === "UA" ? UA : 1) / cv.clientWidth; };
+S.ecranSoleil = () => { etatAccretion(Math.min(t, tA), Math.min(sDeT(t), S_A)); const V = vue(t, sDeT(t)); return V.ch === 1 ? versEcran([0, 0, 0], V) : null; };
+S.ecranTerre = () => { const s = sDeT(t); etatAccretion(Math.min(t, tA), Math.min(s, S_A)); const V = vue(t, s); if (V.ch === 1) { return ETAT[12 * ID_T + 8] > 0 ? versEcran(posKepler(ID_T), V) : null; } return versEcran([0, 0, 0], V); };
+S.ecranLune = () => { const s = sDeT(t), V = vue(t, s); return V.ch === 3 ? versEcran(posLune(t, s), V) : null; };
+S.ecranCorps = i => { const s = sDeT(t); if (s >= S_A) return null; etatAccretion(t, s); const V = vue(t, s);
+  return ETAT[12 * i + 8] > 0 ? versEcran(posKepler(i), V) : null; };
+S.corpsDessines = x => etatAccretion(x, Math.min(sDeT(x), S_A));
+S.masseTerre = x => { etatAccretion(x, Math.min(sDeT(x), S_A)); return ETAT[12 * ID_T + 8] > 0 ? ETAT[12 * ID_T] : 0; };
+S.tDeS = tDeS; S.sDeT = sDeT;
+S.tempsFilm = tempsFilm; S.film = () => ({ bornes: FILM.b, durees: FILM.d });
+S.recits = () => RECITS.map(r => [r[0], r[1], r[2]]);
+S.theiaInstants = () => TH ? TH.instants : [];
+
+$("source").textContent = SOURCES[1];
+redim();
+requestAnimationFrame(boucle);
+if ($("charge")) $("charge").remove();
+chargeSph().then(() => { S.pret = true; sale = true; }).catch(e => { S.erreurs.push(String(e)); S.pret = true; console.error(e); });
+</script>
+</body>
+</html>
