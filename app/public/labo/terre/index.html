@@ -557,7 +557,15 @@ vec3 terre(float z, float pente, float lat){
   vec3 c = mix(lin(vec3(.42,.33,.24)), lin(vec3(.63,.53,.39)), smoothstep(0., 700., z));
   c = mix(c, lin(vec3(.56,.50,.44)), smoothstep(900., 2600., z));
   c = mix(c, lin(vec3(.46,.43,.41)), smoothstep(.10, .45, pente));
-  float neige = 5200. - 3800. * smoothstep(25., 75., abs(lat));
+  // limite climatique des neiges selon la latitude (compilations classiques, Hermes 1955,
+  // Charlesworth 1957 ; revue du 08/12, C33) : ≈ 4,8 km sous l'équateur humide, la plus haute
+  // (≈ 5,6 km) sous les anticyclones secs vers 25° (Altiplano, Tibet : plateaux de 5 km sans
+  // neige en juin), 4,2 km à 40°, 2,8 km à 50°, 1,6 km à 60°, 0,7 km à 70° ; la forme d'avant
+  // (5,2 km jusqu'à 25°, puis descente) enneigeait les plateaux de 5 km dès 30°
+  float al = min(abs(lat), 89.99) / 10., fl = floor(al);
+  int k0 = int(fl);
+  const float LN[10] = float[10](4800., 5000., 5500., 5450., 4200., 2800., 1600., 700., 250., 0.);
+  float neige = mix(LN[k0], LN[min(k0 + 1, 9)], al - fl);
   return mix(c, lin(vec3(.90,.91,.93)), smoothstep(neige - 500., neige + 400., z) * (1. - .5 * smoothstep(.3, .9, pente))); }
 // couverture végétale du passé (hypothèse climatique simple) : forêts dans la ceinture
 // équatoriale humide et aux latitudes tempérées, steppes et déserts sous les anticyclones
