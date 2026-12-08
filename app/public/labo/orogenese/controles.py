@@ -416,6 +416,40 @@ def controles_paleogeo_donnees(meta, h):
     ok("R26 villes de vallée et de plaine (Grenoble, Lyon, Turin, Milan) à moins de 500 m au-dessus de leur altitude d'aujourd'hui, de −3 Ma à −0,5 Ma",
        not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]) + " | " + ", ".join(lu))
 
+    # R27 (revue du maître, planche orogenese-5 : « à −5 Ma, pas de ria pliocène du Rhône remontant jusqu'à Lyon ») :
+    # à la fin de la crise messinienne (5,33 Ma), la mer pliocène envahit le canyon creusé par le Rhône pendant
+    # l'assèchement de la Méditerranée et forme une ria qui remonte à ≈ 300 km de la côte, jusqu'à Lyon (Clauzon 1982,
+    # Bull. Soc. géol. France 24, 597 ; Clauzon et al. 1995) ; les deltas de Gilbert la comblent ensuite du nord vers le
+    # sud. À −5 et −4,5 Ma : l'axe du Rhône sous la mer, d'Arles à Givors (points sur le fleuve d'aujourd'hui), la mer à
+    # moins de 6 km du confluent de Lyon, et cette mer reliée à la Méditerranée (la mer ouverte, bord de la carte).
+    axe = {"Arles": (4.63, 43.68), "Avignon": (4.81, 43.95), "Montélimar": (4.70, 44.56), "Valence": (4.88, 44.93),
+           "Vienne": (4.87, 45.52), "Givors": (4.77, 45.59)}
+    fautes, lu = [], []
+    xl_, yl_ = km_de(meta, 4.82, 45.73)                          # confluent Rhône–Saône (Lyon)
+    disque = [(xl_, yl_)] + [(xl_ + r * np.cos(a), yl_ + r * np.sin(a)) for r in (2, 4, 6) for a in ang]
+    c_ = meta["carte"]
+    for t in (-5.0, -4.5):
+        Hn = champ_page(meta, h, t)
+        lab, n = _composantes(Hn < 0)
+        bord = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]).tolist()) - {0}
+        for nom, (lo, la) in axe.items():
+            x, y = km_de(meta, lo, la)
+            z = float(alt_page(meta, h, t, x, y))
+            # composante de mer du nœud le plus bas des quatre qui entourent le point
+            j0, i0 = int((x - c_["x0_km"]) // c_["pas_km"]), int((y - c_["y0_km"]) // c_["pas_km"])
+            q = min(((i0 + a, j0 + b) for a in (0, 1) for b in (0, 1)), key=lambda p: Hn[p])
+            if z >= 0:
+                fautes.append(f"{nom} émergé à {t:g} Ma ({z:.0f} m)")
+            elif lab[q] not in bord:
+                fautes.append(f"{nom} sous une mer close à {t:g} Ma")
+            if t == -5.0:
+                lu.append(f"{nom} {z:.0f} m")
+        zd = alt_page(meta, h, t, *zip(*disque))
+        if not (zd < 0).any():
+            fautes.append(f"pas de mer à moins de 6 km de Lyon à {t:g} Ma (min {zd.min():.0f} m)")
+    ok("R27 ria pliocène du Rhône jusqu'à Lyon (Clauzon 1982) : à −5 et −4,5 Ma, le Rhône sous la mer d'Arles à Givors, la mer à moins de 6 km de Lyon, reliée à la Méditerranée",
+       not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]) + " | à −5 Ma : " + ", ".join(lu))
+
 
 def escalier_carreaux(H, niv, c):
     """Part (%) de points « en escalier » de la courbe de niveau niv, par carreau de 100 km (≥ 40 km de courbe)."""
