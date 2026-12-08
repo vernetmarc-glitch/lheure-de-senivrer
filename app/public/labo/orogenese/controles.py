@@ -207,9 +207,249 @@ def controles_donnees(base):
     ok("R4 carte sans facettes ni coutures (dérivée seconde > 300 m sur ≤ 2 % des pixels, P99 ≤ 400 m)",
        max(fr) <= 0.02 and max(p99) <= 400, f"{max(fr):.1%}, P99 {max(p99):.0f} m")
 
+    controles_paleogeo_donnees(meta, h)
+
     taille = sum(os.path.getsize(os.path.join(ICI, "donnees", n)) for n in os.listdir(os.path.join(ICI, "donnees")))
     ok("D10 paquet ≤ 10 Mo avant la première image", taille <= 10e6, f"{taille/1e6:.1f} Mo")
     return meta, h, f, coupes
+
+
+# ---------------------------------------------------------------- paléogéographie (revue du maître, 08/12)
+# Lieux (coordonnées publiées) et ce que la littérature dit de leur rivage.
+# Nice : le bassin liguro-provençal s'ouvre par rifting à l'Oligocène (≈ 30–23 Ma, Séranne 1999, Geol. Soc. Spec.
+# Publ. 156, 15) puis par accrétion océanique pendant la rotation du bloc corso-sarde, 21–16 Ma (Gattacceca et al.
+# 2007, Earth Planet. Sci. Lett. 258, 359 ; Speranza et al. 2002, Tectonophysics 347, 231) : depuis ≈ 20 Ma la
+# mer est au sud de Nice et la côte des Alpes-Maritimes est à sa place (marge nord du bassin).
+# Pô : la plaine du Pô est un golfe marin (avant-fosse des Apennins et des Alpes du Sud) du Miocène au Pléistocène
+# inférieur ; la mer pliocène atteint le pied des Alpes et le Piémont (sables d'Asti) ; le Piémont émerge vers
+# 3 Ma (début du Villafranchien à Villafranca d'Asti, Carraro 1996, Il Quaternario 9, 5) ; la plaine lombarde
+# passe du marin au continental vers 0,9 Ma (Muttoni et al. 2003, Geology 31, 989) ; progradation vers l'est des
+# systèmes plateau–talus (Ghielmi et al. 2013, Mar. Petrol. Geol. 42, 50). La crise messinienne (5,97–5,33 Ma,
+# Krijgsman et al. 1999, Nature 400, 652), où le golfe s'est vidé, n'est pas représentée (hypothèse signalée) :
+# elle est hors du contrôle.
+NICE = (7.27, 43.70)
+GOLFE_PO = {"Milan": ((9.19, 45.46), -1.5, -0.5), "Plaisance": ((9.69, 45.05), -1.5, -0.5), "Asti": ((8.21, 44.90), -3.5, -2.5)}
+MESSINIEN = (-5.97, -5.33)
+
+
+def km_de(meta, lo, la):
+    o = meta["carte"].get("origine_lonlat", [5.72, 45.19])
+    return (lo - o[0]) * 111.32 * np.cos(np.radians(o[1])), (la - o[1]) * 110.57
+
+
+def _instant(meta, t):
+    T = np.array(meta["temps_ma"], float)
+    tt = min(T[-1], max(T[0], t)); k = 0
+    while k < len(T) - 2 and T[k + 1] <= tt:
+        k += 1
+    return k, min(1.0, max(0.0, (tt - T[k]) / (T[k + 1] - T[k])))
+
+
+def champ_page(meta, h, t):
+    """Altitude aux nœuds telle que la page l'interpole : linéaire dans le temps entre deux images."""
+    k, w = _instant(meta, t)
+    return h[k] * (1 - w) + h[k + 1] * w
+
+
+def alt_page(meta, h, t, x, y):
+    """Altitude telle que la page la dessine : linéaire dans le temps, bilinéaire entre les nœuds (le rivage)."""
+    c = meta["carte"]
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    fj = np.clip((x - c["x0_km"]) / c["pas_km"], 0, c["nx"] - 1.0001); fi = np.clip((y - c["y0_km"]) / c["pas_km"], 0, c["ny"] - 1.0001)
+    j, i = fj.astype(int), fi.astype(int); a, b = fj - j, fi - i
+    H = champ_page(meta, h, t)
+    return (H[i, j] * (1 - a) + H[i, j + 1] * a) * (1 - b) + (H[i + 1, j] * (1 - a) + H[i + 1, j + 1] * a) * b
+
+
+def cadre_temps(meta, t):
+    """Cadre de la page à l'instant t, sans geste du visiteur (orogenese.js, cadre) : largeur, hauteur, centre (km)."""
+    c = meta["carte"]; NX, NY, P = c["nx"], c["ny"], c["pas_km"]
+    l0, cx0, cy0 = NX * P, c["x0_km"] + (NX - 1) * P / 2, c["y0_km"] + (NY - 1) * P / 2
+    u = min(1, max(0, (t + 10) / 8)); e = u * u * (3 - 2 * u)
+    l = l0 * (204.8 / l0) ** e
+    return l, l * NY / NX, cx0 * (1 - e), cy0 * (1 - e)
+
+
+def _composantes(m):
+    """Composantes connexes (4-connexité) d'un masque booléen, sans scipy."""
+    lab = np.zeros(m.shape, np.int32); n = 0
+    H, W = m.shape
+    for i0, j0 in zip(*np.nonzero(m)):
+        if lab[i0, j0]:
+            continue
+        n += 1; pile = [(i0, j0)]; lab[i0, j0] = n
+        while pile:
+            i, j = pile.pop()
+            for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+                if 0 <= a < H and 0 <= b < W and m[a, b] and not lab[a, b]:
+                    lab[a, b] = n; pile.append((a, b))
+    return lab, n
+
+
+def controles_paleogeo_donnees(meta, h):
+    T = np.array(meta["temps_ma"], float)
+    # R20 (données) mer liguro-provençale au sud de Nice et Nice sur la côte, de −20 Ma à aujourd'hui (pas de 0,5 Ma) :
+    # 12 points de 25 à 45 km au sud de Nice, de 10 km à l'ouest à 20 km à l'est (bathymétrie d'aujourd'hui : 1 500 à
+    # 2 500 m), tous sous la mer ; la mer et la terre à moins de 6 km de Nice (Nice sur le rivage, à la maille près).
+    xn, yn = km_de(meta, *NICE)
+    sud = [(xn + dx, yn - dy) for dx in (-10, 0, 10, 20) for dy in (25, 35, 45)]
+    ang = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    disque = [(xn, yn)] + [(xn + r * np.cos(a), yn + r * np.sin(a)) for r in (2, 4, 6) for a in ang]
+    fautes = []
+    for t in np.round(np.arange(-20, 0.001, 0.5), 2):
+        zs = alt_page(meta, h, t, *zip(*sud))
+        zd = alt_page(meta, h, t, *zip(*disque))
+        if (zs >= 0).any():
+            fautes.append(f"{t:g} Ma : {(zs >= 0).sum()}/12 points au sud de Nice émergés (max {zs.max():.0f} m)")
+        if not ((zd < 0).any() and (zd >= 0).any()):
+            fautes.append(f"{t:g} Ma : Nice {'dans les terres' if (zd >= 0).all() else 'sous la mer'} ({zd[0]:.0f} m)")
+    ok("R20 mer liguro-provençale au sud de Nice (25–45 km) et Nice sur le rivage (± 6 km), de −20 Ma à aujourd'hui (données publiées, pas de 0,5 Ma)",
+       not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]))
+
+    # R21 (données) golfe marin du Pô : Milan, Plaisance et Asti sous la mer de −20 Ma jusqu'à leur émersion publiée,
+    # à l'air libre ensuite (pas de 0,5 Ma ; Messinien hors contrôle, non représenté)
+    fautes, lu = [], []
+    for nom, ((lo, la), mer_jusqua, terre_des) in GOLFE_PO.items():
+        x, y = km_de(meta, lo, la)
+        for t in np.round(np.arange(-20, 0.001, 0.5), 2):
+            if MESSINIEN[0] <= t <= MESSINIEN[1]:
+                continue
+            z = float(alt_page(meta, h, t, x, y))
+            if t <= mer_jusqua and z >= 0:
+                fautes.append(f"{nom} émergé à {t:g} Ma ({z:.0f} m)")
+            if t >= terre_des and z < 0:
+                fautes.append(f"{nom} sous la mer à {t:g} Ma ({z:.0f} m)")
+        lu.append(f"{nom} {float(alt_page(meta, h, -12, x, y)):.0f} m à −12 Ma")
+    ok("R21 golfe marin du Pô : Milan et Plaisance sous la mer de −20 à −1,5 Ma, Asti jusqu'à −3,5 Ma, à l'air libre après −0,5 et −2,5 Ma (Muttoni et al. 2003 ; Carraro 1996)",
+       not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]) + " | " + ", ".join(lu))
+
+    # R22 part de mer de la carte (telle que la page la dessine) sans saut de plus de 5 points entre deux instants
+    # distants de 0,5 Ma, de −84 Ma à aujourd'hui, sauf événement signalé dans le paquet (meta.evenements :
+    # [début, fin, nom], en Ma)
+    ev = meta.get("evenements", [])
+    ts = np.round(np.arange(T[0], T[-1] + 0.001, 0.5), 2)
+    part = np.array([100.0 * (champ_page(meta, h, t) < 0).mean() for t in ts])
+    sauts = [(ts[q], ts[q + 1], part[q + 1] - part[q]) for q in range(len(ts) - 1)
+             if abs(part[q + 1] - part[q]) > 5 and not any(a <= ts[q] and ts[q + 1] <= b for a, b, *_ in ev)]
+    pire = max(sauts, key=lambda s: abs(s[2])) if sauts else None
+    vu = lambda t: part[int(np.argmin(abs(ts - t)))]
+    ok("R22 part de mer de la carte sans saut de plus de 5 points en 0,5 Ma, de −84 Ma à aujourd'hui (hors événement signalé)",
+       not sauts, f"{len(sauts)} sauts" + (f" ; pire {pire[0]:g} → {pire[1]:g} Ma : {pire[2]:+.1f} points" if pire else "")
+       + f" ; mer à −45 Ma {vu(-45):.0f} %, −12 Ma {vu(-12):.0f} %, −10 Ma {vu(-10):.0f} %, aujourd'hui {vu(0):.0f} %")
+
+    # R24 aucune mer close : une étendue sous le niveau de la mer qui ne communique pas avec la mer ouverte (le bord
+    # de la carte) n'est pas une mer — un bassin fermé se comble de sédiments ou devient un lac. La revue montrait une
+    # tache bleue isolée à −20 Ma et un petit lac bleu à −12 Ma (pas de 0,5 Ma, nœuds de 4 km, connexité par les côtés)
+    fautes = []
+    for t in ts:
+        lab, n = _composantes(champ_page(meta, h, t) < 0)
+        if n == 0:
+            continue
+        bord = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]).tolist()) - {0}
+        closes = [q for q in range(1, n + 1) if q not in bord]
+        if closes:
+            aire = sum(int((lab == q).sum()) for q in closes) * meta["carte"]["pas_km"] ** 2
+            fautes.append(f"{t:g} Ma : {len(closes)} mer(s) close(s), {aire:.0f} km²")
+    ok("R24 aucune mer close sur la carte (toute étendue sous le niveau de la mer communique avec la mer ouverte), −84 Ma à aujourd'hui",
+       not fautes, f"{len(fautes)} instants fautifs ; " + "; ".join(fautes[:4]))
+
+
+def energie_bande(img, l0, l1):
+    """Énergie spectrale (moyenne du carré du module, fenêtre de Hann) entre les longueurs d'onde l0 et l1, en pixels
+    (même mesure que C19 de labo/terre)."""
+    hh, ww = img.shape; f = (img - img.mean()) * np.outer(np.hanning(hh), np.hanning(ww))
+    P = np.abs(np.fft.fft2(f)) ** 2
+    fy, fx = np.meshgrid(np.fft.fftfreq(hh), np.fft.fftfreq(ww), indexing="ij"); k = np.hypot(fx, fy)
+    sel = (k >= 1 / l1) & (k <= 1 / l0)
+    return float(P[sel].sum() / (hh * ww) ** 2)
+
+
+def mer_pixel(px):
+    """Pixel peint en mer par la page (teinte de profondeur : vert ≥ 1,4 × rouge et bleu > vert) ; aucune teinte de
+    fragment émergé ne remplit cette condition (Valais 143/163/173, ophiolites 111/143/124)."""
+    px = np.asarray(px, float)
+    return (px[..., 1] >= 1.4 * px[..., 0]) & (px[..., 2] > px[..., 1])
+
+
+def controles_paleogeo_page(page, meta, O, h):
+    """Revue d'usage du maître (08/12, 390 × 844) : à −12 Ma Nice à l'intérieur des terres, pas de Méditerranée, plaine
+    du Pô émergée ; dans les cadres resserrés, un beige presque uni sans vallées."""
+    from PIL import Image
+    cache = page.add_style_tag(content=".lieu, #trace, #echelle-carte, .compteur-temps { visibility: hidden !important; }")
+
+    def capture():
+        page.wait_for_timeout(350)
+        im = np.asarray(Image.open(io.BytesIO(page.locator("#carte").screenshot())).convert("RGB"), float)
+        return im, page.evaluate(f"{O}.vue()")
+
+    def pixel(im, v, x, y):
+        s = im.shape[1] / v["largeur_km"]
+        j = int((x - (v["centre_km"][0] - v["largeur_km"] / 2)) * s); i = int(((v["centre_km"][1] + v["hauteur_km"] / 2) - y) * s)
+        if 2 <= i < im.shape[0] - 2 and 2 <= j < im.shape[1] - 2:
+            return im[i - 2: i + 3, j - 2: j + 3].reshape(-1, 3).mean(0)
+        return None
+
+    # R20b : à l'écran, la mer au sud de Nice quand Nice est dans le cadre du temps (−20 → −7 Ma)
+    xn, yn = km_de(meta, *NICE)
+    fautes, vus = [], 0
+    for t in (-20, -16, -12, -10, -8, -7):
+        l, hk, cx, cy = cadre_temps(meta, t)
+        if not (abs(xn - cx) < l / 2 - 10 and abs(yn - 35 - cy) < hk / 2 - 10):
+            continue
+        page.evaluate(f"{O}.aller({t})"); im, v = capture()
+        for dx in (-10, 0, 10, 20):
+            p = pixel(im, v, xn + dx, yn - 35)
+            if p is None:
+                continue
+            vus += 1
+            if not mer_pixel(p):
+                fautes.append(f"{t:g} Ma, {dx:+d} km : {p.astype(int).tolist()}")
+    ok("R20b à l'écran, la mer au sud de Nice (35 km) à chaque instant où Nice est dans le cadre du temps (−20 → −7 Ma)",
+       vus >= 8 and not fautes, f"{vus} pixels mesurés ; " + ("; ".join(fautes[:4]) or "tous en mer"))
+
+    # R21b : à l'écran, Milan dans le golfe du Pô à −12 et −6 Ma
+    xm, ym = km_de(meta, 9.19, 45.46)
+    det, bon = [], True
+    for t in (-12, -6):
+        page.evaluate(f"{O}.aller({t})"); im, v = capture()
+        p = pixel(im, v, xm, ym)
+        okp = p is not None and bool(mer_pixel(p)); bon &= okp
+        det.append(f"{t} Ma : {'hors cadre' if p is None else p.astype(int).tolist()}")
+    ok("R21b à l'écran, Milan dans le golfe marin du Pô à −12 et −6 Ma", bon, " ; ".join(det))
+
+    # R23 relief lisible dans le cadre resserré : énergie de la luminance de la carte aux longueurs d'onde de 2 à 20 km,
+    # dans un cadre de ≈ 205 km centré sur Grenoble (−20 Ma zoomé à la molette, −5 Ma zoomé, −2,7 Ma), ≥ 60 % de celle
+    # du relief réel de S7 (Copernicus ombré, drapé de Sentinel-2) que la page montre aujourd'hui au même cadre (seuil
+    # de C19, labo/terre). Noms, trace, échelle et compteur masqués.
+    def zoom_grenoble(t):
+        page.evaluate(f"{O}.aller({t})")
+        page.evaluate("document.getElementById('cadre').dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))")
+        for _ in range(60):
+            v = page.evaluate(f"{O}.vue()")
+            if v["largeur_km"] <= 212:
+                break
+            rc = page.evaluate("(() => { const r = document.getElementById('carte').getBoundingClientRect(); return [r.left, r.top, r.width]; })()")
+            s0 = rc[2] / v["largeur_km"]
+            page.mouse.move(rc[0] + (0 - (v["centre_km"][0] - v["largeur_km"] / 2)) * s0,
+                            rc[1] + ((v["centre_km"][1] + v["hauteur_km"] / 2) - 0) * s0)
+            page.mouse.wheel(0, -40 if v["largeur_km"] < 240 else -200); page.wait_for_timeout(60)
+        return capture()
+
+    def energie(im, v):
+        lum = 0.2126 * im[..., 0] + 0.7152 * im[..., 1] + 0.0722 * im[..., 2]
+        s = im.shape[1] / v["largeur_km"]                        # pixels par km
+        return energie_bande(lum, 2 * s, 20 * s)
+    page.evaluate(f"{O}.aller(0)"); page.wait_for_timeout(600)
+    im0, v0 = capture(); e0 = energie(im0, v0)
+    det, bon = [f"aujourd'hui (relief réel, {v0['largeur_km']:.0f} km) {e0:.3g}"], True
+    for t in (-20, -5, -2.7):
+        im, v = zoom_grenoble(t); e = energie(im, v)
+        okt = e >= 0.6 * e0 and v["largeur_km"] <= 215; bon &= okt
+        det.append(f"{t:g} Ma ({v['largeur_km']:.0f} km) {100 * e / max(e0, 1e-12):.0f} %" + ("" if okt else " ✗"))
+    page.evaluate("document.getElementById('cadre').dispatchEvent(new MouseEvent('dblclick', {bubbles: true}))")
+    ok("R23 relief lisible dans le cadre resserré (≈ 205 km sur Grenoble) : énergie de la carte à 2–20 km ≥ 60 % de celle du relief réel de S7 au même cadre (−20 Ma zoomé, −5, −2,7 Ma)",
+       bon, " ; ".join(det))
+    cache.evaluate("e => e.remove()")
 
 
 # ---------------------------------------------------------------- page servie
@@ -437,6 +677,7 @@ def controles_page(base, paquet):
                              "R16 lecture du compteur et échelle de la carte lisibles sur le fond réel : contraste WCAG ≥ 4,5 sur 90 % du tracé des lettres (7 instants dont −2,7 Ma)", 14)
         controles_subalpins(page, meta, O)
         controles_etiquettes_cadre(page, O)
+        controles_paleogeo_page(page, meta, O, h)
         ok("P9 aucune erreur dans la console", not erreurs, "; ".join(erreurs)[:200])
         nav.close()
 
