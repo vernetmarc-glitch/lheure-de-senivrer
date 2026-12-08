@@ -69,6 +69,35 @@ function hauteurs(t) {
   return [h, w < 0.5 ? k : k + 1];
 }
 let omb, fr_, fg_, fb_;
+// relief fin (sim/relief_fin.py) : vallées et crêtes de 2 à 20 km, grille de 2 km calée sur les nœuds de la carte,
+// chargé après la première image ; il ne sert qu'à l'ombrage (altitudes, rivages, sondes : la carte)
+const fin = { D: null, nx: 0, ny: 0, pas: 0, pasM: 0, z: null, omb: null };
+async function chargerFin() {
+  const rf = meta.relief_fin; if (!rf) return;
+  const b = await gz("donnees/" + rf.fichier);
+  Object.assign(fin, { D: new Int8Array(b.buffer, 0, rf.nx * rf.ny * T.length), nx: rf.nx, ny: rf.ny, pas: rf.pas_km, pasM: rf.pas_m,
+    z: new Float32Array(rf.nx * rf.ny), omb: new Float32Array(rf.nx * rf.ny) });
+}
+// altitude fine (carte bilinéaire aux nœuds de 2 km + relief fin interpolé dans le temps) et son ombrage
+function ombrageFin(h, t) {
+  const [k, w] = indices(t), n = fin.nx * fin.ny, o0 = k * n, o1 = (k + 1) * n, f = Math.round(PAS / fin.pas), z = fin.z, D = fin.D;
+  for (let I = 0; I < fin.ny; I++) {
+    const i = Math.min(NY - 2, (I / f) | 0), b = I / f - i;
+    for (let J = 0; J < fin.nx; J++) {
+      const j = Math.min(NX - 2, (J / f) | 0), a = J / f - j, p = i * NX + j;
+      const hc = (h[p] * (1 - a) + h[p + 1] * a) * (1 - b) + (h[p + NX] * (1 - a) + h[p + NX + 1] * a) * b;
+      const q = I * fin.nx + J;
+      z[q] = hc + (D[o0 + q] * (1 - w) + D[o1 + q] * w) * fin.pasM;
+    }
+  }
+  const ex = EXAG_FIN / (fin.pas * 1000), lx = -0.5, ly = 0.5, lz = 0.707, nx = fin.nx, ny = fin.ny;
+  for (let I = 0; I < ny; I++) for (let J = 0; J < nx; J++) {
+    const zx = (z[I * nx + Math.min(nx - 1, J + 1)] - z[I * nx + Math.max(0, J - 1)]) * 0.5 * ex;
+    const zy = (z[Math.min(ny - 1, I + 1) * nx + J] - z[Math.max(0, I - 1) * nx + J]) * 0.5 * ex;
+    fin.omb[I * nx + J] = Math.max(0, (-zx * lx - zy * ly + lz) / Math.hypot(zx, zy, 1));
+  }
+}
+const EXAG_FIN = 4;
 // poids de la B-spline cubique uniforme pour une position fractionnaire a ∈ [0, 1) (nœuds j−1, j, j+1, j+2)
 const bspline = a => { const a2 = a * a, a3 = a2 * a, b = 1 - a;
   return [b * b * b / 6, (3 * a3 - 6 * a2 + 4) / 6, (-3 * a3 + 3 * a2 + 3 * a + 1) / 6, a3 / 6]; };
@@ -113,9 +142,34 @@ function dessinerCarte() {
       for (let k = 0; k < 4; k++) { JB[4 * c + k] = Math.min(NX - 1, Math.max(0, j - 1 + k)); WB[4 * c + k] = w[k]; }
     }
   }
+  // ombrage du relief fin (2 km) : B-spline cubique à l'arrêt (la maille ne se voit pas), bilinéaire en lecture
+  const avecFin = !!fin.D, nxf = fin.nx, nyf = fin.ny;
+  let JF, WF, ligneF, ligneZ;
+  if (avecFin) {
+    ombrageFin(h, etat.t);
+    JF = new Int32Array(4 * cw); WF = new Float32Array(4 * cw); ligneF = new Float32Array(nxf); ligneZ = new Float32Array(nxf);
+    for (let c = 0; c < cw; c++) {
+      const fj = Math.min(nxf - 1.0001, Math.max(0, (xg + (c + 0.5) * kmpx - X0) / fin.pas)), j = Math.floor(fj);
+      if (lisse) { const w = bspline(fj - j); for (let k = 0; k < 4; k++) { JF[4 * c + k] = Math.min(nxf - 1, Math.max(0, j - 1 + k)); WF[4 * c + k] = w[k]; } }
+      else { JF[4 * c] = j; WF[4 * c] = fj - j; }
+    }
+  }
   for (let r = 0; r < ch; r++) {
     const fi = Math.min(NY - 1.0001, Math.max(0, (yh - (r + 0.5) * kmpx - Y0) / PAS)), i0 = fi | 0, b = fi - i0;
     const l0 = i0 * NX, l1 = l0 + NX;
+    if (avecFin) {                                     // rangée du relief fin, une fois par rangée de pixels
+      const fy = Math.min(nyf - 1.0001, Math.max(0, (yh - (r + 0.5) * kmpx - Y0) / fin.pas)), iy = Math.floor(fy), O = fin.omb, Zf = fin.z;
+      if (lisse) {
+        const wy = bspline(fy - iy), L0 = Math.max(0, iy - 1) * nxf, L1 = iy * nxf, L2 = Math.min(nyf - 1, iy + 1) * nxf, L3 = Math.min(nyf - 1, iy + 2) * nxf;
+        for (let j = 0; j < nxf; j++) {
+          ligneF[j] = O[L0 + j] * wy[0] + O[L1 + j] * wy[1] + O[L2 + j] * wy[2] + O[L3 + j] * wy[3];
+          ligneZ[j] = Zf[L0 + j] * wy[0] + Zf[L1 + j] * wy[1] + Zf[L2 + j] * wy[2] + Zf[L3 + j] * wy[3];
+        }
+      } else {
+        const by = fy - iy, L1 = iy * nxf, L2 = L1 + nxf;
+        for (let j = 0; j < nxf; j++) { ligneF[j] = O[L1 + j] * (1 - by) + O[L2 + j] * by; ligneZ[j] = Zf[L1 + j] * (1 - by) + Zf[L2 + j] * by; }
+      }
+    }
     if (lisse) {                                       // rangée lissée en y, une fois par rangée de pixels
       const fy = Math.min(NY - 1, Math.max(0, (yh - (r + 0.5) * kmpx - Y0) / PAS)), iy = Math.floor(fy), wy = bspline(fy - iy);
       const L0 = Math.max(0, iy - 1) * NX, L1 = iy * NX, L2 = Math.min(NY - 1, iy + 1) * NX, L3 = Math.min(NY - 1, iy + 2) * NX;
@@ -140,6 +194,18 @@ function dessinerCarte() {
         fg = fg_[p00] * w00 + fg_[p01] * w01 + fg_[p10] * w10 + fg_[p11] * w11;
         fb = fb_[p00] * w00 + fb_[p01] * w01 + fb_[p10] * w10 + fb_[p11] * w11;
       }
+      let zt = zs;                                     // altitude de la teinte : celle du relief fin (vallées sombres, crêtes claires)
+      if (avecFin) {
+        const c4 = 4 * c;
+        if (lisse) {
+          const j0 = JF[c4], j1 = JF[c4 + 1], j2 = JF[c4 + 2], j3 = JF[c4 + 3], w0 = WF[c4], w1 = WF[c4 + 1], w2 = WF[c4 + 2], w3 = WF[c4 + 3];
+          om = ligneF[j0] * w0 + ligneF[j1] * w1 + ligneF[j2] * w2 + ligneF[j3] * w3;
+          zt = ligneZ[j0] * w0 + ligneZ[j1] * w1 + ligneZ[j2] * w2 + ligneZ[j3] * w3;
+        } else {
+          const j0 = JF[c4], a = WF[c4];
+          om = ligneF[j0] * (1 - a) + ligneF[j0 + 1] * a; zt = ligneZ[j0] * (1 - a) + ligneZ[j0 + 1] * a;
+        }
+      }
       let R, G, B;
       if (z < 0) {
         // mer : teinte de profondeur seule (la couleur des fragments, sous l'eau, dessinait les bandes du raccord),
@@ -147,7 +213,7 @@ function dessinerCarte() {
         const u = Math.min(1, Math.sqrt(Math.max(0, -zs) / 6000)), s = 0.9 + 0.2 * om;
         R = (70 - 58 * u) * s; G = (128 - 96 * u) * s; B = (158 - 98 * u) * s;
       } else {
-        const u = Math.min(1, Math.max(0, zs) / 4500), s = 0.75 + 0.55 * om;
+        const u = Math.min(1, Math.max(0, zt) / 4500), s = avecFin ? 0.45 + 0.85 * om : 0.75 + 0.55 * om;
         R = (fr * (1 - 0.45 * u) + 235 * 0.45 * u) * s; G = (fg * (1 - 0.45 * u) + 232 * 0.45 * u) * s; B = (fb * (1 - 0.45 * u) + 226 * 0.45 * u) * s;
       }
       const q = (r * cw + c) * 4;
@@ -442,12 +508,13 @@ function sonde(x, y) {
   return { altitude_m: h[i * NX + j], fragment: F[kf * NX * NY + i * NX + j] };
 }
 function vue() { const v = cadreVu(etat.t); return { largeur_km: v.l, hauteur_km: v.l * NY / NX, centre_km: [v.cx, v.cy] }; }
-function raccord() { return { charge: reel.charge, part: partReel(etat.t) }; }
+function raccord() { return { charge: reel.charge, part: partReel(etat.t), fin: !!fin.D }; }
 
 window.OROGENESE = { pret: false, aller, lire, pause, temps: () => etat.t, sonde, vue, raccord, compteur, coupeInfo: () => coupeInfo, dessiner };
 charger().then(() => {
   aller(-84);
   window.OROGENESE.pret = true;
-  chargerReel().then(dessiner).catch(e => console.error("relief réel de S7 :", e));   // après la première image
+  chargerFin().then(dessiner).catch(e => console.error("relief fin :", e));             // après la première image
+  chargerReel().then(dessiner).catch(e => console.error("relief réel de S7 :", e));
   if (!q.has("essai")) setTimeout(lire, 1200);
 }).catch(e => { console.error(e); $("recit").textContent = "Les données n'ont pas pu être chargées."; });

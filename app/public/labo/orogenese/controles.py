@@ -513,6 +513,11 @@ def controles_paleogeo_page(page, meta, O, h):
         lum = 0.2126 * im[..., 0] + 0.7152 * im[..., 1] + 0.0722 * im[..., 2]
         s = im.shape[1] / v["largeur_km"]                        # pixels par km
         return energie_bande(lum, 2 * s, 20 * s)
+    if meta.get("relief_fin"):
+        try:
+            page.wait_for_function(f"{O}.raccord().fin", timeout=60000)
+        except Exception:
+            pass
     page.evaluate(f"{O}.aller(0)"); page.wait_for_timeout(600)
     im0, v0 = capture(); e0 = energie(im0, v0)
     det, bon = [f"aujourd'hui (relief réel, {v0['largeur_km']:.0f} km) {e0:.3g}"], True
