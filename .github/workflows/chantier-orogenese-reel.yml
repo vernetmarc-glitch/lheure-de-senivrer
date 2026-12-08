@@ -1,0 +1,44 @@
+# Chantier S7b — relief et bathymétrie réels du cadre de la carte (≈ 800 × 600 km autour de Grenoble),
+# données publiées : ETOPO1 (NOAA NCEI, Amante et Eakins 2009), 1 minute d'arc, servi par ERDDAP.
+# Sert de domaine aux bassins liguro-provençal et du Pô (bathymétrie et plaine d'aujourd'hui) et de
+# référence d'ombrage. Le bac à sable ne joint pas NOAA : le workflow télécharge et dépose sur la branche.
+name: chantier-orogenese-reel
+on:
+  push:
+    branches: [chantier/orogenese]
+    paths: [".github/workflows/chantier-orogenese-reel.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Téléchargement ETOPO1 (ERDDAP)
+        run: |
+          mkdir -p app/public/labo/orogenese/sim/reel
+          Q='altitude%5B(42.0):1:(49.5)%5D%5B(2.5):1:(15.0)%5D'
+          for h in coastwatch.pfeg.noaa.gov upwell.pfeg.noaa.gov; do
+            curl -fsSL --retry 3 -o etopo.nc "https://$h/erddap/griddap/etopo180.nc?$Q" && break
+          done
+          ls -la etopo.nc
+          pip install -q numpy scipy
+          python3 - <<'PY'
+          import numpy as np
+          from scipy.io import netcdf_file
+          f = netcdf_file("etopo.nc", "r", mmap=False)
+          print(list(f.variables))
+          lat = np.array(f.variables["latitude"][:], float); lon = np.array(f.variables["longitude"][:], float)
+          z = np.array(f.variables["altitude"][:], float)
+          print(z.shape, lat[:2], lon[:2], z.min(), z.max())
+          np.savez_compressed("app/public/labo/orogenese/sim/reel/etopo1_cadre.npz", lat=lat, lon=lon, z=z.astype(np.int16),
+                              source="ETOPO1 Global Relief Model (NOAA NCEI, Amante et Eakins 2009, doi:10.7289/V5C8276M), ERDDAP etopo180")
+          PY
+      - name: Dépôt sur la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/public/labo/orogenese/sim/reel/etopo1_cadre.npz
+          git commit -m "Orogenèse : relief et bathymétrie réels du cadre (ETOPO1, workflow) [skip ci]" || exit 0
+          for i in 1 2 3; do git pull --rebase origin chantier/orogenese && git push origin HEAD:chantier/orogenese && break; sleep 5; done
