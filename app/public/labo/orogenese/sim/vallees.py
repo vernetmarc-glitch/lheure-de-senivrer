@@ -32,6 +32,12 @@ A_TAUX = 80.0            # m/Ma : incision restant à faire
 T_ON, FADE = -5.5, 2500.0  # avant T_ON, l'allocation croît de FADE m/Ma (la règle s'efface)
 FERME = 500.0            # m/km : fermeture de la vallée au-delà de son bout amont
 SMIN = 50.0              # m : largeur du minimum adouci
+# avant-pays molassique (Bresse, Dombes, Bas-Dauphiné, Valentinois, Tricastin, Comtat, Genevois, plateau suisse) : surface
+# d'aujourd'hui + dénudation restant à faire, B_TAUX m/Ma ; domaine : terres basses d'aujourd'hui (relief lissé sur
+# SIG_AP_KM < SEUIL_AP_M) du côté européen, au-delà du front externe (n < N_AP_KM)
+B_TAUX = 50.0
+SIG_AP_KM, SEUIL_AP_M, N_AP_KM, BORD_AP = 10.0, 650.0, -75.0, 3.0
+Y_SUD_AP_KM = -150.0     # au nord de la Durance (≈ 43,85° N) : la Basse-Provence n'est pas un avant-pays molassique
 RIA = dict(t_inonde=(-5.45, -5.25), t_comble=(-4.7, -3.6), d_lyon=150.0, d_cote=450.0, plaine=10.0, rejoint=1.0, front=0.15)
 
 # tracés d'aujourd'hui (lon, lat), de l'amont vers l'aval ; w0 : demi-largeur du fond (km) ; G : pente des versants (m/km)
@@ -130,6 +136,31 @@ class Vallees:
         return smin(h, self.plafond(t))
 
 
+def allocation_ap(t):
+    """Dénudation restant à faire (m) sur les surfaces de l'avant-pays ; grande avant T_ON (règle effacée)."""
+    return B_TAUX * (-t) + FADE * max(0.0, T_ON - t)
+
+
+class AvantPays:
+    """Avant-pays molassique : la carte y est plafonnée par la surface d'aujourd'hui (ETOPO1 à la maille) plus la
+    dénudation restant à faire. Poids lissé (σ = BORD_AP nœuds) : sans marche au bord du domaine."""
+
+    def __init__(self, R, Narc, pas, Y):
+        from scipy import ndimage
+        Rl = ndimage.gaussian_filter(R, SIG_AP_KM / pas)
+        m = (Rl < SEUIL_AP_M) & (R >= 0) & (Narc < N_AP_KM) & (Y > Y_SUD_AP_KM)
+        m = ndimage.binary_opening(m, iterations=1)
+        self.masque = m
+        self.w = np.clip(ndimage.gaussian_filter(m.astype(float), BORD_AP), 0, 1) * (R > -50)
+        self.R = np.maximum(R, 2.0)
+
+    def appliquer(self, h, t):
+        a = allocation_ap(t)
+        if a > 6000:
+            return h
+        return h * (1 - self.w) + smin(h, self.R + a) * self.w
+
+
 HYPOTHESE = (
     "Grandes vallées des derniers millions d'années (Rhône, Saône, Isère), sur leur tracé d'aujourd'hui : les coupes "
     "2D n'en ont pas. Le fond d'une vallée est tenu par son niveau de base : altitude du fond d'aujourd'hui (ETOPO1) "
@@ -138,3 +169,12 @@ HYPOTHESE = (
     "en place depuis la fin du Miocène (effacée avant −5,5 Ma). Ria pliocène du Rhône (Clauzon 1982) : la mer envahit "
     "le canyon messinien jusqu'à Lyon à 5,33 Ma (150 m d'eau à Lyon, 450 m à la côte, ordre de grandeur), puis les "
     "deltas la comblent de l'amont vers l'aval, de −4,7 à −3,6 Ma (hypothèse).")
+
+HYPOTHESE_AP = (
+    "Avant-pays molassique (Bresse, Dombes, Lyonnais, Bas-Dauphiné, Valentinois, Tricastin, Comtat, Genevois, plateau "
+    "suisse) : les coupes 2D, sans Massif central ni fossé bressan, y prolongent la chaîne trop loin (Bas-Dauphiné à "
+    "2 000 m aujourd'hui). Ses surfaces sont des comblements pliocènes et quaternaires (lac bressan, cailloutis de "
+    "Chambaran, Dombes) au-dessus de la ria pliocène (Clauzon 1982 ; Mandier 1988) : depuis la fin du Miocène, la "
+    "carte y est plafonnée par la surface d'aujourd'hui (ETOPO1) plus une dénudation restant à faire de 50 m par "
+    "million d'années (hypothèse) ; domaine : terres d'aujourd'hui de moins de 650 m (relief lissé sur 10 km), au-delà "
+    "du front externe de la chaîne, au nord de la Durance ; la règle s'efface avant −5,5 Ma.")

@@ -242,6 +242,7 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
         zm = zone_de(zone)
         coord_tr.append((zm, repartition(brut[m_av], zm), repartition(brut[m_re], zm)))
     val = VAL.Vallees(X, Y, o, reel) if VALLEES else None
+    ap = VAL.AvantPays(R, Narc, pas, Y) if VALLEES else None
     prof_rel = lisse01((Narc - (nE - FOSSE_KM)) / np.maximum(-30.0 - (nE - FOSSE_KM), 1.0))   # plus profond au pied de la chaîne
     H2 = np.empty_like(H, dtype=np.float32)
     F2 = F.copy()
@@ -298,6 +299,8 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
         # des transgressions sont posés nœud par nœud ; sans lui, rivages et paliers en escalier (R25)
         h = h * (1 - lisw) + ndimage.gaussian_filter(h, LISSAGE_PLAN, mode="nearest") * lisw
         # grandes vallées (Rhône et sa ria pliocène, Saône, Isère) : le fond tenu par le niveau de base (vallees.py)
+        if ap is not None:
+            h = ap.appliquer(h, t)
         if val is not None:
             h = val.appliquer(h, t)
         H2[k] = h
@@ -325,7 +328,7 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
         "comblée jusqu'au niveau de base (pente 0,4 m/km vers la mer). La mer n'y entre qu'aux transgressions publiées : "
         "Crétacé supérieur, avant-fosse sous-alimentée 40–30 Ma (Sinclair 1997), molasse marine supérieure 20,5–16,5 Ma "
         "(Kuhlemann et Kempf 2002), ria pliocène du Rhône 5,3–3,6 Ma.",
-        *([VAL.HYPOTHESE] if VALLEES else []),
+        *([VAL.HYPOTHESE, VAL.HYPOTHESE_AP] if VALLEES else []),
         "Une dépression sous le niveau de la mer sans communication avec la mer ouverte, entre deux coupes, est un "
         "artefact de l'interpolation en plan : elle est comblée jusqu'au niveau de la mer (hypothèse).",
         "Rendu de la carte : un instant par million d'années, surface moyenne sur ± 1 Ma (filtre 1-2-1, anti-repliement) ; "
@@ -356,8 +359,8 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
     # domaines publiés (contrôles) : 0 carte des coupes telle quelle, 1 bassin liguro-provençal, 2 golfe du Pô,
     # 3 Adriatique, 4 Apennins, 5 avant-pays européen, 6 raccord (poids des coupes entre 1 % et 99 %, ou lissage)
     code = np.zeros(R.shape, np.uint8)
-    for v, m in ((1, L), (2, P), (3, ADR), (4, A), (5, E)):
+    for v, m in ((1, L), (2, P), (3, ADR), (4, A), (5, E | ((ap.w > 0.5) if ap is not None else False))):
         code[m] = v
-    pur = (reste >= 0.99) & (wE <= 0.01) & (weu <= 0.01)
+    pur = (reste >= 0.99) & (wE <= 0.01) & (weu <= 0.01) & ((ap.w <= 0.01) if ap is not None else True)
     code[(code == 0) & ~pur] = 6
     return np.round(np.clip(H2, -12000, 12000)).astype(np.int16), F2, hyp, dict(L=L, P=P, ADR=ADR, A=A, E=E, R=R, code=code)

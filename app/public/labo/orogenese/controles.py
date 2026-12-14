@@ -494,6 +494,28 @@ def controles_paleogeo_donnees(meta, h):
     ok("R29 avant-pays du Rhône hors des grandes vallées (Bresse, Dombes, Lyonnais, Bas-Dauphiné, Valentinois, Tricastin, Comtat ; 13 lieux) : ≤ altitude d'aujourd'hui + 300 m de −5 à −0,5 Ma, à ± 250 m aujourd'hui",
        not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]) + " | à −2 Ma / aujourd'hui (réel) : " + ", ".join(lu))
 
+    # R30 (revue d'usage du 14/12, passage 13 : dans le cadre resserré sur Grenoble, la Maurienne, l'Oisans, la cluse de
+    # Chambéry sont des plateaux de 2 500 à 4 500 m à −2 Ma — Saint-Jean-de-Maurienne 4 391 m, Bourg-d'Oisans 3 912 m —
+    # et le grand sillon de l'Isère n'a aucun affluent) : le réseau des vallées alpines est en place avant les glaciations
+    # (vallées fluviales du Pliocène, creusées jusqu'au canyon messinien en aval : Clauzon 1982 ; Kuhlemann et al. 2002 ;
+    # surcreusement glaciaire ensuite). Mesure de R26 (villes de fond de vallée, altitude de la page ≤ altitude
+    # d'aujourd'hui + 500 m) sur les grands affluents, de −3 Ma à aujourd'hui (pas de 0,5 Ma). Altitudes d'aujourd'hui :
+    # IGN et offices fédéraux (centre des villes).
+    fond_vallee = {"Chambéry": ((5.917, 45.566), 270), "Albertville": ((6.392, 45.676), 344), "Moûtiers": ((6.531, 45.485), 479),
+                   "Saint-Jean-de-Maurienne": ((6.353, 45.277), 556), "Vizille": ((5.771, 45.078), 290),
+                   "Le Bourg-d'Oisans": ((6.031, 45.055), 720), "Die": ((5.370, 44.754), 415), "Annecy": ((6.129, 45.899), 448),
+                   "Genève": ((6.143, 46.204), 375), "Sisteron": ((5.944, 44.195), 490), "Briançon": ((6.643, 44.897), 1326),
+                   "Aoste": ((7.320, 45.737), 583), "Martigny": ((7.070, 46.100), 471)}
+    fautes, lu = [], []
+    for nom, ((lo, la), z0) in fond_vallee.items():
+        x, y = km_de(meta, lo, la)
+        pire_ = max((float(alt_page(meta, h, t, x, y)), t) for t in np.round(np.arange(-3, 0.001, 0.5), 2))
+        if pire_[0] > z0 + 500:
+            fautes.append(f"{nom} {pire_[0]:.0f} m à {pire_[1]:g} Ma (aujourd'hui {z0} m)")
+        lu.append(f"{nom} {float(alt_page(meta, h, -2, x, y)):.0f} m")
+    ok("R30 vallées alpines ramifiées : villes de fond de vallée des affluents (13, de Chambéry à Martigny) ≤ altitude d'aujourd'hui + 500 m, de −3 Ma à aujourd'hui",
+       not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:5]) + " | à −2 Ma : " + ", ".join(lu))
+
 
 def escalier_carreaux(H, niv, c):
     """Part (%) de points « en escalier » de la courbe de niveau niv, par carreau de 100 km (≥ 40 km de courbe)."""
