@@ -26,6 +26,16 @@ Règles communes à tous les chantiers : `CLAUDE.md`. Chaque chantier :
 Vagues : **vague 1** (lancée le 19/11) S7, S8, S3, S1. **Vague 2** S0, S2. **Vague 3**
 S4, S5, S6 (ont besoin du globe de S3).
 
+## Directives du 14/12/2026 (Marc, 10 h 12) — valent pour tous les chantiers
+
+Synthèse complète : Claude Doc « L'Heure de s'enivrer — synthèse et plan de relance (décembre) » (https://claude.ai/artifact/7tUK1RJyz19PG9JWKWQwRJ). Exigences N40–N45.
+**Aucun chantier ne reprend avant les directives de Marc sur cette synthèse.**
+
+- **S0 devient « Échelles »** : frise mère linéaire 13,8 Ga toujours visible ; frises secondaire et tertiaire gigognes, linéaires, avec la zone agrandie surlignée sur la frise du dessous et le facteur affiché ; chaîne de zoom à cadres emboîtés avec rapports, barre d'échelle en unités rondes. Le compteur sort de l'œuvre (page labo archivée).
+- **S1 s'étend en amont** : vagues de formation d'étoiles dans la Voie lactée (TNG50, relation âge–métallicité), amas natal (~2 500 étoiles, r_vir ~0,75 pc, Portegies Zwart 2019), supernova déclenchant l'effondrement (scénario montré, alternative Wolf-Rayet citée), dispersion des sœurs dans la Galaxie par N corps sur GitHub.
+- **S7b, S7, S8 fusionnent en une orogenèse scientifique** à trois niveaux : lithosphère 3D (LaMEM / pTatin3D / JustRelax.jl), surface des Alpes (FastScape, érodabilité selon la roche affleurante), fenêtre de Grenoble à 25 m (glissements stochastiques type HyLands, comblement, glaciers IGM). Fin sur les Alpes réelles par inversion du soulèvement, correction mesurée et plafonnée par un contrôle. Phase 0 : prototype basse résolution sur GitHub pour chiffrer ; production sur serveur loué ou centre partenaire (décision de Marc).
+- **Externalisation** : contrôles et rendus sur GitHub Actions ; agents neufs par passage avec fiche d'une page ; au plus deux chantiers à la fois ; plafond hebdomadaire fixé par Marc.
+
 ## Directives du 23/11/2026 (Marc, 5 h 48) — valent pour tous les chantiers
 
 - **Une référence visuelle par chantier**, objectif esthétique du rendu, avec sa

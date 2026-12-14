@@ -542,3 +542,7 @@ physique n'y met pas. À −20 Ma, R23 se mesure donc sur la partie du cadre où
 −8, −5 et −2,7 Ma (le contrôle porte sur plus d'instants qu'avant). D4 et D8 mesurés sur
 le domaine des coupes (mêmes seuils) : acceptés, les bassins ajoutés le 08/12 ont leurs
 propres contrôles (R20–R22, R24, R25).
+
+## D-53 — État des lieux et synthèse du 14/12 ; pause des chantiers *(14/12/2026, maître)*
+
+Sur demande de Marc, aucun chantier ne reprend avant ses directives. Le maître de secours (tâche planifiée) est désactivé. Directives du 14/12 inscrites (N40–N45, PLAN.md) ; synthèse et état de l'art de l'orogenèse dans le Claude Doc « synthèse et plan de relance (décembre) ». Questions ouvertes à Marc : grammaire des Échelles et retrait du compteur ; correction finale par inversion pour l'orogenèse ; voie de calcul (GitHub seul, location, partenariat de laboratoire) ; D4 ; plafond hebdomadaire.
