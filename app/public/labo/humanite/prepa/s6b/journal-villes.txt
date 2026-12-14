@@ -1,0 +1,13 @@
+20415 villes (Reba : 307, base fusionnée : 20108), 87 années ; 1.00 Mo
+-3500 Uruk 14000 ; Eridu 10000 ; Larak 10000 | 3 villes, 0.03 M
+-3000 Uruk 40000 ; Nagar 20000 ; Eridu 10000 | 6 villes, 0.10 M
+-2500 Lagash 60000 ; Mari 50000 ; Uruk 40000 | 22 villes, 0.51 M
+-2000 Memphis 60000 ; Girsu 40000 ; Larsa 40000 | 24 villes, 0.49 M
+-1000 Thebes 120000 ; Memphis 100000 ; Babylon 100000 | 16 villes, 0.68 M
+0 Rome 794529 ; Xian 419797 ; Alexandria 403645 | 59 villes, 6.85 M
+1000 Baghdad 1500000 ; Istanbul 600000 ; Cordoba 450000 | 126 villes, 9.12 M
+1500 Beijing 681200 ; Vijayanagara 490000 ; Cairo 347500 | 2175 villes, 23.15 M
+1800 Beijing 1090000 ; London 867699 ; Guangzhou 800000 | 5863 villes, 58.73 M
+1900 London 5837307 ; New York 3729848 ; Paris 2839756 | 19479 villes, 332.94 M
+2000 São Paulo 15538396 ; Delhi 15165800 ; Qâhirah, Al- (agglomeration) 14618168 | 20030 villes, 2723.36 M
+2025 Chongqing 30669309 ; São Paulo 15383012 ; Qâhirah, Al- (agglomeration) 15299064 | 20030 villes, 2730.64 M
