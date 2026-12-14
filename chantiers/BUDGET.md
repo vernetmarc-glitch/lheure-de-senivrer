@@ -13,3 +13,5 @@ Règle : après chaque agent, ajouter une ligne avec les « subagent_tokens » d
 | 14/12 | S9 passage 1 | 296 000 | 605 000 |
 | 14/12 | maître (conversation du jour) | 900 000 | 1 505 000 |
 | 14/12 16:25 | calibrage : Marc lit 44 % | — | 1 505 000 (= 44 %) |
+| 14/12 | S6b passage 2 | 264 000 | 1 769 000 |
+| 14/12 | maître (relecture, publication, cycle) | 150 000 | 1 919 000 (≈ 56 %) |

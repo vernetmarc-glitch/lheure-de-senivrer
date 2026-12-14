@@ -1,0 +1,10 @@
+# Foyers de chasseurs-cueilleurs sédentaires ou de pasteurs (HYPOTHÈSE : facteur de densité
+# appliqué à l'habitabilité, d'après les synthèses citées).
+nom;lon;lat;rayon_km;debut;fin;facteur;source
+Natoufien;35.5;32.5;300;-12500;-9500;8;Bar-Yosef 1998, Evol. Anthropol. 6
+Néolithique précéramique A;38.5;35.5;550;-10000;-8500;5;Kuijt & Goring-Morris 2002, J. World Prehist. 16
+Zarzien et Zagros;46.5;34.5;350;-12000;-8500;2.5;Zeder 2011
+Jōmon;137.0;36.5;550;-14000;-300;3;Habu 2004 ; Crema et al. 2016, PLoS One 11
+Sahara vert (pasteurs);10.0;23.0;1500;-7000;-3500;2.5;di Lernia 2006 ; Kuper & Kröpelin 2006, Science 313
+Ertebølle;10.0;55.5;300;-5300;-4000;2;Andersen 2008
+Côte nord-ouest du Pacifique;-125.0;50.0;600;-4000;1800;3;Ames & Maschner 1999

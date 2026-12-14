@@ -1,4 +1,4 @@
-Maître actif : 2026-12-14 16:22 UTC (conversation principale ; S6b passage 2 en cours ici)
+Maître actif : 2026-12-14 17:53 UTC (conversation principale ; S9 passage 2 lancé ici)
 
 # État des chantiers
 

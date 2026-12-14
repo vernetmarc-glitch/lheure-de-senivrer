@@ -1,30 +1,7 @@
 Cliopatria : cliopatria_polities_only_v021.geojson 13412 enregistrements
 1623 entités dont 36 foyers néolithiques
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-noms français : 992 / 1409
+wikidata : cache 1410 identifiants ; à demander 0
+noms français : 921 / 1409
 248 pas de temps
   -10000 : 3 entités
   -6000 : 12 entités

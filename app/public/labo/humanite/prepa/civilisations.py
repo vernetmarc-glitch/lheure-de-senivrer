@@ -30,10 +30,15 @@ def log(*a):
 
 
 # ------------------------------------------------------------------ Cliopatria
-zp = CACHE / 'cliopatria.geojson.zip'
+# version figée : Cliopatria 0.2.1 (commit 5f43337, 03/10/2026) — la 0.2.2 (24/11/2026) change les entités
+# et casse la table des noms relus (prepa/noms_fr.csv) ; on ne change de version que délibérément
+CLIO_COMMIT = '5f43337'
+zp = CACHE / f'cliopatria_{CLIO_COMMIT}.geojson.zip'
 if not zp.exists():
-    d = CACHE / 'clio'
-    subprocess.run(['git', 'clone', '-q', '--depth', '1', 'https://github.com/Seshat-Global-History-Databank/cliopatria', str(d)], check=True)
+    d = CACHE / f'clio_{CLIO_COMMIT}'
+    subprocess.run(['rm', '-rf', str(d)], check=True)
+    subprocess.run(['git', 'clone', '-q', '--filter=blob:none', '--no-checkout', 'https://github.com/Seshat-Global-History-Databank/cliopatria', str(d)], check=True)
+    subprocess.run(['git', '-C', str(d), 'checkout', '-q', CLIO_COMMIT, '--', 'cliopatria.geojson.zip'], check=True)
     (d / 'cliopatria.geojson.zip').rename(zp)
 with zipfile.ZipFile(zp) as z:
     nom = [n for n in z.namelist() if n.endswith('.geojson')][0]
@@ -63,6 +68,14 @@ log(len(entites), 'entités dont', len(neo), 'foyers néolithiques')
 # ------------------------------------------------------------------ noms français (Wikidata)
 qids = sorted({e['wikidata'] for e in entites.values() if e['wikidata'].startswith('Q')})
 fr = {}
+# libellés figés (prepa/intermediaires/wikidata_fr.json) : Wikidata limite les requêtes (429) et ses
+# libellés changent ; seuls les identifiants absents du cache sont demandés
+CACHE_WD = INTER / 'wikidata_fr.json'
+cache_wd = json.loads(CACHE_WD.read_text(encoding='utf-8')) if CACHE_WD.exists() else {}
+fr.update({q: v for q, v in cache_wd.items() if v})
+manquants = [q for q in qids if q not in cache_wd]
+log('wikidata : cache', len(cache_wd), 'identifiants ; à demander', len(manquants))
+qids_tous, qids = qids, manquants
 for k in range(0, len(qids), 50):
     u = 'https://www.wikidata.org/w/api.php?action=wbgetentities&props=labels&languages=fr&format=json&ids=' + '|'.join(qids[k:k + 50])
     for essai in range(3):
@@ -78,7 +91,7 @@ for k in range(0, len(qids), 50):
             log('  wikidata', ex); time.sleep(3)
 for e in entites.values():
     e['nom_fr'] = fr.get(e['wikidata'], e['nom'])
-log('noms français :', len(fr), '/', len(qids))
+log('noms français :', len(fr), '/', len(qids_tous))
 
 # ------------------------------------------------------------------ pas de temps
 pas = list(range(-10000, -3400, 200)) + list(range(-3400, -1000, 50)) + list(range(-1000, 1500, 25)) + \

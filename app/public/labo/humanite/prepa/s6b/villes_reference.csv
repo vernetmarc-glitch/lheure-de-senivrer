@@ -1,0 +1,15 @@
+# plus grande ville de Stadestér 1.0 aux dates clés (tiré par controles.py du dépôt Confoederatio/Stadester)
+annee;nom;lat;lon;pop;table
+-3000;Uruk;31.322222;45.636111;40000.0;Reba et al. 2016
+-2500;Lagash;31.41480316;46.40981591;60000.0;Reba et al. 2016
+-2000;Memphis;29.844722;31.250833;60000.0;Reba et al. 2016
+-1000;Thebes;25.720556;32.610278;120000.0;Reba et al. 2016
+100;Rome;41.89474;12.4839;1000000.0;Reba et al. 2016
+500;Istanbul|Luoyang|Nanjing;41.005275|34.669722|32.05;28.976944|112.442222|118.766667;500000.0;Reba et al. 2016
+1000;Baghdad;33.34058;44.40088;1500000.0;Reba et al. 2016
+1500;Beijing;39.904211;116.407395;681200.0;Stadestér (base fusionnée)
+1800;Beijing;39.904211;116.407395;1090000.0;Stadestér (base fusionnée)
+1900;London;51.5072178;-0.1275862;5837307.0;Stadestér (base fusionnée)
+1950;New York;40.7127753;-74.0059728;9335033.0;Stadestér (base fusionnée)
+2000;São Paulo;-23.5557714;-46.6395571;15538396.0;Stadestér (base fusionnée)
+2020;Chongqing;29.5656843;106.5511838;30979099.999999955;Stadestér (base fusionnée)
