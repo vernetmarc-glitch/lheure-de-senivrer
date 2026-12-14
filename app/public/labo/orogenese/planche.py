@@ -1,16 +1,16 @@
 """Planche du chantier S7b : chantiers/planches/orogenese-<n>.png — la revue d'usage sur téléphone (390 × 844).
 
 Ouverture telle que servie, trois images du film en lecture, puis −45, −20 (et −20 zoomé à ≈ 205 km sur Grenoble),
-−12, −10, −5, −2,7 Ma et aujourd'hui ; en dernière rangée, les cadres resserrés de 205 km sur Grenoble (−20, −12,
-−5, −2,7 Ma, aujourd'hui) à pleine définition.
-Usage : python3 app/public/labo/orogenese/planche.py chantiers/planches/orogenese-5.png
+−12, −6, −5 (ria pliocène du Rhône), −4,5, −2 Ma et aujourd'hui ; en dernière rangée, les cadres resserrés de 205 km
+sur Grenoble (−12, −5, −4, −2, −1 Ma) à pleine définition.
+Usage : python3 app/public/labo/orogenese/planche.py chantiers/planches/orogenese-6.png
 """
 import io, sys
 from PIL import Image, ImageDraw, ImageFont
 import controles as C
 
-INSTANTS = [-45, -20, -12, -10, -5, -2.7, 0]
-ZOOMS = [-20, -12, -5, -2.7, 0]
+INSTANTS = [-45, -20, -12, -6, -5, -4.5, -2, 0]
+ZOOMS = [-12, -5, -4, -2, -1]
 O = "window.OROGENESE"
 
 

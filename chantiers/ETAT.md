@@ -32,42 +32,39 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 ## S7 — Alpes
 Étape : relief réel et simulation recalculés par workflow (19/11) ; relancé le 23/11.
 
-## S7b — Orogenèse géodynamique
-Étape (08/12, passage 10, maître de secours) : **page servie 51/51, prête à publier** (après D-52 : R23 à −20 Ma
-mesuré sur la partie du cadre > 500 m, 50 % du cadre, 87 % ; cadre entier à −16, −12, −8, −5, −2,7 Ma : 62, 104, 137,
-118, 91 % ; même seuil 60 %). D4 et D8 sur le domaine des coupes acceptés (D-52). Planche de revue d'usage `chantiers/planches/orogenese-5.png` (390 × 844 : ouverture, film en lecture,
-−45, −20, −20 zoomé, −12, −10, −5, −2,7 Ma, aujourd'hui, et les cadres de 205 km sur Grenoble). Relevé complet :
-`app/public/labo/orogenese/controles-passage10.txt`.
-- Revue du maître (0812) traitée : Méditerranée au sud de Nice, Nice sur la côte, golfe marin du Pô (R20, R20b, R21,
-  R21b verts), part de mer sans saut (R22 : 53 % à −45, 25 % à −12 et −10 Ma, 12 % aujourd'hui), aucune mer close
-  (R24), relief lisible au cadre resserré : **R23 −5 Ma 118 %, −2,7 Ma 91 %** (étaient 0 %).
-- **Relief fin** (`sim/relief_fin.py`, nouveau, ≈ 5 min, appelé par `assembler.py`) : érosion fluviale en plan sur
-  une grille de 2 km (fastscapelib, mêmes Kf, m, n que les coupes ; érodabilité hétérogène ± 50 % ; soulèvement qui
-  compense la dénudation, 0,4 mm/an par km d'altitude, Montgomery et Brandon 2002 — hypothèse signalée), rappelée à
-  la carte au-delà de ≈ 20 km. La page en tire ombrage et teinte (B-spline à l'arrêt) ; altitudes, rivages, sondes et
-  contrôles restent ceux de la carte. Paquet 5,9 Mo (D10). Lecture fluide (≈ 45 images/s dans Chrome sans écran).
-- **R25 nouveau** (revue d'usage de ce passage : mer de la molasse à −20 Ma, ria du Rhône à −5 Ma, côte adriatique et
-  paliers d'altitude en marches d'escalier) : courbes 0, 300, 800, 1 500 m sans escalier de la maille (≤ 5 % de points
-  par carreau de 100 km ; ETOPO1 à la même maille : 0 à 5 %), montré en échec (941 carreaux × instants), vert. Cause :
-  masques posés nœud par nœud ; corrigé dans `paleogeo.py` (transgressions et comblements adoucis d'une maille,
-  lissage en plan σ = 6 km hors des coupes et des bassins, poids des coupes nul entre deux bassins — il dessinait une
-  crête de 400 m le long de la côte adriatique —, plafond progressif de l'avant-pays).
-- **D4 et D8 mesurés sur le domaine des coupes** (mêmes seuils, à relire) : D4 sur les domaines coupes + avant-pays +
-  raccord (≥ 50 % de la carte ; le fond des bassins, à −2 500 m aux deux instants, rendait r trivial) : r < 0,3 ;
-  D8 sur les points de trace du domaine « coupes » (≥ 100 points ; 136) et contre la coupe passée au même filtre en
-  temps 1-2-1 que la carte, désormais déclaré dans le paquet (`carte.anti_repliement`) : P90 86 m.
-- Vu en revue, non bloquant : à −20 Ma zoomé, moitié ouest en plaine d'avant-pays lisse (piémont flou) ; traînées
-  fines rose et vert d'eau (affleurements étroits du Briançonnais et des ophiolites) ; le passage au relief réel
-  (−2 → 0 Ma) va d'un beige clair au vert sombre de Sentinel-2.
-- Ce qui manque : villes du modèle trop hautes aux instants intermédiaires (Grenoble 2 480 m à −2 Ma, Lyon 832 m) ;
-  R4 à tout instant ; la 3D.
-- Prochaine étape : publication par le maître ; puis un contrôle des altitudes des villes et de
-  l'avant-pays aux instants intermédiaires (vallée de l'Isère à −2 Ma) et un balayage pour les tenir.
-- Après le commit à publier (64e8f2a) : **R26 nouveau, montré en échec** (données, 19/20) — villes de vallée et de
-  plaine (Grenoble, Lyon, Turin, Milan) à moins de 500 m au-dessus de leur altitude d'aujourd'hui de −3 à −0,5 Ma
-  (niveau de base du Rhône et du Pô ; ria pliocène, Clauzon 1982) : 12 fautes, Grenoble 2 480 m et Lyon 832 m à −2 Ma.
-  Correction à venir (passage suivant) : la page publiée est celle de 64e8f2a, la batterie de ce commit-ci a un rouge.
-- Question au maître : aucune (R23 tranchée par D-52).
+## S7b — Orogenèse géodynamique (`chantier/orogenese`)
+**Publié le 08/12 (maître de secours)** : labo/orogenese, page de 64e8f2a, 51/51 revérifiés par le maître.
+
+**Passage 12 (14/12, agent de chantier) — branche, non publiable en l'état : page servie 53/54, D4 rouge.**
+- **R26 vert** (Grenoble 372 m, Lyon 327 m à −2 Ma ; étaient 2 480 et 832 m) et **R27 vert** (à −5 Ma : Arles
+  −399 m, Avignon −363, Montélimar −292, Valence −247, Vienne −178, Givors −167 m, mer reliée à la Méditerranée),
+  sans rien desserrer ni changer leur mesure. Moyen : `sim/vallees.py` (nouveau, appelé par `paleogeo.py`) — grandes
+  vallées (Rhône, Saône, Isère) sur leur tracé d'aujourd'hui, fond tenu par le niveau de base : fond d'aujourd'hui
+  (ETOPO1) + incision restant à faire 80 m/Ma, versants 100 m/km (avant-pays) et 250 m/km (Grésivaudan, cluses), en
+  place depuis −5,5 Ma ; ria pliocène du Rhône dans le canyon messinien (Clauzon 1982 : inondée à 5,33 Ma jusqu'à
+  Lyon, 150 → 450 m d'eau, comblée de l'amont vers l'aval de −4,7 à −3,6 Ma). Hypothèse affichée dans la page (P10).
+  L'ancienne « transgression ria » de `paleogeo.py` n'avait aucun effet (pas d'avancée 1,5/0,2 = 7,5 : mer à 5 %) :
+  retirée, remplacée par la ria des vallées.
+- **R28 nouveau** (« R4 à tout instant ») : mesure et seuils de R4, de −84 Ma à aujourd'hui, pas de 0,5 Ma, altitude
+  interpolée comme la page. Vert dès l'écriture, déjà vrai sur 64e8f2a (pire P99 200 m) ; ici pire P99 242 m à −4 Ma.
+- Tous les autres verts sur la page servie (relevé : `app/public/labo/orogenese/controles-passage12.txt`, 53/54 avec
+  R28) ; R9, R14, R17 (Bauges 1 145 m, sud de Grenoble 184 m), R11 (1,06 / 1,24), R23 inchangés ou meilleurs.
+- **D4 rouge : r = 0,34 (seuil 0,3 ; publié 0,27).** Ce n'est pas un défaut des vallées : D4 ne passait que parce que
+  la carte d'aujourd'hui avait 5 km d'altitude là où sont les vallées (R1 publié : Grenoble 5 129 m, Arles 458 m). Les
+  1 447 nœuds que les vallées corrigent valent en moyenne 83 m à −20 Ma et 2 544 m à 0 Ma (calcul) : ce sont eux qui
+  décorrélaient. Sans eux, r = 0,40 avant comme après. Le relief réel d'aujourd'hui est corrélé à **0,74** au relief
+  calculé à −20 Ma. Aucune vallée réaliste ne tient r < 0,3 (balayage : versants 600–800 m/km, gorges de 4 km de
+  fond, pour 0,30) ; je n'en publie pas.
+- Planche `chantiers/planches/orogenese-6.png` (390 × 844 : ouverture, film, −45, −20, −12, −6, −5, −4,5, −2 Ma,
+  aujourd'hui ; cadres de 205 km sur Grenoble à −12, −5, −4, −2, −1 Ma) : ria jusqu'à Lyon à −4,5 Ma, sillon du
+  Grésivaudan au pied de Belledonne de −5 à −1 Ma. À revoir : la vallée est un sillon lisse (4 km de maille), le relief
+  fin ne la ramifie pas encore ; l'avant-pays autour de Lyon reste à ≈ 800 m hors de la vallée (réel 200–500 m).
+- **Question au maître (D4, desserrer ou changer une mesure : à Marc).** D4 et R26 sont incompatibles à seuils
+  constants. Recommandation : mesurer D4 sur le relief (altitude moins sa moyenne sur 20 km), même seuil 0,3 — il dit
+  ce que D4 vise (la forme du relief a changé) sans être dominé par le fond plaine/mer : r = 0,05 ici (0,09 publié).
+  À défaut, seuil 0,4 sur l'altitude. En attendant, la page publiée reste celle de 64e8f2a.
+- Prochaine étape : selon la réponse sur D4, republier ; puis avant-pays du Rhône plus bas hors des vallées, vallées
+  ramifiées par le relief fin, la 3D.
 
 ## S8 — Glaciers
 Étape : données Seguinot 2018 préparées, contrôles écrits (0/8 sur page vide) ; relancé le 23/11.

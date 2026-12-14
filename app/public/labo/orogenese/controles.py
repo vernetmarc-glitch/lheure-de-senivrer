@@ -232,6 +232,21 @@ def controles_donnees(base):
         fr.append(float((d2 > 300).mean())); p99.append(float(np.percentile(d2, 99)))
     ok("R4 carte sans facettes ni coutures (dérivée seconde > 300 m sur ≤ 2 % des pixels, P99 ≤ 400 m)",
        max(fr) <= 0.02 and max(p99) <= 400, f"{max(fr):.1%}, P99 {max(p99):.0f} m")
+    # R28 (ÉTAT du 08/12 : « R4 à tout instant ») : la même mesure et les mêmes seuils que R4, non plus à trois instants
+    # mais à tout instant, sur l'altitude telle que la page l'interpole (linéaire dans le temps), pas de 0,5 Ma
+    fautes, pire = [], (0.0, 0.0, None)
+    for t in np.round(np.arange(T[0], T[-1] + 0.001, 0.5), 2):
+        k_ = min(int(np.searchsorted(T, t, "right")) - 1, len(T) - 2)
+        w_ = (t - T[k_]) / (T[k_ + 1] - T[k_])
+        a_ = h[k_] * (1 - w_) + h[k_ + 1] * w_
+        d2 = np.r_[np.abs(a_[:, 2:] - 2 * a_[:, 1:-1] + a_[:, :-2]).ravel(), np.abs(a_[2:] - 2 * a_[1:-1] + a_[:-2]).ravel()]
+        f_, p_ = float((d2 > 300).mean()), float(np.percentile(d2, 99))
+        if f_ > 0.02 or p_ > 400:
+            fautes.append(f"{t:g} Ma : {f_:.1%}, P99 {p_:.0f} m")
+        if p_ > pire[1]:
+            pire = (f_, p_, t)
+    ok("R28 carte sans facettes ni coutures à tout instant (mesure et seuils de R4, de −84 Ma à aujourd'hui, pas de 0,5 Ma)",
+       not fautes, f"{len(fautes)} instants fautifs ; " + "; ".join(fautes[:4]) + f" | pire P99 {pire[1]:.0f} m à {pire[2]:g} Ma ({pire[0]:.1%})")
 
     controles_paleogeo_donnees(meta, h)
 
