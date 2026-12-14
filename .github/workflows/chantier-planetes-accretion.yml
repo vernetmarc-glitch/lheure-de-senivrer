@@ -1,14 +1,15 @@
 name: Chantier planètes — accrétion (REBOUND, ensemble)
 
 # Chantier S2 (labo/planetes), N4–N5 : la Terre se forme par accrétion, la périphérie se
-# nettoie. Trente-deux calculs REBOUND de la phase des impacts géants (énergie dissipée des
-# fusions portée au compte), deux modèles publiés : lots a–d, graines 37–52, disque de la
-# nébuleuse de masse minimale (Hayashi 1981) appauvri au-delà de 1,2 UA ; lots e–h, graines
-# 53–68, anneau de 2 M⊕ entre 0,7 et 1,0 UA (Hansen 2009 ; Walsh et al. 2011) et ceinture
-# primitive 2–3 UA. 60 Ma simulés au plus, en trois étapes chaînées de 5 h 20 (reprise sur
-# l'archive REBOUND). Ensemble précédent (graines 21–36) : aucun calcul ne passait. Après chaque étape, le meilleur
-# calcul (Terre 0,9–1,1 M⊕ à 1 UA ; puis Vénus et Mars les plus proches des vraies) est
-# assemblé et déposé dans app/public/labo/planetes/sim/ensemble/ avec le bilan de tous.
+# nettoie. Calculs REBOUND de la phase des impacts géants (énergie dissipée des fusions portée
+# au compte). Ensemble du 14/12/2026 : trente-deux graines (69–100), toutes sur le modèle qui a
+# donné le calcul retenu (g64) : anneau de 2 M⊕ entre 0,7 et 1,0 UA (Hansen 2009 ; Walsh et al.
+# 2011) et ceinture primitive 2–3 UA. But : une Vénus et un Mars plus proches des vrais que g64
+# (qui n'a pas de Mars). 60 Ma simulés au plus, en trois étapes chaînées de 5 h 20 (reprise sur
+# l'archive REBOUND). Ensembles précédents : 11–18, 21–36 (aucun ne passait), 37–68 (g64 retenu).
+# Après chaque étape, le bilan et le meilleur calcul sont déposés dans
+# app/public/labo/planetes/sim/ensemble-69-100/ SANS promotion dans donnees/ : un calcul
+# meilleur n'entre dans la page qu'après la batterie complète des contrôles.
 
 on:
   push:
@@ -41,9 +42,9 @@ jobs:
       - run: pip install --quiet rebound numpy
       - name: Étape 1 (quatre graines en parallèle)
         run: |
-          case ${{ matrix.lot }} in a) G="37 38 39 40";; b) G="41 42 43 44";; c) G="45 46 47 48";; d) G="49 50 51 52";;
-            e) G="53 54 55 56";; f) G="57 58 59 60";; g) G="61 62 63 64";; *) G="65 66 67 68";; esac
-          case ${{ matrix.lot }} in [abcd]) MOD=mmsn;; *) MOD=anneau;; esac
+          case ${{ matrix.lot }} in a) G="69 70 71 72";; b) G="73 74 75 76";; c) G="77 78 79 80";; d) G="81 82 83 84";;
+            e) G="85 86 87 88";; f) G="89 90 91 92";; g) G="93 94 95 96";; *) G="97 98 99 100";; esac
+          MOD=anneau
           mkdir -p runs
           for g in $G; do python3 -u $SIM/accretion.py --graine $g --grossi $GROSSI --sigma 7.1 --modele $MOD --duree 6e7 --mur $MUR --sortie runs/g$g > runs/g$g.log 2>&1 & done
           wait; tail -n 2 runs/*.log || true
@@ -59,7 +60,7 @@ jobs:
       - run: pip install --quiet numpy
       - uses: actions/download-artifact@v4
         with: { pattern: 'acc-1-*', merge-multiple: true, path: runs }
-      - run: ETAPE=1 PROMEUT=1 bash $SIM/publie_ensemble.sh
+      - run: ETAPE=1 DEST=$SIM/ensemble-69-100 bash $SIM/publie_ensemble.sh
   e2:
     needs: e1
     if: always()
@@ -73,9 +74,9 @@ jobs:
         with: { name: 'acc-1-${{ matrix.lot }}', path: runs }
       - name: Étape 2 (reprise)
         run: |
-          case ${{ matrix.lot }} in a) G="37 38 39 40";; b) G="41 42 43 44";; c) G="45 46 47 48";; d) G="49 50 51 52";;
-            e) G="53 54 55 56";; f) G="57 58 59 60";; g) G="61 62 63 64";; *) G="65 66 67 68";; esac
-          case ${{ matrix.lot }} in [abcd]) MOD=mmsn;; *) MOD=anneau;; esac
+          case ${{ matrix.lot }} in a) G="69 70 71 72";; b) G="73 74 75 76";; c) G="77 78 79 80";; d) G="81 82 83 84";;
+            e) G="85 86 87 88";; f) G="89 90 91 92";; g) G="93 94 95 96";; *) G="97 98 99 100";; esac
+          MOD=anneau
           for g in $G; do python3 -u $SIM/accretion.py --graine $g --grossi $GROSSI --sigma 7.1 --modele $MOD --duree 6e7 --mur $MUR --sortie runs/g$g --reprise >> runs/g$g.log 2>&1 & done
           wait; tail -n 2 runs/*.log || true
       - uses: actions/upload-artifact@v4
@@ -90,7 +91,7 @@ jobs:
       - run: pip install --quiet numpy
       - uses: actions/download-artifact@v4
         with: { pattern: 'acc-2-*', merge-multiple: true, path: runs }
-      - run: ETAPE=2 PROMEUT=1 bash $SIM/publie_ensemble.sh
+      - run: ETAPE=2 DEST=$SIM/ensemble-69-100 bash $SIM/publie_ensemble.sh
   e3:
     needs: e2
     if: always()
@@ -104,9 +105,9 @@ jobs:
         with: { name: 'acc-2-${{ matrix.lot }}', path: runs }
       - name: Étape 3 (reprise)
         run: |
-          case ${{ matrix.lot }} in a) G="37 38 39 40";; b) G="41 42 43 44";; c) G="45 46 47 48";; d) G="49 50 51 52";;
-            e) G="53 54 55 56";; f) G="57 58 59 60";; g) G="61 62 63 64";; *) G="65 66 67 68";; esac
-          case ${{ matrix.lot }} in [abcd]) MOD=mmsn;; *) MOD=anneau;; esac
+          case ${{ matrix.lot }} in a) G="69 70 71 72";; b) G="73 74 75 76";; c) G="77 78 79 80";; d) G="81 82 83 84";;
+            e) G="85 86 87 88";; f) G="89 90 91 92";; g) G="93 94 95 96";; *) G="97 98 99 100";; esac
+          MOD=anneau
           for g in $G; do python3 -u $SIM/accretion.py --graine $g --grossi $GROSSI --sigma 7.1 --modele $MOD --duree 6e7 --mur $MUR --sortie runs/g$g --reprise >> runs/g$g.log 2>&1 & done
           wait; tail -n 2 runs/*.log || true
       - uses: actions/upload-artifact@v4
@@ -121,4 +122,4 @@ jobs:
       - run: pip install --quiet numpy
       - uses: actions/download-artifact@v4
         with: { pattern: 'acc-3-*', merge-multiple: true, path: runs }
-      - run: ETAPE=3 PROMEUT=1 bash $SIM/publie_ensemble.sh
+      - run: ETAPE=3 DEST=$SIM/ensemble-69-100 bash $SIM/publie_ensemble.sh
