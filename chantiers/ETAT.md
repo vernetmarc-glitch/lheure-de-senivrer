@@ -21,14 +21,18 @@ Connu : petit vide de ≈ 8 UA autour de l'étoile à 0,1–0,3 Ma (bord de la g
 plus lente pendant le creusement (≈ 3 s aujourd'hui) ; grille descendant vers 1 UA si le vide gêne.
 
 ## S2 — Planètes et Lune (`chantier/planetes`)
-**Publié le 08/12, ≈ 9 h 30 UTC (maître de secours), première mise en ligne** : labo/planetes, **22/22 contrôles
-revérifiés par le maître** sur la page servie (12eb137). Accrétion REBOUND retenue : g64 (anneau de Hansen 2009 +
-ceinture primitive ; Terre 0,971 M⊕ à 1,061 UA, 60 → 3 corps, rien au-delà de 2 UA, énergie 7,6e-05) ; Théia
-0,157 M⊕, choc à 4,51 Ga ; SPH 118 354 particules. Revue d'usage de l'agent → P13–P15 (durées du récit, Théia
-nommée là où on la voit, temps de lecture). Planche `planetes-2.png`, relue par le maître.
-Attention : l'étape 2 du run 47962387406 (dépôt p2 ≈ 12 h UTC) peut **remplacer** le calcul retenu dans `donnees/`
-de la branche (PROMEUT=1) : batterie à refaire avant toute republication. Prochaine étape : si p2/p3 donnent une
-Vénus ou un Mars plus proches des vrais, les nommer ; sinon, finitions.
+**Republié le 14/12, ≈ 6 h UTC (maître de secours)** : labo/planetes, **25/25 contrôles revérifiés par le maître** sur
+la page servie (0c1a5a0). Accrétion toujours g64 (l'étape 3 du run 47962387406 l'a seulement prolongé à 36 Ma ;
+Terre 0,971 M⊕ à 1,061 UA). p2/p3 : aucune Vénus ni aucun Mars plus juste dans un calcul terminé → ni l'une ni l'autre
+nommée. Revue d'usage → P16 (nombres du récit = ceux de la page), P17 (lectures sur une ligne à 390 px), P18 (Terre et
+Lune visibles pendant le chapitre de la Lune), montrés en échec (9bbd085) puis verts. Cadre de l'impact 5 → 9 R⊕.
+Planche `planetes-3.png`. PROMEUT retiré du workflow : plus de promotion silencieuse dans `donnees/`.
+Connu : ≈ 1,5 % des particules SPH perdues par la boîte de codage → Théia tronquée 40 min avant le choc, bout du bras
+coupé droit à 1 h 20. Assembleur corrigé ; run 49217494526 (variante c, ≈ 5 h 30) dépose dans `sim/theia/sorties/c`.
+Run 49216465774 (ensemble REBOUND graines 69–100, fin ≈ 21 h UTC) dépose dans `sim/ensemble-69-100/`.
+Prochaine étape : promouvoir Théia c (`sim/promouvoir_theia.py c`), batterie complète, vérifier qu'aucun bord droit
+ne reste ; puis, si un calcul 69–100 passe D02–D04 avec Vénus et Mars plus justes, le promouvoir et les nommer.
+Les artefacts SPH theia-a/b/c du run 47831845916 expirent le 14/12 vers 19 h UTC.
 
 ## S3 — Terre, continents
 Étape : passage 2 (23/11) ; la suite est S3b, même page.
@@ -42,8 +46,10 @@ hautes terres vers 4 800 m, hypothèse signalée dans le code ; C14 intact), C19
 rapprochée posée sur les terres libres de glace, aussi aujourd'hui : plus sur le Groenland). Planche `terre-9.png`.
 Marges minces à surveiller : C33 600 Ma 1,9 % pour 2 % ; C19 66 Ma 63 % pour 60 %. Défauts hors contrôles : bords
 droits du PaleoDEM de 540 Ma encore visibles à 600 Ma ; coutures entre blocs de même âge à 1,55–1,45 Ga.
-Prochaine étape : avant 1,8 Ga (Vaalbara, Ur, Kenorland, Archéen ; C17 terres émergées < 15 % à 3,5 / 3,0 / 2,7 Ga) ;
-coutures de 1,5 Ga.
+Passage 9 (14/12, 5 h–5 h 40 UTC, arrêté par la limite d'usage de 5 h, sans rapport) : avant 1,8 Ga en hypothèse
+(océan de magma, cratons de Hasterok et al. 2022, Vaalbara, Ur, Kenorland, continents surtout immergés), C35–C37,
+C17 renforcé, C4 et C15 étendus, montrés en échec (bcc67c0). Batterie complète sur la page servie non refaite.
+Prochaine étape : finir la batterie (34 + nouveaux), planche terre-10 ; puis coutures de 1,5 Ga.
 
 ## S4 — Climat et glaces
 Étape : attend S3.
@@ -69,8 +75,10 @@ R28 nouveau (R4 à tout instant), vert. Planche `orogenese-6.png`.
 dans les vallées (Grenoble 5 129 m). Vallées justes → r = 0,34. Aucune vallée réaliste ne tient 0,3. Recommandation
 de l'agent, reprise par le maître : mesurer D4 sur la forme du relief (altitude moins sa moyenne sur 20 km), même seuil
 0,3 (r = 0,05 ; publié 0,09) ; à défaut, seuil 0,4 sur l'altitude.
-Prochaine étape (sans attendre la réponse) : avant-pays du Rhône plus bas hors des vallées (≈ 800 m autour de Lyon,
-réel 200–500 m), vallées ramifiées par le relief fin, la 3D.
+Passage 13 (14/12, 5 h–5 h 40 UTC, arrêté par la limite d'usage de 5 h, sans rapport) : R29 (avant-pays du Rhône,
+13 lieux ETOPO1) montré en échec (Bourg-en-Bresse 842 m à −2 Ma) puis vert sur les données (avant-pays plafonné) ;
+R30 (mesuré sur le relief dessiné) ; grands affluents alpins creusés dans le relief fin (2e6c837). Batterie complète
+sur la page servie non refaite. Prochaine étape : batterie complète, planche orogenese-7, section d'ÉTAT de la branche.
 
 ## S8 — Glaciers
 Étape : données Seguinot 2018 préparées, contrôles écrits (0/8 sur page vide) ; relancé le 23/11.
@@ -102,3 +110,6 @@ réel 200–500 m), vallées ramifiées par le relief fin, la 3D.
 - 14/12 1 h UTC : maître de secours (aucun maître depuis le 08/12 9 h 30). Relancés S7b, S3b, S1. Publiés :
   **labo/soleil** (21/21, sillons qui se creusent) et **labo/terre** (34/34, 1,8 Ga → aujourd'hui), revérifiés par le
   maître sur la page servie. S7b bloqué sur D4 (question à Marc). Prochain passage : S2 en priorité, puis S7b (avant-pays), S3b (avant 1,8 Ga).
+- 14/12 5 h UTC : maître de secours. Relancés S2, S7b, S3b ; S7b et S3b arrêtés par la limite de 5 h (remise 5 h 50)
+  avant leur rapport, travail poussé. Publié : **labo/planetes** (25/25 revérifiés par le maître sur la page servie,
+  0c1a5a0). Prochain passage : S3b et S7b (finir la batterie), puis S2 (Théia c, ensemble 69–100).

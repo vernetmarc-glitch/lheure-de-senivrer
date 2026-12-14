@@ -66,6 +66,16 @@ le choc » à côté de l'horloge « 12 min avant le choc ») :
       dernier excepté (il reste après l'arrêt) ; durées lues sur l'horloge du film de la page
       (window.__planetes.tempsFilm, à défaut l'allure uniforme de 80 s), vérifiée par une lecture réelle de
       2 s dans le segment le plus ralenti (avance mesurée = horloge à 25 % près).
+Ajoutés le 14/12/2026, revue d'usage sur téléphone (film joué, arrêts à 15 Ma, 35 Ma, 4,41 Ga, aujourd'hui) :
+  P16 les nombres du récit sont ceux de la page tant que le récit reste à l'écran (à 35 Ma, « Il ne reste que
+      sept planètes rocheuses » à côté de « 6 mondes rocheux ») : à 5 instants de chaque récit qui compte les
+      planètes, le nombre dit (ou « quelques » : ≤ 8) est celui que la page compte et affiche ; une durée du
+      jour dite « il y a N milliard(s) d'années » est celle que la page affiche à cette date, à 5 min près.
+  P17 les lectures courtes tiennent sur une ligne à 390 px (« 200 000 km — 31,4 rayons de la / Terre ») :
+      l'horloge (#temps), l'âge (#age) et la légende de l'échelle (#barreTxt) à 24 instants du film, sans
+      chevaucher le texte des sources.
+  P18 la Terre et la Lune se voient pendant tout le chapitre de la Lune (à 4,41 Ga la Terre n'était qu'un point
+      presque noir) : à 12 instants, luminance ≥ 0,3 à 3 px de la position de chacune.
 """
 import functools
 import http.server
@@ -698,6 +708,118 @@ def controles_page():
         except Exception as e:  # noqa: BLE001
             note("S2-P15", "N20", False, f"exception : {e}")
 
+        # P16 — les nombres du récit sont ceux de la page, tant que le récit reste à l'écran
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            rec = sorted(page.evaluate(f"{P}.recits()"), key=lambda r: r[1])
+            mots = {"deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7, "huit": 8, "neuf": 9, "dix": 10,
+                    "onze": 11, "douze": 12}
+            pb, n_lus, n_jour = [], 0, 0
+            for k, (c, t0, x) in enumerate(rec):
+                if c != 1 or not re.search(r"planètes|mondes", x):
+                    continue
+                t1 = rec[k + 1][1] if k + 1 < len(rec) else cal["contact"]
+                for f in (0.02, 0.25, 0.5, 0.75, 0.98):
+                    tt = t0 + f * (t1 - t0)
+                    page.evaluate(f"{P}.regle({tt})"); page.wait_for_timeout(50)
+                    lu = page.locator("#recit").inner_text().strip()
+                    if lu != x:
+                        continue
+                    n_lus += 1
+                    n = page.evaluate(f"{P}.corpsDessines({tt})")
+                    j = page.locator("#jour")
+                    affiche = None
+                    if j.is_visible():
+                        mj = re.search(r"(\d+) mondes rocheux", j.inner_text())
+                        affiche = int(mj.group(1)) if mj else None
+                    if affiche is not None and affiche != n:
+                        pb.append(f"à {tt/1e6:.1f} Ma la page affiche {affiche} mondes, en compte {n}")
+                    m = re.search(r"\b(\d+|" + "|".join(mots) + r")\s+(?:planètes|mondes)", lu, re.I) or \
+                        re.search(r"(?:que|Encore)\s+(\d+|" + "|".join(mots) + r")\b", lu)
+                    if m:
+                        dit = int(m.group(1)) if m.group(1).isdigit() else mots[m.group(1).lower()]
+                        if dit != n or (affiche is not None and dit != affiche):
+                            pb.append(f"à {tt/1e6:.1f} Ma le récit dit {dit}, la page compte {n} et affiche {affiche}")
+                    elif re.search(r"quelques|poignée", lu) and not (2 <= n <= 8):
+                        pb.append(f"à {tt/1e6:.1f} Ma « quelques » pour {n} corps")
+            heures = {"dix-sept": 17, "dix-huit": 18, "dix-neuf": 19, "vingt": 20, "vingt et une": 21, "vingt-deux": 22,
+                      "vingt-trois": 23, "seize": 16, "quinze": 15}
+            frac = {"": 0, " et quart": 15, " et demie": 30, " trois quarts": 45}
+            for c, t0, x in rec:
+                m = re.search(r"Il y a (\d+(?:,\d+)?) milliards? d'années, le jour durait ([\w-]+(?: et une)?) heures"
+                              r"( et quart| et demie| trois quarts)?(?: et (\w+) minutes)?", x)
+                if not m:
+                    continue
+                n_jour += 1
+                age = float(m.group(1).replace(",", ".")) * 1e9
+                dit = heures.get(m.group(2), -99) * 60 + frac[m.group(3) or ""]
+                page.evaluate(f"{P}.regle({AGE_SS - age})"); page.wait_for_timeout(50)
+                mj = re.search(r"le jour dure (\d+) h (\d+)", page.locator("#jour").inner_text())
+                if not mj:
+                    pb.append(f"à {m.group(1)} Ga la page n'affiche pas la durée du jour")
+                    continue
+                aff = int(mj.group(1)) * 60 + int(mj.group(2))
+                if abs(aff - dit) > 5:
+                    pb.append(f"récit « {m.group(0)[-40:]} » ({dit // 60} h {dit % 60:02d}), page à {m.group(1)} Ga : "
+                              f"{aff // 60} h {aff % 60:02d}")
+            note("S2-P16", "N5", not pb and n_lus >= 5,
+                 f"{n_lus} instants où le récit compte les planètes, {n_jour} durée(s) du jour dite(s) ; "
+                 + ("aucun écart" if not pb else " ; ".join(pb[:2] + [q for q in pb[2:] if q.startswith("récit")][:2])))
+        except Exception as e:  # noqa: BLE001
+            note("S2-P16", "N5", False, f"exception : {e}")
+
+        # P17 — les lectures courtes tiennent sur une ligne
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            pb, n_vus = [], 0
+            lignes = """id => { const el = document.getElementById(id); if (!el || !el.offsetParent || !el.textContent.trim()) return null;
+                const r = document.createRange(); r.selectNodeContents(el);
+                const tops = new Set([...r.getClientRects()].filter(q => q.width > 0).map(q => Math.round(q.top)));
+                return [tops.size, el.textContent]; }"""
+            for x in np.linspace(0.004, 1.0, 24):
+                page.evaluate(f"{P}.regle({P}.tDeS({x}))"); page.wait_for_timeout(40)
+                for i in ("temps", "age", "barreTxt"):
+                    r = page.evaluate(f"({lignes})('{i}')")
+                    if r is None:
+                        continue
+                    n_vus += 1
+                    if r[0] != 1:
+                        pb.append(f"#{i} sur {r[0]} lignes à s = {x:.2f} : « {r[1][:44]} »")
+                chev = page.evaluate("""() => { const b = document.getElementById('barreTxt').getBoundingClientRect();
+                    const r = document.createRange(); r.selectNodeContents(document.getElementById('source'));
+                    return [...r.getClientRects()].some(q => q.width > 0 && q.right > b.left + 1 && q.left < b.right - 1
+                      && q.bottom > b.top + 1 && q.top < b.bottom - 1); }""")
+                if chev:
+                    pb.append(f"légende de l'échelle sur les sources à s = {x:.2f}")
+            note("S2-P17", "N20", not pb and n_vus >= 60,
+                 f"{n_vus} lectures (horloge, âge, échelle) mesurées à 390 px ; "
+                 + ("toutes sur une ligne, sans chevauchement" if not pb else " ; ".join(sorted(set(pb))[:3])))
+        except Exception as e:  # noqa: BLE001
+            note("S2-P17", "N20", False, f"exception : {e}")
+
+        # P18 — la Terre et la Lune se voient pendant le chapitre de la Lune
+        try:
+            page.evaluate(f"{P}.vueParDefaut()")
+            pb, n_vus, pires = [], 0, [9.0, 9.0]
+            for x in np.linspace(0.63, 1.0, 12):
+                page.evaluate(f"{P}.regle({P}.tDeS({x}))"); page.wait_for_timeout(50)
+                if page.evaluate(f"{P}.ecranLune()") is None:
+                    continue
+                L = luma(capture(page))
+                n_vus += 1
+                for k, (f, nom) in enumerate((("ecranTerre", "Terre"), ("ecranLune", "Lune"))):
+                    q = page.evaluate(f"{P}.{f}()")
+                    xx, yy = int(round(q[0])), int(round(q[1]))
+                    v = float(L[max(0, yy - 3):yy + 4, max(0, xx - 3):xx + 4].max())
+                    pires[k] = min(pires[k], v)
+                    if v < 0.3:
+                        pb.append(f"{nom} à {v:.2f} (« {page.locator('#temps').inner_text()} »)")
+            note("S2-P18", "N20", not pb and n_vus >= 10,
+                 f"{n_vus} instants du chapitre de la Lune ; luminance la plus faible : Terre {pires[0]:.2f}, Lune {pires[1]:.2f} "
+                 f"(≥ 0,3)" + ("" if not pb else " ; " + " ; ".join(pb[:3])))
+        except Exception as e:  # noqa: BLE001
+            note("S2-P18", "N20", False, f"exception : {e}")
+
         page.wait_for_timeout(200)
         note("S2-P01", "N20", gl2 and not erreurs, f"WebGL2 {gl2} ; erreurs JavaScript : {erreurs[:3] or 'aucune'}")
         nav.close()
@@ -720,7 +842,7 @@ def main():
         note("S2-P01", "N20", False, f"page non contrôlable : {e}")
     attendus = ["S2-D01", "S2-D02", "S2-D03", "S2-D04", "S2-D05", "S2-D06", "S2-D07",
                 "S2-P01", "S2-P02", "S2-P03", "S2-P04", "S2-P05", "S2-P06", "S2-P07", "S2-P08", "S2-P09",
-                "S2-P10", "S2-P11", "S2-P12", "S2-P13", "S2-P14", "S2-P15"]
+                "S2-P10", "S2-P11", "S2-P12", "S2-P13", "S2-P14", "S2-P15", "S2-P16", "S2-P17", "S2-P18"]
     vus = {r[0]: r for r in RES}
     for c in attendus:
         if c not in vus:

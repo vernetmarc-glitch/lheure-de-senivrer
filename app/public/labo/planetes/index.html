@@ -39,7 +39,7 @@ h1 { font-family: var(--f-titre); font-weight: 600; font-size: 16px; letter-spac
 #temps { font: 500 14px var(--f-corps); margin: 2px 0 0; }
 #age { font-size: 12px; color: var(--doux); margin-top: 2px; }
 #jour { margin-top: 6px; font-size: 13px; color: #f3e7cf; text-shadow: 0 1px 4px #000, 0 0 10px #000; }
-#echelle { position: absolute; right: 16px; bottom: calc(118px + env(safe-area-inset-bottom)); text-align: right; font-size: 11px; color: var(--doux);
+#echelle { position: absolute; right: 16px; bottom: calc(118px + env(safe-area-inset-bottom)); text-align: right; font-size: 11px; color: var(--doux); white-space: nowrap;
   pointer-events: none; text-shadow: 0 1px 3px #000; max-width: 46%; }
 #barre { height: 2px; background: rgba(230,232,240,0.8); margin: 0 0 4px auto; }
 #source { position: absolute; left: 16px; bottom: calc(118px + env(safe-area-inset-bottom)); width: 50%; font-size: 10px; line-height: 1.3;
@@ -491,8 +491,11 @@ function matrice(incl, az) {
 const lisse = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const S_Z1 = 0.13, S_Z2 = 0.392;   // le cadre se resserre sur les planètes rocheuses, puis plonge vers la Terre
 // cadre du chapitre I (UA) et centre
+// cadre de l'impact (demi-largeur, rayons terrestres) : serré sur le contact, il s'ouvre à mesure que le bras se déroule
+const DL_CHOC = 5, DL_DEBRIS = 9;
+function dlChoc(h) { return Math.exp(Math.log(DL_CHOC) + Math.log(DL_DEBRIS / DL_CHOC) * lisse(h / 3.5)); }
 function vueI(s) {
-  const dl0 = 6.5, dl1 = 1.85, dlT = 9 * R_T / UA;
+  const dl0 = 6.5, dl1 = 1.85, dlT = DL_CHOC * R_T / UA;
   let dl = Math.exp(Math.log(dl0) + (Math.log(dl1) - Math.log(dl0)) * lisse(s / S_Z1));
   let w = 0;
   if (s > S_W0) dl = Math.exp(Math.log(dl1) + (Math.log(DL_TH) - Math.log(dl1)) * lisse((s - S_W0) / (S_W1 - S_W0)));
@@ -509,7 +512,7 @@ function vue(t, s) {
     V.cam = [0, 0, 0];
     if (w > 0) { const p = posKepler(ID_T); const g = 1 - Math.pow(dl / DL_TH, 1.5); V.cam = [p[0] * g, p[1] * g, p[2] * g]; V.incl = INCL1 + (INCL2 - INCL1) * w + dIncl; }
   } else if (ch === 2) {
-    V.dl = 9 * R_T * zoomU; V.incl = INCL2 + dIncl; V.az = AZ2 + dAz; V.unite = "km"; V.cam = [0, 0, 0];
+    V.dl = dlChoc((t - tc) / H_AN) * R_T * zoomU; V.incl = INCL2 + dIncl; V.az = AZ2 + dAz; V.unite = "km"; V.cam = [0, 0, 0];
   } else {
     const a = distanceLune(t);
     V.dl = Math.max(1.4 * a, 9 * R_T) * zoomU; V.incl = INCL3 + dIncl; V.az = AZ3 + dAz; V.unite = "km"; V.cam = [0, 0, 0];
@@ -643,7 +646,7 @@ function dessine() {
     // la Terre : océan de magma qui se refroidit (≈ 1 000 ans à l'incandescence, croûte sombre ensuite), océans
     // d'eau liquide dès 4,4 Ga (zircons de Jack Hills, Wilde et al. 2001) — hypothèse de couleurs
     const braise = Math.exp(-dt / 2000) * 0.9, eau = lisse((dt - 1.0e8) / 1.0e8);
-    const coulT = [0.32 + (0.20 - 0.32) * eau, 0.28 + (0.42 - 0.28) * eau, 0.26 + (0.78 - 0.26) * eau];
+    const coulT = [0.52 + (0.20 - 0.52) * eau, 0.46 + (0.42 - 0.46) * eau, 0.42 + (0.78 - 0.42) * eau];
     const pt = versEcran([0, 0, 0], V);
     sphere(pt, Math.max(R_T * pxParUnite, 3.2 * dpr), coulT, lum, [braise, braise * 0.32, braise * 0.08], 0.5 * fIII, fIII);
     const pl = versEcran(posLune(t, s), V);
@@ -696,7 +699,7 @@ const aMenage = nEject && nSoleil ? "est jeté au loin, ou vers le Soleil" : nEj
 const elemA = (i, x, c) => { let k = 0; while (k < KI - 1 && AGES[k + 1] <= x) k++; return ELEM[(k * NID + i) * NC + c]; };
 const fracTerre46 = elemA(ID_T, T_RESTE, 0) / ACC.terre.m_finale;
 const nVivants = x => { let n = 0; for (let i = 10; i < NID; i++) { let k = 0; while (k < KI - 1 && AGES[k + 1] <= x) k++; if (ELEM[(k * NID + i) * NC] > 0) n++; } return n; };
-const n46 = nVivants(T_RESTE), nFin = ACC.planetes.length;
+const n46 = nVivants(T_RESTE), n46fin = nVivants(T_THEIA - 1), nFin = ACC.planetes.length;
 const enLettres = n => ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix"][n] ?? String(n);
 const mTh = ACC.terre.theia.m, ID_TH = ACC.terre.theia.id;
 const aTh = elemA(ID_TH, T_THEIA, 1), aTe = elemA(ID_T, T_THEIA, 1);
@@ -721,15 +724,23 @@ function tailleTheia(m) {
   const k = Math.max(1, Math.round(m / 0.0123));
   return `${k === 1 ? "une" : enLettres(k)} fois la masse de la Lune`;
 }
+// une durée en heures, dite au quart d'heure près (« dix-huit heures trois quarts »)
+function heuresEnLettres(h) {
+  const q = Math.round(h * 4) / 4, n = Math.floor(q), f = q - n;
+  const N = { 1: "une", 2: "deux", 3: "trois", 4: "quatre", 5: "cinq", 6: "six", 7: "sept", 8: "huit", 9: "neuf", 10: "dix", 11: "onze",
+    12: "douze", 13: "treize", 14: "quatorze", 15: "quinze", 16: "seize", 17: "dix-sept", 18: "dix-huit", 19: "dix-neuf", 20: "vingt",
+    21: "vingt et une", 22: "vingt-deux", 23: "vingt-trois", 24: "vingt-quatre" }[n] ?? String(n);
+  return `${N} heure${n >= 2 ? "s" : ""}${["", " et quart", " et demie", " trois quarts"][Math.round(f * 4)]}`;
+}
 const RECITS = [
   [1, T_DEBUT, "Autour du jeune Soleil, le gaz tourne encore. Dans ses replis, des dizaines de mondes naissants, de la taille de la Lune à celle de Mars."],
   [1, 2.4e6, "La lumière du Soleil évapore le gaz, de l'intérieur vers le dehors. Il ne restera que la roche."],
   [1, GAZ_FIN, "Plus rien ne freine les orbites. Elles s'étirent, se croisent ; les mondes se heurtent et se fondent."],
   [1, 9e6, `Jupiter fait le ménage : ce qui s'aventure trop près de lui ${aMenage}.`],
   [1, T_CHOCS, "Entre deux chocs, des millions d'années. Chaque éclair est une collision de planètes."],
-  [1, T_RESTE, n46 <= 8
-    ? `Il ne reste que ${enLettres(n46)} planètes rocheuses. ${fracTerre46 >= 0.85 ? "La Terre a presque toute sa masse." : "La Terre grandit encore."}`
-    : `Encore ${n46} mondes rocheux ; la Terre grandit.`],
+  // un nombre seulement s'il ne change pas tant que le récit reste à l'écran (sinon la ligne du dessous le donne)
+  [1, T_RESTE, `${n46 === n46fin && n46 <= 10 ? `Il ne reste que ${enLettres(n46)} planètes rocheuses.`
+      : n46 <= 8 ? "Il ne reste que quelques planètes rocheuses." : "Les mondes rocheux se font rares."} ${fracTerre46 >= 0.85 ? "La Terre a presque toute sa masse." : "La Terre grandit encore."}`],
   [1, T_THEIA, `${lieuTh} : Théia, ${tailleTheia(mTh)}. Son orbite s'étirera jusqu'à croiser celle de la Terre.`],
   [1, tDeS(S_Z2), `Le regard plonge vers la Terre. ${manque}`],
   [2, tA, `Les dernières minutes avant le choc. Théia arrive de biais, à ${enLettres(V_CHOC_KMS)} kilomètres par seconde.`],
@@ -739,7 +750,7 @@ const RECITS = [
   [3, tc + 2 * D_B, "La Lune s'assemble, toute proche. Le jour ne dure que quelques heures."],
   [3, tc + 3e5, "Les marées freinent la Terre et poussent la Lune au loin."],
   [3, AGE_SS - 2.46e9, "Chaque année, la Lune gagne un peu de distance ; chaque jour s'allonge d'un rien."],
-  [3, AGE_SS - 1.5e9, "Il y a 1,4 milliard d'années, le jour durait dix-huit heures et demie."],
+  [3, AGE_SS - 1.5e9, `Il y a 1,4 milliard d'années, le jour durait ${heuresEnLettres(jour(AGE_SS - 1.4e9))}.`],
   [3, AGE_SS - 1.2e9, "La Lune recule toujours ; le jour s'allonge encore, de deux millièmes de seconde par siècle."],
   [3, AGE_SS - 2e8, "Aujourd'hui : 384 400 kilomètres. La Lune s'éloigne encore de 3,8 centimètres par an, comme poussent nos ongles."],
 ].sort((a, b) => a[1] - b[1]);
@@ -790,18 +801,20 @@ function etiquettesCorps(V) {
   }
 }
 function kmLisible(km) {
-  if (km >= 1e6) { const m = km / 1e6; return `${m < 10 ? vf(m, 1) : nb(m)} million${m >= 2 ? "s" : ""} de km`; }
+  if (km >= 1e6) { let m = km / 1e6; if (m >= 10) { const p = Math.pow(10, Math.floor(Math.log10(m)) - 1); m = Math.round(m / p) * p; }   // deux chiffres : « 300 millions », pas « 299 »
+    return `${m < 10 ? vf(m, 1) : nb(m)} million${m >= 2 ? "s" : ""} de km`; }
   return `${nb(km)} km`;
 }
+const rayonsT = km => { const r = km / R_T; return `${vf(r, r >= 10 ? 0 : 1)} rayon${r >= 2 ? "s" : ""} terrestre${r >= 2 ? "s" : ""}`; };
 function barre(V) {
   const cw = cv.clientWidth, parPx = 2 * V.dl / cw, cible = 90 * parPx;
   const p = Math.pow(10, Math.floor(Math.log10(cible)));
   const v = [1, 2, 5, 10].map(x => x * p).filter(x => x <= cible * 1.3).pop() || p;
   $("barre").style.width = `${v / parPx}px`;
   if (V.unite === "UA" && v * UA < 2e6) { const km = 2 * V.dl * UA / cw * 90, pk = Math.pow(10, Math.floor(Math.log10(km))), vk = [1, 2, 5, 10].map(x => x * pk).filter(x => x <= km * 1.3).pop() || pk;
-    $("barre").style.width = `${vk / (UA * parPx)}px`; $("barreTxt").textContent = `${nb(vk)} km — ${vf(vk / R_T, 1)} rayons de la Terre`; }
-  else if (V.unite === "UA") $("barreTxt").textContent = v >= 1 ? `${vf(v, 1)} UA — distance Terre–Soleil × ${vf(v, 1)}` : `${vf(v, 2)} UA — ${kmLisible(v * UA)}`;
-  else $("barreTxt").textContent = `${nb(v)} km — ${vf(v / R_T, 1)} rayon${v / R_T >= 2 ? "s" : ""} de la Terre`;
+    $("barre").style.width = `${vk / (UA * parPx)}px`; $("barreTxt").textContent = `${nb(vk)} km — ${rayonsT(vk)}`; }
+  else if (V.unite === "UA") $("barreTxt").textContent = `${vf(v, v >= 1 ? 1 : 2)} UA — ${kmLisible(v * UA)}`;
+  else $("barreTxt").textContent = `${nb(v)} km — ${rayonsT(v)}`;
 }
 
 // ------------------------------------------------------------------ interaction
