@@ -29,6 +29,12 @@ Ajoutés le 23/11/2026 (directives de Marc, docs/references-visuelles-refonte.md
 Ajouté le 30/11/2026 (revue d'usage sur téléphone, MAITRE.md) :
   P11 chaque texte (titre, récit, sources, échelle, âge) lisible sur le fond réel de la page à
       cinq instants : contraste WCAG ≥ 4,5 sur 90 % des pixels de sa boîte.
+
+Ajoutés le 14/12/2026 (revue du maître du 07/12, écrits et montrés en échec avant la correction) :
+  P12 les sillons se creusent pendant la lecture : contraste anneau/sillon autour des trois
+      orbites (en UA) < 2 à 0,3 Ma, ≥ 2 à 1 Ma, croissant à chaque pas entre les deux ;
+  P13 pas de disque creux après l'effondrement (0,1 ; 0,2 ; 0,3 Ma) : vide central ≤ 15 UA,
+      ≥ 50 % des pixels éclairés entre 15 et 100 UA.
 """
 import functools
 import http.server
@@ -248,6 +254,29 @@ def capture(page):
     if img.width != w:   # écran à haute densité : on mesure à la taille CSS
         img = img.resize((w, round(img.height * w / img.width)), Image.BILINEAR)
     return np.array(img)
+
+
+def rayon_ua(page, forme):
+    """Rayon déprojeté (UA, dans le plan du disque) de chaque pixel du canevas."""
+    xy = page.evaluate("window.__soleil.ecranCentre()")
+    inc = page.evaluate("window.__soleil.inclinaison()")
+    u = page.evaluate("window.__soleil.uaParPx()")
+    H, W = forme
+    jj, ii = np.meshgrid(np.arange(W), np.arange(H))
+    return np.hypot(jj - xy[0], (ii - xy[1]) / max(np.cos(inc), 0.2)) * u
+
+
+def profil_ua(page, y, pas):
+    """Profil azimutal (moyenne de la luminance par anneau déprojeté de largeur `pas` UA),
+    lissé sur trois anneaux ; renvoie (rayons du centre des anneaux en UA, profil)."""
+    rr = rayon_ua(page, y.shape)
+    n = int(min(rr.max(), 140.0) // pas)
+    b = np.minimum((rr / pas).astype(int), n)
+    s = np.bincount(b.ravel(), weights=y.ravel(), minlength=n + 1)[:n]
+    c = np.bincount(b.ravel(), minlength=n + 1)[:n]
+    prof = np.where(c > 0, s / np.maximum(c, 1), 0.0)
+    prof = np.convolve(prof, np.ones(3) / 3, mode="same")
+    return (np.arange(n) + 0.5) * pas, prof
 
 
 def controles_page():
@@ -519,6 +548,72 @@ def controles_page():
         except Exception as e:  # noqa: BLE001
             note("S1-P11", "N20", False, f"exception : {e}")
 
+        # P12 — les sillons se creusent pendant la lecture (revue du maître, 14/12). Aux âges
+        # 0,3 ; 0,42 ; 0,6 ; 0,8 ; 1 Ma, vue par défaut, étoile masquée : profil azimutal
+        # déprojeté de la luminance en fonction du rayon en UA. Pour chaque planète (orbites
+        # de la simulation : 13,2 ; 32,3 ; 68,8 UA), contraste C = anneau / sillon, avec
+        # sillon = moyenne du profil sur [0,9 ; 1,1] r_p et anneau = maximum sur [1,1 ; 1,6] r_p.
+        # Exigé : à 0,3 Ma le disque est là (profil > 0,04 autour de chaque orbite) et aucun
+        # sillon n'est encore creusé (C < 2) ; à 1 Ma les trois sont creusés (C ≥ 2) ; entre
+        # les deux, la moyenne de log C croît à chaque pas (≥ 0,01 dex) : le disque évolue.
+        try:
+            RP = [13.2, 32.3, 68.8]
+            tn = meta["t_naissance"]
+            page.evaluate("window.__soleil.vueParDefaut()")
+            page.evaluate("window.__soleil.etoile(false)")
+            lignes, moy, ok = [], [], True
+            ages = [3.0e5, 4.2e5, 6.0e5, 8.0e5, 1.0e6]
+            for ia, age in enumerate(ages):
+                page.evaluate(f"window.__soleil.regle({tn + age})"); page.wait_for_timeout(400)
+                r_ua, prof = profil_ua(page, luma(capture(page)), 1.0)
+                Cs, vus = [], []
+                for rp in RP:
+                    m_s = (r_ua >= 0.9 * rp) & (r_ua <= 1.1 * rp)
+                    m_a = (r_ua > 1.1 * rp) & (r_ua <= 1.6 * rp)
+                    m_v = (r_ua >= 0.8 * rp) & (r_ua <= 1.6 * rp)
+                    sil = float(prof[m_s].mean()); ann = float(prof[m_a].max())
+                    Cs.append(ann / max(sil, 1e-3)); vus.append(float(prof[m_v].max()) > 0.04)
+                moy.append(float(np.mean(np.log10(np.maximum(Cs, 1e-3)))))
+                if ia == 0:
+                    ok &= all(vus) and all(c < 2 for c in Cs)
+                if ia == len(ages) - 1:
+                    ok &= all(c >= 2 for c in Cs)
+                lignes.append(f"{age/1e6:.2g} Ma : C = " + " / ".join(f"{c:.2f}" for c in Cs)
+                              + ("" if all(vus) else " (disque absent)"))
+            croit = all(b - a >= 0.01 for a, b in zip(moy, moy[1:]))
+            ok &= croit
+            page.evaluate("window.__soleil.etoile(true)")
+            note("S1-P12", "N25", ok, " ; ".join(lignes) + f" — log C moyen {' → '.join(f'{x:.2f}' for x in moy)} "
+                 "(0,3 Ma : disque là, C < 2 ; 1 Ma : C ≥ 2 ; croissance ≥ 0,01 dex à chaque pas)")
+        except Exception as e:  # noqa: BLE001
+            note("S1-P12", "N25", False, f"exception : {e}")
+
+        # P13 — pas de disque creux après l'effondrement (revue du maître, 07/12 : à 0,3 Ma, un
+        # anneau de points épars autour d'un vide de ≈ 150 UA, artefact du calcul d'effondrement).
+        # Aux âges 0,1 ; 0,2 ; 0,3 Ma, vue par défaut, étoile masquée : le profil déprojeté
+        # dépasse 0,04 à moins de 15 UA de l'étoile, et ≥ 50 % des pixels entre 15 et 100 UA
+        # (déprojetés) sont éclairés (luminance ≥ 0,03).
+        try:
+            tn = meta["t_naissance"]
+            page.evaluate("window.__soleil.vueParDefaut()")
+            page.evaluate("window.__soleil.etoile(false)")
+            lignes, ok = [], True
+            for age in [1.0e5, 2.0e5, 3.0e5]:
+                page.evaluate(f"window.__soleil.regle({tn + age})"); page.wait_for_timeout(400)
+                y = luma(capture(page))
+                r_ua, prof = profil_ua(page, y, 1.0)
+                lit = np.nonzero(prof > 0.04)[0]
+                trou = float(r_ua[lit[0]]) if len(lit) else float("inf")
+                rr = rayon_ua(page, y.shape)
+                m = (rr >= 15) & (rr <= 100)
+                frac = float(np.mean(y[m] >= 0.03))
+                ok &= trou <= 15 and frac >= 0.5
+                lignes.append(f"{age/1e6:.1g} Ma : vide central {trou:.0f} UA, {100*frac:.0f} % éclairés")
+            page.evaluate("window.__soleil.etoile(true)")
+            note("S1-P13", "N25", ok, " ; ".join(lignes) + " (vide ≤ 15 UA ; ≥ 50 % éclairés entre 15 et 100 UA)")
+        except Exception as e:  # noqa: BLE001
+            note("S1-P13", "N25", False, f"exception : {e}")
+
         # D08 — luminosité de la page = trajectoire publiée à 5 %
         try:
             a, L, Te, R = table_bhac15()
@@ -551,7 +646,8 @@ def main():
     except Exception as e:  # noqa: BLE001
         note("S1-P01", "N20", False, f"page non contrôlable : {e}")
     attendus = ["S1-D01", "S1-D02", "S1-D03", "S1-D04", "S1-D05", "S1-D06", "S1-D08", "S1-D09",
-                "S1-P01", "S1-P02", "S1-P03", "S1-P04", "S1-P05", "S1-P06", "S1-P07", "S1-P08", "S1-P09", "S1-P10", "S1-P11"]
+                "S1-P01", "S1-P02", "S1-P03", "S1-P04", "S1-P05", "S1-P06", "S1-P07", "S1-P08", "S1-P09", "S1-P10", "S1-P11",
+                "S1-P12", "S1-P13"]
     vus = {r[0]: r for r in RES}
     for c in attendus:
         if c not in vus:
