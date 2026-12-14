@@ -21,6 +21,8 @@ un artefact de l'interpolation en plan ; elle est comblée jusqu'au niveau de la
 """
 import numpy as np
 from scipy import ndimage
+import vallees as VAL
+VALLEES = True
 
 KM_LON = 111.32
 KM_LAT = 110.57
@@ -55,7 +57,7 @@ TRANSGRESSIONS = [
     (-48.0, -37.0, -33.0, -27.5, 700.0, "fosse", "n", "so-ne",
      "transgression nummulitique et avant-fosse sous-alimentée (flysch nord-helvétique, molasse marine inférieure)"),
     (-23.5, -19.5, -18.5, -14.0, 150.0, "molasse+rhone", "bouts", "bouts", "molasse marine supérieure (mer burdigalienne, du Rhône à la Paratéthys)"),
-    (-5.45, -5.25, -4.2, -3.4, 120.0, "ria", "sud", "sud", "ria pliocène du Rhône"),
+    # ria pliocène du Rhône : menée avec les grandes vallées (vallees.py), dans le canyon messinien
 ]
 RAMPE_MA = 3.0
 LISSAGE_PLAN = 1.5           # nœuds (σ = 6 km) : lissage en plan hors du domaine des coupes
@@ -239,6 +241,7 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
     for a0, a1, b0, b1, prof, zone, m_av, m_re, _ in TRANSGRESSIONS:
         zm = zone_de(zone)
         coord_tr.append((zm, repartition(brut[m_av], zm), repartition(brut[m_re], zm)))
+    val = VAL.Vallees(X, Y, o, reel) if VALLEES else None
     prof_rel = lisse01((Narc - (nE - FOSSE_KM)) / np.maximum(-30.0 - (nE - FOSSE_KM), 1.0))   # plus profond au pied de la chaîne
     H2 = np.empty_like(H, dtype=np.float32)
     F2 = F.copy()
@@ -294,6 +297,9 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
         # hors du domaine des coupes, lissage en plan à l'échelle de la maille (σ = 6 km) : les masques des bassins et
         # des transgressions sont posés nœud par nœud ; sans lui, rivages et paliers en escalier (R25)
         h = h * (1 - lisw) + ndimage.gaussian_filter(h, LISSAGE_PLAN, mode="nearest") * lisw
+        # grandes vallées (Rhône et sa ria pliocène, Saône, Isère) : le fond tenu par le niveau de base (vallees.py)
+        if val is not None:
+            h = val.appliquer(h, t)
         H2[k] = h
         # fragments des terres des bassins : Europe (bloc corso-provençal), Adria (Pô, Apennins)
         F2[k] = np.where(L & (h >= 0), 1, F2[k])
@@ -319,6 +325,7 @@ def appliquer(T, H, F, carte, reel, arc_km=None):
         "comblée jusqu'au niveau de base (pente 0,4 m/km vers la mer). La mer n'y entre qu'aux transgressions publiées : "
         "Crétacé supérieur, avant-fosse sous-alimentée 40–30 Ma (Sinclair 1997), molasse marine supérieure 20,5–16,5 Ma "
         "(Kuhlemann et Kempf 2002), ria pliocène du Rhône 5,3–3,6 Ma.",
+        *([VAL.HYPOTHESE] if VALLEES else []),
         "Une dépression sous le niveau de la mer sans communication avec la mer ouverte, entre deux coupes, est un "
         "artefact de l'interpolation en plan : elle est comblée jusqu'au niveau de la mer (hypothèse).",
         "Rendu de la carte : un instant par million d'années, surface moyenne sur ± 1 Ma (filtre 1-2-1, anti-repliement) ; "
