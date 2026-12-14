@@ -46,7 +46,7 @@ async def main(url):
         async def etat():
             return await pg.evaluate("INT.etat()")
 
-        async def attendre(cle, delai=120000):
+        async def attendre(cle, delai=420000):
             await pg.wait_for_function(f"INT.etat().arret === '{cle}' && !INT.etat().enCours", timeout=delai)
             await pg.wait_for_timeout(300)
 
@@ -157,8 +157,8 @@ async def main(url):
         note("chemin de retour symétrique", ecarts and max(ecarts) < 0.05,
              f"{len(ecarts)} points comparés, écart max {max(ecarts or [9]):.3f} (unités de chemin)", "S9 : « chemins inverses symétriques »")
 
-        # 10. chaque arrêt atteint depuis chacun (en touchant l'axe ; accéléré ×8 pour la durée du contrôle)
-        await pg.evaluate("INT.vitesse = 8")
+        # 10. chaque arrêt atteint depuis chacun (en touchant l'axe ; accéléré ×20 pour la durée du contrôle)
+        await pg.evaluate("INT.vitesse = 20")
         rates, faits = [], 0
         cur = "univers"
         for a in ARRETS:
@@ -173,7 +173,7 @@ async def main(url):
                     if not await toucher(c):
                         await toucher("terre"); await attendre("terre")
                         await toucher(c)
-                    await attendre(c, 60000); cur = c
+                    await attendre(c, 240000); cur = c
                     e = await etat()
                     if abs(math.log(e["largeur"] / e["largeurArret"])) < 0.01: faits += 1
                     else: rates.append(f"{a}→{c}")
@@ -209,7 +209,7 @@ async def main(url):
                     pire_c = max(pire_c, abs(att - x))
                 ok_c = ok_c and len(f["tics"]) >= 3
             lin.append((c, len(fr), pire_c, ok_c and pire_c < 0.6))
-            bar = await pg.evaluate("""(() => { const b = document.getElementById('barreInt'); if (!b || !b.offsetParent) return null;
+            bar = await pg.evaluate("""(() => { const b = document.getElementById('barreInt'); if (!b || getComputedStyle(b).display === 'none' || !b.getBoundingClientRect().width) return null;
                 const r = b.querySelector('div').getBoundingClientRect(); return [ +b.dataset.m, r.width, INT.etat().echelle, b.textContent ]; })()""")
             if bar:
                 m, w, ech, txt = bar

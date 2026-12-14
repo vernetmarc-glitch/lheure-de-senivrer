@@ -1,0 +1,51 @@
+/* Intégration v1 (S9) : axe à arrêts, scènes, échelles. La carte dessous reste intacte. */
+#integ { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; display: block; opacity: 0; }
+#integTxt { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; display: block; opacity: 0; }
+body.integ-sous #integ, body.integ-sous #integTxt { pointer-events: auto; touch-action: none; }
+body.integ-sous #matiere, body.integ-sous #carte { visibility: hidden; }
+body.integ-sous #titre, body.integ-sous #zoomBloc, body.integ-sous #bas, body.integ-sous #indice,
+body.integ-sous #chargement, body.integ-sous #panneauRecits, body.integ-sous #intro, body.integ-sous #finObs { visibility: hidden !important; }
+
+#scenes { position: fixed; left: 0; top: 0; right: 0; bottom: var(--bande, 96px); z-index: 11; pointer-events: none; }
+#scenes iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .9s ease; background: transparent; }
+#scenes iframe.visible { opacity: 1; pointer-events: auto; }
+
+/* l'axe : la chaîne de cadres emboîtés, chaque cadre un arrêt */
+#chaine { position: fixed; left: max(2px, env(safe-area-inset-left)); top: 38%; z-index: 13; display: flex; flex-direction: column; gap: 0;
+  font: 13px/1.2 Jost, system-ui, sans-serif; color: #e8e6df; transition: opacity .4s; }
+body[data-mode="ouverture"] #chaine { opacity: 0; pointer-events: none; }
+#chaine button { position: relative; display: flex; align-items: center; gap: 8px; width: 44px; height: 44px; padding: 0 0 0 9px; margin: 0;
+  background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; text-align: left; overflow: visible; }
+#chaine button:focus-visible { outline: 2px solid #ff7a3d; outline-offset: -2px; border-radius: 8px; }
+#chaine svg { flex: none; width: 26px; height: 26px; overflow: visible; }
+#chaine svg rect.cadre { fill: rgba(4,5,10,.55); stroke: rgba(232,230,223,.55); stroke-width: 1.2; }
+#chaine svg rect.sous { fill: #ff7a3d; opacity: .75; }
+#chaine button.actif svg rect.cadre { stroke: #ff7a3d; stroke-width: 2; }
+#chaine button.cible svg rect.cadre { stroke: #ffb27d; stroke-dasharray: 3 2; }
+#chaine .etq { position: absolute; left: 44px; top: 50%; transform: translateY(-50%); white-space: nowrap; pointer-events: none;
+  text-shadow: 0 0 4px #000, 0 0 8px #000; opacity: 0; transition: opacity .4s; }
+#chaine button.actif .etq, #chaine button.cible .etq { opacity: 1; }
+#chaine .etq small { display: block; color: #b9bdcc; font-size: 11.5px; }
+#chaine .etq em { font-style: normal; color: #ff9a62; }
+#chaine .lien { width: 1px; height: 6px; margin-left: 21px; background: rgba(232,230,223,.35); }
+
+/* barre d'échelle (unités rondes) quand la carte s'efface */
+#barreInt { position: fixed; right: 14px; top: calc(env(safe-area-inset-top) + 14px); z-index: 13; text-align: right; font: 12.5px Jost, system-ui, sans-serif;
+  color: #e8e6df; text-shadow: 0 0 4px #000; display: none; pointer-events: none; }
+#barreInt div { height: 3px; background: #e8e6df; margin: 4px 0 0 auto; box-shadow: 0 0 4px #000; }
+body.integ-sous #barreInt { display: block; }
+
+/* bande du bas : les frises (mère et gigognes) et les scènes de l'arrêt */
+#bande { position: fixed; left: 0; right: 0; bottom: 0; height: var(--bande, 96px); z-index: 12; background: linear-gradient(#04050a00, #04050aee 18%, #04050a);
+  display: none; font: 12px Jost, system-ui, sans-serif; color: #9aa0b4; padding-bottom: env(safe-area-inset-bottom); }
+body.integ-sous #bande { display: block; }
+#bande .onglets { position: fixed; right: 10px; top: calc(env(safe-area-inset-top) + 44px); display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+#bande .onglets button { min-height: 30px; padding: 0 12px; border-radius: 16px; border: 1px solid #3a4260; background: rgba(4,5,10,.7); color: #e8e6df; font: 12.5px Jost, system-ui, sans-serif; }
+#bande .onglets button[aria-pressed="true"] { border-color: #ff7a3d; color: #ff9a62; }
+#frisesInt { display: block; width: 100%; height: 100%; }
+#frisesInt text { fill: #9aa0b4; font: 10.5px Jost, system-ui, sans-serif; }
+#frisesInt .f { fill: #ff9a62; font-size: 10.5px; }
+#legendeInt { position: fixed; left: 52px; right: 14px; bottom: calc(var(--bande, 96px) + 10px); z-index: 12; font: italic 13px/1.35 Jost, system-ui, sans-serif;
+  color: #c9ccd8; text-shadow: 0 0 6px #000; pointer-events: none; opacity: 0; transition: opacity .6s; }
+body.integ-sous #legendeInt.vue { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { #scenes iframe, #chaine, #chaine .etq { transition: none; } }
