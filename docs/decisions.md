@@ -546,3 +546,7 @@ propres contrôles (R20–R22, R24, R25).
 ## D-53 — État des lieux et synthèse du 14/12 ; pause des chantiers *(14/12/2026, maître)*
 
 Sur demande de Marc, aucun chantier ne reprend avant ses directives. Le maître de secours (tâche planifiée) est désactivé. Directives du 14/12 inscrites (N40–N45, PLAN.md) ; synthèse et état de l'art de l'orogenèse dans le Claude Doc « synthèse et plan de relance (décembre) ». Questions ouvertes à Marc : grammaire des Échelles et retrait du compteur ; correction finale par inversion pour l'orogenèse ; voie de calcul (GitHub seul, location, partenariat de laboratoire) ; D4 ; plafond hebdomadaire.
+
+## D-54 — S6b, C42 : déplacement mesuré sur 1 000 ans glissants *(14/12/2026, Marc)*
+
+Le centre de masse régional doit se déplacer d'au moins 25 km sur toute fenêtre glissante de 1 000 ans (au lieu de chaque tranche de 500 ans), pour respecter les pauses réelles des données publiées (pause anatolienne, Brami 2015) tout en détectant une population qui stagnerait plus d'un millénaire. Décision de Marc, option recommandée.
