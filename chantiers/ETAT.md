@@ -12,100 +12,48 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : lancé le 23/11 (compteur commun, lecteur vidéo).
 
 ## S1 — Soleil
-Étape : 5ᵉ passage (07/12, 7 h–8 h UTC). **19/19 contrôles verts** sur la page servie —
-**P09 (anneaux de HL Tauri) est passé au vert** sans que son seuil ni sa définition bougent :
-3 anneaux séparés de sillons de contraste ≥ 2 (≥ 3), fond noir 82 % (≥ 60 %).
-**Page publiable** (branche `chantier/soleil`, commit `c023761`).
-Planche : `chantiers/planches/soleil-4.png`.
+Étape : 6ᵉ passage (14/12, 1 h–2 h UTC). **21/21 contrôles verts** sur la page servie (19 anciens + P12, P13 ;
+aucun seuil desserré). **Page publiable** (branche `chantier/soleil`, voir le dernier commit « ÉTAT » de la branche ;
+page = commit `0ab26de`). Planche : `chantiers/planches/soleil-5.png` (12 instants ; rang 2 = le creusement).
+Dernière page publiée : `main`, page de 58d7527 (07/12, 19/19).
 
-- **Ce qui a fait basculer P09** : le disque C (FARGO3D, 2D sur grille, gaz + deux familles de
-  grains, trois planètes aux sillons de HL Tauri) a atteint **140 orbites de la planète
-  extérieure (79 910 ans simulés)** à l'étape c2, déposée à 7 h 27 par le run 47732188653.
-  Les trois planètes ont ouvert leurs sillons (la troisième, à 68,8 UA, a son anneau à
-  82–94 UA, contraste × 269 dans Σ_poussière) et la poussière s'est rangée en anneaux. À
-  15 orbites (étape c1) la page n'en comptait que 2 ; **rien n'a été peint ni desserré, c'est
-  le calcul qui a avancé**.
-- **Instant montré figé** : la page prenait « le dernier instant déposé » et changeait donc à
-  chaque dépôt du workflow, sous ses propres contrôles. Elle prend désormais l'instant du
-  calcul le plus proche de **8,0e4 ans de simulation** (`T_STADE_DISQUE` dans `index.html`).
-  Raison : au-delà, un modèle plan à grains de taille fixe resserre la poussière en filets
-  toujours plus minces et plus contrastés que ce qu'ALMA voit de HL Tauri. C'est un choix
-  d'instant du calcul, signalé dans la note des sources de la page (« raccord et stade des
-  simulations … hypothèses »).
-- **Revue d'usage, 390 × 844** : vue par défaut, zoom avant (le grain des points de poussière
-  tient, les anneaux restent nets), recul, rotation au doigt jusqu'à la tranche (le disque
-  devient une ligne fine : juste, H/R = 0,05), lecture (compteur à 270 000 ans/s). Temps de
-  calcul d'une image : 1,2 ms. Textes : contraste ≥ 7,3 (P11, seuil 4,5).
-- **D01** : 36,7 Mo publiés (≤ 40). L'assembleur republie toujours 20 instants, donc le volume
-  ne grossit pas d'une étape à l'autre.
-- **Run 47732188653 encore en cours** (étapes c3 à c8, ≈ 5 h chacune, dépôt automatique sur la
-  branche avec `[skip ci]`). Je n'ai pas pu l'annuler (permission refusée au bac à sable).
-  **Ce qu'il faut en faire** : plus rien n'est attendu de lui — le stade visé est atteint et
-  l'instant montré est figé par le temps simulé. À chaque dépôt, l'instant retenu peut se
-  déplacer de ± 4 000 ans (ré-échantillonnage des 20 instants sur une plage plus longue) ; il
-  suffit alors de relancer `python3 app/public/labo/soleil/controles.py`. **Recommandation :
-  l'annuler** (`gh run cancel 47732188653`) pour ne pas consommer 25 h de machine sans objet ;
-  l'artefact `disque-c-2` (10 jours) permet de reprendre le calcul par `workflow_dispatch`.
-- Prochaine étape (si le chantier reprend) : animer le creusement des sillons au lieu de
-  montrer un seul état — les 20 instants publiés couvrent 0 → 80 000 ans. Attention : les
-  points sont retirés au hasard des densités de grille à chaque instant, ils ne se suivent pas
-  d'un instant à l'autre ; il faudra un fondu croisé entre instants, pas une interpolation.
+- **Revue du maître du 07/12 → deux contrôles, écrits et montrés en échec d'abord (commit `fbe0bed`, 19/21)** :
+  - **P12** — les sillons se creusent pendant la lecture : contraste anneau/sillon (profil azimutal déprojeté, en UA)
+    autour des trois orbites (13,2 ; 32,3 ; 68,8 UA) < 2 à 0,3 Ma, ≥ 2 à 1 Ma, croissant à chaque pas
+    (0,3 ; 0,42 ; 0,6 ; 0,8 ; 1 Ma). Échec sur la page publiée : disque absent à 0,3 Ma, puis figé (log C 0,77 → 0,81).
+  - **P13** — pas de disque creux après l'effondrement (0,1 ; 0,2 ; 0,3 Ma) : vide central ≤ 15 UA, ≥ 50 % des pixels
+    éclairés entre 15 et 100 UA. Échec sur la page publiée : vide de 124 UA, 2 % éclairés à 0,3 Ma.
+- **Ce qui a changé** :
+  - Le disque à planètes (FARGO3D) **relaie l'effondrement de 20 000 à 100 000 ans** (au lieu de 0,3 → 0,7 Ma) : le
+    calcul d'effondrement se vide au centre dès ≈ 70 000 ans (< 50 UA : 1 360 points à 36 000 ans, 14 à 108 000 ans —
+    viscosité numérique, puits de 10 UA). P13 : vide central 6 UA, 100 % éclairés aux trois âges.
+  - **Fondu croisé entre les 10 instants du calcul** (0 → 79 910 ans, celui que la page montrait figé), étalés
+    **linéairement en âge de 0,3 à 1 Ma** (sur le curseur logarithmique, le début, où les sillons s'ouvrent vite,
+    reçoit autant de place que l'approfondissement lent). P12 : C = 0,88/0,90/0,93 à 0,3 Ma → 5,59/11,12/4,20 à 1 Ma,
+    log C moyen −0,04 → 0,39 → 0,69 → 0,78 → 0,81. À 1 Ma l'image est exactement celle du 07/12 (P07, P09 inchangés).
+  - Hypothèse signalée dans la note des sources : « sillons du calcul (80 000 ans) étalés de 0,3 à 1 Ma » — le calcul
+    pose les planètes à leur masse finale (MassTaper ≈ 1 700 ans) ; de vraies planètes grossissent pendant des
+    centaines de milliers d'années.
+  - Récit : « Le jeune Soleil se contracte… » dès 100 000 ans ; « …des planètes encore enfouies grossissent et creusent
+    leurs sillons… » de 0,33 Ma ; « Un million d'années. Les anneaux sont tracés, comme autour de la jeune étoile
+    HL Tauri, du même âge. » de 0,95 Ma.
+- **Données c4 → c8** : les étapes c5–c8 n'ont rien calculé de plus (journaux identiques, « Skipping ») ; les 20
+  instants publiés vont toujours de 0 à 171 235 ans. Au-delà de 80 000 ans, contrastes de 1e7 à 1e10 dans Σ_poussière
+  (filets plus minces que HL Tauri) : **rien ne justifie d'aller au-delà**, le stade de 80 000 ans reste l'état à 1 Ma.
+- **Revue d'usage 390 × 844 (toucher émulé, dpr 2)** : ouverture (nuage lisible à 1,5 s, prête en 10,7 s sous rendu
+  logiciel), toucher du curseur à 0,3 / 1 / 3 Ma (τ du disque 0 / 79 910 / 79 910 ans), zoom avant à 1 Ma, lecture de
+  0,25 à 1,2 Ma (on voit les anneaux se dessiner ; compteur à 240 000–360 000 ans/s ; ≈ 3 s de lecture pour le
+  creusement). **Aucune erreur JS.** P08 : 0,9 ms par image.
+- **Connu, non corrigé** : à 0,1–0,3 Ma un petit vide noir de ≈ 8 UA entoure l'étoile — bord intérieur de la grille
+  FARGO3D (8 UA), pas un objet physique ; il est sous le seuil de P13 (15 UA). À reprendre si le maître le juge gênant
+  (étendre la grille vers 1 UA coûterait un nouveau calcul, pas de peinture).
+- **Prochaine étape** : (1) le maître peut publier (21/21) ; (2) ralentir la lecture pendant le creusement (≈ 3 s
+  aujourd'hui) si l'on veut qu'on le savoure — vitesse du curseur variable selon le récit, l'aiguille du compteur
+  le montrera ; (3) bord intérieur du disque (ci-dessus).
 
-- **Disque à planètes intégré à la page** : dernier état publié de `disque/donnees/`, montré
-  comme le disque vers 1 Ma (fondu log de 0,3 à 0,7 Ma depuis le disque de l'effondrement,
-  rotation képlérienne, caméra à 170 UA) ; poussière rendue pour la masse de gaz qu'elle
-  trace (× 30) et colorée par l'éclairement de l'étoile ; récit « un million d'années… ».
-  Au dernier dépôt (1 880 ans simulés, ≈ 3 orbites de la planète extérieure), la planète
-  intérieure a déjà vidé la cavité < 16 UA et dressé un anneau à 19 UA (Σ_poussière × 10) ;
-  la planète du milieu commence à 31–37 UA ; l'extérieure pas encore. P09 compte 0 paire
-  de contraste ≥ 2 dans le profil déprojeté de l'image : il faut les étapes suivantes
-  (run 46335509931, 8 × 5 h ; la page prend toute seule le dernier instant déposé).
-- **P07** : mesuré au stade disque (≈ 1 Ma, comme P09), anneaux de mesure ramenés dans le
-  disque à planètes (20–45 contre 75–115 UA) ; seuil inchangé (× 1,3) → 1,85 contre 1,05.
-- **D01** compte désormais les deux dossiers de données : 36,8 Mo (≤ 40).
-- **Revue d'usage** (390 × 844) : ouverture lisible, lecture (compteur à 12 000 ans/s),
-  **zoom ajouté** (pincer, molette ; double-touche pour revenir), rotation au doigt jusqu'à
-  la tranche ; note des sources raccourcie. Planche : `chantiers/planches/soleil-3.png`.
-- Prochaine étape : à chaque dépôt du disque, relancer `controles.py` ; P09 vert → page
-  publiable. Si 20 orbites ne suffisent pas, prolonger par reprise, sans desserrer P09.
-
-### Passage précédent (30/11, 1 h–2 h)
-- **Variante** : β = 0,005, retenue par `sim/assembler.py` (une seule étoile ≥ 80 % ; durée
-  après naissance plafonnée à 100 000 ans — les trois à égalité ; puis l'étoile la plus
-  massive : 1,138 M☉). Note : la docstring de l'assembleur annonce « disque le plus mince »
-  en dernier critère, le code prend la masse ; non corrigé (toucher `sim/` relancerait les
-  15 h de l'effondrement). β = 0,005 est aussi la plus longue (402 000 ans après la
-  naissance, contre ≈ 170 000). Artefacts des deux autres expirés.
-- **Ce qui marche** : D01–D06, D08, D09 (vraie table BHAC15 : 424 âges, contraction finie
-  vers 39 Ma), P01–P06, P08, P10. P02 : passe « myriade » dans un tampon à part, éclat
-  d'un point = 1,0 × (Σ_i / 1e-10 M☉/UA²)^0,3 avec Σ_i = m/h² (loi fixe) ; épaule de ton sur
-  la luminance seule (la teinte garde la température). Couleur = max(T simulée, équilibre
-  radiatif 278 K (L/L☉)^¼ (r/UA)^−½), hypothèse signalée sur la page. Voile sombre en haut
-  pour lire le récit.
-- **P07 rouge (nouveau, révélé par les vraies données)** : au dernier instant (402 000 ans),
-  le disque de l'effondrement est vidé au centre (≈ 1 700 points restent, entre 150 et
-  500 UA : viscosité numérique à basse résolution, puits de 10 UA) ; il n'y a presque plus
-  de gaz à 30–120 UA, donc pas de « disque intérieur plus chaud » (rapport 0,90/0,73 = 1,23
-  < 1,3). Je ne change ni le seuil ni l'instant. Le disque à planètes (ci-dessous) remplira
-  ce trou ; quand il sera intégré, P07 et P09 se mesureront au même « stade disque »
-  (`tDisque`, ≈ 1 Ma) — je le signalerai comme changement d'instant, pas de seuil.
-- **P09 (anneaux) : simulation lancée** — run 46335509931 (workflow
-  `chantier-soleil-disque.yml`, scripts `labo/soleil/disque/sim/`). Phantom deux fluides
-  (gaz 50 000 + galets de 3 mm 25 000 particules), étoile 1 M☉, disque 0,005 M☉ de 6 à
-  120 UA (Σ ∝ R⁻¹, H/R 0,065 à 10 UA, α 0,005), trois planètes aux sillons de HL Tauri
-  (13,2 ; 32,3 ; 68,8 UA ; 0,36 ; 0,49 ; 1,0 MJ = masses de Dipierro et al. 2015 à
-  rapport égal), 20 orbites de la planète extérieure (≈ 11 400 ans). Nombre de Stokes
-  ≈ 0,5–2 : régime où les galets se rassemblent en anneaux. Rien n'est peint. Banc local
-  (2 cœurs) : ≈ 3,5 ans simulés par minute → ≈ 25–30 h sur les machines GitHub, en
-  8 étapes de 5 h chaînées ; après chaque étape, données déposées dans
-  `labo/soleil/disque/donnees/` et diagnostic dans `labo/soleil/disque/diagnostic/`.
-- Planche : `chantiers/planches/soleil-2.png` (page servie, vraies données).
-- **Prochaine étape** : relever `disque/diagnostic/` ; dès 3–4 étapes déposées, intégrer le
-  disque dans la page (planètes insérées vers 0,45 Ma, fondu depuis la fin de
-  l'effondrement ; poussière rendue comme ALMA la verrait : éclat ∝ T × Σ_poussière, loi
-  fixe ; D01 compté sur les deux dossiers de données ≤ 40 Mo) ; mesurer P09 et P07 au
-  stade disque. Si les anneaux ne naissent pas en 20 orbites : prolonger la simulation
-  (reprise depuis le dernier état), jamais desserrer P09.
+### Passage du 07/12 (résumé)
+P09 passé au vert par le calcul seul (140 orbites, 79 910 ans) ; instant du disque figé à 8,0e4 ans ; revue d'usage
+390 × 844 ; D01 36,7 Mo. Planche `soleil-4.png`. Détails dans l'historique git de ce fichier.
 
 ## S2 — Planètes et Lune
 Étape : à lancer (vague 2).
