@@ -77,3 +77,12 @@ réagit au zoom) devient un contrôle avant correction. La planche ne suffit pas
 
 Le projet laisse à Marc environ **10 % de la réserve hebdomadaire** pour ses autres usages de Claude (Kiff Kiff, pop-corn, feuilles de loyer…). Le maître ne voit pas le compteur : il travaille par lots courts en début de semaine, s'arrête au premier avertissement d'usage, et cale le nombre de passages par semaine sur le pourcentage que Marc lui indique.
 **En atteignant le plafond (90 %)**, le maître s'arrête et envoie à Marc le lien de la dernière intégration complète et celui de la dernière page publiée de chaque chantier.
+
+## Maître de la semaine (Marc, 14/12/2026) — remplace le maître de secours
+
+La tâche planifiée « L'Heure de s'enivrer — maître de la semaine » se réveille toutes les 4 heures. À chaque réveil, dans l'ordre, en lisant le moins possible :
+1. Lire `chantiers/PROGRAMME.md` (statut) et `chantiers/BUDGET.md` (cumul). Si le statut n'est pas EN COURS, ou si la ligne « Maître actif » d'ETAT a moins de 3 h : s'arrêter sans rien écrire.
+2. Si le cumul atteint 90 % de B : écrire le point d'avancement (section de PROGRAMME.md), passer le statut à PLAFOND, pousser, envoyer le point à Marc ; s'arrêter.
+3. Sinon : écrire « Maître actif : <UTC> » en tête d'ETAT, prendre le premier objectif du programme non terminé, lancer au plus deux agents neufs de type `chantier` (brief compact tiré de PROGRAMME/PLAN, consignes d'économie de jetons), relire leurs résultats, publier ce qui passe tous ses contrôles, inscrire leurs jetons au registre, mettre ETAT à jour, pousser.
+4. Une limite de 5 h arrête simplement le réveil : le suivant reprend. Une limite hebdomadaire : point d'avancement et statut PLAFOND.
+5. Ne rien écrire à Marc en cours de semaine, sauf un blocage que lui seul peut lever (accès, arbitrage esthétique, seuil).
