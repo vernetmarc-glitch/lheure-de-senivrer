@@ -1659,6 +1659,13 @@ def c22_temps(page):
 #      récit, les boutons, le curseur, le cadran ni une autre étiquette ; 3 écrans (téléphone debout,
 #      couché, ordinateur) × 7 dates × 6 vues, dont des
 #      vues zoomées où le bord du globe passe dans l'écran, posées par le geste (sans forçage)
+#  C45 premières villes : parmi les 10 premières villes dessinées, ≥ 5 cités de Basse-Mésopotamie
+#      (29,5–33,5° N, 43,5–47,5° E), Uruk parmi les 3 premières ; à −3000 la plus grande ville du monde
+#      y est ; la maille d'Uruk porte au moins sa population (la ville compte dans la densité)
+#  C46 plus grande ville : aux 13 dates clés, la plus grande ville dessinée est celle de la base
+#      Stadestér 1.0 (tables de Reba et al. 2016 jusqu'à l'an 1000, base fusionnée ensuite ; lues ici
+#      dans le dépôt Confoederatio/Stadester, ou dans prepa/s6b/villes_reference.csv qui en est tiré),
+#      à 25 km et 2 % près ; et sa maille la compte (sans doubler : C43)
 #  C43 totaux : population dessinée = HYDE 3.2.1 à 2 % près
 
 S6B = os.path.join(PREPA, 's6b')
@@ -1979,6 +1986,137 @@ def c44_etiquettes_libres(page):
             if not fautes else f'{len(fautes)} chevauchements : ' + ' ; '.join(fautes[:8]))
 
 
+BASSE_MESO = (29.5, 33.5, 43.5, 47.5)
+
+
+def en_basse_meso(lat, lon):
+    return BASSE_MESO[0] <= lat <= BASSE_MESO[1] and BASSE_MESO[2] <= lon <= BASSE_MESO[3]
+
+
+def cellule_de(page, an, lon, lat):
+    cpt = comptage(page, an)
+    i, j = int((90 - lat) * 2), int((lon + 180) * 2)
+    return cpt[max(0, i - 1):i + 2, max(0, j - 1):j + 2].max()
+
+
+def c45_premieres_villes(page):
+    fautes, det = [], []
+    try:
+        pre = page.evaluate('() => window.__hum.villesApparition(10)')
+    except Exception:
+        verdict('C45', False, 'la page ne dessine pas de villes (window.__hum.villesApparition absent)')
+        return
+    meso = [v for v in pre if en_basse_meso(v['lat'], v['lon'])]
+    det.append('premières : ' + ', '.join(f'{v["nom"]} ({v["annee"]})' for v in pre))
+    if len(meso) < 5:
+        fautes.append(f'{len(meso)}/10 cités de Basse-Mésopotamie seulement')
+    if not any(v['nom'] == 'Uruk' for v in pre[:3]):
+        fautes.append('Uruk n\'est pas parmi les 3 premières')
+    r = page.evaluate('a => window.__hum.villes(a, 1)', age_de(-3000))
+    if not r['premieres'] or not en_basse_meso(r['premieres'][0]['lat'], r['premieres'][0]['lon']):
+        fautes.append(f'à −3000 la plus grande ville n\'est pas en Basse-Mésopotamie ({r["premieres"][:1]})')
+    else:
+        v = r['premieres'][0]
+        K = page.evaluate('() => window.__hum.K')
+        n = cellule_de(page, -3000, v['lon'], v['lat'])
+        det.append(f'−3000 : {v["nom"]} {v["pop"]:.0f} hab., sa maille en compte {n * K:.0f}')
+        if n * K < 0.98 * v['pop']:
+            fautes.append(f'la maille de {v["nom"]} ne compte que {n * K:.0f} humains pour {v["pop"]:.0f}')
+    verdict('C45', not fautes, ' ; '.join(det) if not fautes else ' ; '.join(fautes + det[:1]))
+
+
+DATES_VILLES = [-3000, -2500, -2000, -1000, 100, 500, 1000, 1500, 1800, 1900, 1950, 2000, 2020]
+REF_VILLES = os.path.join(S6B, 'villes_reference.csv')
+
+
+def reference_villes():
+    """Plus grande ville de la base à chaque date clé, lue dans le dépôt Stadestér (sinon l'extrait gardé)."""
+    depot = os.environ.get('STADESTER', '/home/claude/confoederatio/stadester')
+    if not os.path.isdir(os.path.join(depot, 'input')):
+        with open(REF_VILLES, encoding='utf-8') as f:
+            return {int(l['annee']): l for l in csv.DictReader(f, delimiter=';')}
+
+    def table(ch):
+        with open(ch, encoding='latin-1') as f:
+            r = list(csv.reader(f))
+        col = {i: (-int(c[3:]) if c.startswith('BC_') else int(c[3:])) for i, c in enumerate(r[0]) if c[:3] in ('BC_', 'AD_')}
+        out = []
+        for l in r[1:]:
+            if len(l) > 5 and l[3] and l[4]:
+                v = {a: float(l[i]) for i, a in col.items() if i < len(l) and l[i].strip() and float(l[i]) > 0}
+                out.append((l[0], float(l[3]), float(l[4]), v))
+        return out
+    mod = table(os.path.join(depot, 'input', 'modelski', 'modelskiAncientV2.csv'))
+    cha = table(os.path.join(depot, 'input', 'chandler', 'chandlerV2.csv'))
+
+    def proche(a, b):
+        return a[0] == b[0] or dist_km((a[1], a[2]), (b[1], b[2])) < 10
+    ref = {}
+    for an in [d for d in DATES_VILLES if d <= 1000]:
+        cand = [(v[3][an], v[0], v[1], v[2]) for v in mod if an in v[3]]
+        cand += [(c[3][an], c[0], c[1], c[2]) for c in cha if an in c[3] and not any(proche(m, c) and an in m[3] for m in mod)]
+        if cand:
+            p, nom, la, lo = max(cand)
+            ex = [c for c in cand if c[0] >= 0.995 * p]          # ex aequo de la base (Istanbul et Nankin en 500)
+            ref[an] = {'annee': an, 'nom': '|'.join(c[1] for c in ex), 'lat': '|'.join(str(c[2]) for c in ex),
+                       'lon': '|'.join(str(c[3]) for c in ex), 'pop': p, 'table': 'Reba et al. 2016'}
+    d = json.load(open(os.path.join(depot, 'input', 'uud', 'processed_stadester_cities.json'), encoding='utf-8'))
+    for an in [d_ for d_ in DATES_VILLES if d_ > 1000]:
+        best = None
+        for k, e in d.items():
+            if not e.get('coords'):
+                continue
+            pts = sorted((int(y), float(x)) for y, x in (e.get('population') or {}).items()
+                         if x and float(x) > 0 and 1000 <= int(y) <= 2025)
+            av = [q for q in pts if q[0] <= an]
+            ap = [q for q in pts if q[0] >= an]
+            if not av or not ap:
+                continue
+            (y0, x0), (y1, x1) = av[-1], ap[0]
+            x = x0 if y1 == y0 else math.exp(math.log(x0) + (math.log(x1) - math.log(x0)) * (an - y0) / (y1 - y0))   # interpolation log
+            if best is None or x > best[0]:
+                best = (x, e.get('name') or k, e['coords'][0], e['coords'][1])
+        if best:
+            ref[an] = {'annee': an, 'nom': best[1], 'lat': best[2], 'lon': best[3], 'pop': best[0], 'table': 'Stadestér (base fusionnée)'}
+    with open(REF_VILLES, 'w', encoding='utf-8') as f:
+        f.write('# plus grande ville de Stadestér 1.0 aux dates clés (tiré par controles.py du dépôt Confoederatio/Stadester)\n')
+        w = csv.DictWriter(f, ['annee', 'nom', 'lat', 'lon', 'pop', 'table'], delimiter=';')
+        w.writeheader()
+        for an in sorted(ref):
+            w.writerow(ref[an])
+    return ref
+
+
+def c46_plus_grande_ville(page):
+    fautes, det = [], []
+    try:
+        ref = reference_villes()
+    except Exception as e:
+        verdict('C46', False, f'référence Stadestér illisible : {e}')
+        return
+    K = page.evaluate('() => window.__hum.K')
+    for an in DATES_VILLES:
+        if an not in ref:
+            fautes.append(f'{an} : pas de référence'); continue
+        R = ref[an]
+        noms, las, los = str(R['nom']).split('|'), str(R['lat']).split('|'), str(R['lon']).split('|')
+        try:
+            v = page.evaluate('a => window.__hum.villes(a, 1)', age_de(an))['premieres'][0]
+        except Exception:
+            verdict('C46', False, 'la page ne dessine pas de villes (window.__hum.villes absent)')
+            return
+        d = min(dist_km((float(la), float(lo)), (v['lat'], v['lon'])) for la, lo in zip(las, los))
+        e = v['pop'] / float(R['pop']) - 1
+        det.append(f'{an} {v["nom"]} {v["pop"] / 1e3:.0f} k')
+        if d > 25 or abs(e) > 0.02:
+            fautes.append(f'{an} : la page dessine {v["nom"]} ({v["pop"]:.0f}), la base {R["nom"]} ({float(R["pop"]):.0f}) à {d:.0f} km')
+        if an in (-2000, 1000, 1900, 2000):
+            n = cellule_de(page, an, v['lon'], v['lat'])
+            if n * K < 0.98 * v['pop']:
+                fautes.append(f'{an} : la maille de {v["nom"]} ne compte que {n * K:.0f} humains')
+    verdict('C46', not fautes, ' ; '.join(det) if not fautes else ' ; '.join(fautes[:8]))
+
+
 def c43_totaux_hyde(page):
     K = page.evaluate('() => window.__hum.K')
     hy = {int(a): v for a, v in json.load(open(os.path.join(INTER, 'hyde_totaux_annees.json'))).items()}
@@ -2016,7 +2154,8 @@ def main():
                 ('C30', c30_zoom_pays), ('C31', c31_geste), ('C32', c32_sans_objet), ('C33', c33_noms_anciens), ('C34', c34_revue),
                 ('C35', c35_proche_orient), ('C36', c36_front), ('C37', c37_tous_nommes), ('C38', c38_mots_interdits),
                 ('C39', c39_meme_style), ('C40', c40_jamais_noir), ('C41', c41_monotone), ('C42', c42_centre_masse),
-                ('C43', c43_totaux_hyde), ('C44', c44_etiquettes_libres)]
+                ('C43', c43_totaux_hyde), ('C44', c44_etiquettes_libres),
+                ('C45', c45_premieres_villes), ('C46', c46_plus_grande_ville)]
         for code, f in tous:
             if args.seul and code not in args.seul.split(','):
                 continue
