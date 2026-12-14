@@ -88,7 +88,7 @@ async def nouveaux(pg, toucher, attendre, etat, desc=None):
     await pg.evaluate("INT.vitesse = 8"); await toucher("terre"); await attendre("terre")
     await pg.evaluate("INT.journal(true)"); await toucher("alpes"); await attendre("alpes")
     try:
-        await pg.wait_for_function("INT.etat().bascule === 'finie'", timeout=60000)
+        await pg.wait_for_function("INT.etat().bascule === 'finie'", timeout=240000)     # la scène des Alpes dessine ≈ 2 images/s ici
     except Exception:
         pass
     j = await pg.evaluate("INT.journal(false)"); await pg.evaluate("INT.vitesse = 1")

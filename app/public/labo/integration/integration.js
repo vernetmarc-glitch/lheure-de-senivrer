@@ -151,7 +151,7 @@ function camera(sig) {
     const q = lisse(DEC_SOL() - 3.4, DEC_SOL() - 1.2, d);        // vers le plan des planètes (≈ 0,3 al → 50 UA)
     if (q > 0) B = quatBase(slerp(Q_EDGE, baseQuat(Q_ECL.r, Q_ECL.u, Q_ECL.b), q));
     Object.assign(c, B);
-    c.fov = h === 0 ? 4 : 4 + 41 * lisse(0.12, 2.0, d) - 10 * lisse(DEC_SOL() - 2, DEC_SOL(), d);   // au relais, presque la projection de la carte
+    c.fov = h === 0 ? 2 : 2 + 43 * lisse(0.12, 2.0, d) - 10 * lisse(DEC_SOL() - 2, DEC_SOL(), d);   // au relais, presque la projection de la carte
   } else if (h === 2) {                            // du Soleil à la Terre : centrage sur l'orbite puis sur la Terre
     Object.assign(c, Q_ECL);
     c.focus = mul(unit(CIBLE_TERRE_M), H.u(s));
@@ -350,7 +350,7 @@ void main() {
   o = vec4(palette(t) * al, 0.0);
 }`);
 const FLOT = !!gl.getExtension("EXT_color_buffer_float");
-const QG = 0.5;                                      // la galaxie s'accumule à la moitié de la définition (champ doux)
+let QG = 1;                                          // pleine définition au relais (comme la carte), moitié une fois dans le disque (champ doux)
 const CG = { w: 0, h: 0, tex: null, fbo: null, vbo: null, n: 0 };
 const PT_MAX = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64;
 function cibleGal() {
@@ -394,12 +394,12 @@ function dessineGalaxie(c, alpha, tt, viser) {
     const pos = positionsTNG(tt); TNG.tt = tt; TNG.n = pos.length / 5;
     if (!CG.vbo) CG.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, CG.vbo); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
   }
-  cibleGal();
+  const d = Math.log10(largeurArret(1) / c.w);
+  QG = d < 0.35 ? 1 : 0.5; cibleGal();
   const wk = FLOT ? 0.05 : 0.002, P = PGAL;
   gl.bindFramebuffer(gl.FRAMEBUFFER, CG.fbo); gl.viewport(0, 0, CG.w, CG.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   regleCam(P, c, [0, 0, 0], 1000 * PC);
-  const d = Math.log10(largeurArret(1) / c.w);
   gl.uniform1f(P.U("ppkK"), CG.w / 2 / c.tanx); gl.uniform1f(P.U("wk"), wk); gl.uniform1f(P.U("al"), 1);
   gl.uniform1f(P.U("smin"), Math.max(0.5, 0.6 * DPR * QG)); gl.uniform1f(P.U("smax"), Math.min(PT_MAX / 6, 40 * DPR * QG * (1 + 2 * lisse(0.3, 1.8, d))));
   const L = ["ap", "aw", "ah"].map(n => gl.getAttribLocation(P.p, n));
@@ -707,7 +707,7 @@ function aller(cle) {
   if (k === 4 && !(cam.lam >= 2.5 || arretCle === "terre")) return;      // Alpes n'existe qu'au-dessus de Terre
   if (window.HDS && HDS.etat && HDS.etat.scen) HDS.demarrerLibre();
   if (cam.lam <= 1.001 && !parMoi) sigma = sigmaDeW(HDS.W);
-  clearTimeout(geste.minuteur); geste.k = null;
+  clearTimeout(geste.minuteur); geste.k = null; geste.kRef = null;
   but = { k, s: SIG[k] }; arretCle = null; parMoi = true;
   for (let i = Math.min(k, Math.round(cam.lam)); i <= k; i++) approche(i);
   for (let i = k; i <= Math.round(cam.lam); i++) approche(i);
@@ -741,6 +741,10 @@ function alpesBascule(now, dt) {
   }
   if (basc.etat === "nadir" && but === null && f.classList.contains("visible") && now - (+f.dataset.vu) > 1000) basc.etat = "bascule";
   if (basc.etat !== "bascule" && basc.etat !== "retour") return;
+  const cA = A.camera();
+  if (basc.etat === "bascule" && (Math.abs(cA.distance - basc.cam.distance) > 1e-6 || Math.abs(cA.azimut - basc.cam.azimut) > 1e-9 || Math.abs(cA.hauteur - basc.cam.hauteur) > 1e-9)) {
+    basc.etat = "finie"; basc.cam = cA; return;
+  }
   const sens = basc.etat === "bascule" ? 1 : -1, D = basc.defaut, N0 = basc.nadir;
   const amp = Math.max(Math.abs(D.hauteur - N0.hauteur), Math.abs(D.azimut - N0.azimut)) / rad;
   basc.s = Math.min(1, Math.max(0, basc.s + sens * Math.min(dt / 3.2, 1.8 / (1.5 * Math.max(amp, 1)))));
@@ -769,11 +773,13 @@ let relaisAlpes = null;
 // La plage d'un arrêt va jusqu'à mi-chemin (en unités de chemin) de ses voisins ; plus loin que la Terre, seulement
 // au-dessus des Alpes. Relâché tout près de l'arrêt, on s'y repose ; dans la partie « carte », la carte reprend la main.
 const plage = k => [k <= 0 ? -Infinity : (SIG[k - 1] + SIG[k]) / 2, k >= 4 ? SIG[4] : k === 3 ? SIG[3] : (SIG[k] + SIG[k + 1]) / 2];
-const geste = { k: null, minuteur: 0, pointeurs: new Map(), dPrec: 0, pris: false };
+const geste = { k: null, kRef: null, minuteur: 0, pointeurs: new Map(), dPrec: 0, pris: false };
 const modeLibre = () => document.body.dataset.mode === "libre" && !(window.HDS && HDS.etat && HDS.etat.scen);
 const horsGeste = el => !el || !el.closest || !!el.closest("#chaine, #bande, #barreInt, #zoomBloc, #bas, #titre, #panneauRecits, #intro, button, input, a, select");
 function prendGeste() {
-  if (geste.k === null) { let k = 0; for (let i = 1; i < SIG.length; i++) if (Math.abs(sigma - SIG[i]) < Math.abs(sigma - SIG[k])) k = i; geste.k = k; }
+  if (geste.kRef === null) { let k = 0; for (let i = 1; i < SIG.length; i++) if (Math.abs(sigma - SIG[i]) < Math.abs(sigma - SIG[k])) k = i;
+    geste.kRef = arretCle ? ARRETS.findIndex(a => a.cle === arretCle) : k; }               // la plage est celle de l'arrêt d'où l'on vient
+  if (geste.k === null) geste.k = geste.kRef;
   if (!parMoi) { sigma = sigmaDeW(HDS.W); parMoi = true; }
   if (but !== null) { but = null; vit = 0; }
 }
@@ -823,7 +829,7 @@ addEventListener("pointerup", leve, true); addEventListener("pointercancel", lev
 // Pendant une transition, si les images tardent, on en dessine un sous-échantillon honnête (ordre aléatoire,
 // poids compensés par la carte elle-même) et à plus faible définition ; au repos, tout revient en pleine qualité.
 const NIVEAUX = [[1, 1], [0.35, 1], [0.35, 0.5], [0.1, 0.5], [0.05, 0.35]];       // [part des points, définition]
-const gouv = { niv: 0, memo: 0, dts: [], t: 0, actif: false, tPrec: 0 };
+const gouv = { niv: 0, memo: 2, dts: [], t: 0, actif: false, tPrec: 0 };
 function niveau(n, now) {
   const r0 = NIVEAUX[gouv.niv][1]; gouv.niv = n; gouv.t = now; gouv.dts = [];
   window.__integBudget = NIVEAUX[n][0];
