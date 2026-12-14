@@ -102,11 +102,13 @@ sur la page servie non refaite. Prochaine étape : batterie complète, planche o
   chaîne de zoom avec facteurs ; le compteur sort (masqué dans les scènes).
 - Scènes : soleil, planetes, terre, alpes, glaciers chargées en iframe à l'arrivée seulement,
   onglets quand un arrêt en a deux (Soleil : naissance / planètes ; Alpes : orogenèse / glaciers).
-- Contrôles S9 (`controles.py`) : 0/1 au départ (page absente), puis 18/19, puis 19/19 attendu après
-  correction du contrôle de barre (lecture de l'unité affichée) — voir « Contrôles » ci-dessous.
-  Durée ≈ 25 min ici : sans carte graphique la carte ne dessine que ≈ 4 images/s quand W bouge.
-- Planche : `chantiers/planches/integration-1.png`.
-- Manque : relais visuel Voie lactée TNG50 → modèle (fondu bref, formes différentes) ; vue nadir →
+- Contrôles S9 (`controles.py`) : 0/1 au départ (page absente, `controles-passage1-echec.txt` : 16/19
+  au premier essai), **19/19** sur la page servie (`controles-resultat.txt`). Carte : **81/81** de
+  `maquette/controles.py` sur `labo/integration` (`controles-carte.txt` ; un passage à 78/81 avant de
+  masquer l'axe pendant les récits). Durée S9 ≈ 25 min ici : sans carte graphique, la carte ne dessine
+  que ≈ 4 images/s quand W bouge, et le pas d'image limité allonge d'autant la traversée de la carte.
+- Planches : `chantiers/planches/integration-1.png`, `integration-2.png` (la descente en 9 vues).
+- Manque : bulbe saturé (blanc) pendant le glissement dans le disque ; relais visuel Voie lactée TNG50 → modèle (fondu bref, formes différentes) ; vue nadir →
   vue oblique de la scène Alpes (fondu) ; pincer dans la plage des arrêts sous la carte (les scènes
   gardent leurs propres gestes) ; curseur des frises lu sur le texte des scènes ; hypothèses
   (modèle de galaxie) à mieux signaler dans la page.
