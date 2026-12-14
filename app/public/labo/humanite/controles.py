@@ -1240,15 +1240,25 @@ def c18_entites(page):
     for e in civ['entites']:
         nom_id.setdefault(e['nom'], set()).add(e['id'])
     A = aire_025()
+    # S6b : les populations sans entité des sources (culture, groupe de langues, mode de vie ; prepa/s6b/populations.csv)
+    # ne comblent que les vides des sources ; elles sont jugées à part (jamais posées sur une entité des sources)
+    cm = json.load(open(os.path.join(ICI, 'donnees', 'civ', 'civ_meta.json')))
+    base = cm.get('id_base_s6b', 10 ** 9)
+    pops = lire_csv(os.path.join(PREPA, 's6b', 'populations.csv'))
+    modes = {e['id'] for e in cm['entites'] if e['id'] > base and e.get('niveau') == 'mode de vie'}
     fautes, det = [], []
     for an in TEMOINS:
         pg = plan(page, age_de(an), 'entite').astype(np.int64)
         ref = reference_entites(an, noms_page)
-        u = (ref != 0) | (pg != 0)
+        s6 = pg > base
+        u = (ref != 0) | ((pg != 0) & ~s6)
         acc = float(A[u & (ref == pg)].sum() / max(A[u].sum(), 1))
+        sur = float(A[s6 & (ref != 0)].sum() / max(A[ref != 0].sum(), 1))
         det.append(f'{an} : {acc:.1%}')
         if acc < 0.95:
             fautes.append(f'{an} : {acc:.1%} en surface')
+        if sur > 0.01:
+            fautes.append(f'{an} : {sur:.1%} des entités des sources recouvertes par une zone d\'hypothèse')
         page.evaluate('a => window.__hum.regler(a)', age_de(an))
         page.wait_for_timeout(500)
         et = [e for e in page.evaluate('() => window.__hum.etiquettesCiv()') if e['visible']]
@@ -1258,6 +1268,7 @@ def c18_entites(page):
                       if int(f['properties']['FromYear']) <= an <= int(f['properties']['ToYear'])}
             actifs |= {noms_page.get(r['nom']) for r in lire_csv(os.path.join(PREPA, 'neolithique.csv'))
                        if int(r['debut']) <= an <= int(r['fin'])}
+            actifs |= {noms_page.get(r['nom']) for r in pops if int(r['debut']) <= an <= int(r['fin'])} | modes
             if not ids or not (ids & actifs):
                 fautes.append(f'{an} : « {e["texte"]} » absente des données')
             elif e.get('ancre') is not None:
@@ -1631,6 +1642,291 @@ def c22_temps(page):
             if not fautes else ' ; '.join(fautes))
 
 
+# ------------------------------------------------------------------ S6b : densité humaine (Marc, 14/12/2026)
+#  C35 Proche-Orient : à −10 000, la densité régionale maximale est au Proche-Orient (Levant,
+#      Mésopotamie, Anatolie), pas en Europe du Nord (points dessinés / terres émergées, hab./km²)
+#  C36 front néolithique : la densité locale se multiplie au passage du front, au rendez-vous des
+#      premières dates publiées (prepa/s6b/front_reference.csv ; Pinhasi, Fort, Ammerman 2005)
+#  C37 nommés : aucune maille peuplée sans entité nommée, de −10 000 à aujourd'hui
+#  C38 mots interdits : ni « tribu », ni « sauvage », ni « primitif », ni « barbare »
+#  C39 même style : toutes les étiquettes d'entités ont le même style, ≤ 12 à l'écran
+#  C40 jamais noir : le fond n'est jamais noir là où vivent des humains (écran, avec/sans fond)
+#  C41 monotone : la luminosité du fond croît avec la densité (ρ de Spearman ≥ 0,8, médianes croissantes)
+#  C42 centre de masse : Europe et Proche-Orient, −8000 → −4000 : ≥ 300 km vers l'ouest ou le
+#      nord-ouest, chaque pas de 500 ans ≥ 25 km
+#  C43 totaux : population dessinée = HYDE 3.2.1 à 2 % près
+
+S6B = os.path.join(PREPA, 's6b')
+REGIONS = {   # boîtes (lon0, lon1, lat0, lat1) ; terres émergées de l'époque, aires en km²
+    'Proche-Orient': [(34, 50, 29, 42), (26, 34, 36, 42)],
+    'Europe du Nord': [(-10, 32, 52, 71)],
+    'Europe de l\'Ouest': [(-10, 16, 36, 52)],
+    'Europe centrale et orientale': [(16, 45, 42, 52)],
+    'Afrique du Nord et Égypte': [(-17, 34, 15, 36)],
+    'Afrique de l\'Ouest et centrale': [(-17, 30, -5, 15)],
+    'Afrique de l\'Est': [(30, 52, -12, 15)],
+    'Afrique australe': [(10, 41, -35, -12)],
+    'Arabie': [(34, 60, 12, 29)],
+    'Iran et Asie centrale': [(50, 66, 25, 50), (66, 75, 30, 50)],
+    'Asie du Sud': [(66, 92, 6, 30)],
+    'Chine': [(98, 123, 20, 42)],
+    'Asie du Sud-Est': [(92, 125, -11, 20)],
+    'Japon et Corée': [(124, 146, 30, 46)],
+    'Sibérie': [(60, 180, 50, 75)],
+    'Australie et Nouvelle-Guinée': [(112, 155, -44, 0)],
+    'Amérique du Nord': [(-170, -52, 25, 72)],
+    'Mésoamérique': [(-118, -77, 7, 25)],
+    'Amérique du Sud': [(-82, -34, -56, 7)],
+}
+_LAT05 = 90 - (np.arange(360) + 0.5) * 0.5
+_LON05 = -180 + (np.arange(720) + 0.5) * 0.5
+AIRE05 = (55.66 ** 2) * np.cos(np.radians(_LAT05))[:, None] * np.ones((1, 720))
+_cache_cpt = {}
+
+
+def comptage(page, annee):
+    """Points dessinés par maille de 0,5° (toutes lignées) à une date (année)."""
+    if annee not in _cache_cpt:
+        _cache_cpt[annee] = plan(page, age_de(annee), 'comptage')
+    return _cache_cpt[annee]
+
+
+def masque_region(boites):
+    m = np.zeros((360, 720), bool)
+    for lo0, lo1, la0, la1 in boites:
+        m |= ((_LON05[None, :] >= lo0) & (_LON05[None, :] < lo1) & (_LAT05[:, None] >= la0) & (_LAT05[:, None] < la1))
+    return m
+
+
+def c35_proche_orient(page):
+    K = page.evaluate('() => window.__hum.K')
+    n = comptage(page, -10000)
+    terre = plan(page, age_de(-10000), 'terre') > 0.5
+    dens = {}
+    for nom, b in REGIONS.items():
+        m = masque_region(b) & terre
+        dens[nom] = float(n[m].sum() * K / max(AIRE05[m].sum(), 1))
+    ordre = sorted(dens, key=lambda k: -dens[k])
+    ok = ordre[0] == 'Proche-Orient'
+    verdict('C35', ok, '−10 000, densité régionale (hab./km²) : ' + ' ; '.join(f'{k} {dens[k]:.3f}' for k in ordre[:5])
+            + f' ; Europe du Nord {dens["Europe du Nord"]:.3f}' + ('' if ok else f' → maximum : {ordre[0]}, pas le Proche-Orient'))
+
+
+def c36_front(page):
+    ref = lire_csv(os.path.join(S6B, 'front_reference.csv'))
+    tot = lambda a: comptage(page, a).sum()
+    fautes, bons = [], 0
+    for r in ref:
+        lon, lat, d = float(r['lon']), float(r['lat']), int(round(float(r['date']) / 100.0) * 100)
+        m = masque_region([(lon - 1, lon + 1, lat - 1, lat + 1)])
+        part = lambda a: comptage(page, a)[m].sum() / max(tot(a), 1)       # part de la population mondiale
+        avant, juste_avant, apres = part(d - 2200), part(d - 1000), part(d + 600)
+        arrive = apres >= 2.0 * max(juste_avant, 1e-12)
+        pas_tot = juste_avant < 2.0 * avant if avant > 0 else True
+        if arrive and pas_tot:
+            bons += 1
+        else:
+            fautes.append(f"{r['nom']} ({d}) : " + ('pas de saut de densité avant +600 ans' if not arrive else 'saut plus de 1 000 ans trop tôt')
+                          + f' [{avant:.1e} → {juste_avant:.1e} → {apres:.1e}]')
+    verdict('C36', bons >= 0.85 * len(ref), f'{bons}/{len(ref)} régions au rendez-vous du front (≥ 85 %)'
+            + ('' if not fautes else ' ; ' + ' ; '.join(fautes[:6])))
+
+
+ANNEES_NOMS = [-10000, -8000, -6000, -4000, -2500, -1000, 0, 800, 1500, 1900, 2023]
+
+
+def c37_tous_nommes(page):
+    civ = page.evaluate('() => window.__hum.civ()')
+    nommes = np.array(sorted(e['id'] for e in civ['entites'] if e.get('nom') and str(e['nom']).strip()))
+    fautes, det = [], []
+    for an in ANNEES_NOMS:
+        n = comptage(page, an)
+        ids = plan(page, age_de(an), 'entite').astype(np.int64)
+        ok4 = np.isin(ids, nommes).reshape(360, 2, 720, 2).any(axis=(1, 3))
+        sans = (n > 0) & ~ok4
+        det.append(f'{an} : {int((n > 0).sum())}')
+        if sans.any():
+            fautes.append(f'{an} : {int(sans.sum())} mailles peuplées sans nom ({n[sans].sum() / max(n.sum(), 1):.1%} des humains)')
+    verdict('C37', not fautes, 'toute maille peuplée porte une entité nommée (mailles : ' + ', '.join(det) + ')'
+            if not fautes else ' ; '.join(fautes))
+
+
+INTERDITS = re.compile(r'tribu|sauvage|primiti|barbare', re.I)
+
+
+def c38_mots_interdits(page):
+    civ = page.evaluate('() => window.__hum.civ()')
+    fautes = []
+    for e in civ['entites']:
+        for an in (-10000, 0, 1500, 1900):
+            r = page.evaluate('([i, a]) => window.__hum.nomAffiche(i, a)', [e['id'], an]) or []
+            for t in [e.get('nom') or ''] + list(r):
+                if t and INTERDITS.search(t):
+                    fautes.append(t)
+    for an in (-10000, -6000, -2500, 500):
+        page.evaluate('a => window.__hum.regler(a)', age_de(an))
+        page.wait_for_timeout(200)
+        for t in page.evaluate('() => window.__hum.etiquettesCiv().filter(e => e.visible).map(e => e.texte + " " + e.sous)'):
+            if INTERDITS.search(t):
+                fautes.append(t)
+    fautes = sorted(set(fautes))
+    verdict('C38', not fautes, f'aucun mot interdit dans {len(civ["entites"])} noms ni dans les étiquettes affichées'
+            if not fautes else f'{len(fautes)} libellés fautifs : ' + ', '.join(fautes[:8]))
+
+
+def c39_meme_style(page):
+    styles, fautes, det = {}, [], []
+    js = """() => [...document.querySelectorAll('span.nom')].map(s => s.parentElement)
+      .filter(el => el.style.display !== 'none' && +el.style.opacity > 0.05).map(el => { const c = getComputedStyle(el);
+      return [el.firstChild.textContent, [c.fontFamily, c.fontWeight, c.fontStyle, (parseFloat(c.letterSpacing) / parseFloat(c.fontSize)).toFixed(3) + 'em', c.textTransform, c.textShadow].join(' | '),
+              parseFloat(c.fontSize)]; })"""
+    for an, vue in [(-10000, (35, 30)), (-10000, (120, 20)), (-7000, (20, 40)), (-4000, (-80, 20)), (-1500, (80, 25)), (500, (20, 30))]:
+        page.evaluate('([a, lo, la]) => { window.__hum.regler(a); window.__hum.vue(lo, la); }', [age_de(an), vue[0], vue[1]])
+        page.wait_for_timeout(700)
+        et = page.evaluate(js)
+        det.append(f'{an}@{vue[0]}° : {len(et)}')
+        if len(et) > 12:
+            fautes.append(f'{an} : {len(et)} étiquettes (> 12)')
+        if an == -10000 and len(et) < 3:
+            fautes.append(f'{an}@{vue[0]}° : {len(et)} population(s) nommée(s) à l\'écran (≥ 3)')
+        for nom, st, taille in et:
+            styles.setdefault(st, []).append(nom)
+            if not (11 <= taille <= 15):
+                fautes.append(f'{nom} : {taille:.0f} px')
+    if len(styles) > 1:
+        fautes.append('styles différents : ' + ' / '.join(f'{v[0]}… [{k.split(" | ")[2]}]' for k, v in styles.items()))
+    page.evaluate('() => window.__hum.vue(25, 15)')
+    verdict('C39', not fautes, 'un seul style, ≤ 12 noms (' + ', '.join(det) + ')' if not fautes else ' ; '.join(fautes[:5]))
+
+
+def geo_ecran(page, forme):
+    g = page.evaluate('() => window.__hum.geometrie()')['globe']
+    v = page.evaluate('() => window.__hum.etat()')['vue']
+    H_, W_ = forme[:2]
+    k = W_ / 390.0
+    yy, xx = np.mgrid[:H_, :W_]
+    px, py = (xx / k - g['cx']) / g['r'], -(yy / k - g['cy']) / g['r']
+    r2 = px ** 2 + py ** 2
+    pz = np.sqrt(np.clip(1 - r2, 0, 1))
+    lo0, la0 = math.radians(v['lon']), math.radians(v['lat'])
+    X = np.array([math.cos(lo0), 0, -math.sin(lo0)])
+    Z = np.array([math.cos(la0) * math.sin(lo0), math.sin(la0), math.cos(la0) * math.cos(lo0)])
+    Y = np.cross(Z, X)
+    w = px[..., None] * X + py[..., None] * Y + pz[..., None] * Z
+    lat = np.degrees(np.arcsin(np.clip(w[..., 1], -1, 1)))
+    lon = np.degrees(np.arctan2(w[..., 0], w[..., 2]))
+    return r2 < 0.85, np.clip(((90 - lat) / 0.5).astype(int), 0, 359), np.clip(((lon + 180) / 0.5).astype(int), 0, 719)
+
+
+def c40_jamais_noir(page):
+    """Là où vivent des humains, l'écran n'est jamais le sol nu : le fond (ou la lueur d'un point) l'éclaire."""
+    fautes, det = [], []
+    for an, vue in [(-10000, (40, 30)), (-6000, (25, 40)), (-3000, (90, 25)), (0, (30, 30)), (1000, (100, 25)), (1800, (-70, 20))]:
+        page.evaluate('([a, lo, la]) => { window.__hum.regler(a); window.__hum.vue(lo, la); window.__hum.etiquettesVisibles(false); }',
+                      [age_de(an), vue[0], vue[1]])
+        page.evaluate('() => window.__hum.fond(true)'); page.wait_for_timeout(300)
+        on = ecran(page)
+        page.evaluate('() => { window.__hum.fond(false); window.__hum.isoler("hominines"); }'); page.wait_for_timeout(300)
+        nu = ecran(page)                                   # sol nu : ni fond ni points de sapiens
+        page.evaluate('() => { window.__hum.isoler(null); window.__hum.fond(true); window.__hum.etiquettesVisibles(true); }')
+        dedans, i, j = geo_ecran(page, on.shape)
+        n = comptage(page, an)
+        terre = plan(page, age_de(an), 'terre') > 0.5
+        m = dedans & ((n > 0) & terre)[i, j]
+        if m.sum() < 300:
+            continue
+        d = (on - nu).max(axis=2)[m]
+        noir = float((d < 1.0).mean())
+        det.append(f'{an} : {noir:.1%} noir')
+        if noir > 0.01:
+            fautes.append(f'{an} : {noir:.1%} des pixels peuplés au niveau du sol nu')
+    verdict('C40', not fautes and det, ' ; '.join(det) if not fautes else ' ; '.join(fautes))
+
+
+def c41_monotone(page):
+    from scipy.stats import spearmanr
+    K = page.evaluate('() => window.__hum.K')
+    pal = {e['id']: np.array(e['couleur'], float) / 255 for e in page.evaluate('() => window.__hum.civ().entites')}
+    fautes, det = [], []
+    for an in (-6000, -2000, 1000):
+        n = comptage(page, an)
+        ids = plan(page, age_de(an), 'entite').astype(np.int64)
+        t = plan(page, age_de(an), 'teinte3')
+        L = 0.3 * t[:720] + 0.59 * t[720:1440] + 0.11 * t[1440:]
+        Lp = np.zeros_like(L)
+        for k in np.unique(ids):
+            if k > 0 and k in pal:
+                c = pal[k]
+                Lp[ids == k] = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+        niv = np.where((Lp > 0.02) & (L > 0), L / np.maximum(Lp, 1e-6), np.nan)
+        with np.errstate(all='ignore'):
+            niv1 = np.nanmean(niv.reshape(180, 4, 360, 4), axis=(1, 3))
+        nb = bloc(n, 2) * 4
+        d1 = nb * K / (bloc(AIRE05, 2) * 4)
+        sel = (nb >= 3) & np.isfinite(niv1)
+        if sel.sum() < 50:
+            fautes.append(f'{an} : trop peu de mailles ({int(sel.sum())})')
+            continue
+        rho = float(spearmanr(d1[sel], niv1[sel]).correlation)
+        x, y = np.log10(d1[sel]), niv1[sel]
+        bords = np.quantile(x, np.linspace(0, 1, 7))
+        med = [float(np.median(y[(x >= a) & (x <= b)])) for a, b in zip(bords[:-1], bords[1:])]
+        mono = all(b >= a * 0.97 for a, b in zip(med[:-1], med[1:]))
+        det.append(f'{an} : ρ = {rho:.2f}, médianes ' + ' < '.join(f'{v * 1e3:.2f}' for v in med))
+        if rho < 0.8 or not mono:
+            fautes.append(f'{an} : luminosité du fond non monotone avec la densité (ρ = {rho:.2f}'
+                          + ('' if mono else ', médianes décroissantes') + ')')
+    verdict('C41', not fautes, ' ; '.join(det) if not fautes else ' ; '.join(fautes))
+
+
+def centre_masse(n, boite):
+    m = masque_region([boite])
+    w = np.where(m, n, 0.0)
+    la, lo = np.radians(_LAT05)[:, None], np.radians(_LON05)[None, :]
+    v = np.array([(w * np.cos(la) * np.cos(lo)).sum(), (w * np.cos(la) * np.sin(lo)).sum(), (w * np.sin(la) * np.ones_like(lo)).sum()])
+    v /= np.linalg.norm(v)
+    return math.degrees(math.asin(v[2])), math.degrees(math.atan2(v[1], v[0]))
+
+
+def dist_km(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 2 * 6371 * math.asin(math.sqrt(h))
+
+
+def c42_centre_masse(page):
+    boite = (-12, 50, 28, 62)          # Europe et Proche-Orient
+    annees = list(range(-8000, -3999, 500))
+    cm = [centre_masse(comptage(page, a), boite) for a in annees]
+    pas = [dist_km(a, b) for a, b in zip(cm[:-1], cm[1:])]
+    total = dist_km(cm[0], cm[-1])
+    cap = (math.degrees(math.atan2((cm[-1][1] - cm[0][1]) * math.cos(math.radians(cm[0][0])), cm[-1][0] - cm[0][0])) + 360) % 360
+    fautes = []
+    if total < 300:
+        fautes.append(f'{total:.0f} km seulement (≥ 300)')
+    if not (225 <= cap <= 360):
+        fautes.append(f'cap {cap:.0f}° (attendu : ouest à nord)')
+    if min(pas) < 25:
+        fautes.append(f'un pas de 500 ans presque immobile ({min(pas):.0f} km)')
+    verdict('C42', not fautes, f'−8000 → −4000 : {total:.0f} km, cap {cap:.0f}°, pas de 500 ans (km) ' + ' '.join(f'{p:.0f}' for p in pas)
+            + ('' if not fautes else ' → ' + ' ; '.join(fautes)))
+
+
+def c43_totaux_hyde(page):
+    K = page.evaluate('() => window.__hum.K')
+    hy = {int(a): v for a, v in json.load(open(os.path.join(INTER, 'hyde_totaux_annees.json'))).items()}
+    fautes, det = [], []
+    for an in [-10000, -8000, -6000, -4000, -2000, 0, 1000, 1500, 1800, 1900, 1950, 2000]:
+        if an not in hy:
+            continue
+        mes = comptage(page, an).sum() * K
+        e = mes / hy[an] - 1
+        det.append(f'{an} {e:+.1%}')
+        if abs(e) > 0.02 + K / hy[an]:
+            fautes.append(f'{an} : {mes / 1e6:.2f} M pour {hy[an] / 1e6:.2f} M ({e:+.1%})')
+    verdict('C43', not fautes, 'écart à HYDE : ' + ', '.join(det) if not fautes else ' ; '.join(fautes))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--port', type=int, default=8860)
@@ -1650,7 +1946,10 @@ def main():
                 ('C20', c20_noms), ('C21', c21_etats_actuels), ('C22', c22_temps),
                 ('C23', c23_francais), ('C24', c24_nuit), ('C25', c25_noms_choisis),
                 ('C26', c26_fond_leger), ('C27', c27_frontiere), ('C28', c28_fond_entites), ('C29', c29_fond_percu),
-                ('C30', c30_zoom_pays), ('C31', c31_geste), ('C32', c32_sans_objet), ('C33', c33_noms_anciens), ('C34', c34_revue)]
+                ('C30', c30_zoom_pays), ('C31', c31_geste), ('C32', c32_sans_objet), ('C33', c33_noms_anciens), ('C34', c34_revue),
+                ('C35', c35_proche_orient), ('C36', c36_front), ('C37', c37_tous_nommes), ('C38', c38_mots_interdits),
+                ('C39', c39_meme_style), ('C40', c40_jamais_noir), ('C41', c41_monotone), ('C42', c42_centre_masse),
+                ('C43', c43_totaux_hyde)]
         for code, f in tous:
             if args.seul and code not in args.seul.split(','):
                 continue

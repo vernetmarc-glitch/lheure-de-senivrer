@@ -1,0 +1,75 @@
+# Nommer toute population (S6b, Marc 14/12) : là où aucune entité de Cliopatria ni aucun foyer
+# néolithique ne couvre une maille peuplée, on prend la PREMIÈRE ligne qui convient :
+#   1. culture archéologique établie ; 2. groupe ethnolinguistique (familles de Glottolog) ;
+#   3. mode de vie (terme de l'anthropologie), dans prepa/s6b/nommer.py.
+# Zones aux contours flous (boîtes lon0,lon1,lat0,lat1 séparées par |) : HYPOTHÈSE signalée sur la page.
+# agricole = 1 : seulement là où le front agricole du modèle est passé.
+nom;niveau;zone;debut;fin;agricole;source
+Azilien;culture;-5,10,42,49;-12000;-9500;0;Fat Cheung et al. 2014
+Sauveterrien;culture;-5,16,40,50;-9500;-6500;0;Kozłowski 2009, Thinking Mesolithic
+Maglemosien;culture;-2,25,51,60;-9000;-6400;0;Andersen 2008
+Kunda;culture;20,40,55,62;-8000;-5000;0;Zvelebil 2008
+Castelnovien;culture;-5,16,40,48;-6500;-5200;0;Binder et al. 2017
+Ertebølle;culture;8,15,53.5,58;-5300;-3950;0;Andersen 2008
+Céramique à peigne;culture;22,45,55,66;-4200;-2000;0;Nordqvist et al. 2012
+Cordés;culture;5,40,47,58;-2900;-2350;0;Furholt 2014
+Campaniforme;culture;-10,20,37,56;-2700;-1900;0;Olalde et al. 2018, Nature 555
+Yamna;culture;30,55,45,52;-3300;-2600;0;Anthony 2007, The Horse, the Wheel, and Language
+Andronovo;culture;55,90,43,55;-2000;-900;0;Anthony 2007
+Ibéromaurusien;culture;-10,12,28,37;-23000;-9500;0;Hogue & Barton 2016
+Capsien;culture;3,11,32,37;-9500;-5500;0;Rahmani 2004
+Kiffien;culture;5,12,15,22;-8000;-6200;0;Sereno et al. 2008, PLoS One 3
+Néolithique pastoral savanien;culture;33,40,-5,3;-3000;-700;0;Lane 2013
+Nok;culture;6,10,8,11;-1500;0;0;Breunig & Rupp 2016
+Hoabinhien;culture;95,110,8,25;-11000;-3000;0;Higham 2014
+Jeitun;culture;54,62,36,40;-6000;-4500;0;Harris 2010
+Chulmun;culture;124,131,33,43;-8000;-1500;0;Lee 2011, Curr. Anthropol. 52 S4
+Mumun;culture;124,131,33,43;-1500;-300;0;Lee 2011
+Xinglongwa;culture;117,124,40,45;-6200;-5400;0;Liu & Chen 2012
+Yayoi;culture;129,142,30,41;-900;250;0;Fujio 2013
+Folsom;culture;-110,-95,30,50;-10800;-8000;0;Meltzer 2009, First Peoples in a New World
+Archaïque nord-américain;culture;-130,-60,25,60;-8000;-1000;0;Sassaman 2010
+Woodland;culture;-100,-65,28,48;-1000;1000;0;Anderson & Sassaman 2012
+Mississippien;culture;-97,-80,30,42;800;1600;0;Pauketat 2004
+Hohokam;culture;-114,-109,31,35;300;1450;0;Fish & Fish 2008
+Pueblos ancestraux;culture;-112,-105,35,38.5;0;1300;0;Kantner 2004
+Olmèques;culture;-96,-93,17,19;-1600;-400;0;Pool 2007
+Chinchorro;culture;-71,-69,-24,-17;-7000;-1500;0;Arriaza 1995
+Pré-Dorset et Dorset;culture;-170,-20,60,84;-2500;1000;0;Friesen 2016
+Thulé;culture;-170,-20,60,84;1000;1800;0;Friesen 2016
+Lapita;culture;146,180,-23,-2|-180,-170,-23,-10;-1350;-500;0;Kirch 2017, On the Road of the Winds
+Peuples bantous;groupe;8,52,-35,8;-2500;2023;1;Grollemund et al. 2015, PNAS 112
+Peuples khoïsan;groupe;10,41,-35,-12|26,40,-12,-3;-10000;2023;0;Barnard 1992 ; Glottolog (Khoe-Kwadi, Tuu, Kx'a)
+Peuples amazighs;groupe;-17,25,20,37;-3000;2023;0;Glottolog (berbère)
+Peuples couchitiques;groupe;35,52,-5,15;-3000;2023;0;Glottolog (couchitique)
+Peuples nilo-sahariens;groupe;15,40,0,20;-6000;2023;0;Glottolog (familles nilo-sahariennes)
+Peuples mandés;groupe;-17,-3,8,16;0;1900;0;Glottolog (mandé)
+Peuples austronésiens;groupe;115,135,-11,25|95,115,-11,7;-2500;2023;1;Bellwood 2017 ; Glottolog (austronésien)
+Peuples austronésiens;groupe;43,51,-26,-12;500;2023;0;Pierron et al. 2017, PNAS 114
+Maoris;groupe;165,180,-48,-34;1280;1900;0;Wilmshurst et al. 2011, PNAS 108
+Peuples polynésiens;groupe;-180,-130,-48,0|165,180,-30,0;1000;1900;0;Kirch 2017
+Peuples papous;groupe;130,151,-11,0;-10000;2023;0;Glottolog (trans-néo-guinéen)
+Aborigènes d'Australie;groupe;112,155,-44,-10;-10000;2023;0;Glottolog (pama-nyungan)
+Peuples dravidiens;groupe;73,82,8,20;-2000;1900;0;Glottolog (dravidien)
+Peuples austroasiatiques;groupe;98,110,8,23;-2500;1000;0;Glottolog (austroasiatique)
+Peuples tibéto-birmans;groupe;85,105,20,35;-2000;1900;0;Glottolog (sino-tibétain)
+Peuples mongols;groupe;88,120,42,52;0;1900;0;Glottolog (mongol)
+Peuples turcs;groupe;45,120,38,55;500;1900;0;Glottolog (turc)
+Aïnous;groupe;139,146,41,46;700;1900;0;Glottolog (aïnou)
+Peuples ouraliens;groupe;40,75,55,70|12,40,64,71;-3000;2023;0;Glottolog (ouralien)
+Peuples toungouses;groupe;100,145,50,70;0;1900;0;Glottolog (toungouse)
+Peuples paléo-sibériens;groupe;145,180,55,72|-180,-170,60,72;-3000;1900;0;Glottolog (tchouktche-kamtchadal)
+Peuples germaniques;groupe;5,25,50,60;-500;500;0;Glottolog (germanique)
+Peuples baltes;groupe;20,30,53,58;-1000;1300;0;Glottolog (balte)
+Peuples slaves;groupe;15,40,45,58;500;900;0;Glottolog (slave)
+Peuples celtes;groupe;-10,15,42,56;-800;0;0;Glottolog (celtique)
+Inuits;groupe;-170,-20,60,84;1800;2023;0;Glottolog (eskimo-aléoute)
+Peuples athapascans;groupe;-165,-100,55,70;-1000;1900;0;Glottolog (na-dené)
+Peuples iroquoiens;groupe;-82,-72,40,46;1000;1800;0;Glottolog (iroquoien)
+Peuples algonquiens;groupe;-100,-55,40,60;0;1900;0;Glottolog (algique)
+Peuples siouans;groupe;-105,-90,38,50;500;1880;0;Glottolog (siouan)
+Peuples uto-aztèques;groupe;-120,-100,25,42;-1000;1880;0;Glottolog (uto-aztèque)
+Peuples arawaks;groupe;-75,-50,-5,10|-85,-60,10,24;0;1550;0;Glottolog (arawak)
+Peuples tupi-guarani;groupe;-65,-35,-30,-2;0;1900;0;Glottolog (tupi)
+Peuples mapuches;groupe;-75,-68,-44,-34;0;1880;0;Glottolog (araucan)
+Peuples fuégiens;groupe;-75,-63,-56,-50;-8000;1900;0;Glottolog (chon, kawesqar, yagan)

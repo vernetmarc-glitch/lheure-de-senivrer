@@ -1,0 +1,8 @@
+p3k14c : 161348 dates retenues (erreur ≤ 300 ans)
+-10000 Proche-Orient 0.380 ; Europe du Nord 0.014 ; Europe de l'Ouest 0.075 ; Mésoamérique 0.026 ; Chine 0.031 ; Japon 0.028 ; Asie du Sud 0.033 ; Afrique de l'Ouest 0.015
+-8000 Proche-Orient 0.828 ; Europe du Nord 0.021 ; Europe de l'Ouest 0.115 ; Mésoamérique 0.039 ; Chine 0.049 ; Japon 0.042 ; Asie du Sud 0.050 ; Afrique de l'Ouest 0.023
+-6000 Proche-Orient 2.810 ; Europe du Nord 0.005 ; Europe de l'Ouest 0.045 ; Mésoamérique 0.009 ; Chine 0.327 ; Japon 0.009 ; Asie du Sud 0.058 ; Afrique de l'Ouest 0.006
+-4000 Proche-Orient 2.251 ; Europe du Nord 0.010 ; Europe de l'Ouest 1.442 ; Mésoamérique 0.004 ; Chine 1.684 ; Japon 0.005 ; Asie du Sud 0.797 ; Afrique de l'Ouest 0.003
+-3000 Proche-Orient 3.393 ; Europe du Nord 0.254 ; Europe de l'Ouest 2.015 ; Mésoamérique 0.004 ; Chine 2.548 ; Japon 0.013 ; Asie du Sud 1.680 ; Afrique de l'Ouest 0.002
+-1000 Proche-Orient 3.715 ; Europe du Nord 0.297 ; Europe de l'Ouest 3.317 ; Mésoamérique 2.718 ; Chine 2.394 ; Japon 0.571 ; Asie du Sud 10.358 ; Afrique de l'Ouest 0.296
+66879 mailles, 62 tranches ; 7.2 Mo bruts
