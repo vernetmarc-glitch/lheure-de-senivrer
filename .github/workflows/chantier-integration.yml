@@ -1,0 +1,45 @@
+name: Chantier intégration — étoiles voisines
+
+# Chantier S9. Le bac à sable ne joint pas raw.githubusercontent.com d'un dépôt tiers :
+# cette machine télécharge le catalogue HYG (étoiles proches du Soleil), le passe en
+# coordonnées galactiques et dépose un paquet compact sur la branche.
+
+on:
+  push:
+    branches: [chantier/integration]
+    paths:
+      - '.github/workflows/chantier-integration.yml'
+      - 'app/public/labo/integration/prepa/etoiles.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chantier-integration
+  cancel-in-progress: false
+
+jobs:
+  preparer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chantier/integration
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Préparer les étoiles
+        run: python app/public/labo/integration/prepa/etoiles.py app/public/labo/integration/donnees
+      - name: Déposer sur la branche
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A app/public/labo/integration/donnees
+          git commit -m "Intégration : étoiles voisines préparées par le workflow (catalogue HYG v4.1)" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin chantier/integration && git push origin HEAD:chantier/integration && exit 0
+            sleep 10
+          done
+          exit 1
