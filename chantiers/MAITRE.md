@@ -76,3 +76,4 @@ réagit au zoom) devient un contrôle avant correction. La planche ne suffit pas
 ## Plafond hebdomadaire (Marc, 14/12/2026)
 
 Le projet laisse à Marc environ **10 % de la réserve hebdomadaire** pour ses autres usages de Claude (Kiff Kiff, pop-corn, feuilles de loyer…). Le maître ne voit pas le compteur : il travaille par lots courts en début de semaine, s'arrête au premier avertissement d'usage, et cale le nombre de passages par semaine sur le pourcentage que Marc lui indique.
+**En atteignant le plafond (90 %)**, le maître s'arrête et envoie à Marc le lien de la dernière intégration complète et celui de la dernière page publiée de chaque chantier.
