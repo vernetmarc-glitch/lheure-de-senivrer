@@ -1,0 +1,48 @@
+name: Chantier S3b — Terre avant 1,8 Ga (provinces géologiques publiées)
+
+# Le bac à sable ne joint pas les dépôts GitHub hors du projet : ce workflow clone les
+# provinces géologiques de Hasterok et al. 2022 (dhasterok/global_tectonics), les rastérise sur
+# la grille de la page et dépose le résultat sur la branche (prepa/archeen/provinces/).
+
+on:
+  push:
+    branches: [chantier/terre-mecanique]
+    paths:
+      - 'app/public/labo/terre/prepa/archeen/provinces.py'
+      - '.github/workflows/chantier-terre-archeen.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chantier-terre-archeen
+  cancel-in-progress: true
+
+jobs:
+  provinces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chantier/terre-mecanique
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyshp numpy pillow
+      - name: Provinces de Hasterok et al. 2022
+        run: |
+          git clone --depth 1 https://github.com/dhasterok/global_tectonics /tmp/gt
+          python3 app/public/labo/terre/prepa/archeen/provinces.py /tmp/gt app/public/labo/terre/prepa/archeen/provinces
+      - name: Dépôt sur la branche
+        if: always()
+        run: |
+          git config user.name "Claude (workflow chantier-terre-archeen)"
+          git config user.email noreply@anthropic.com
+          git add -A app/public/labo/terre/prepa/archeen 2>/dev/null || true
+          git commit -m "Terre, avant 1,8 Ga : provinces géologiques de Hasterok et al. 2022 rastérisées (run ${GITHUB_RUN_ID}) [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin chantier/terre-mecanique && git push origin HEAD:chantier/terre-mecanique && break
+            sleep 5
+          done
