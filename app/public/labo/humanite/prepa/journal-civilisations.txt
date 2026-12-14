@@ -1,50 +1,21 @@
-Cliopatria : cliopatria.geojson 12869 enregistrements
-1630 entités dont 36 foyers néolithiques
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-  wikidata HTTP Error 429: Too Many Requests
-noms français : 943 / 1489
+Cliopatria : cliopatria_polities_only_v021.geojson 13412 enregistrements
+1623 entités dont 36 foyers néolithiques
+wikidata : cache 1410 identifiants ; à demander 0
+noms français : 921 / 1409
 248 pas de temps
   -10000 : 3 entités
   -6000 : 12 entités
   -3050 : 17 entités
-  -2050 : 13 entités
+  -2050 : 12 entités
   -1050 : 11 entités
-  -525 : 47 entités
-  -25 : 43 entités
-  475 : 53 entités
-  975 : 112 entités
-  1450 : 127 entités
-  1680 : 112 entités
-  1880 : 104 entités
-  1990 : 159 entités
-paires voisines à ΔE < 30 : 0 / 4908
-paquet : 248 pas, 2.040225 Mo de cartes, 0.568502 Mo de méta
+  -525 : 48 entités
+  -25 : 44 entités
+  475 : 55 entités
+  975 : 113 entités
+  1450 : 126 entités
+  1680 : 114 entités
+  1880 : 103 entités
+  1990 : 160 entités
+paires voisines à ΔE < 30 : 0 / 4979
+paquet : 248 pas, 2.045664 Mo de cartes, 0.568367 Mo de méta
 Natural Earth 50 m : 242 pays
