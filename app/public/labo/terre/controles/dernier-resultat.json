@@ -37,7 +37,7 @@
  {
   "code": "C9",
   "ok": true,
-  "detail": "glisser : lon 30.0→-7.0 ; lecture : 600→567.9 Ma"
+  "detail": "glisser : lon 30.0→-7.0 ; lecture : 600→577.2 Ma"
  },
  {
   "code": "C10",
@@ -112,7 +112,7 @@
  {
   "code": "C24",
   "ok": true,
-  "detail": "zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 259 Ma : la croûte au centre a glissé de 0 km (0.0 km/Ma)"
+  "detail": "zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 260 Ma : la croûte au centre a glissé de 0 km (0.0 km/Ma)"
  },
  {
   "code": "C25",

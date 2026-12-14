@@ -6,7 +6,7 @@ OK    C5  plus grand saut de surface émergée : 1.00 % (vers 255.5 Ma ; seuil 1
 OK    C6  1800 Ma→0 = 39.65 % (attendu 39.65 %) ; avant 1800 Ma hachuré = 60.35 % (attendu 60.35 %), « à venir » ; borne : t demandé 4540 -> 1800 Ma, glissière [0, 1800] ; Pangée+hercynien = 4.51 % (attendu 4.52 %)
 OK    C7  lat. subsolaire [23.44, 23.44, 23.44] ; calotte nord 0.317, sud 0.032 au terminateur
 OK    C8  anneau RVB [0.252, 0.39, 0.63] ; au-delà [0.023, 0.036, 0.059]
-OK    C9  glisser : lon 30.0→-7.0 ; lecture : 600→567.9 Ma
+OK    C9  glisser : lon 30.0→-7.0 ; lecture : 600→577.2 Ma
 OK    C10  terres ΔE 1.8 (rendu L*a*b* [60.2, 4.1, 23.2], Blue Marble [58.4, 4.1, 23.0]) ; mers ΔE 2.6 (rendu L*a*b* [3.6, 1.9, -8.7], Blue Marble [1.6, 1.7, -7.1]) ; L* mers 3.6 < terres 60.2
 OK    C11  64 px, hors du globe True, dans l'écran True ; arrêt : aiguille -146.0° (butée -146°) ; lecture : 1.5e+07 ans/s -> attendu 58.8°, aiguille 58.7° ; « Ma100 Ma10 Ga15 millions d'années par seconde » ; en lecture, boîte de 160 px de haut, à 2.7 px du globe
 OK    C12  terres visibles éclairées : 0 Ma 99 %, 66 Ma 100 %, 250 Ma 100 %, 540 Ma 93 %, 700 Ma 95 %, 1000 Ma 98 %, 1600 Ma 100 % (seuil 60 %)
@@ -21,7 +21,7 @@ OK    C20  déserts d'aujourd'hui L*a*b* [51.2, 3.6, 21.7] ; 480 Ma ΔE 6.8 ([56
 OK    C21  écart type local de a* sur les terres vertes : aujourd'hui 0.89 (4574 px verts), 300 Ma 1.86 (3707 px), 200 Ma 1.43 (5663 px), 100 Ma 1.11 (4184 px) (seuil 60 % d'aujourd'hui)
 OK    C22  Sturtien 690 Ma : 99 % blanc au-delà de 0° (8635 px) ; Marinoen 645 Ma : 99 % blanc au-delà de 0° (11845 px) ; Hirnantien 444 Ma : 98 % blanc au-delà de 55° (1171 px) ; fin du Paléozoïque 300 Ma : 99 % blanc au-delà de 50° (2668 px) ; 500 Ma : 0.0 % blanc ; 400 Ma : 0.0 % blanc ; 200 Ma : 0.0 % blanc ; 100 Ma : 0.0 % blanc
 OK    C23  aucun chevauchement, aucune date contradictoire, aucun récit coupé
-OK    C24  zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 259 Ma : la croûte au centre a glissé de 0 km (0.0 km/Ma)
+OK    C24  zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 260 Ma : la croûte au centre a glissé de 0 km (0.0 km/Ma)
 OK    C25  « temps arrêté » sur la neige : texte 0.74, fond médian 0.06, contraste 6.9 (seuil 4,5)
 OK    C26  énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : aujourd'hui (même lieu) : volga 0.74, ontario 0.68, hoggar 0.82, alpes 0.87 ; 300 Ma 1.11 / 0.98 ; 445 Ma 0.94 / 0.83 ; 540 Ma 1.09 / 1.32 (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à 4.4)
 OK    C27  alignement sur les méridiens actuels de la croûte aujourd'hui > 60° sous les glaces : 540 Ma -0.030 (3415 px ; sous 45° : -0.026) ; 445 Ma -0.004 (3835 px ; sous 45° : -0.018) ; 300 Ma -0.004 (937 px ; sous 45° : -0.075) ; 250 Ma -0.002 (982 px ; sous 45° : -0.073) (seuil +0,05)
@@ -36,6 +36,6 @@ OK    C1  WebGL2 True ; 0 erreur(s)
 
 34/34 contrôles passés
 
-real	15m20.560s
-user	1m10.721s
-sys	0m9.347s
+real	14m53.377s
+user	1m8.024s
+sys	0m9.374s

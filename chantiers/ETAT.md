@@ -52,6 +52,44 @@ Prochaine étape : S3b (Cao 2024, couche mince + FastScape) sur ce globe ; si l'
 Merdith d'ici là, combler les terres du PaleoDEM de 540 Ma non atteintes par le nuage.
 
 ## S3b — Terre en mécanique des roches (branche `chantier/terre-mecanique`)
+**Passage 8 (14/12, 1 h UTC, maître de secours) : plage 1,8 Ga → aujourd'hui publiable, 34/34 sur
+la page servie** (batterie complète, `"publie": 1800` dans le manifeste ; commit 8c7dd4a, journal
+`controles/batterie-1412-1800.txt`, `dernier-resultat.json` ; C4 cinq passes 0,138 %, pire à
+1 205 Ma). Montré en échec d'abord : `controles/echec-s3b-1412-avant.txt` (C19 650 Ma 17 %, C33
+600 Ma 4,0 %, C34 1,6–1 Ga 17–21 %). Aucun seuil ni aucune mesure touchés. Planche
+`chantiers/planches/terre-9.png` (1,6 / 1,4 / 1,2 / 1 Ga, 650 Ma en vue rapprochée à 2 km/point,
+600 Ma, 540 Ma, aujourd'hui).
+
+Ce qui marche (passage 8) :
+- C34 (1600 1,3 %, 1400 0,5 %, 1200 0,4 %, 1000 1,0 % ; aujourd'hui 3,8 %) : diagnostic d'abord —
+  les segments droits venaient surtout des bords de **date de naissance** des polygones de Cao
+  (60 %), puis des bords de plaque et de croûte. `prepa/meca/bords.py` : chaque pixel de la
+  première couche de points prend la croûte, la naissance et le relief mécanique du pixel décalé
+  d'un champ fractal (fBm, H = 0,6, 40–1 000 km, 55 km par composante) ; la croûte seule suit la
+  plaque de la source ; les points du PaleoDEM de 540 Ma gardent leur rotation PALEOMAP (et ne
+  changent de plaque de Cao que si la paire existe déjà) : raccord de 540 Ma intact (C4, C5).
+  Appelé par le workflow juste après `mecanique.py` (commit poussé en [skip ci] : données
+  produites localement par le même script sur la sortie du run 48015568460 ; manifeste
+  `segments.C.bords`). C18 reste dans la fourchette (900 Ma 1,176, 1600 Ma 1,180).
+- C33 (600 Ma 1,9 %, seuil 2 %) : les hautes terres de 600 Ma sont la croûte de la mécanique
+  plafonnée à 70 km (5 166 m, pas le PaleoDEM). Plafond doux dans la page (hypothèse, signalée
+  dans le code) : au-dessus de 3 000 m, l'élévation de la mécanique tend vers 4 800 m (croûte
+  inférieure qui flue au-delà de ≈ 60 km, Clark & Royden 2000 ; Tibet ≈ 5 km). C14 intact
+  (panafricain 4 928 m, Grenville 4 267 m, Nuna 4 602 m).
+- C19 (650 Ma 124 %) : réponse du maître appliquée — `terre.vueRapprochee` écarte les terres
+  sous les glaces de l'époque (mêmes latitudes que le rendu, `glaces`/`glacesNord`) ; à 650 Ma
+  elle se pose sur des terres libres de glace vers 8° de latitude. Règle uniforme, aussi
+  aujourd'hui : la vue rapprochée d'aujourd'hui ne va plus sur le Groenland, sa référence passe
+  de 8,9e-5 à 1,15e-4 ; 66 Ma est donc à 63 % (seuil 60 %), 445 Ma à 74 %.
+
+Ce qui manque : marges minces (C33 600 Ma 1,9 % pour 2 % ; C19 66 Ma 63 % pour 60 %) ; à 600 Ma,
+quelques bords droits du PaleoDEM de 540 Ma encore visibles (hors du domaine de C34) ; coutures
+entre blocs de même âge à 1,55–1,45 Ga à revoir ; l'avant-1,8 Ga (Vaalbara, Ur, Kenorland,
+Archéen) pas commencé.
+
+Prochaine étape : le maître revérifie 8c7dd4a et publie labo/terre sur 1,8 Ga → aujourd'hui ;
+ensuite l'avant-1,8 Ga (C17 : terres émergées < 15 % à 3,5, 3,0, 2,7 Ga).
+
 **Passage 7 (08/12, maître de secours, 1 h 30 puis 7 h UTC).** Publié sur main : 454f204 (540 Ma →
 aujourd'hui, 31/31).
 **Plage 540 Ma → aujourd'hui : page publiable, 33/33 sur la page servie** (batterie complète,
