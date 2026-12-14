@@ -1,4 +1,4 @@
-Maître actif : 2026-12-14 00:57 UTC
+Maître actif : 2026-12-14 02:03 UTC
 
 # État des chantiers
 
@@ -12,14 +12,13 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : lancé le 23/11 (compteur commun, lecteur vidéo).
 
 ## S1 — Soleil
-**Publié le 07/12, 13 h UTC (maître de secours)** : labo/soleil, 19/19 contrôles revérifiés par le maître sur
-la page servie depuis `main` (branche 58d7527, données du disque C à l'étape c3 ; instant du disque figé à
-8,0e4 ans simulés, P09 : 3 anneaux). Planches `soleil-4.png` et `soleil-revue-maitre-0712.png` (revue d'usage
-390 × 844 : ouverture, 0,3 / 1 / 3 Ma, zoom, lecture ; aucune erreur JS).
-Run 47732188653 (étapes c4–c8) toujours en cours : annulation refusée au bac à sable ; sans effet sur la page
-publiée (il ne dépose que sur la branche). Prochaine étape : animer le creusement des sillons (fondu croisé
-entre instants 0 → 80 000 ans) ; à 0,3 Ma, transition effondrement → disque encore creuse (anneau de points
-épars autour d'un vide).
+**Republié le 14/12, ≈ 2 h 15 UTC (maître de secours)** : labo/soleil, **21/21 contrôles revérifiés par le maître**
+sur la page servie (af7a48f = page de 0ab26de). Nouveau : les sillons se creusent pendant la lecture (P12 : fondu
+croisé entre les 10 instants FARGO3D 0 → 79 910 ans, étalés de 0,3 à 1 Ma, hypothèse signalée) ; plus de disque
+creux après l'effondrement (P13 : relais du disque dès 20 000–100 000 ans, vide central 6 UA). Planche `soleil-5.png`.
+Revue d'usage 390 × 844 de l'agent, aucune erreur JS. Données c5–c8 : rien de calculé au-delà de 171 235 ans.
+Connu : petit vide de ≈ 8 UA autour de l'étoile à 0,1–0,3 Ma (bord de la grille FARGO3D). Prochaine étape : lecture
+plus lente pendant le creusement (≈ 3 s aujourd'hui) ; grille descendant vers 1 UA si le vide gêne.
 
 ## S2 — Planètes et Lune (`chantier/planetes`)
 **Publié le 08/12, ≈ 9 h 30 UTC (maître de secours), première mise en ligne** : labo/planetes, **22/22 contrôles
@@ -35,19 +34,16 @@ Vénus ou un Mars plus proches des vrais, les nommer ; sinon, finitions.
 Étape : passage 2 (23/11) ; la suite est S3b, même page.
 
 ## S3b — Terre en mécanique des roches (`chantier/terre-mecanique`)
-**Republié le 08/12, ≈ 9 h 30 UTC (maître de secours)** : labo/terre, 540 Ma → aujourd'hui, **34/34 contrôles
-revérifiés par le maître** sur la page servie (5fff2c0 = page de a689b6a ; C4 cinq passes 0,124 %). Nouveau :
-terres mises au jour (C32, longitude de référence refaite), îlots des côtes qui ne clignotent plus, hauts plateaux
-couleur des sols, limite des neiges selon la latitude. Planche `terre-8.png` (faite sur l'essai 1,8 Ga).
-Plage 1,8 Ga → 540 Ma : essai 31/33 + C34 rouge (C33 neige sur chaînes de 5–7 km à 600 Ma ; C19 à 650 Ma sous
-l'inlandsis marinoen ; C34 trapèzes d'océan aux bords droits, polygones de Cao, à 1,6–1 Ga).
-**Réponse du maître à la question C19 (08/12)** : C19 vient d'un retour de Marc (30/11) ; on ne change ni sa
-mesure ni ses instants. La glace lisse d'une « boule de neige » est réelle : c'est la **vue rapprochée par défaut**
-de la page qui, aux instants glaciaires, se pose sur les terres libres de glace les plus proches du centre de la
-vue (choix de caméra, signalé dans le récit si besoin), comme le ferait un regard qui cherche le relief. Si aucune
-terre libre de glace n'existe à 650 Ma dans la vue, le dire au maître avec les chiffres : ce serait alors à Marc.
-Prochaine étape : C34 (bords de croûte de Cao déplacés par un champ fractal), C33 (moins de hautes terres à
-600 Ma, sans toucher C14), C19 selon cette réponse ; puis avant 1,8 Ga.
+**Republié le 14/12, ≈ 2 h 45 UTC (maître de secours)** : labo/terre, **1,8 Ga → aujourd'hui, 34/34 contrôles
+revérifiés par le maître** sur la page servie (6c73418 = page de 8c7dd4a ; C4 cinq passes 0,138 %, pire à 1 205 Ma).
+Montrés en échec d'abord (`controles/echec-s3b-1412-avant.txt`), puis verts sans toucher seuil ni mesure : C34 (bords
+de croûte de Cao déplacés par un champ fractal, `prepa/meca/bords.py`, hypothèse de forme), C33 (plafond doux des
+hautes terres vers 4 800 m, hypothèse signalée dans le code ; C14 intact), C19 selon la réponse du maître (vue
+rapprochée posée sur les terres libres de glace, aussi aujourd'hui : plus sur le Groenland). Planche `terre-9.png`.
+Marges minces à surveiller : C33 600 Ma 1,9 % pour 2 % ; C19 66 Ma 63 % pour 60 %. Défauts hors contrôles : bords
+droits du PaleoDEM de 540 Ma encore visibles à 600 Ma ; coutures entre blocs de même âge à 1,55–1,45 Ga.
+Prochaine étape : avant 1,8 Ga (Vaalbara, Ur, Kenorland, Archéen ; C17 terres émergées < 15 % à 3,5 / 3,0 / 2,7 Ga) ;
+coutures de 1,5 Ga.
 
 ## S4 — Climat et glaces
 Étape : attend S3.
@@ -64,15 +60,17 @@ rien ne bloque. Prochaine étape : jonction avec le globe de S3.
 Étape : passage 3 publié (23/11).
 
 ## S7b — Orogenèse géodynamique (`chantier/orogenese`)
-**Publié le 08/12, ≈ 9 h 30 UTC (maître de secours), première mise en ligne** : labo/orogenese, **51/51 contrôles
-revérifiés par le maître** sur la page servie (64e8f2a). La revue du maître du 08/12 est traitée : Nice sur la
-côte de la Méditerranée et golfe du Pô marin (R20, R21), mer sans saut (R22), relief fin de 2 km par érosion
-fluviale en plan (vallées ramifiées, R23 selon D-52), rivages sans escalier (R25), aucune mer close (R24). D4 et D8
-mesurés sur le domaine des coupes (D-52). Planche `orogenese-5.png`, relue par le maître.
-Connu, non affiché en chiffres : villes trop hautes aux instants intermédiaires (Grenoble 2 480 m, Lyon 832 m à
-−2 Ma) → **R26** écrit et montré en échec sur 7a6a33d (après le commit publié). Vu par le maître : à 5 Ma pas de
-ria du Rhône jusqu'à Lyon (Clauzon 1982), à regarder avec R26. Prochaine étape : R26 au vert sans rien desserrer
-(vallée de l'Isère et avant-pays à −2 Ma), puis R4 à tout instant, puis la 3D.
+**Publié en ligne : page de 64e8f2a (08/12, 51/51).** Passage 12 (14/12, branche 48cf19e) : **53/54, D4 rouge, non
+publiable.** R26 vert (Grenoble 372 m, Lyon 327 m à −2 Ma) et R27 vert (ria du Rhône jusqu'à Lyon à −5 Ma, Clauzon
+1982) par `sim/vallees.py` (Rhône, Saône, Isère sur leur tracé d'aujourd'hui, incision 80 m/Ma, hypothèse affichée) ;
+R28 nouveau (R4 à tout instant), vert. Planche `orogenese-6.png`.
+**Bloqué — question posée à Marc le 14/12 (changer une mesure ou desserrer un seuil lui revient)** : D4 (relief à
+−20 Ma décorrélé du relief final, r < 0,3) ne passait que parce que la carte d'aujourd'hui mettait 5 km d'altitude
+dans les vallées (Grenoble 5 129 m). Vallées justes → r = 0,34. Aucune vallée réaliste ne tient 0,3. Recommandation
+de l'agent, reprise par le maître : mesurer D4 sur la forme du relief (altitude moins sa moyenne sur 20 km), même seuil
+0,3 (r = 0,05 ; publié 0,09) ; à défaut, seuil 0,4 sur l'altitude.
+Prochaine étape (sans attendre la réponse) : avant-pays du Rhône plus bas hors des vallées (≈ 800 m autour de Lyon,
+réel 200–500 m), vallées ramifiées par le relief fin, la 3D.
 
 ## S8 — Glaciers
 Étape : données Seguinot 2018 préparées, contrôles écrits (0/8 sur page vide) ; relancé le 23/11.
@@ -101,3 +99,6 @@ ria du Rhône jusqu'à Lyon (Clauzon 1982), à regarder avec R26. Prochaine éta
 - 08/12 7 h UTC : maître de secours. Relancés S7b, S3b, S2. Publiés : **labo/planetes** (première mise en ligne,
   22/22), **labo/terre** (34/34, 540 Ma → 0), **labo/orogenese** (première mise en ligne, 51/51 après D-52 : R23 à
   −20 Ma sur la chaîne). Tout revérifié par le maître sur la page servie. Réponse à S3b sur C19 : contrôle inchangé, vue rapprochée posée hors des glaces.
+- 14/12 1 h UTC : maître de secours (aucun maître depuis le 08/12 9 h 30). Relancés S7b, S3b, S1. Publiés :
+  **labo/soleil** (21/21, sillons qui se creusent) et **labo/terre** (34/34, 1,8 Ga → aujourd'hui), revérifiés par le
+  maître sur la page servie. S7b bloqué sur D4 (question à Marc). Prochain passage : S2 en priorité, puis S7b (avant-pays), S3b (avant 1,8 Ga).
