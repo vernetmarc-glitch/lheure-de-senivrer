@@ -1,0 +1,177 @@
+fichiers du dépôt :
+      0.01 Mo  .DS_Store
+      0.00 Mo  .gitattributes
+      0.00 Mo  .github/ISSUE_TEMPLATE/bug_report.md
+      0.00 Mo  .github/ISSUE_TEMPLATE/feature_request.md
+      0.04 Mo  LICENSE
+      0.00 Mo  README.md
+      1.09 Mo  global_tectonics_repository_image.png
+      0.31 Mo  global_tectonics_repository_image_v2.png
+      0.00 Mo  plates&provinces/codes/shp2gmt.py
+      0.38 Mo  plates&provinces/gmt/boundaries.gmt
+      4.75 Mo  plates&provinces/gmt/global_gprv.gmt
+      0.36 Mo  plates&provinces/gmt/oc_boundaries.gmt
+      1.27 Mo  plates&provinces/gmt/plates.gmt
+      0.72 Mo  plates&provinces/kml/boundaries.kml
+      8.01 Mo  plates&provinces/kml/global_gprv.kml
+      0.40 Mo  plates&provinces/kml/oc_boundaries.kml
+      1.53 Mo  plates&provinces/kml/plates.kml
+      0.13 Mo  plates&provinces/shp/cratons.dbf
+      0.00 Mo  plates&provinces/shp/cratons.prj
+      0.00 Mo  plates&provinces/shp/cratons.qmd
+      0.21 Mo  plates&provinces/shp/cratons.shp
+      0.00 Mo  plates&provinces/shp/cratons.shx
+      0.00 Mo  plates&provinces/shp/global_gprv.cpg
+      0.85 Mo  plates&provinces/shp/global_gprv.dbf
+      0.00 Mo  plates&provinces/shp/global_gprv.prj
+      0.02 Mo  plates&provinces/shp/global_gprv.qix
+      0.00 Mo  plates&provinces/shp/global_gprv.qmd
+      2.15 Mo  plates&provinces/shp/global_gprv.shp
+      0.01 Mo  plates&provinces/shp/global_gprv.shx
+      0.00 Mo  plates&provinces/shp/oc_boundaries.cpg
+      0.00 Mo  plates&provinces/shp/oc_boundaries.dbf
+      0.00 Mo  plates&provinces/shp/oc_boundaries.prj
+      0.00 Mo  plates&provinces/shp/oc_boundaries.qmd
+      0.18 Mo  plates&provinces/shp/oc_boundaries.shp
+      0.00 Mo  plates&provinces/shp/oc_boundaries.shx
+      0.00 Mo  plates&provinces/shp/plate_boundaries.cpg
+      0.48 Mo  plates&provinces/shp/plate_boundaries.dbf
+      0.00 Mo  plates&provinces/shp/plate_boundaries.prj
+      0.00 Mo  plates&provinces/shp/plate_boundaries.qmd
+      0.22 Mo  plates&provinces/shp/plate_boundaries.shp
+      0.00 Mo  plates&provinces/shp/plate_boundaries.shx
+      0.00 Mo  plates&provinces/shp/plates.cpg
+      0.21 Mo  plates&provinces/shp/plates.dbf
+      0.00 Mo  plates&provinces/shp/plates.prj
+      0.00 Mo  plates&provinces/shp/plates.qmd
+      0.67 Mo  plates&provinces/shp/plates.shp
+      0.00 Mo  plates&provinces/shp/plates.shx
+      0.00 Mo  polygon_data/GSHHS_I_L1.cpg
+      1.28 Mo  polygon_data/GSHHS_I_L1.dbf
+      0.00 Mo  polygon_data/GSHHS_I_L1.prj
+      1.82 Mo  polygon_data/GSHHS_I_L1.shp
+      0.05 Mo  polygon_data/GSHHS_I_L1.shx
+      1.75 Mo  polygon_data/Johansson_etal_2018_EarthByte_LIPs_v2.dbf
+      0.00 Mo  polygon_data/Johansson_etal_2018_EarthByte_LIPs_v2.prj
+      1.95 Mo  polygon_data/Johansson_etal_2018_EarthByte_LIPs_v2.shp
+      0.02 Mo  polygon_data/Johansson_etal_2018_EarthByte_LIPs_v2.shx
+      0.10 Mo  styles/boundaries.qml
+      0.06 Mo  styles/boundaries_1.qml
+      0.08 Mo  styles/dates_igneous.qml
+      0.08 Mo  styles/dates_metamorphic.qml
+      0.10 Mo  styles/earthquakes.qml
+      0.03 Mo  styles/global_tectonics_qgis_styles.zip
+      0.01 Mo  styles/gprv_crust_type.qml
+      0.10 Mo  styles/gprv_orogens.qml
+      0.02 Mo  styles/gprv_outlines.qml
+      0.05 Mo  styles/gprv_types.qml
+      0.01 Mo  styles/gps_arrows.qml
+      0.01 Mo  styles/gravity.qml
+      0.00 Mo  styles/magnetics.qml
+      0.00 Mo  styles/oc_boundary.qml
+      0.01 Mo  styles/plates deformation_zones.qml
+      0.01 Mo  styles/plates_crust_type.qml
+      0.02 Mo  styles/plates_domains.qml
+      0.15 Mo  styles/plates_types.qml
+      0.02 Mo  styles/prov_style_1.qml
+      0.01 Mo  styles/seafloor_age.qml
+      0.00 Mo  styles/shear_velocity.qml
+      0.00 Mo  styles/topography.qml
+      0.03 Mo  styles/volcanoes.qml
+
+=== cratons : 114 objets, type POLYGON, champs ['id', 'prov_name', 'prov_type', 'prov_ref', 'prov_group', 'lastorogen', 'continent', 'crust_type', 'area', 'PLATEID1', 'GPGIM_TYPE', 'FROMAGE', 'TOAGE', 'conjugate1', 'PLATEID2', 'comment', 'RECON_METH', 'L_PLATE', 'R_PLATE', 'SPREAD_ASY', 'IMPORT_AGE', 'reworked']
+  id : 114 valeurs, ex. 4 | 7 | 13 | 16 | 17 | 18 | 19 | 20 | 24 | 32 | 35 | 36
+  prov_name : 113 valeurs, ex. Kibaran Belt | Limpopo Belt | Tanzania Craton | Eglab Shield | Uganda Craton | Rwenzori Block | Gabon Craton | West Congo and Kimezian Belts | Gabon Belt | East Congo Mobile Belt | Antongil Block | Reguibat Rise
+  prov_type : craton (55) | shield (34) | orogenic belt (14) | volcanic arc (5) | wide rift (2) | back-arc basin (1) | accretionary complex (1) | basin (1) | foredeep basin (1)
+  prov_ref : Bjorkman2017 (11) | doi:10.1144/jgs2012-059 (9) |  (8) | doi:10.1016/j.precamres.2007.08.005 (8) | doi:10.1016/j.gr.2016.10.006 (6) | doi:10.3133/ds898 (6) | doi:10.1144/GSL.MEM.2006.032.01.01 (5) | 10.1130/ges00055.1 (5) | doi:10.1016/j.precamres.2012.08.011 (5) | doi:10.1144/SP297.1 (4) | doi:10.3390/geosciences3030354 (4) | doi:10.1016/j.epsl.2015.10.054 (4) | doi:10.1130/GES00179.1 (3) | doi:10.1016/S0301-9268(03)00064-0 (3) | doi:10.1007/978-3-319-68920-3_9 (3) | 10.1016/j.precamres.2017.11.011 (3) | doi:10.1016/j.precamres.2011.09.005 (3) | doi:10.1016/j.gr.2012.02.016 (2) | doi:10.1016/0301-9268(94)90041-8 (2) | doi:10.1016/j.precamres.2008.08.002 (2) | doi:10.1016/j.precamres.2005.08.003 (2) | Radhakrishna1989 (2) | doi:10.1016/j.jafrearsci.2003.05.004 (2) | doi:10.1144/jgs2012doi:10.1144/jgs2012-059059 (1) | doi:10.1144/SP383.3 (1) | doi:10.1016/j.jseaes.2004.04.007 (1) | doi:10.1016/j.precamres.2017.11.011 (1) | 10.1144/GSL.MEM.2006.032.01.01 (1) | 10.1002/2017TC004520 (1) | Zheng_etal2007 (1) | doi:10.1002/2017TC004743 (1) | doi:10.1016/S0166-2635(07)15032-5 (1) | doi:10.1144/0016-76492006-022 (1) | 10.1144/SP383.3 (1) | 10.1144/0016-76492006-022 (1)
+  prov_group :  (31) | Congo Craton (13) | Superior Craton (13) | Siberian Craton (6) | Baltic Shield (5) | West African Craton (4) | North China Craton (4) | Dharwar Craton (4) | Rae Craton (4) | Kalahari Craton (3) | West Australian Craton (3) | Sahara Metacraton (2) | East Indian Shield (2) | Sri Lanka (2) | Slave Craton (2) | Hearne Craton (2) | Tuareg Shield (2) | North Australian Craton (1) | South Australian Craton (1) | Southern Granulite Terrane (1) | Rio de la Plata Craton (1) | South China Craton (1) | Mantiqueira Province (1) | Brazil Shield (1) | Europe (1) | Himalayan Foreland Basin (1) | Mawson Craton (1) | Ross Orogen (1) | Kazakh Orocline (1)
+  lastorogen : cratonic (57) | Trans Hudson (14) | BETA (8) | Brasiliano (8) | Cordilleran (4) | Kuunga (4) | Inner-Nunanian (3) | GRANTS (2) | YIP (2) | Saharide (2) | Grenvillian (2) | East African (2) | Limpopo (1) | Variscan-Hercynian (1) | Caledonian (1) | Circum-Nunanian (1) | Terra Australis (1) | Kazakhstan (1)
+  continent : North America (33) | Africa (27) | Asia (15) | India and Middle East (12) | South America (9) | Antarctica (7) | Europe (6) | Australia (5)
+  crust_type : continental (114)
+  area : 114 valeurs, ex. 174925.4980613007 | 493169.1103589381 | 273892.2285223391 | 102592.17346944415 | 57567.46942657469 | 188617.64266241377 | 290440.5420436447 | 175216.244421644 | 211551.84616687873 | 109295.07423127885 | 169853.67260757886 | 911028.3962960596
+  PLATEID1 : 1001 (13) | None (12) | 7003 (9) | 5001 (8) | 7004 (4) | 1005 (4) | 7001 (2) | 7007 (2) | 7006 (2) | 8007 (2) | 4007 (2) | 4002 (2) | 4010 (2) | 4004 (2) | 8002 (2) | 3001 (2) | 1003 (2) | 1002 (2) | 5004 (2) | 7005 (1) | 7009 (1) | 4001 (1) | 4008 (1) | 4009 (1) | 4005 (1) | 4003 (1) | 8001 (1) | 8004 (1) | 8003 (1) | 3005 (1) | 3004 (1) | 5003 (1) | 5002 (1) | 1006 (1) | 2002 (1) | 2005 (1) | 2004 (1) | 2008 (1) | 2001 (1) | 2007 (1) | 2003 (1) | 7002 (1) | 2006 (1) | 8009 (1) | 8006 (1) | 7008 (1) | 1007 (1) | 2009 (1) | 3002 (1) | 4006 (1) | 1004 (1) | 1008 (1) | 1011 (1) | 1009 (1) | 1010 (1) | 1012 (1) | 1013 (1)
+  GPGIM_TYPE : gpml:UnclassifiedFeature (102) |  (12)
+  FROMAGE : 9999.0 (102) | None (12)
+  TOAGE : -999.0 (102) | None (12)
+  conjugate1 :  (92) | Eastern Dharwar Craton (2) | Southern Granulite Terrane (2) | Benin-Nigeria Shield (2) | Araçuaí Belt (1) | Saõ Francisco Craton (1) | Western Dharwar Craton (1) | Maroni-Itacaiunas Belt (1) | Saõ Luís Craton (1) | Trivandrum-Nagercoil Block (1) | Antongil Block (1) | Highland Complex (1) | Leo Rise (1) | Gabon Belt (1) | West Congo and Kimezian Belts (1) | Kaapvaal Craton (1) | Grunehogna (1) | Gawler Craton (1) | Delamerian Orogen (1) | Singhbhum Craton (1)
+  PLATEID2 : None (110) | 5001 (1) | 1007 (1) | 8001 (1) | 1006 (1)
+  comment :  (111) | high elevation, magnetic low (1) | conjugate correlation, multiple belts, both high and low linear magnetic belts (1) | transantarctic mountains, magnetic low (1)
+  RECON_METH :  (114)
+  L_PLATE : None (114)
+  R_PLATE : None (114)
+  SPREAD_ASY : None (114)
+  IMPORT_AGE : None (114)
+  reworked : yes (59) | no (55)
+  rastérisé : couverture 9.2 % des pixels
+
+=== global_gprv : 914 objets, type POLYGON, champs ['id', 'prov_name', 'prov_type', 'prov_ref', 'prov_group', 'lastorogen', 'continent', 'conjugate1', 'comment', 'crust_type', 'conjugate2', 'area']
+  id : 913 valeurs, ex. 161 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11
+  prov_name : 893 valeurs, ex. Himalayan Foreland Basin | West European Basin | Kibaran Belt | Lambert Rift | Recovery Province | Daldyn Terrane | Aktau Microcontinent | Tarvagatay Igneous Belt | Sea of Okhotsk | Banda Sea | Yenisei Fold Belt | Su-Lu Belt
+  prov_type : volcanic arc (184) | orogenic belt (170) | accretionary complex (120) | shield (101) | oceanic crust (62) | craton (58) | passive margin (55) | wide rift (29) | back-arc basin (28) | oceanic back-arc basin (27) | narrow rift (26) | ophiolite complex (18) | magmatic province (15) | foredeep basin (11) | basin (10)
+  prov_ref : 112 valeurs, ex.  | Colpron&Nelson2011 | doi:10.1144/jgs2012-059 | doi:10.2174/1874262901408010003 | 10.1029/2006JB004664 | 10.1144/0016-76492006-022 | 10.1130/ges00055.1 | doi:10.1016/j.earscirev.2016.01.007 | doi:10.1016/j.precamres.2007.08.005 | doi:10.1016/j.gr.2016.10.006 | doi:10.5194/sd-26-69-2019 | doi:10.1016/j.jafrearsci.2015.07.018
+  prov_group :  (548) | Pacific Ocean (21) | Congo Craton (19) | Verkhoyansk Kolyma (18) | Baltic Shield (17) | Arabian-Nubian Shield (15) | Siberian Craton (13) | Zealandia Extensional Province (13) | Superior Craton (13) | Indian Ocean (11) | Atlantic Ocean (11) | Mozambique Belt (10) | Appalachians (8) | Kalahari Craton (7) | West African Craton (7) | North China Craton (7) | Rae Craton (7) | Intermontane Belt (7) | Mawson Craton (6) | North Australian Craton (6) | Brazil Shield (6) | Sahara Metacraton (5) | South Australian Craton (5) | Trans-continental province (5) | Hearne Craton (5) | Omineca Belt (5) | Andean Volcanic Arc (5) | Tuareg Shield (4) | Ross Orogen (4) | West Australian Craton (4) | Dharwar Craton (4) | Basin and Range (4) | Arctic (4) | Mantiqueira Province (4) | Greenland-Iceland-Faroe Ridge (4) | East African Rift (3) | Antarctandes (3) | Tuva Mongolia (3) | Tian Shan (3) | Lachlan Fold Belt (3) | Delamerian Orogen (3) | Timan Orogen (3) | Himalayan Foreland Basin (3) | Sri Lanka (3) | Slave Craton (3) | Wopmay Orogen (3) | Coastal Belt (3) | Insular Belt (3) | South China Craton (3) | Lhasa Terrane (2) | Qiangtang (2) | Kyushu Ridge (2) | Izu-Bonin Arc (2) | Thompson Orogen (2) | Macquarie Arc (2) | Zelandia Extensional Province (2) | East Indian Shield (2) | Sierran Arc (2) | Innuitian Orogen (2) | Rio de la Plata Craton (2) | Arctic Ocean (2) | Lhasa (1) | Kunlun (1) | Europe (1) | Southern Granulite Terrane (1) | Columbia/Snake Province (1) | Trans Hudson Orogen (1) | Wopmay Province (1) | West Antlantic Rifted Margin (1) | Alaska Exotic Terranes (1) | Cordillera Front and Thrust (1) | Dillinger (1) | Mystic (1) | Yukon-Tanana Uplands (1) | Western Alaska (1) | Bear Province (1) | Takaka terrane (1)
+  lastorogen : Cordilleran (162) |  (139) | Alpine-Himalayan (86) | Tasmanides (79) | cratonic (67) | Trans Hudson (52) | Grenvillian (39) | East African (38) | Caledonian (38) | Kazakh (31) | Mongol (26) | Kuunga (25) | Indo-Sinian (25) | Variscan-Hercynian (20) | Brasiliano (16) | Yavapai-Mazatzal (14) | Antilles (11) | failed rift (10) | Birimian (8) | Saharide (8) | Wopmay (6) | Afar (4) | Picuris (3) | Uralian (2) | Scotian (2) | Limpopo (1) | Baikal (1) | Tasmanide (1)
+  continent : North America (175) | Asia (154) |  (101) | Africa (88) | Europe (75) | India and Middle East (69) | Antarctica (56) | South America (53) | Australia (52) | Southeast Asia (51) | Zealandia (40)
+  conjugate1 :  (860) | Delamerian Orogen (5) | Eastern Ghats (3) | Southern Granulite Terrane (2) | Eastern Dharwar Craton (2) | Mahanadi Rift (2) | Madura Province (2) | Gawler Craton (2) | Nampula Block (2) | Benin-Nigeria Shield (2) | Bekilv Block (2) | Mozambique Belt (2) | Antenanarivo Block (1) | AraÃ§uaÃ­ Belt (1) | SaÃµ Francisco Craton (1) | Bemarivo Belt (1) | Cabo Delgado Nappe Complex (1) | Mait Complex (1) | Western Dharwar Craton (1) | Nico PÃ©rez Terrane (1) | Maude Belt (1) | Central Dronning Maud Belt (1) | Maroni-Itacaiunas Belt (1) | SaÃµ LuÃ­s Craton (1) | Western Tasmania (1) | Trivandrum-Nagercoil Block (1) | Antongil Block (1) | Highland Complex (1) | Leo Rise (1) | Gabon Belt (1) | Kaoka Belt (1) | Kenema-Man Craton (1) | Sor RÃ¸ndone (1) | West Congo and Kimezian Belts (1) | Albany-Fraser Orogen (1) | Kaapvaal Craton (1) | Namaqua-Natal Belt (1) | Singhbhum Craton (1) | Vijayan Complex (1) | Grunehogna (1)
+  comment :  (855) | transantarctic mountains, magnetic low (5) | conjugate correltation, distinct magnetic pattern (3) | low elevation (2) | predominantly Late Triassic to Early Jurassic arc-related volcanic, plutonic and sedimentary rocks and minor carbonate; local basal successions of Devonian to Permian clastic, carbonate and arc-related igneous rocks (2) | chert, argillite, and mafic to ultramafic igneous rocks of oceanic back-arc basin affinity; includes Seventymile terrane in eastern Alaska (2) | Upper Triassic magmatic arc rocks and associated sedimentary rock overlying Permian ocean floor rocks; unconformably overlain by Early Jurassic to Early Cretaceous marine arc-derived clastic and local volcanic rocks (2) | predominantly lower Paleozoic shallow marine carbonate and siliciclastic strata deposited on the western Laurentian continental shelf (2) | metamorphosed, predominantly fine-grained sedimentary rocks occurring near boundary of Intermontane and Insular terranes, and as inliers in the Coast Plutonic Complex (CPC) (2) | clastic and carbonate rocks of platformal and basinal continental margin affinity; Cambrian alkali basalt and associated clastic rocks; Ordovician-Silurian arc succession; OrdovicianâLower Devonian shale, sandstone, conglomerate (2) | high elevation, magnetic low (2) | deep basin, magnetic low, low gravity (1) | extended crust (1) | low subglacial elevation (1) | province type assumed based on geophysical characteristics (1) | oceanic (1) | continental magmatic arc build on accreted terranes (1) | inboard part of CG is a chert-rich assemblage that locally contains a limestone block with Permian Tethyan fauna and Early Jurassic blueschist; outboard part of CG is a Late Jurassic and Cretaceous clastic-rich assemblage with local Cretaceous blueschist (1) | Neoproterozoic and early Paleozoic magmatic arc and associated clastic and carbonate rocks in islands of SE Alaska; in St. Elias Mtns, early Paleozoic continental shelf succession with carbonate, clastic and alkalic volcanic rocks (1) | Carboniferous to Permian chert-argillite, basalt; Pennsylvanian to Triassic shallow-water carbonate that probably formed as atoll capping seamounts; upper Permian to Middle Triassic primitive arc basalt, rhyolite and clastic rocks; ultramafic bodies (1) | magmatic arc rocks, with associated clastic and carbonate rocks, and conspicuous Late Triassic plume-related (?) tholeiitic basalt overlain by carbonate (1) | basal succession of metasedimentary rocks of continental margin affinity (Snowcap) overlain by up to three unconformity bounded sequences of arc and back-arc affinity (Finlayson, Klinkit, Klondike) (1) | primitive arc, oceanic rocks and accretionary complex of exotic origin (Baltican? detrital zircons); local basement to Mesozoic QN in southern BC (1) | Ladinian basalt, sandstone and siliceous shale; Toarcian-Aalenian conglomerate, sandstone, shale, andesite and dacite; Oxfordian sedimentary and volcanic rocks; Early Cretaceous conglomerate, sandstone and volcanic rocks (1) | Neoproterozoic to lower Devonian quartzose paragneiss, calc-silicate gneiss, orthogneiss with mixed NW Laurentian and âCaledonianâ detrital zircons; Devonian to Early Jurassic arc-related volcanic and clastic rocks and carbonate (1) | BR is similar to CC, but is Early Carboniferous to Late Jurassic, lacks large carbonate massifs and was finally accreted in the Cretaceous (1) | metabasalt (MORB), graphitic phyllite and metasandstone; Early Cretaceous blueschist/eclogite (1) | basalt seamount chain (part of Siletzia, which extends into southwestern Oregon) (1) | accretionary complex accompanying the Middle Jurassic â Early Cretaceous arc founded on WRâAX in southern BC; equivalent to CG (1) | Late Cretaceous accretionary complex overlain by Eocene marine and continental clastic rocks; Eocene basalt, probable segment of Siletzia offset along Queen Charlotte â Fairweather transform fault (1) | Eocene accretionary complex outboard of CG (1) | fragment of the western Laurentian continental margin displaced ~430 km along the Cenozoic Tintina fault; includes mainly carbonate and siliciclastic shelf facies, and minor off-shelf shale facies in the northern part of the terrane (1) | Precambrian basement terranes of the Canadian Shield (Laurentia) and thin lower Paleozoic sedimentary cover (1) | Cambrian to Devonian deep-water, basinal shale and sandstone (1) | Devonian to Cretaceous sedimentary and volcanic rocks; includes Permian flysch with detrital zircons suggesting sources in WRâAX (1) | metasedimentary rocks of continental margin affinity; intruded by Devonian orthogneiss; Late Jurassic blueschist metamorphism (1) | arc rocks in western Alaska associated with the subduction of AG oceanic terrane; includes Nyac (NY) and Togiak (TG) (1) | predominantly fine-grained siliciclastic rocks, shale and chert deposited off-shelf along the western Laurentian margin; local volcanic rocks (1) | dismembered accretionary complex related to KY arc; chert, argillite, basalt and ultramafic rocks of oceanic affinity (1) | metamorphic basement with ~970 Ma and 750-540 Ma meta-igneous rocks; Devonian arc volcanic and plutonic rocks; Jurassic and Cretaceous blueschist metamorphism (1) | meta-igneous basement of ~680-670 Ma and ~560-540 Ma; overlain by lower Paleozoic platformal sandstone and carbonate with Siberian fauna; Jurassic blueschist (1) | magmatic arc rocks equivalent to Mesozoic WR; late Paleozoic inherited zircons suggest basement of older arc rocks coeval to WR (1) | inferred province type (1) | conjugate correlation, multiple belts, both high and low linear magnetic belts (1) | hypothesized oceanic arc terrane (1) | high elevation, active volcanism, distinct magnetic pattern (1)
+  crust_type : continental (647) | transitional (136) | oceanic (131)
+  conjugate2 :  (913) | South Azania (1)
+  area : 913 valeurs, ex. 495700.5689486341 | 42463.62384673601 | 280239.9592250725 | 6957.591302284527 | 174925.39405813278 | 95986.58617618727 | 33393.91391533863 | 493167.3269142232 | 912553.650919768 | 25362.331613200276 | 191712.87931582666 | 80303.48213221085
+  rastérisé : couverture 98.7 % des pixels
+
+=== oc_boundaries : 93 objets, type POLYLINE, champs ['id', 'length']
+  id : 93 valeurs, ex. 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 11 | 12 | 13
+  length : 93 valeurs, ex. 138.29504805610898 | 576.7602456782686 | 1790.1984030400004 | 1335.501397147775 | 9.656758595500664 | 1472.7236356160809 | 3988.285070853585 | 5641.106695740629 | 529.3458453163781 | 2337.759153663592 | 311.6000851170972 | 362.7299963351399
+
+=== plate_boundaries : 571 objets, type POLYLINE, champs ['feature_id', 'feature', 'type', 'comment', 'plate1', 'plate2', 'level', 'length']
+  feature_id : 558 valeurs, ex. 115 | None | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+  feature : 220 valeurs, ex.  | Peru-Chile Trench | Middle America Trench | North Anatolian Fault Zone | New Guinea Trench | Cascadia Trench | Banda Trench | Main Pamir Thrust | Manilla Trench | Galapagos Ridge | Alpine Fault Zone | Southwest Indian Ridge
+  type : dextral transform (132) | collision zone (118) | subduction zone (100) | extension zone (82) | sinistral transform (64) | spreading center (56) | inferred (19)
+  comment :  (545) | diffuse boundary (6) | Sierra Madre del Sur (2) | no clear structures; bounary defined by change in seismicity (2) | diffuse boundary; inferred from seismicity (2) | no clear structures; boundary inferred (2) | transtensional zone (2) | no clear structures or seismicity (2) | poorly resolved boundary (2) | minimal seismicity; inferred boundary (1) | not an obvious boundary (1) | boundary not clear (1) | trench is no longer active (1) | doi:10.1029/2018JB016812 (1) | doi:10.1007/s10712-019-09564-6 (1)
+  plate1 : 140 valeurs, ex. Tien Shan | Sonora | Pacific | Somali | Tibet | Philippine | Banda Sea | Amur | Bering Sea | North Andes | Yangtze | Scotia
+  plate2 : 129 valeurs, ex. Eurasian | Pacific | North American | Australian | Sunda | Antarctic | African | South American | Caribbean | California Borderland | Nazca | Indian
+  level : 2 (361) | 1 (210)
+  length : 556 valeurs, ex. 896.7210962608115 | 290.486661667144 | 294.2248320129113 | 552.8829146409142 | 753.5202135748298 | 48.231534946570726 | 633.7113403231714 | 181.38244924356735 | 561.0182008750442 | 447.94790874428617 | 153.55231179643204 | 293.42620424600574
+
+=== plates : 280 objets, type POLYGON, champs ['plate', 'plate_code', 'subplate', 'poly_name', 'plate_type', 'crust_type', 'sea_name', 'domain', 'area', 'plate_ref', 'plate_id', 'id']
+  plate : Eurasian Plate (64) | North American Plate (41) | Australian Plate (41) | Pacific Plate (31) | Caribbean Plate (14) | African Plate (13) | Somali Plate (13) | Antarctic Plate (12) | South American Plate (12) | Philippine Plate (11) | Scotia Plate (9) | Indian Plate (6) | Arabian Plate (4) | Nazca Plate (4) | Juan de Fuca Plate (3) | Cocos Plate (2)
+  plate_code : 110 valeurs, ex. AU | NA | PA | AN | EU | SU | PS | CA | SC | AF | SA | SO
+  subplate : 141 valeurs, ex. Australian | North American | Pacific | Antarctic | Philippine | African | Scotia | Eurasian | Sunda | Somali | Indian | Arabian
+  poly_name : 264 valeurs, ex. North Zealandia | Pacific Basin | Southern Caspian Basin | South Zealandia | Solomon-Futuna | Nubia | Eastern Mediterranean Sea | North America | Kermadec Ridge | Red Sea (west) | Southern Ocean (Antarctic) | Antilles Ridges
+  plate_type : rigid plate (114) | deformation zone (84) | microplate (82)
+  crust_type : continental (167) | oceanic (113)
+  sea_name :  (101) | Pacific Ocean (47) | Atlantic Ocean (19) | Indian Ocean (14) | Caribbean Sea (14) | Philippine Sea (13) | Scotia Sea (10) | Southern Ocean (7) | Mediterranean Sea (5) | Bismarck Sea (5) | Banda Sea (5) | Tasman Sea (5) | Arctic Ocean (4) | Bering Sea (4) | Red Sea (3) | Sea of Okhotsk (3) | Solomon Sea (3) | Andaman Sea (2) | Gulf of California (2) | Gulf of Aden (2) | Coral Sea (2) | South China Sea (1) | Sulu Sea (1) | Celebes Sea (1) | Makassar Strait (1) | Aegean Sea (1) | Adriatic Sea (1) | Gulf of Mexico (1) | Molucca Sea (1) | Japan Sea (1) | Caspian Sea (1)
+  domain :  (167) | Back-Arc (45) | Pacific (22) | Indian (14) | Atlantic (13) | Tasman (6) | Philippine (4) | Arctic (4) | Tethys (3) | Mediterranean (2)
+  area : 280 valeurs, ex. 194416.73563592575 | 115107.94023891454 | 443404.46678629046 | 102823.97530374142 | 65644.75069543273 | 8180.922996791315 | 162543.87562641926 | 17431.005192501736 | 65712.82839103743 | 275941.09884114855 | 48928.541017948024 | 125821.60582662205
+  plate_ref : doi:10.1029/2001gc000252 (189) | doi:10.1029/2001gc000252 and doi:10.1144/sp504-2020-218 (30) | doi:10.5194/se-5-227-2014 (14) | doi:10.1130/G47985.1 (13) | doi:10.1029/2019jb018378 (8) |  (7) | doi:10.1111/j.1365-246x.2006.03236.x (4) | doi:10.1002/2017gl073704 (2) | doi:10.1111/j.1365-246x.2006.03236.x and doi:10.1144/sp504-2019-242 (2) | doi:10.1029/2009GL041127 (2) | doi:10.1029/2021gl093785 (2) | doi:10.1002/2016tc004443 (1) | doi:10.1016/j.tecto.2004.04.019 (1) | doi:10.1002/2015tc003869 (1) | doi:10.1144/sp504-2020-218 and doi:10.1029/2020gc009214 (1) | doi:10.1144/sp504-2020-218 and (1) | doi:10.1016/j.epsl.2017.08.035 (1) | doi:10.1029/2005GC001191 (1)
+  plate_id : 132 valeurs, ex. 600 | 400 | 700 | 100 | 1300 | 300 | 1400 | 1500 | 200 | 330 | 500 | 900
+  id : 276 valeurs, ex. 176 | 246 | 252 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
+  rastérisé : couverture 89.3 % des pixels
+
+=== GSHHS_I_L1 : 6042 objets, type POLYGON, champs ['id', 'level', 'source', 'parent_id', 'sibling_id', 'area']
+  id : 5707 valeurs, ex.  | 0-E | 0-W | 1 | 2 | 3 | 6 | 7 | 8 | 9 | 10 | 11
+  level : 1 (6042)
+  source : WVS (5681) |  (336) | WDBII (25)
+  parent_id : -1 (6042)
+  sibling_id : 5702 valeurs, ex. None | 0 | 97 | 112 | 525 | 1730 | 1 | 2 | 3 | 6 | 7 | 8
+  area : 6042 valeurs, ex. 457.44572732621236 | 0.763771876932895 | 1.613745069227652 | 28.76814325732915 | 80.238960162096 | 20.75048036649935 | 3.61215061952174 | 1.409938788649199 | 2.598638569293978 | 0.49961205817532 | 465.1066159672636 | 110.18770185013979
+  rastérisé : couverture 34.7 % des pixels
+
+=== Johansson_etal_2018_EarthByte_LIPs_v2 : 2526 objets, type POLYGON, champs ['PLATEID1', 'TYPE', 'FROMAGE', 'TOAGE', 'NAME', 'DESCR', 'GPGIM_TYPE', 'FEATURE_ID', 'REF', 'PLATEID2', 'RECON_METH', 'L_PLATE', 'R_PLATE', 'SPREAD_ASY', 'IMPORT_AGE']
+  PLATEID1 : 96 valeurs, ex. 901 | 602 | 401 | 701 | 911 | 315 | 101 | 702 | 714 | 102 | 302 | 982
+  TYPE : VP (2526)
+  FROMAGE : 279 valeurs, ex. 300.0 | 248.0 | 0.0 | 80.0 | 258.0 | 260.0 | 230.0 | 100.0 | 201.0 | 62.0 | 110.0 | 10.0
+  TOAGE : 0.0 (2503) | -999.0 (23)
+  NAME : 172 valeurs, ex.  | Oslo Rift (P C Dykes) | SIBERIAN TRAP, INTRUSIVE VOLCANICS | EMEISHAN DYKES, WESTERN SOUTH CHINA BLOCK | 3000 METERS SALA Y GOMEZ RIDGE, NAZCA PLATE, SOUTH PACIFIC | 4000M LINE ISLANDS, N. PACIFIC OCEAN | EMEISHAN VOLCANICS, WESTERN SOUTH CHINA BLOCK | 4000 METERS MID-PACIFIC SEAMOUNTS, NORTH PACIFIC | WRANGELLIA, NORTHWESTERN NORTH AMERICA | Central Atlantic Magmatic Province | 3000M TUAMOTUS SEAMOUNTS, PACIFIC OCEAN | 4000M MAGELLAN SEAMOUNTS, NW PACIFIC BASIN
+  DESCR : 242 valeurs, ex.  | Continental | AGE FROM CLOUARD AND BONNEVILLE (2005), INTERP | AGE FROM CLOUARD AND BONNEVILLE (2005) | Ages from Koppers et al. (2003), 120-100 Ma age range | EARLY TERTIARY BASALTS ONSHORE-OFFSHORE, E-GREEN | Used seafloor age, seems resonable as literature suggests on axis formation | Age from Koppers et al. (2003), average age, fig 3. | AGE FROM O'CONNOR AND DUNCAN (1990) INTERP AND DSDP | BASALT SUBCROPS, SIBERIAN TRAPS | LOVEJOY BASALT, CALIFORNIA, USA | AGE FROM O'CONNOR ET AL (1995), INTERP
+  GPGIM_TYPE : gpml:LargeIgneousProvince (2526)
+  FEATURE_ID : 2526 valeurs, ex. GPlates-6cd66a21-4b3c-4b31-bf75-b09a6a8e810e | GPlates-ce17482a-8351-4138-bd9e-098910291921 | GPlates-24307dab-256e-466e-b8a7-2f202bd0bace | GPlates-fa58366d-1f13-4f25-a800-fbff1b155b80 | GPlates-84f5c3e8-4ae8-463f-8711-f9862b91cc96 | GPlates-bbdfa893-12b7-4fae-b785-b26ecfc705f5 | GPlates-c4a1984d-b407-415d-9d32-5b35acf93e04 | GPlates-2b8a718f-c5c3-4a6b-b2ac-bf8a04cae0fa | GPlates-922c8343-f001-43f2-8f0c-bda7e8fb682c | GPlates-58ff4d1f-5e11-4043-9819-77cdb27a97d1 | GPlates-e0531095-46bf-408b-88e6-f816b7ae736f | GPlates-28c78cd4-5d12-4f4b-a85b-5bce5ebb9598
+  REF : EarthByte Database (1890) | Coffin, 2011 (PLATES project) (463) | Bryan (2008) (155) | Coffin, 2011 (PLATES project) Age from Clague1973 (8) | Coffin, 2011 (PLATES project) age baker, 1987 (4) | Coffin, 2011 (PLATES project) age Mitchell. 1983 (2) | Coffin (2005) (1) | Coffin, 2011 (PLATES project) ages from (1) | Coffin, 2011 (PLATES project) age o'connor 1995 (1) | Age from Davies, 1989 (1)
+  PLATEID2 : 0 (2526)
+  RECON_METH :  (2526)
+  L_PLATE : 0 (2526)
+  R_PLATE : 0 (2526)
+  SPREAD_ASY : 0.0 (2526)
+  IMPORT_AGE : 0.0 (2526)
+  rastérisé : couverture 7.2 % des pixels
+fin
