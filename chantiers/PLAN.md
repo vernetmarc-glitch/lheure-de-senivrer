@@ -122,6 +122,12 @@ démarrent.
 - Contrôles : chaque site atteint à sa date (10 % de son âge) ; plus d'autre espèce que
   *sapiens* après 30 000 ans.
 
+## S6b — Densité humaine lisible et fondée sur les données (Marc, 14/12/2026, 10 h 41)
+
+Retour de Marc : les petits points parlent peu ; depuis −10 000 la densité augmente sur place sans déplacement visible ; à −10 000 le maximum doit être au Croissant fertile et au Proche-Orient, pas en Europe du Nord. La densité doit s'appuyer sur des répartitions réalistes à différentes époques, puis interpoler entre elles.
+Contrôles à écrire d'abord (en échec) : maximum régional à −10 000 au Proche-Orient ; front néolithique conforme aux dates radiocarbone (Pinhasi et al. 2005) ; déplacement mesurable du centre de masse entre tranches ; totaux conformes à HYDE.
+Pistes : lumière continue calibrée sur Black Marble ; villes de Reba et al. 2016 (−3700 à 2000) ; densité radiocarbone p3k14c avant les villes ; interpolation par transport (la population se déplace au lieu de se fondre sur place) ; relief de population en option. Choix de représentation : Marc.
+
 ## S7 — L'orogenèse alpine, vue d'avion (`labo/alpes`)
 - 300 → 45 Ma : vue régionale de l'Europe (PaleoDEM) : chaîne hercynienne usée,
   Téthys alpine ouverte puis refermée (N15).

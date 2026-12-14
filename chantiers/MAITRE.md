@@ -72,3 +72,7 @@ film, s'arrête sur aujourd'hui et sur trois époques, lit chaque texte et chaqu
 Tout ce qui surprend, gêne ou paraît faux (nom officiel au lieu du nom courant, pays
 attendu sans nom, étiquette qui reste à l'écran sans objet, texte tronqué, rien qui
 réagit au zoom) devient un contrôle avant correction. La planche ne suffit pas.
+
+## Plafond hebdomadaire (Marc, 14/12/2026)
+
+Le projet laisse à Marc environ **10 % de la réserve hebdomadaire** pour ses autres usages de Claude (Kiff Kiff, pop-corn, feuilles de loyer…). Le maître ne voit pas le compteur : il travaille par lots courts en début de semaine, s'arrête au premier avertissement d'usage, et cale le nombre de passages par semaine sur le pourcentage que Marc lui indique.
