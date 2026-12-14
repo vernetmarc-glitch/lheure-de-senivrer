@@ -1,0 +1,822 @@
+{
+ "coupe": "Grenoble–Turin",
+ "note": "Balayage 15 (07/12, 20 h) : physique du balayage 14 (B : apport axial 1 mm/an ; C : sédiments faibles, 0,6 mm/an ; plaine européenne à 300 m après −14 Ma) plus un deuxième détachement du panneau européen sous les Alpes occidentales à −10 Ma (rupture2 : toute lithosphère plongeante à l'est du Briançonnais − 50 km cesse de tirer dès 80 km de profondeur ; Lippitsch et al. 2003, Fox et al. 2015 ; hypothèse). Coupes occidentales seulement (Grenoble–Turin, Argentera–Ligurie) : au balayage 14, aucune combinaison ne passait R17 (Vercors, sud de Grenoble sous la mer entre −6 et −4 Ma) ; sur 11 réalisations de Grenoble–Turin, 7 avaient un avant-pays proche de −1 à −9 km (panneau qui tire encore). Six graines nouvelles.",
+ "variantes": {
+  "S15Bg195_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 195,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg206_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 206,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg217_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 217,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg228_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 228,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg239_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 239,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg250_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 250,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg195_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 195,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg206_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 206,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg217_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 217,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg228_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 228,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg239_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 239,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Bg250_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    25,
+    10
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "apport_m_an": 0.001,
+   "apport_l_km": 80,
+   "graine": 250,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg195_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 195,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg206_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 206,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg217_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 217,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg228_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 228,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg239_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 239,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg250_Grenoble": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 250,
+   "coupe": "Grenoble–Turin",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg195_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 195,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg206_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 206,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg217_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 217,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg228_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 228,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg239_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 239,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  },
+  "S15Cg250_Argentera": {
+   "rupture_ma": -32,
+   "depot_erode": true,
+   "flu_ci": "granulite",
+   "phi_cs": [
+    30,
+    15
+   ],
+   "phi_sed": [
+    15,
+    3
+   ],
+   "surface_ouverte": true,
+   "rupture_domaines": "tous",
+   "europe_rigide_km": 250,
+   "europe_rappel_vy": true,
+   "europe_marge_rappel_km": 10,
+   "depot_bassins": true,
+   "pente_alluviale": 0.002,
+   "kd_mer": 200,
+   "Kf": 7e-06,
+   "C_sed": [
+    5000000.0,
+    1000000.0
+   ],
+   "apport_m_an": 0.0006,
+   "apport_l_km": 80,
+   "graine": 250,
+   "coupe": "Argentera–Ligurie",
+   "apport_debut_ma": -34,
+   "plaine_europe_m": 300,
+   "plaine_debut_ma": -14,
+   "rupture2_ma": -10,
+   "rupture2_prof_km": 80,
+   "rupture2_marge_km": 50
+  }
+ }
+}

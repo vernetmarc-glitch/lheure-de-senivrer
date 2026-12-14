@@ -17,6 +17,10 @@ exigences qu'elle sert est incomplète.
 
 ## 0. L'œuvre — intention
 
+> **19/11/2026 — intention élargie par Marc (D-39), remplace la suivante :** s'enivrer,
+> donner au spectateur la possibilité d'appréhender l'immensité des échelles de temps
+> et d'espace. Les trois frontières en sont le premier chapitre. Voir section N.
+
 **L'objet de l'œuvre est de faire comprendre visuellement trois limites de
 l'univers : l'univers observable, la sphère de Hubble et l'horizon des
 événements.** Tout le reste — la toile cosmique, les galaxies, les filaments, la
@@ -1077,3 +1081,59 @@ sphère de la matière observable reste tracée : à l'intérieur, l'univers mes
 l'observable ne peut pas effacer cette limite pour faire joli.*
 
 
+
+
+---
+
+## N — Refonte : du cosmos aux Alpes *(19/11/2026)*
+
+*Demande de Marc du 19/11/2026, 7 h 02 et 7 h 29. Proposition : Claude Doc « L'Heure de
+s'enivrer — Refonte : du cosmos aux Alpes ».*
+
+- **N0.** Intention : s'enivrer, appréhender l'immensité des échelles de temps et d'espace (D-39).
+- **N1.** Le zoom descend sans rupture de l'univers observable jusqu'au Soleil, puis à la Terre, puis à une vue d'avion des Alpes du Nord.
+- **N2.** En descendant, le centre du zoom quitte le centre de la Voie lactée pour suivre le Soleil, puis la Terre.
+- **N3.** En dézoomant depuis la Terre jeune, le Soleil en formation reste à l'écran.
+- **N4.** On voit les particules du nuage s'agglutiner, le Soleil s'allumer, sa périphérie se nettoyer à mesure que les planètes se forment.
+- **N5.** On voit la Terre se former par accrétion, puis la collision qui donne la Lune.
+- **N6.** On voit la Lune s'éloigner de la Terre au fil des milliards d'années.
+- **N7.** La Terre est montrée comme photographiée de l'espace, sans nuages, toujours à la même saison quand le temps défile vite.
+- **N8.** Les continents dérivent sur 4,5 milliards d'années ; on comprend que la Pangée et l'époque hercynienne n'en couvrent qu'environ un dixième.
+- **N9.** Reconstitutions scientifiques publiées là où elles existent ; au-delà, hypothèse signalée.
+- **N10.** Les glaces scintillent au rythme des glaciations ; les épisodes « boule de neige » sont visibles et racontés.
+- **N11.** Le climat se lit sur le globe.
+- **N12.** La vie se voit de l'espace là où elle change la couleur de la planète ; ce qui ne se voit pas est montré autrement, sans tricher.
+- **N13.** Hominines, genre *Homo*, différents hommes, puis *sapiens* colonisent la Terre en bouffées de lichen de couleurs différentes.
+- **N14.** Les vagues successives et le remplacement des autres espèces humaines par *sapiens* sont visibles.
+- **N15.** Un zoom mène de la Pangée et du massif hercynien à la Téthys, puis à la surrection des Alpes.
+- **N16.** Un film de 45 millions d'années, en vue d'avion, montre compression et érosion simultanées jusqu'au relief des Alpes du Nord.
+- **N17.** Relief réaliste ; on comprend les échelles de temps et la « machine à laver métamorphique ».
+- **N18.** Récits rangés par échelle (univers, galaxie, Système solaire, Terre, Alpes).
+- **N19.** Partout, le temps écoulé reste situé dans les 13,8 milliards d'années.
+- **N20.** Même exigence esthétique à toutes les échelles ; fluide sur téléphone.
+- **N21.** Les récits existants ne régressent pas.
+- **N22.** Depuis la même vue d'avion, on voit s'écouler les glaciers dans les vallées alpines, avec leurs avancées et leurs retraits, sur environ 100 000 ans, d'après les publications (D-42).
+- **N23.** Sur les deux derniers millions d'années, on finit par reconnaître Belledonne ; la barre de temps ralentit pour le montrer (D-41).
+- **N24.** Les résultats des chantiers sont publiés au fur et à mesure qu'ils améliorent l'œuvre (D-40).
+- **N25.** Chaque chantier a un visuel de référence, objectif esthétique de son rendu, et une signature chiffrée qui en devient un contrôle (23/11, Marc ; `docs/references-visuelles-refonte.md`).
+- **N26.** Le style de rendu est fixé par chantier : photoréaliste, simulation 3D ou animation (23/11).
+- **N27.** Un format de compression vidéo limite le poids des téléchargements et accroît la fluidité du défilement dans le temps (23/11).
+- **N28.** La vitesse d'avancée dans le temps est montrée en permanence par un compteur à aiguille dans un coin de la scène, de 1 an à 10 milliards d'années par seconde (23/11).
+- **N29.** L'humanité montre ses lignées successives et sa densité qui augmente au cours du temps (23/11).
+- **N30.** L'orogenèse alpine n'est pas une mer qui disparaît puis des massifs qui montent doucement : on voit des fragments de plaque continentale se déplacer, entrer en collision, se chevaucher, se soulever et s'éroder (23/11, Marc).
+- **N31.** Les reliefs anciens ne ressemblent pas au relief final ; ils se déplacent les uns par rapport aux autres ; les glaciers ne creusent les vallées actuelles qu'à la toute fin (23/11).
+- **N32.** Vue d'abord de l'ensemble des Alpes (l'Adria ferme la Téthys), puis zoom progressif sur la région de Grenoble à mesure qu'on approche du présent (23/11).
+- **N33.** Un modèle de mécanique des solides et des fluides simule la collision des couches rocheuses et leur érosion (23/11).
+- **N34.** Les Alpes montrent leur croissance physique jusqu'à leur altitude maximale passée ; Marc pense à près de 10 000 m — à confronter aux estimations publiées (23/11).
+- **N35.** La dérive des continents, depuis la formation de la Terre et l'impact de la Lune, repose sur un modèle de mécanique des roches, plus grossier que celui des Alpes, qui fait apparaître les chaînes de montagnes lors des collisions et rend compte de l'évolution des continents (23/11, Marc).
+- **N36.** On voit, avec un rendu réaliste, les grandes réunions continentales qui ont précédé la Pangée (Marc en compte sept) (23/11).
+- **N37.** Les continents changent de couleur et verdissent quand la vie colonise les terres ; l'explosion cambrienne est rendue visible d'une manière ou d'une autre (23/11).
+- **N38.** À partir de −10 000 ans, les points de densité humaine prennent un code couleur par zones qui représentent et nomment toutes les civilisations et empires connus ; on voit leur apparition, leur expansion et leur disparition (23/11, 22 h 19, Marc).
+- **N39.** La simulation ralentit à l'époque historique pour qu'on voie le détail des empires et civilisations depuis l'Antiquité jusqu'à l'établissement des États actuels (23/11).
+
+- **N40.** Une seule échelle de temps, **linéaire**, du Big Bang à aujourd'hui, toujours présente ; jamais d'échelle logarithmique, qui donne artificiellement plus d'importance au récent. On doit voir combien de temps met le Soleil (et la Terre) à se former au regard de l'âge de l'univers (14/12, Marc).
+- **N41.** Le compteur de vitesse est remplacé par un chantier « Échelles » : frises de temps secondaire et tertiaire qui agrandissent sur toute la largeur une fraction de la frise inférieure, la zone agrandie étant montrée sur la frise inférieure ; chaîne de zoom graduée montrant que le zoom n'est pas linéaire (14/12).
+- **N42.** On voit et on comprend comment s'est formé le Soleil depuis le Big Bang : vagues successives de formation d'étoiles qui enrichissent le gaz, la supernova qui a précédé la formation du nuage natal, l'amas d'étoiles sœurs, puis la dispersion du Soleil et de ses sœurs dans la galaxie, en récit visuel (14/12).
+- **N43.** L'orogenèse est une vraie simulation numérique de collision de plaques avec l'ensemble des couches (sédiments, croûtes, manteau) au comportement mécanique distinct ; mouvement des plaques globalement continu ; érosion à constantes de temps différentes selon les couches : effondrements de falaises quasi instantanés, lente érosion, remplissage des vallées par les sédiments. Pas une approximation 3D (14/12).
+- **N44.** L'état final de la simulation d'orogenèse est l'état actuel des Alpes, sans morphing grossier final ; la beauté est dans les dernières phases d'érosion et de surrection (14/12).
+- **N45.** Simulations et rendus sont externalisés au maximum (serveurs, centres de calcul) pour minimiser la consommation de jetons (14/12).

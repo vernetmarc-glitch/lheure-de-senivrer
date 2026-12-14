@@ -1,0 +1,77 @@
+rythme (heure de chaque sortie, une toutes les 5 orbites de la planète extérieure)
+01:56:36 gasdens0_2d.dat
+01:56:36 gasdens0.dat
+02:04:03 gasdens1.dat
+02:12:24 gasdens2.dat
+02:21:00 gasdens3.dat
+journal FARGO3D (fin)
+Field dust1dens has been created
+Field dust1energy has been created
+Field2D VxMed has been created
+Field dust1vx has been created
+Field Vx_temp has been created
+Field dust1vy has been created
+Field Vy_temp has been created
+Field2D rho0 has been created
+Field2D e0 has been created
+Field2D vx0 has been created
+Field2D vy0 has been created
+Field2D vz0 has been created
+Field dust2dens has been created
+Field dust2energy has been created
+Field2D VxMed has been created
+Field dust2vx has been created
+Field Vx_temp has been created
+Field dust2vy has been created
+Field Vy_temp has been created
+Field2D rho0 has been created
+Field2D e0 has been created
+Field2D vx0 has been created
+Field2D vy0 has been created
+Field2D vz0 has been created
+Found 6 communicators
+Standard version with no ghost zones in X
+OUTPUTS 0 at date t = 0.000000 OK
+Process 0 created the directory /tmp/f3s/monitor/gas
+Process 0 created the directory /tmp/f3s/monitor/dust1
+Process 0 created the directory /tmp/f3s/monitor/dust2
+OUTPUTS 1 at date t = 567.050000 OK
+OUTPUTS 2 at date t = 1134.100000 OK
+OUTPUTS 3 at date t = 1701.150000 OK
+...........................................................................................................................................................................code de sortie : 124 après 1500 s (minuteur à 1500 s)
+01:56:36 gasdens0_2d.dat
+01:56:36 gasdens0.dat
+02:04:03 gasdens1.dat
+02:12:24 gasdens2.dat
+02:21:00 gasdens3.dat
+dernière sortie complète après l'étape : 3
+CC ../src/compute_jy.c ==> compute_jy.o
+CC ../src/compute_jz.c ==> compute_jz.o
+CC ../src/mesh.c ==> mesh.o
+CC ../src/ram_advect.c ==> ram_advect.o
+CC ../src/ram_advect_lin.c ==> ram_advect_lin.o
+CC ../src/ram_compute_ustar.c ==> ram_compute_ustar.o
+CC ../src/ram_plm.c ==> ram_plm.o
+CC ymin_bound_0.c ==> ymin_bound_0.o
+CC ymin_bound_1.c ==> ymin_bound_1.o
+CC ymin_bound_2.c ==> ymin_bound_2.o
+CC ymax_bound_0.c ==> ymax_bound_0.o
+CC ymax_bound_2.c ==> ymax_bound_2.o
+CC ymax_bound_1.c ==> ymax_bound_1.o
+
+All objects are OK. Linking stage
+
+          FARGO3D SUMMARY:           
+          ===============            
+
+This built is PARALLEL (MPI). Use "make seq" to change that
+
+
+SETUP:      'hltau'         
+(Use "make SETUP=[valid_setup_string]" to change set up)
+(Use "make list" to see the list of setups implemented)
+(Use "make info" to see the current sticky build options)
+
+rm ymin_bound_2.c ymin_bound_0.c ymax_bound_1.c ymax_bound_2.c ymax_bound_0.c ymin_bound_1.c
+make[1]: Leaving directory '/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/f3d/bin'
+Skipping --

@@ -1,0 +1,32 @@
+Phantom instrumenté (Courant des grains : paire), reprise de disque_00049 pendant 8 min
+ Initial dust mass:           5.000000E-05
+ Initial total dust mass:      5.000000E-05
+> step 512 / 4096 t = 17586.14 dt = 0.087 moved 66154 in 4.9 cpu-s < | np = 75000 |
+> step 512 / 4096 t = 17586.14 dt = 0.087 moved 66154 in 4.9 cpu-s < | np = 75000 |
+-rw-r--r-- 1 runner runner 3938508288 Nov 30 23:42 fort.77
+22377888
+600000 enregistrements
+
+== gaz : 264133 enregistrements aux rangs profonds ; imposés par le limiteur de voisins : 100.0 %
+   contrainte propre (hors limiteur) : {np.str_('dt_gasdrag'): 88}
+   dt_gasdrag : R méd 12.0 UA (10–90 % 5.4–739.6) ; |z| méd 0.228 ; h méd 5.57 ; dti méd 0.18 ; dt_C méd 2.5 ; dt_f méd 22.6 ; dt_drag méd 0.18 ; ts_min méd 0.2 ; |f| méd 0.00042 ; v_sig méd 0.553
+   particules distinctes à pas propre profond : 11
+
+== poussière : 135867 enregistrements aux rangs profonds ; imposés par le limiteur de voisins : 99.4 %
+   contrainte propre (hors limiteur) : {np.str_('dt_drag'): 833}
+   dt_drag : R méd 21.2 UA (10–90 % 20.9–21.5) ; |z| méd 0.036 ; h méd 0.0921 ; dti méd 0.237 ; dt_C méd 3.68 ; dt_f méd 1e+29 ; dt_drag méd 0.237 ; ts_min méd 0.263 ; |f| méd 0 ; v_sig méd 0.00727
+   particules distinctes à pas propre profond : 124
+
+== enregistrements limités, par rayon (R en UA)
+  gaz R   0–16    n     561 : rang réel méd 11 ; rang propre méd 9 (écart méd 2, max 3) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 0.894 dt_C 1.68 dt_f 26 dt_drag 0.896 ; v_sig 0.496 ; h 2.74
+  gaz R  16–25    n    8264 : rang réel méd 11 ; rang propre méd 9 (écart méd 2, max 5) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 1.28 dt_C 2.53 dt_f 27 dt_drag 1.31 ; v_sig 0.218 ; h 1.79
+  gaz R  25–40    n   29224 : rang réel méd 11 ; rang propre méd 7 (écart méd 4, max 6) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 3.47 dt_C 3.66 dt_f 41.2 dt_drag 110 ; v_sig 0.162 ; h 1.87
+  gaz R  40–60    n   48414 : rang réel méd 11 ; rang propre méd 7 (écart méd 4, max 6) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 4.22 dt_C 4.22 dt_f 67.2 dt_drag 327 ; v_sig 0.182 ; h 2.39
+  gaz R  60–90    n   76724 : rang réel méd 11 ; rang propre méd 6 (écart méd 5, max 6) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 5.78 dt_C 5.78 dt_f 108 dt_drag 865 ; v_sig 0.172 ; h 3.19
+  gaz R  90–150   n   88013 : rang réel méd 11 ; rang propre méd 6 (écart méd 5, max 7) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 10.1 dt_C 10.1 dt_f 181 dt_drag 5.84e+03 ; v_sig 0.147 ; h 4.97
+  gaz R 150–1000000000 n   12845 : rang réel méd 11 ; rang propre méd 4 (écart méd 7, max 10) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 38.9 dt_C 39.1 dt_f 377 dt_drag 9e+28 ; v_sig 0.117 ; h 15.3
+  poussière R  16–25    n   41634 : rang réel méd 11 ; rang propre méd 7 (écart méd 4, max 5) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 4.65 dt_C 5.09 dt_f 1e+29 dt_drag 6.34 ; v_sig 0.0154 ; h 0.237
+  poussière R  25–40    n   21610 : rang réel méd 11 ; rang propre méd 6 (écart méd 5, max 6) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 8.61 dt_C 8.61 dt_f 1e+29 dt_drag 125 ; v_sig 0.031 ; h 0.89
+  poussière R  40–60    n   22541 : rang réel méd 11 ; rang propre méd 5 (écart méd 6, max 7) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 15.1 dt_C 15.1 dt_f 1e+29 dt_drag 298 ; v_sig 0.0252 ; h 1.27
+  poussière R  60–90    n   44638 : rang réel méd 11 ; rang propre méd 4 (écart méd 7, max 7) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 22.9 dt_C 22.9 dt_f 1e+29 dt_drag 739 ; v_sig 0.0191 ; h 1.46
+  poussière R  90–150   n    4611 : rang réel méd 11 ; rang propre méd 4 (écart méd 7, max 8) ; rang voisins méd 12 (≥ réel+1 : 100 %) ; dti méd 35.8 dt_C 35.8 dt_f 1e+29 dt_drag 1.36e+03 ; v_sig 0.0278 ; h 3.18

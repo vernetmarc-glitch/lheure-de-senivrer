@@ -1,0 +1,38 @@
+plage publiée : 1800 Ma -> aujourd'hui
+OK    C2  accord terres/mers aujourd'hui = 98.45 % (seuil 95 %)
+OK    C3  bloc continental (> -200 m) d'un seul tenant : 320 Ma 100 %, 300 Ma 97 %, 280 Ma 99 %, 260 Ma 99 %, 240 Ma 100 %, 220 Ma 99 %, 200 Ma 99 % (seuil 80 %) ; indicateur, terres émergées : 320 Ma 81 %, 300 Ma 83 %, 280 Ma 79 %, 260 Ma 74 %, 240 Ma 99 %, 220 Ma 94 %, 200 Ma 98 %
+ÉCHEC C4  pixels plus sombres que leurs deux voisins, 5 passes : 0.396 %, 0.396 %, 0.396 %, 0.396 %, 0.396 % (pire à 575.0 Ma ; seuil 0,2 %)
+OK    C5  plus grand saut de surface émergée : 0.94 % (vers 255.5 Ma ; seuil 1 %)
+OK    C6  1800 Ma→0 = 39.65 % (attendu 39.65 %) ; avant 1800 Ma hachuré = 60.35 % (attendu 60.35 %), « à venir » ; borne : t demandé 4540 -> 1800 Ma, glissière [0, 1800] ; Pangée+hercynien = 4.51 % (attendu 4.52 %)
+OK    C7  lat. subsolaire [23.44, 23.44, 23.44] ; calotte nord 0.317, sud 0.032 au terminateur
+OK    C8  anneau RVB [0.252, 0.39, 0.63] ; au-delà [0.023, 0.036, 0.059]
+OK    C9  glisser : lon 30.0→-7.0 ; lecture : 600→575.9 Ma
+OK    C10  terres ΔE 1.8 (rendu L*a*b* [60.2, 4.1, 23.2], Blue Marble [58.4, 4.1, 23.0]) ; mers ΔE 2.6 (rendu L*a*b* [3.6, 1.9, -8.7], Blue Marble [1.6, 1.7, -7.1]) ; L* mers 3.6 < terres 60.2
+OK    C11  64 px, hors du globe True, dans l'écran True ; arrêt : aiguille -146.0° (butée -146°) ; lecture : 1.5e+07 ans/s -> attendu 58.8°, aiguille 58.7° ; « Ma100 Ma10 Ga15 millions d'années par seconde » ; en lecture, boîte de 160 px de haut, à 2.7 px du globe
+OK    C12  terres visibles éclairées : 0 Ma 98 %, 66 Ma 99 %, 250 Ma 99 %, 540 Ma 91 %, 700 Ma 94 %, 1000 Ma 96 %, 1600 Ma 92 % (seuil 60 %)
+OK    C13  plus grand bloc continental : Nuna 82 % (à 1450 Ma), Rodinia 72 % (à 930 Ma), Gondwana 71 % (à 500 Ma), Pangée 100 % (à 320 Ma) (seuil 70 %)
+OK    C14  Nuna 1600 Ma max 5543 m ; Grenville 1070 Ma max 5215 m, 90e c. 3731 -> 455 m à 920 Ma ; panafricain 620 Ma max 7391 m, 90e c. 6809 -> -3360 m à 470 Ma ; calédonien 420 Ma max 3977 m, 90e c. 2322 -> 1489 m à 270 Ma ; hercynien 300 Ma max 4931 m, 90e c. 2511 -> 586 m à 150 Ma ; Himalaya 0 Ma max 6156 m ; Andes 0 Ma max 4886 m ; Alpes 0 Ma max 2788 m
+OK    C15  terres éclairées vertes : 540 Ma 0.5 %, 500 Ma 0.7 %, 470 Ma 0.7 %, 420 Ma 0.3 %, 380 Ma 1.1 %, 340 Ma 10.4 %, 300 Ma 17.7 % (≤ 1 % jusqu'à 470 Ma ; +15 points de 420 à 300 Ma)
+OK    C16  7 réunions à leur âge, statuts signalés ; ruban : 198 étages, genres à 545 Ma 161, à 520 Ma 833
+OK    C17  hors de la plage affichée
+OK    C18  trait de côte, méthode des boîtes 1–64 px : 0 Ma D = 1.166, 66 Ma D = 1.234, 300 Ma D = 1.197, 445 Ma D = 1.184, 540 Ma D = 1.183, 650 Ma D = 1.265, 900 Ma D = 1.252, 1600 Ma D = 1.256 (fourchette 1,12–1,30 ; côtes réelles mesurées de même aujourd'hui)
+OK    C19  énergie de l'ombrage, 2–20 km : aujourd'hui 8.92e-05, 66 Ma 287 %, 300 Ma 113 %, 445 Ma 217 %, 540 Ma 128 %, 650 Ma 186 %, 900 Ma 200 %, 1600 Ma 105 % (seuil 60 % d'aujourd'hui)
+ÉCHEC C20  déserts d'aujourd'hui L*a*b* [51.2, 3.6, 21.7] ; 480 Ma ΔE 6.6 ([56.3, 3.2, 17.5]) ; 540 Ma ΔE 6.4 ([57.0, 3.3, 19.1]) ; 650 Ma ΔE 7.6 ([56.2, 2.4, 16.2]) ; 900 Ma ΔE 6.0 ([55.1, 2.7, 17.3]) ; 1600 Ma ΔE 10.6 ([60.3, 3.9, 16.4]) (seuil 10)
+OK    C21  écart type local de a* sur les terres vertes : aujourd'hui 0.90 (4887 px verts), 300 Ma 1.97 (3595 px), 200 Ma 1.54 (5828 px), 100 Ma 1.14 (4089 px) (seuil 60 % d'aujourd'hui)
+OK    C22  Sturtien 690 Ma : 98 % blanc au-delà de 0° (10940 px) ; Marinoen 645 Ma : 98 % blanc au-delà de 0° (8039 px) ; Hirnantien 444 Ma : 98 % blanc au-delà de 55° (702 px) ; fin du Paléozoïque 300 Ma : 100 % blanc au-delà de 50° (2324 px) ; 500 Ma : 0.0 % blanc ; 400 Ma : 0.0 % blanc ; 200 Ma : 0.0 % blanc ; 100 Ma : 0.0 % blanc
+OK    C23  aucun chevauchement, aucune date contradictoire, aucun récit coupé
+OK    C24  zoomé 1.00 km/point, 10 s sans toucher : centre déplacé de 0.0 km ; lecture de 300 à 253 Ma : la croûte au centre a glissé de 0 km (0.0 km/Ma)
+OK    C25  « temps arrêté » sur la neige : texte 0.74, fond médian 0.06, contraste 6.9 (seuil 4,5)
+OK    C26  énergie 2–20 km rapportée à la Terre réelle (Blue Marble 500 m) : aujourd'hui (même lieu) : volga 0.74, ontario 0.68, hoggar 0.82, alpes 0.87 ; 300 Ma 1.07 / 1.00 ; 445 Ma 1.04 / 2.10 ; 540 Ma 1.25 / 1.10 (fourchette 0,6–3 ; passé rapporté à la roche nue réelle, Tibesti, Arabie, Australie : 0,6 à 4.4)
+OK    C27  alignement sur les méridiens actuels de la croûte aujourd'hui > 60° sous les glaces : 540 Ma -0.028 (3501 px ; sous 45° : -0.023) ; 445 Ma -0.035 (2591 px ; sous 45° : -0.016) ; 300 Ma +0.003 (1078 px ; sous 45° : -0.091) ; 250 Ma +0.024 (1172 px ; sous 45° : -0.086) (seuil +0,05)
+OK    C28  mer en vue rapprochée (1.00 km/point), part de l'énergie du gradient alignée sur la grille (à 10° des axes, 2 × l'axe le moins chargé) : aujourd’hui 0.081 (118341 pts), 66 Ma 0.197 (119884 pts), 150 Ma 0.003 (102558 pts), 250 Ma 0.019 (83979 pts), 300 Ma 0.051 (137394 pts), 445 Ma 0.171 (120265 pts), 540 Ma 0.026 (137394 pts) (seuil 0,27 ; sans direction : 0,222 ; aujourd'hui pour mémoire)
+OK    C29  mers peu profondes, courbure de la couleur sur les lignes de la grille de l'état / au cœur des mailles : 66 Ma (8 km 1.05, 4 km 1.06, 2 km 1.02) ; 150 Ma (8 km 1.02, 4 km 1.00, 2 km 0.99) ; 250 Ma (8 km 1.05, 4 km 1.02, 2 km 1.00) ; 300 Ma (8 km 1.05, 4 km 1.01, 2 km 0.97) ; 445 Ma (8 km 1.10, 4 km 1.05, 2 km 0.98) ; 540 Ma (8 km 1.07, 4 km 1.05, 2 km 1.00) (seuil 1,2 ; sans grille : 1 ; mer d'aujourd'hui, photographie : 1,02–1,06)
+OK    C30  copies presque identiques (corrélation ≥ 0,9, quarts de tour et retournements compris) à moins de 3 000 km : sol-nu.jpg 1/34 blocs rouges doublés (3 %) ; sol-vert.jpg 1/79 blocs rouges doublés (1 %) (seuil 5 % ; Blue Marble de juin : 2/87, 2 %)
+OK    C31  verts voilés de gris-blanc sur la croûte aujourd'hui enneigée en juin, vue rapprochée (8 et 2 km par point) : 66 Ma Norvège 2 km 0.1 %, 66 Ma Alpes 2 km 0.6 %, 66 Ma Rocheuses 2 km 0.0 %, 100 Ma Norvège 2 km 0.2 %, 100 Ma Alpes 2 km 1.5 %, 100 Ma Rocheuses 2 km 0.1 %, 100 Ma Alaska 2 km 0.3 %, 200 Ma Norvège 2 km 0.1 %, 200 Ma Alpes 2 km 0.7 %, 200 Ma Alaska 2 km 3.1 % (seuil 4 % ; verts réels aujourd'hui, plaines et forêts tempérées et tropicales : 0–3 %)
+OK    C1  WebGL2 True ; 0 erreur(s) 
+
+29/31 contrôles passés
+
+real	17m37.401s
+user	1m9.379s
+sys	0m10.558s

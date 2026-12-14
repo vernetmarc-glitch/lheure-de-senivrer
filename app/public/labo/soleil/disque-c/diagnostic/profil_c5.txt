@@ -1,0 +1,86 @@
+sortie    0 : t =        0 ans ; poussière 25000 points (100.0 % de la masse initiale), gaz 8192 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 0 
+sortie    3 : t =     8562 ans ; poussière 24229 points ( 97.4 % de la masse initiale), gaz 8192 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 14 [12→13 UA ×10.5] [13→15 UA ×8.9] [15→17 UA ×80.7] [17→19 UA ×10.3] [19→23 UA ×2.2] [23→28 UA ×14.5] [28→32 UA ×7.5] [32→36 UA ×7.6] [36→41 UA ×14.1] [41→45 UA ×2.3] [48→59 UA ×6.3] [59→69 UA ×2.6] [69→80 UA ×3.4] [80→88 UA ×5.6]
+sortie    6 : t =    17124 ans ; poussière 24086 points ( 96.9 % de la masse initiale), gaz 8129 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 10 [14→17 UA ×47859.3] [17→20 UA ×12.4] [23→28 UA ×22.6] [28→32 UA ×10.2] [32→37 UA ×9.2] [37→42 UA ×43.1] [42→57 UA ×56.3] [57→67 UA ×8.7] [67→80 UA ×11.3] [80→92 UA ×19.9]
+sortie    9 : t =    25685 ans ; poussière 24139 points ( 96.8 % de la masse initiale), gaz 8090 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 10 [13→17 UA ×98765848.1] [17→20 UA ×9.3] [22→28 UA ×27.5] [28→32 UA ×5.5] [32→37 UA ×5.6] [37→43 UA ×81.7] [43→57 UA ×135.5] [57→68 UA ×20.9] [68→80 UA ×27.1] [80→90 UA ×35.7]
+sortie   13 : t =    37101 ans ; poussière 24145 points ( 96.8 % de la masse initiale), gaz 7886 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 9 [13→17 UA ×92373778.6] [17→28 UA ×794.3] [28→32 UA ×2.8] [32→36 UA ×3.3] [36→43 UA ×373.0] [43→57 UA ×259.1] [57→68 UA ×38.7] [68→80 UA ×48.2] [80→95 UA ×103.8]
+sortie   16 : t =    45663 ans ; poussière 24142 points ( 96.8 % de la masse initiale), gaz 7966 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 8 [13→17 UA ×108042414.0] [17→29 UA ×3038.6] [32→36 UA ×2.3] [36→44 UA ×1658.9] [44→57 UA ×328.0] [57→68 UA ×44.3] [68→82 UA ×68.9] [82→94 UA ×175.7]
+sortie   19 : t =    54224 ans ; poussière 24349 points ( 96.8 % de la masse initiale), gaz 7888 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×131414839.5] [18→29 UA ×13832.0] [36→44 UA ×7626.5] [44→57 UA ×357.6] [57→68 UA ×40.7] [68→82 UA ×71.5] [82→95 UA ×211.3]
+sortie   22 : t =    62786 ans ; poussière 24162 points ( 96.8 % de la masse initiale), gaz 7913 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×222707491.5] [18→29 UA ×73156.2] [35→44 UA ×38050.7] [44→56 UA ×358.8] [56→68 UA ×45.1] [68→82 UA ×90.0] [82→95 UA ×243.0]
+sortie   25 : t =    71348 ans ; poussière 24241 points ( 96.8 % de la masse initiale), gaz 7898 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×139921402.0] [18→29 UA ×423331.1] [35→44 UA ×205581.3] [44→57 UA ×353.4] [57→68 UA ×39.2] [68→82 UA ×82.6] [82→94 UA ×243.6]
+sortie   28 : t =    79910 ans ; poussière 24179 points ( 96.8 % de la masse initiale), gaz 7760 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×236551530.4] [18→29 UA ×2644101.1] [35→44 UA ×1303358.0] [44→57 UA ×332.5] [57→69 UA ×32.3] [69→82 UA ×73.5] [82→94 UA ×269.1]
+sortie   32 : t =    91325 ans ; poussière 23992 points ( 96.8 % de la masse initiale), gaz 7744 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×171003837.5] [18→30 UA ×31661575.8] [34→44 UA ×14265582.5] [44→57 UA ×283.7] [57→68 UA ×20.4] [68→82 UA ×46.8] [82→94 UA ×217.8]
+sortie   35 : t =    99887 ans ; poussière 24129 points ( 96.8 % de la masse initiale), gaz 7580 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×252645360.6] [18→30 UA ×181746075.5] [33→44 UA ×85199096.6] [44→57 UA ×262.8] [57→68 UA ×17.9] [68→82 UA ×42.3] [82→94 UA ×172.1]
+sortie   38 : t =   108449 ans ; poussière 24311 points ( 96.8 % de la masse initiale), gaz 7621 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×163907626.1] [18→31 UA ×1107381531.1] [31→44 UA ×525227379.2] [44→57 UA ×271.6] [57→68 UA ×14.0] [68→82 UA ×32.2] [82→95 UA ×153.4]
+sortie   41 : t =   117011 ans ; poussière 23971 points ( 96.8 % de la masse initiale), gaz 7514 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×283525162.1] [18→31 UA ×4667666474.6] [31→44 UA ×2311587596.2] [44→57 UA ×300.9] [57→69 UA ×10.9] [69→82 UA ×24.5] [82→95 UA ×154.3]
+sortie   44 : t =   125572 ans ; poussière 24136 points ( 96.8 % de la masse initiale), gaz 7596 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×143878372.7] [18→32 UA ×15252765873.8] [32→44 UA ×7524800217.3] [44→57 UA ×349.3] [57→68 UA ×8.5] [68→82 UA ×18.4] [82→96 UA ×168.5]
+sortie   47 : t =   134134 ans ; poussière 24180 points ( 96.8 % de la masse initiale), gaz 7529 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×203408243.5] [18→32 UA ×24325016789.9] [32→44 UA ×11923943803.2] [44→57 UA ×416.0] [57→68 UA ×6.5] [68→82 UA ×14.0] [82→96 UA ×203.8]
+sortie   51 : t =   145550 ans ; poussière 24077 points ( 96.8 % de la masse initiale), gaz 7462 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×167264327.3] [18→31 UA ×27028417538.1] [31→44 UA ×13959390331.8] [44→58 UA ×634.9] [58→68 UA ×5.5] [68→82 UA ×11.7] [82→97 UA ×289.2]
+sortie   54 : t =   154112 ans ; poussière 24110 points ( 96.8 % de la masse initiale), gaz 7525 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×282513026.6] [18→32 UA ×24441226423.0] [32→44 UA ×13019886675.8] [44→58 UA ×899.7] [58→68 UA ×4.5] [68→82 UA ×9.0] [82→97 UA ×366.6]
+sortie   57 : t =   162673 ans ; poussière 24153 points ( 96.8 % de la masse initiale), gaz 7441 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×264788578.1] [18→32 UA ×30285406048.1] [32→44 UA ×15734851937.5] [44→58 UA ×1268.8] [58→68 UA ×3.7] [68→82 UA ×7.5] [82→97 UA ×531.6]
+sortie   60 : t =   171235 ans ; poussière 24091 points ( 96.8 % de la masse initiale), gaz 7260 ; paires anneau/sillon de contraste ≥ 2 dans Σ_poussière : 7 [13→18 UA ×195423103.3] [18→32 UA ×30075653912.0] [32→44 UA ×15233352212.7] [44→58 UA ×1728.8] [58→68 UA ×3.1] [68→81 UA ×6.1] [81→97 UA ×756.9]
+
+R (UA) | Σ_gaz/Σ_gaz(0) | Σ_poussière/Σ_poussière(0) — dernier instant
+   9.0   1.003     1.006
+   9.5   1.005     1.007
+   9.9   0.981     0.534
+  10.3   0.898     0.064
+  10.8   0.719     0.004
+  11.3   0.487     0.000
+  11.8   0.289     0.000
+  12.3   0.186     0.000
+  12.9   0.153     0.000
+  13.4   0.154     0.000
+  14.0   0.190     0.000
+  14.7   0.309     0.000
+  15.3   0.572     0.027
+  16.0   0.874     0.715
+  16.7   1.065     4.173
+  17.5   1.173     8.064
+  18.3   1.236     6.650
+  19.1   1.269     3.304
+  20.0   1.299     1.527
+  20.9   1.333     0.721
+  21.8   1.348     0.300
+  22.8   1.367     0.093
+  23.8   1.309     0.017
+  24.9   1.183     0.002
+  26.0   0.930     0.000
+  27.2   0.669     0.000
+  28.4   0.458     0.000
+  29.7   0.336     0.000
+  31.0   0.312     0.000
+  32.4   0.293     0.000
+  33.8   0.319     0.000
+  35.4   0.376     0.000
+  36.9   0.549     0.001
+  38.6   0.827     0.070
+  40.3   1.158     1.050
+  42.2   1.362     6.545
+  44.0   1.468     9.522
+  46.0   1.508     2.818
+  48.1   1.438     0.469
+  50.3   1.263     0.049
+  52.5   1.008     0.013
+  54.9   0.741     0.009
+  57.3   0.513     0.008
+  59.9   0.362     0.009
+  62.6   0.292     0.014
+  65.4   0.283     0.025
+  68.4   0.272     0.028
+  71.4   0.261     0.023
+  74.6   0.280     0.014
+  78.0   0.312     0.007
+  81.5   0.465     0.006
+  85.2   0.699     0.044
+  89.0   0.941     0.730
+  93.0   1.146     2.523
+  97.2   1.317     5.023
+ 101.5   1.354     2.752
+ 106.1   1.332     0.716
+ 110.9   1.329     0.179
+ 115.9   1.266     0.035
+ 121.1   1.177     0.008
+ 126.5   1.117     0.007
+ 132.2   1.045     0.036
+ 138.1   1.008     0.710
+ 144.3   1.004     1.057

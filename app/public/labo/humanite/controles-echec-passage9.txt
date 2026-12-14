@@ -1,0 +1,4 @@
+ÉCHEC  C33  Old Kingdom of Egypt (-2500) : « Ancien Empire de l'Égypte » au lieu de « Ancien Empire égyptien » ; Middle Kingdom of Egypt (-1900) : « Moyen Empire » au lieu de « Moyen Empire égyptien » ; New Kingdom of Egypt (-1400) : « Nouvel Empire » au lieu de « Nouvel Empire égyptien » ; Indus Valley Civilization (-2300) : « Civilisation de la vallée de l'Indus » au lieu de « Civilisation de l'Indus » ; Achaemenid Empire (-480) : « Empire achéménide » au lieu de « Empire perse achéménide » ; Roman Empire (100) : « Empire byzantin » au lieu de « Empire romain » ; Ptolemaic Kingdom (-200) : « Royaume ptolémaïque » au lieu de « Égypte ptolémaïque » ; Gupta Empire (400) : « Empire Gupta » au lieu de « Empire gupta »
+0/1 contrôles passés
+ÉCHEC  C34  −2500 : pas de « Civilisation de l'Indus » (Ancien Empire égyptien, Cités-États sumériennes, Mégalithes atlantiques (Carnac)) ; zoomé, le globe brouille la légende (25/255)
+0/1 contrôles passés

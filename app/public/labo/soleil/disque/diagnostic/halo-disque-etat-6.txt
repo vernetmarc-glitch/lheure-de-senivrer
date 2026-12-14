@@ -1,0 +1,87 @@
+etat/run/disque_00049 ; t = 2792 ans ; 43815 gaz, 22361 poussière ; dtmax 358
+gaz par distance à l'étoile r (sphère) et par h :
+  r     0–120   :  37071 part. (84.61 % du gaz) ; h méd 3.07 max 11.3 UA
+  r   120–150   :   4511 part. (10.30 % du gaz) ; h méd 6.84 max 16.3 UA
+  r   150–200   :   1646 part. (3.76 % du gaz) ; h méd 13.1 max 38.4 UA
+  r   200–250   :    427 part. (0.97 % du gaz) ; h méd 25.5 max 48.8 UA
+  r   250–300   :     47 part. (0.11 % du gaz) ; h méd 52 max 67.5 UA
+  r   300–500   :     80 part. (0.18 % du gaz) ; h méd 96.6 max 145 UA
+  r   500–1000000000 :     33 part. (0.08 % du gaz) ; h méd 179 max 243 UA
+gaz dont le noyau (2h) dépasse 20 UA : 2365 ; r méd 171 UA ; |z| méd 26.1 UA
+  rangs réels de la sortie (0→15) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4597, 61558, 21, 0, 0]
+  gaz à R > 60 UA au rang réel ≥ 12 : 27491 ; rang max de leurs voisins : {12: 27491}
+  arêtes vers un voisin au moins aussi profond : 2143018 ; longueur méd 6.11 UA (90 % 14.1) ; h porteur méd 4.02
+
+== tel quel : 66176 particules (43815 gaz)
+  grains de l'anneau (19,5–22 UA) : 4564 ; dt_C min 0.295 méd 0.942 ; v_sig méd 0.0657 (code), soit 1.96 km/s
+  voisin qui fixe le pire grain : gaz à r 17.5 UA, R 17.5, z -0.8, h 2.01 ; distance 3.9 UA ; |v_s − v_k| 1.05 km/s
+  voisins responsables (anneau) : r méd 19 UA, h méd 1.86 ; à r > 150 UA : 0 %
+  gaz : rangs après limiteur (0→15) [0, 107, 2925, 11725, 12881, 9741, 2786, 1332, 1060, 1039, 219, 0, 0, 0, 0, 0]
+  poussière : rangs après limiteur (0→15) [0, 0, 0, 68, 1970, 7638, 3882, 1291, 1900, 4403, 1183, 26, 0, 0, 0, 0]
+  rangs propres (Courant seul) : max 11 ; après limiteur : médiane 5, max 11
+  coût estimé par dtmax (Σ 2^rang) : 6.7e+06 ; sans limiteur 4.86e+06
+  rangs réels de la sortie (0→15) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4591, 61504, 21, 0, 0]
+  gaz à R > 60 UA au rang réel ≥ 12 : 27437 ; rang max de leurs voisins : {12: 27437}
+  arêtes vers un voisin au moins aussi profond : 2138794 ; longueur méd 6.11 UA (90 % 13.9) ; h porteur méd 4.02
+
+== R_kill = 400 UA (retire 60 gaz = 0.14 % ; 0 grains) : 66116 particules (43755 gaz)
+  grains de l'anneau (19,5–22 UA) : 4564 ; dt_C min 0.295 méd 0.942 ; v_sig méd 0.0657 (code), soit 1.96 km/s
+  voisin qui fixe le pire grain : gaz à r 17.5 UA, R 17.5, z -0.8, h 2.01 ; distance 3.9 UA ; |v_s − v_k| 1.05 km/s
+  voisins responsables (anneau) : r méd 19 UA, h méd 1.86 ; à r > 150 UA : 0 %
+  gaz : rangs après limiteur (0→15) [0, 63, 2909, 11725, 12881, 9741, 2786, 1332, 1060, 1039, 219, 0, 0, 0, 0, 0]
+  poussière : rangs après limiteur (0→15) [0, 0, 0, 68, 1970, 7638, 3882, 1291, 1900, 4403, 1183, 26, 0, 0, 0, 0]
+  rangs propres (Courant seul) : max 11 ; après limiteur : médiane 5, max 11
+  coût estimé par dtmax (Σ 2^rang) : 6.7e+06 ; sans limiteur 4.86e+06
+  gain estimé : × 1.00
+  rangs réels de la sortie (0→15) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4585, 61457, 21, 0, 0]
+  gaz à R > 60 UA au rang réel ≥ 12 : 27390 ; rang max de leurs voisins : {12: 27390}
+  arêtes vers un voisin au moins aussi profond : 2133852 ; longueur méd 6.10 UA (90 % 13.8) ; h porteur méd 4.01
+
+== R_kill = 300 UA (retire 113 gaz = 0.26 % ; 0 grains) : 66063 particules (43702 gaz)
+  grains de l'anneau (19,5–22 UA) : 4564 ; dt_C min 0.295 méd 0.942 ; v_sig méd 0.0657 (code), soit 1.96 km/s
+  voisin qui fixe le pire grain : gaz à r 17.5 UA, R 17.5, z -0.8, h 2.01 ; distance 3.9 UA ; |v_s − v_k| 1.05 km/s
+  voisins responsables (anneau) : r méd 19 UA, h méd 1.86 ; à r > 150 UA : 0 %
+  gaz : rangs après limiteur (0→15) [0, 295, 2648, 11701, 12881, 9741, 2786, 1332, 1060, 1039, 219, 0, 0, 0, 0, 0]
+  poussière : rangs après limiteur (0→15) [0, 0, 0, 68, 1970, 7638, 3882, 1291, 1900, 4403, 1183, 26, 0, 0, 0, 0]
+  rangs propres (Courant seul) : max 11 ; après limiteur : médiane 5, max 11
+  coût estimé par dtmax (Σ 2^rang) : 6.69e+06 ; sans limiteur 4.85e+06
+  gain estimé : × 1.00
+  rangs réels de la sortie (0→15) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4580, 61415, 21, 0, 0]
+  gaz à R > 60 UA au rang réel ≥ 12 : 27348 ; rang max de leurs voisins : {12: 27348}
+  arêtes vers un voisin au moins aussi profond : 2129906 ; longueur méd 6.09 UA (90 % 13.7) ; h porteur méd 4.01
+
+== R_kill = 250 UA (retire 160 gaz = 0.37 % ; 0 grains) : 66016 particules (43655 gaz)
+  grains de l'anneau (19,5–22 UA) : 4564 ; dt_C min 0.295 méd 0.942 ; v_sig méd 0.0657 (code), soit 1.96 km/s
+  voisin qui fixe le pire grain : gaz à r 17.5 UA, R 17.5, z -0.8, h 2.01 ; distance 3.9 UA ; |v_s − v_k| 1.05 km/s
+  voisins responsables (anneau) : r méd 19 UA, h méd 1.86 ; à r > 150 UA : 0 %
+  gaz : rangs après limiteur (0→15) [1, 531, 2376, 11689, 12881, 9741, 2786, 1332, 1060, 1039, 219, 0, 0, 0, 0, 0]
+  poussière : rangs après limiteur (0→15) [0, 0, 0, 68, 1970, 7638, 3882, 1291, 1900, 4403, 1183, 26, 0, 0, 0, 0]
+  rangs propres (Courant seul) : max 11 ; après limiteur : médiane 5, max 11
+  coût estimé par dtmax (Σ 2^rang) : 6.69e+06 ; sans limiteur 4.85e+06
+  gain estimé : × 1.00
+  rangs réels de la sortie (0→15) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4554, 61014, 21, 0, 0]
+  gaz à R > 60 UA au rang réel ≥ 12 : 26947 ; rang max de leurs voisins : {12: 26947}
+  arêtes vers un voisin au moins aussi profond : 2100204 ; longueur méd 6.04 UA (90 % 12.9) ; h porteur méd 3.98
+
+== R_kill = 200 UA (retire 587 gaz = 1.34 % ; 0 grains) : 65589 particules (43228 gaz)
+  grains de l'anneau (19,5–22 UA) : 4564 ; dt_C min 0.295 méd 0.942 ; v_sig méd 0.0657 (code), soit 1.96 km/s
+  voisin qui fixe le pire grain : gaz à r 17.5 UA, R 17.5, z -0.8, h 2.01 ; distance 3.9 UA ; |v_s − v_k| 1.05 km/s
+  voisins responsables (anneau) : r méd 19 UA, h méd 1.86 ; à r > 150 UA : 0 %
+  gaz : rangs après limiteur (0→15) [0, 283, 2234, 11653, 12881, 9741, 2786, 1332, 1060, 1039, 219, 0, 0, 0, 0, 0]
+  poussière : rangs après limiteur (0→15) [0, 0, 0, 68, 1970, 7638, 3882, 1291, 1900, 4403, 1183, 26, 0, 0, 0, 0]
+  rangs propres (Courant seul) : max 11 ; après limiteur : médiane 5, max 11
+  coût estimé par dtmax (Σ 2^rang) : 6.69e+06 ; sans limiteur 4.85e+06
+  gain estimé : × 1.00
+  rangs réels de la sortie (0→15) : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4496, 60035, 21, 0, 0]
+  gaz à R > 60 UA au rang réel ≥ 12 : 25968 ; rang max de leurs voisins : {12: 25968}
+  arêtes vers un voisin au moins aussi profond : 2028856 ; longueur méd 5.94 UA (90 % 11.5) ; h porteur méd 3.90
+
+== R_kill = 160 UA (retire 1624 gaz = 3.71 % ; 0 grains) : 64552 particules (42191 gaz)
+  grains de l'anneau (19,5–22 UA) : 4564 ; dt_C min 0.295 méd 0.942 ; v_sig méd 0.0657 (code), soit 1.96 km/s
+  voisin qui fixe le pire grain : gaz à r 17.5 UA, R 17.5, z -0.8, h 2.01 ; distance 3.9 UA ; |v_s − v_k| 1.05 km/s
+  voisins responsables (anneau) : r méd 19 UA, h méd 1.86 ; à r > 150 UA : 0 %
+  gaz : rangs après limiteur (0→15) [0, 1, 1687, 11446, 12880, 9741, 2786, 1332, 1060, 1039, 219, 0, 0, 0, 0, 0]
+  poussière : rangs après limiteur (0→15) [0, 0, 0, 68, 1970, 7638, 3882, 1291, 1900, 4403, 1183, 26, 0, 0, 0, 0]
+  rangs propres (Courant seul) : max 11 ; après limiteur : médiane 5, max 11
+  coût estimé par dtmax (Σ 2^rang) : 6.69e+06 ; sans limiteur 4.85e+06
+  gain estimé : × 1.00

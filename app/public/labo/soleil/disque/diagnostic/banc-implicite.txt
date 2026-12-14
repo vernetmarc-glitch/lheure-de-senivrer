@@ -1,0 +1,14 @@
+            dumpfile =  disque_00041   ! dump file to start from
+               dtmax =  357.987533    ! time between dumps
+            twallmax =      000:00    ! maximum wall time (hhh:mm, 000:00=ignore)
+               idrag =           1    ! gas/dust drag (0=off,1=Epstein/Stokes,2=const K,3=const ts)
+              irecon =           1    ! use reconstruction in gas/dust drag (-1=off,0=no slope limiter,1=van leer MC)
+       drag_implicit =           T    ! gas/dust drag implicit scheme (works only with IND_TIMESTEPS=no)
+   icut_backreaction =           0    ! cut the drag on the gas phase (0=no, 1=yes)
+== implicite : 1182 lignes
+implicite : pas assez de points []
+1796060365  t =   14767.     dt =  8.988E-02 (courant)
+1796060366  t =   14767.     dt =  9.058E-02 (courant)
+1796060367  t =   14767.     dt =  9.093E-02 (courant)
+1796060369  t =   14767.     dt =  9.129E-02 (courant)
+1796060370  t =   14767.     dt =  9.166E-02 (courant)

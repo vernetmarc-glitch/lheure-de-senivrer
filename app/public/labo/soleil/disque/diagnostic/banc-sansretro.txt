@@ -1,0 +1,14 @@
+            dumpfile =  disque_00041   ! dump file to start from
+               dtmax =  357.987533    ! time between dumps
+            twallmax =      000:00    ! maximum wall time (hhh:mm, 000:00=ignore)
+               idrag =           1    ! gas/dust drag (0=off,1=Epstein/Stokes,2=const K,3=const ts)
+              irecon =           1    ! use reconstruction in gas/dust drag (-1=off,0=no slope limiter,1=van leer MC)
+       drag_implicit =           F    ! gas/dust drag implicit scheme (works only with IND_TIMESTEPS=no)
+   icut_backreaction =           1    ! cut the drag on the gas phase (0=no, 1=yes)
+== sansretro : 186 lignes
+sansretro : 4 points ; de t = 2343.2 à 2364.6 ans en 925 s ; après 3 min : 14.2 ans en 684 s → 75.0 ans/h
+1796058882  Initial total dust mass:      5.000000E-05
+1796059147 > step 512 / 4096 t = 14722.24 dt = 0.087 moved 67250 in 4.5 cpu-s < | np = 75000 |
+1796059388 > step 2048 / 8192 t = 14766.99 dt = 0.044 moved 67233 in 4.5 cpu-s <
+1796059707 > step 1536 / 4096 t = 14811.73 dt = 0.087 moved 67215 in 4.4 cpu-s <
+1796060072 > step 4096 / 8192 t = 14856.48 dt = 0.044 moved 67197 in 4.5 cpu-s <

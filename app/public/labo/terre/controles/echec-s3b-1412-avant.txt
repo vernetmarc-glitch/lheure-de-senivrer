@@ -1,0 +1,11 @@
+plage publiée : 1800 Ma -> aujourd'hui
+ÉCHEC C19  énergie de l'ombrage, 2–20 km : aujourd'hui 8.92e-05, 66 Ma 81 %, 300 Ma 117 %, 445 Ma 95 %, 540 Ma 156 %, 650 Ma 17 % ✗, 900 Ma 250 %, 1600 Ma 133 % (seuil 60 % d'aujourd'hui)
+ÉCHEC C33  terres éclairées blanches dans la vue par défaut, hors glaciation : 1600 Ma 0.0 %, 1400 Ma 0.0 %, 1000 Ma 0.6 %, 900 Ma 0.0 %, 750 Ma 0.2 %, 600 Ma 4.0 % ✗ (seuil 2 %, comme C22)
+ÉCHEC C34  bords de croûte (-1 000 m) en segments droits de 500 km ou plus : aujourd'hui 3.8 % (15047 pts), 1600 Ma 17.9 % ✗, 1400 Ma 20.3 % ✗, 1200 Ma 20.8 % ✗, 1000 Ma 16.8 % ✗, pour mémoire 540 Ma 9.0 %, pour mémoire 250 Ma 14.2 % (seuil : 2 fois aujourd'hui)
+OK    C1  WebGL2 True ; 0 erreur(s) 
+
+1/4 contrôles passés
+
+real	0m33.723s
+user	0m7.542s
+sys	0m1.160s

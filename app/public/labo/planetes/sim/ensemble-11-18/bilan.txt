@@ -1,0 +1,16 @@
+Accrétion, ensemble REBOUND, étape 0 — Mon Dec  7 19:34:27 UTC 2026
+runs/g11.log : t = 20,013,500 ans, 2 corps, 62 événements, 121 s
+runs/g12.log : t = 13,067,000 ans, 2 corps, 62 événements, 121 s
+runs/g13.log : t = 29,557,500 ans, 4 corps, 60 événements, 9159 s
+runs/g14.log : t = 29,195,500 ans, 3 corps, 61 événements, 121 s
+runs/g15.log : t = 25,030,000 ans, 2 corps, 62 événements, 121 s
+runs/g16.log : t = 23,416,000 ans, 3 corps, 61 événements, 121 s
+runs/g17.log : t = 14,388,500 ans, 2 corps, 62 événements, 121 s
+runs/g18.log : t = 21,743,000 ans, 3 corps, 61 événements, 121 s
+runs/g16: Terre 1.372 M⊕ à 1.191 UA, 3 corps, ménage 0 %, écart 0.87, énergie 7.9e-04, Vénus 1.0210057497024536 M⊕ à 0.6289258599281311 UA, Mars 0.22057677805423737 M⊕ à 1.866658091545105 UA, t 23,416,000 ans, non
+runs/g13: Terre 1.347 M⊕ à 0.999 UA, 3 corps, ménage 130 %, écart 1.16, énergie 1.0e-03, Vénus 0.781033992767334 M⊕ à 0.5980770587921143 UA, Mars None M⊕ à None UA, t 30,000,000 ans, non
+runs/g15: Terre 1.861 M⊕ à 1.096 UA, 2 corps, ménage 0 %, écart 1.26, énergie 1.2e-03, Vénus 0.7060854434967041 M⊕ à 0.5764151811599731 UA, Mars None M⊕ à None UA, t 25,030,000 ans, non
+runs/g14: Terre 0.949 M⊕ à 1.232 UA, 3 corps, ménage 94 %, écart 1.56, énergie 7.4e-04, Vénus 1.3206084966659546 M⊕ à 0.66472989320755 UA, Mars None M⊕ à None UA, t 30,000,000 ans, non
+runs/g18: Terre 0.843 M⊕ à 0.982 UA, 3 corps, ménage 0 %, écart 1.64, énergie 1.5e-03, Vénus 0.9621895551681519 M⊕ à 0.5969589352607727 UA, Mars 0.7406855821609497 M⊕ à 1.6237608194351196 UA, t 21,743,000 ans, non
+runs/g12: Terre 1.456 M⊕ à 1.044 UA, 2 corps, ménage 0 %, écart 2.46, énergie 1.9e-02, Vénus None M⊕ à None UA, Mars 0.10878042876720428 M⊕ à 1.9760016202926636 UA, t 13,067,000 ans, non
+runs/g16 : Terre 1.3724 M⊕ à 1.1909 UA ; Théia 0.363 M⊕ à τ = 19,748,420 ans ; p = 1.000 ; 401 instants ; 3 corps

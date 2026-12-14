@@ -1,0 +1,53 @@
+disque-b1 — Tue Dec  1 06:22:21 UTC 2026
+/dev/root       145G   60G   85G  42% /
+sorties complètes : 0 ; instants extraits : 0
+5.9M	/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/etat/run
+4.0K	/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/etat/extrait
+== setup
+ Setting up disc containing    50000 gas particles
+             sig_ref =  0.154566024  ! surface density (g/cm^2) at R=R_ref
+                Qmin =  38.8051525    ! minimum Toomre Q parameter
+                   n =       50000    ! number of particles in the disc
+               T_ref =   81.686629    ! temperature (K) at R=R_ref
+ Setting up disc containing    25000 dust particles
+             sig_ref =  0.154566024  ! surface density (g/cm^2) at R=R_ref
+                Qmin =  38.8051525    ! minimum Toomre Q parameter
+                   n =       25000    ! number of particles in the disc
+     Check output for warnings and errors
+ WARNING: sink            2  has unresolved accretion radius: hmin/racc =    4.5730083617946020     
+ WARNING! initial: warnings during particle setup : warnings = 1
+== bilan (3 dernières lignes)
+== extraction (fin)
+== phantom : pas de temps
+== phantom : fin du journal
+   On-line CPU(s) list:                     0-3
+   Vendor ID:                               AuthenticAMD
+   Model name:                              AMD EPYC 7763 64-Core Processor
+   CPU family:                              25
+   Model:                                   1
+   Thread(s) per core:                      2
+   Core(s) per socket:                      2
+   Socket(s):                               1
+   Stepping:                                1
+   BogoMIPS:                                4890.85
+   Virtualization:                          AMD-V
+   Hypervisor vendor:                       Microsoft
+   Virtualization type:                     full
+   L1d cache:                               64 KiB (2 instances)
+   L1i cache:                               64 KiB (2 instances)
+   L2 cache:                                1 MiB (2 instances)
+   L3 cache:                                32 MiB (1 instance)
+   NUMA node(s):                            1
+   NUMA node0 CPU(s):                       0-3
+ Running in openMP on   4 threads
+ opening database from disque.in with 37 entries
+ ERROR: alpha = 11.3997008 too big [0.000:10.00]
+
+ ERROR! read_infile: input file disque.in is incomplete for current compilation
+
+ REWRITING disque.in with all current and available options...
+
+ input file disque.in written successfully
+
+ (try again using revised input file)
+== temps simulé

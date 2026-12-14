@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="../../favicon-32.png">
+<title>L'orogenèse — labo</title>
+<style>
+:root { --nuit: #04050a; --texte: #e8e6df; --doux: #9a9fab; --accent: #cfe6ff; }
+html, body { height: 100%; margin: 0; background: var(--nuit); color: var(--texte); overflow: hidden;
+  font-family: Jost, "Helvetica Neue", Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+#haut { position: absolute; left: 16px; right: 140px; top: calc(14px + env(safe-area-inset-top, 0px)); }
+#haut h1 { font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 15px; letter-spacing: 0.04em; margin: 0; color: var(--doux); }
+#date { font-family: Cinzel, Georgia, serif; font-weight: 500; font-size: 30px; margin-top: 4px; text-shadow: 0 1px 8px #000; }
+#cadre { position: relative; margin-top: 128px; touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#echelle-carte { position: absolute; left: 10px; bottom: 8px; font-size: 10px; letter-spacing: 0.05em; color: #e6e3d8;
+  text-shadow: 0 0 3px #000, 0 1px 5px #000; pointer-events: none; }
+#echelle-carte .barre { display: block; box-sizing: border-box; height: 5px; border: 1px solid #e6e3d8; border-top: none; margin-bottom: 2px; box-shadow: 0 1px 3px #000; }
+#carte { display: block; width: 100%; image-rendering: auto; }
+/* Noms : lisibles aussi sur un relief clair (R15). Le tracé des lettres est posé sur un liseré sombre
+   (contour peint sous le texte) doublé d'un halo : contraste ≥ 4,5 sur n'importe quel fond de carte. */
+.lieu { position: absolute; transform: translate(-50%, -50%); font-size: 11px; letter-spacing: 0.06em; white-space: nowrap;
+  color: #fff; -webkit-text-stroke: 2.5px #05070bee; paint-order: stroke fill;
+  text-shadow: 0 0 2px #000, 0 0 3px #000c, 0 1px 6px #000; pointer-events: none; transition: opacity 0.6s; }
+/* Même liseré sous la lecture du compteur et l'échelle de la carte (R16 : « temps arrêté » et « 20 km » se
+   perdaient sur le relief clair du cadre resserré) */
+.compteur-temps .lecture, .compteur-temps .sens, #echelle-carte .txt { -webkit-text-stroke: 2.5px #05070bee; paint-order: stroke fill; }
+#echelle-carte .txt { color: #fff; }
+.lieu.frag { font-family: Cinzel, Georgia, serif; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; }
+.lieu.ville { font-size: 10px; color: #f3f0e7; opacity: 0.92; transform: translate(-2px, -50%); }
+.lieu.ville::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #fff; margin-right: 4px; vertical-align: middle; }
+#trace { position: absolute; inset: 0; pointer-events: none; }
+#recit { margin: 14px 18px 0; font-size: 15px; line-height: 1.45; min-height: 4.4em; max-width: 34em; transition: opacity 0.5s; }
+/* filet du haut de la coupe porté par le panneau, séparé du canevas par 3 px de nuit : une capture arrondie au
+   pixel près ne le prend pas pour de la roche au-dessus de la surface (R18) */
+#panneau { display: none; margin: 10px 12px 0; border-top: 1px solid #333a; padding-top: 3px; }
+#panneau.vu { display: block; }
+#coupe { display: block; width: 100%; image-rendering: pixelated; }
+#legende { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 4px; font-size: 10px; color: var(--doux); }
+#legende span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: -1px; background: var(--c); }
+#echelle { font-size: 10px; color: var(--doux); margin-top: 3px; }
+#bhyp { min-width: 36px; padding: 0 !important; font-family: Georgia, serif !important; font-style: italic; font-size: 17px !important; }
+#hypotheses { position: fixed; left: 12px; right: 12px; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); max-height: 62vh;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box; padding: 14px 16px 10px; border-radius: 14px;
+  background: #0b0e17f2; border: 1px solid #ffffff22; box-shadow: 0 8px 40px #000c; font-size: 13px; line-height: 1.45;
+  color: var(--texte); display: none; z-index: 5; }
+#hypotheses.vu { display: block; }
+#hypotheses h2 { font-family: Cinzel, Georgia, serif; font-weight: 600; font-size: 14px; letter-spacing: 0.05em; margin: 0 0 8px; color: var(--accent); }
+#hypotheses p { margin: 0 0 8px; color: var(--doux); }
+#hypotheses ul { margin: 0; padding-left: 18px; }
+#hypotheses li { margin-bottom: 7px; }
+#bas { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 12px; background: linear-gradient(transparent, #04050aee 30%); }
+#bas button { background: #ffffff14; color: var(--texte); border: 1px solid #ffffff30; border-radius: 18px; height: 36px;
+  min-width: 36px; padding: 0 12px; font: inherit; font-size: 14px; }
+#bas button.actif { background: #cfe6ff30; border-color: #cfe6ff90; }
+#barre { flex: 1; accent-color: #d7b26c; }
+</style>
+</head>
+<body>
+<div id="haut">
+  <h1>Les Alpes naissent</h1>
+  <div id="date">84 Ma</div>
+</div>
+<div id="cadre">
+  <canvas id="carte"></canvas>
+  <svg id="trace"></svg>
+  <div id="echelle-carte"><span class="barre"></span><span class="txt"></span></div>
+</div>
+<div id="recit-boite"><p id="recit"></p></div>
+<div id="panneau" class="vu">
+  <canvas id="coupe"></canvas>
+  <div id="echelle"></div>
+  <div id="legende"></div>
+</div>
+<div id="bas">
+  <button id="blire" aria-label="lire">▶</button>
+  <input id="barre" type="range" min="-84" max="0" step="0.01" value="-84" aria-label="temps">
+  <button id="bcoupe" class="actif">coupe</button>
+  <button id="bhyp" aria-label="hypothèses du modèle" title="hypothèses du modèle">i</button>
+</div>
+<div id="hypotheses" role="dialog" aria-label="hypothèses du modèle"></div>
+<script type="module" src="orogenese.js"></script>
+</body>
+</html>

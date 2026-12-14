@@ -1,0 +1,3 @@
+ÉCHEC  C12  le fond altère l'éclat des points (+2.8%)
+ÉCHEC  C29  1000000 ans : territoire erectus invisible (ΔE 2.5) ; 100000 ans : territoire neandertal invisible (ΔE 3.1) ; 100000 ans : territoire denisova invisible (ΔE 3.0) ; 100000 ans : territoire sapiens invisible (ΔE 2.7) ; 46000 ans : territoire neandertal invisible (ΔE 4.5) ; 46000 ans : territoire sapiens invisible (ΔE 2.9)
+0/2 contrôles passés

@@ -1,0 +1,98 @@
+beta0.01-etape2 — Wed Nov 25 04:36:43 UTC 2026
+/dev/root       145G   60G   86G  41% /
+sorties complètes : 1 ; instants extraits : 793
+31M	/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/etat/run
+195M	/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/etat/extrait
+== setup
+  Overdensity factor     =    2.0039953906537535     
+ particle numbers: (sphere, low-density medium, total):     103806      26656     130462
+ Free fall time   :   54.2        1.491E+05 yrs
+== bilan (3 dernières lignes)
+{"num": 790, "t_an": 322038.33798746334, "masse": 1.5081440379155309, "mgaz": 0.5495173689382116, "mpuits": 0.9586266689773192, "Lx": -0.008214698338115127, "Ly": 0.00023843394303487022, "Lz": 0.2322176242360866, "Lsphere": [3.102739399338653e-05, -4.5864864238116123e-05, 0.2246363303580064], "msphe
+{"num": 791, "t_an": 322244.6405742587, "masse": 1.5081440379155304, "mgaz": 0.549401768683891, "mpuits": 0.9587422692316393, "Lx": -0.008197740641658693, "Ly": 0.0002478018666007309, "Lz": 0.23220581690544048, "Lsphere": [3.1889317224089776e-05, -4.736116057104049e-05, 0.2246210877194105], "msphere
+{"num": 792, "t_an": 322657.2457478493, "masse": 1.5081440379155295, "mgaz": 0.549182128200682, "mpuits": 0.9589619097148475, "Lx": -0.008192916972501463, "Ly": 0.0002522182799183677, "Lz": 0.23221434849715505, "Lsphere": [3.465499527829155e-05, -5.0816075050677e-05, 0.22459475146769164], "msphere":
+== extraction (erreurs)
+soleil_00753 t=   309918 ans  n=48133  puits=1  Mpuits=0.952  rho_max=3.07e-14
+soleil_00754 t=   310021 ans  n=48126  puits=1  Mpuits=0.952  rho_max=3.00e-14
+soleil_00755 t=   310124 ans  n=48122  puits=1  Mpuits=0.952  rho_max=3.06e-14
+soleil_00756 t=   310331 ans  n=48111  puits=1  Mpuits=0.952  rho_max=2.97e-14
+soleil_00757 t=   310537 ans  n=48100  puits=1  Mpuits=0.952  rho_max=3.05e-14
+soleil_00758 t=   310743 ans  n=48089  puits=1  Mpuits=0.952  rho_max=3.03e-14
+soleil_00759 t=   311156 ans  n=48068  puits=1  Mpuits=0.952  rho_max=2.93e-14
+soleil_00760 t=   311981 ans  n=48027  puits=1  Mpuits=0.953  rho_max=2.93e-14
+soleil_00761 t=   312394 ans  n=48005  puits=1  Mpuits=0.953  rho_max=2.95e-14
+soleil_00762 t=   312806 ans  n=47985  puits=1  Mpuits=0.953  rho_max=2.86e-14
+soleil_00763 t=   313632 ans  n=47944  puits=1  Mpuits=0.954  rho_max=3.03e-14
+soleil_00764 t=   314457 ans  n=47904  puits=1  Mpuits=0.954  rho_max=2.87e-14
+soleil_00765 t=   315282 ans  n=47864  puits=1  Mpuits=0.955  rho_max=2.85e-14
+soleil_00766 t=   315488 ans  n=47854  puits=1  Mpuits=0.955  rho_max=2.85e-14
+soleil_00767 t=   315540 ans  n=47850  puits=1  Mpuits=0.955  rho_max=2.81e-14
+soleil_00768 t=   315643 ans  n=47846  puits=1  Mpuits=0.955  rho_max=2.76e-14
+soleil_00769 t=   315849 ans  n=47836  puits=1  Mpuits=0.955  rho_max=2.79e-14
+soleil_00770 t=   315901 ans  n=47833  puits=1  Mpuits=0.955  rho_max=2.73e-14
+soleil_00771 t=   316004 ans  n=47828  puits=1  Mpuits=0.955  rho_max=2.77e-14
+soleil_00772 t=   316107 ans  n=47823  puits=1  Mpuits=0.955  rho_max=2.69e-14
+soleil_00773 t=   316210 ans  n=47818  puits=1  Mpuits=0.955  rho_max=2.70e-14
+soleil_00774 t=   316313 ans  n=47813  puits=1  Mpuits=0.955  rho_max=2.78e-14
+soleil_00775 t=   316520 ans  n=47804  puits=1  Mpuits=0.956  rho_max=2.77e-14
+soleil_00776 t=   316571 ans  n=47801  puits=1  Mpuits=0.956  rho_max=2.74e-14
+soleil_00777 t=   316674 ans  n=47796  puits=1  Mpuits=0.956  rho_max=2.88e-14
+soleil_00778 t=   316778 ans  n=47790  puits=1  Mpuits=0.956  rho_max=2.89e-14
+soleil_00779 t=   316881 ans  n=47785  puits=1  Mpuits=0.956  rho_max=2.82e-14
+soleil_00780 t=   317087 ans  n=47775  puits=1  Mpuits=0.956  rho_max=2.81e-14
+soleil_00781 t=   317293 ans  n=47764  puits=1  Mpuits=0.956  rho_max=2.88e-14
+soleil_00782 t=   317706 ans  n=47744  puits=1  Mpuits=0.956  rho_max=2.74e-14
+soleil_00783 t=   318531 ans  n=47704  puits=1  Mpuits=0.957  rho_max=2.81e-14
+soleil_00784 t=   319356 ans  n=47665  puits=1  Mpuits=0.957  rho_max=2.64e-14
+soleil_00785 t=   319563 ans  n=47655  puits=1  Mpuits=0.957  rho_max=2.78e-14
+soleil_00786 t=   319769 ans  n=47646  puits=1  Mpuits=0.957  rho_max=2.78e-14
+soleil_00787 t=   320182 ans  n=47626  puits=1  Mpuits=0.958  rho_max=2.72e-14
+soleil_00788 t=   321007 ans  n=47587  puits=1  Mpuits=0.958  rho_max=2.64e-14
+soleil_00789 t=   321832 ans  n=47546  puits=1  Mpuits=0.959  rho_max=2.79e-14
+soleil_00790 t=   322038 ans  n=47536  puits=1  Mpuits=0.959  rho_max=2.72e-14
+soleil_00791 t=   322245 ans  n=47526  puits=1  Mpuits=0.959  rho_max=2.71e-14
+soleil_00792 t=   322657 ans  n=47507  puits=1  Mpuits=0.959  rho_max=2.77e-14
+== phantom (fin du journal)
+| bin |    dt    |   npart  |   frac  | cpufrac |
+-------------------------------------------------
+|  0    1.500E-01       5315   11.19%    0.79% |
+|  1    7.500E-02       4897   10.31%    0.79% |
+|  2    3.750E-02       5350   11.26%    1.34% |
+|  3    1.875E-02       4053    8.53%    2.45% |
+|  4    9.375E-03       2740    5.77%    4.55% |
+|  5    4.687E-03       1731    3.64%    8.69% |
+|  6    2.344E-03        949    2.00%   16.65% |
+|  7    1.172E-03       1344    2.83%   29.88% |
+|  8    5.859E-04      21118   44.45%   29.73% |
+|  9    2.930E-04         10    0.02%    5.14% |
+-------------------------------------------------
+ 0.12M particles per second, IND TIMESTEPS efficiency: 75.08%
+
+ npart=    130462, n_alive=     47507, n_dead_or_accreted=     82955, nptmass=         1
+ Etot=-4.003E-01, Ekin= 3.998E-01, Etherm= 4.037E-02, Epot=-8.404E-01
+ Linm= 1.801E-04, Angm= 2.324E-01
+ Centre of Mass =  6.750E-03, -2.356E-03,  3.885E-03
+ density  (max)= 1.393E+01 (mean)= 1.921E+00 (max)= 2.771E-14 g/cm^3
+ alpha(max)= 1.000E+00
+ RMS Mach #= 6.533E+00
+
+
+ >> WALL TIME =   5 hr,  4 min,   3.31 s (=  1.8243E+04s)
+ >> NEXT DUMP WILL TRIP OVER MAX WALL TIME:   5 hr,  5 min,   0.00 s (=  1.8300E+04s)
+ >> ABORTING... 
+
+>__________________________________________________________________________<
+
+ Run finished on 25/11/2026 at 04:35:39.1
+
+ Total wall time:   5 hr,  4 min,   3.32 s (=  1.8243E+04s)
+
+       |   |           |               | |   _|       | |         
+       __| __ \   _` | __|  __|   _` | | |  |    _ \  | |  /  __| 
+       |   | | | (   | |  \__ \  (   | | |  __| (   | |   < \__ \ 
+      \__|_| |_|\__,_|\__|____/ \__,_|_|_| _|  \___/ _|_|\_\____/ 
+
+>__________________________________________________________________________<
+== temps simulé
+-------->   TIME =    117.3    : full dump written to file soleil_00792   <--------
+ >> WALL TIME =   5 hr,  4 min,   3.31 s (=  1.8243E+04s)
