@@ -12,6 +12,8 @@ on:
       - '.github/workflows/chantier-humanite.yml'
       - 'app/public/labo/humanite/prepa/*.py'
       - 'app/public/labo/humanite/prepa/neolithique.csv'
+      - 'app/public/labo/humanite/prepa/s6b/*.py'
+      - 'app/public/labo/humanite/prepa/s6b/*.csv'
   workflow_dispatch:
 
 permissions:
@@ -49,15 +51,33 @@ jobs:
           if [ -f app/public/labo/humanite/prepa/preparer.py ]; then
             python app/public/labo/humanite/prepa/preparer.py "$HUM_DL" app/public/labo/humanite/prepa/intermediaires 2>&1 | tee app/public/labo/humanite/prepa/journal-preparation.txt
           fi
+      - name: Sources GitHub de S6b (radiocarbone p3k14c, villes Stadestér)
+        run: |
+          # p3k14c (Bird et al. 2022) : commit figé ; Stadestér 1.0 (Confoederatio, MIT) : seules les tables utiles
+          rm -rf "$HUM_DL/p3k14c" "$HUM_DL/stadester"
+          git clone --filter=blob:none --no-checkout https://github.com/people3k/p3k14c "$HUM_DL/p3k14c"
+          git -C "$HUM_DL/p3k14c" checkout f61462b20959e33b13e181c48d4ae86601ff7ce1 -- inst/p3k14c_scrubbed_fuzzed.csv
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/Confoederatio/Stadester "$HUM_DL/stadester"
+          git -C "$HUM_DL/stadester" sparse-checkout set --no-cone /input/modelski/ /input/chandler/ /input/uud/processed_stadester_cities.json /LICENSE
+          git -C "$HUM_DL/stadester" log -1 --format='Stadestér %H %ci'
+      - name: Répartition par époque (S6b, densite.py)
+        run: |
+          python app/public/labo/humanite/prepa/s6b/densite.py "$HUM_DL/p3k14c" 2>&1 | tee app/public/labo/humanite/prepa/s6b/journal-densite.txt
       - name: Civilisations et empires (Cliopatria)
         run: |
           python app/public/labo/humanite/prepa/civilisations.py "$HUM_DL" app/public/labo/humanite/donnees/civ app/public/labo/humanite/prepa/intermediaires 2>&1 | tee app/public/labo/humanite/prepa/journal-civilisations.txt
+      - name: Toute population nommée (S6b, nommer.py, après civilisations.py qui réécrit les cartes)
+        run: |
+          python app/public/labo/humanite/prepa/s6b/nommer.py 2>&1 | tee app/public/labo/humanite/prepa/s6b/journal-nommer.txt
+      - name: Villes (S6b, villes.py, Stadestér 1.0)
+        run: |
+          python app/public/labo/humanite/prepa/s6b/villes.py "$HUM_DL/stadester" 2>&1 | tee app/public/labo/humanite/prepa/s6b/journal-villes.txt
       - name: Déposer sur la branche
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A app/public/labo/humanite/prepa app/public/labo/humanite/donnees/civ || true
+          git add -A app/public/labo/humanite/prepa app/public/labo/humanite/donnees || true
           git commit -m "Humanité : données préparées par le workflow (run ${{ github.run_id }})" || exit 0
           for i in 1 2 3 4 5; do
             git pull --rebase origin chantier/humanite && git push origin HEAD:chantier/humanite && exit 0
