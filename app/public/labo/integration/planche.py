@@ -4,8 +4,10 @@ import asyncio, io, sys
 from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
 
-ETAPES = [(0, "Univers", 4000), (1, "Voie lactée (carte, TNG50)", 9000), (1.12, "glissement dans le disque", 2500), (1.36, "étoiles voisines (HYG)", 2500),
-          (2, "Soleil : scène « naissance »", 14000), (2.55, "vers la Terre", 2500), (3, "Terre : scène", 16000), (3.6, "plongée vers les Alpes", 3500), (4, "Alpes : scène", 14000)]
+ETAPES = [(0, "Univers", 4000, None), (1, "Voie lactée (carte, TNG50)", 9000, None), (1.004, "relais : même galaxie en 3D", 3000, None),
+          (1.1, "glissement dans le disque", 2500, None), (1.2, "par la tranche : la bande", 2500, None), (1.36, "étoiles voisines (HYG)", 2500, None),
+          (2, "Soleil : scène « naissance »", 14000, None), (2.55, "vers la Terre", 2500, None), (3, "Terre : scène", 16000, None),
+          (3.6, "plongée vers les Alpes", 3500, None), (4, "Alpes : relais à la verticale", 1500, "nadir"), (4, "Alpes : après la bascule", 1500, "finie")]
 
 
 async def main(url, sortie):
@@ -15,8 +17,14 @@ async def main(url, sortie):
         await pg.goto(url); await pg.wait_for_timeout(5000)
         await pg.evaluate("HDS.demarrerLibre()"); await pg.wait_for_function("window.INT && INT.pret")
         ims = []
-        for lam, nom, att in ETAPES:
-            await pg.evaluate(f"INT.placer({lam})"); await pg.wait_for_timeout(att)
+        for lam, nom, att, bascule in ETAPES:
+            if bascule != "finie":
+                await pg.evaluate(f"INT.placer({lam})")
+            if bascule == "nadir":
+                await pg.wait_for_function("document.querySelector('#scenes iframe.visible') && INT.etat().bascule === 'nadir'", timeout=120000)
+            if bascule == "finie":
+                await pg.wait_for_function("INT.etat().bascule === 'finie'", timeout=180000)
+            await pg.wait_for_timeout(att)
             e = await pg.evaluate("INT.etat()")
             im = Image.open(io.BytesIO(await pg.screenshot())).convert("RGB").resize((234, 506), Image.LANCZOS)
             ims.append((im, nom, e["largeur"]))
@@ -26,7 +34,7 @@ async def main(url, sortie):
     except OSError:
         f = g = ImageFont.load_default()
     W = Image.new("RGB", (len(ims) * 240 + 6, 600), (7, 10, 20)); d = ImageDraw.Draw(W)
-    d.text((10, 10), "S9 — intégration v1 : de l'univers aux Alpes, un seul mouvement (labo/integration)", fill=(232, 230, 223), font=g)
+    d.text((10, 10), "S9 — intégration, passage 2 : une seule Voie lactée (TNG50), sans blanc saturé ; Alpes : de la verticale à la vue d'avion, sans fondu de formes", fill=(232, 230, 223), font=g)
     def larg(m):
         if m >= 9.46e14: return f"{m / 9.4607e15:.3g} a.-l." if m < 9.46e24 else f"{m / 9.4607e24:.3g} milliards a.-l."
         if m >= 7e10: return f"{m / 1.496e11:.3g} UA"

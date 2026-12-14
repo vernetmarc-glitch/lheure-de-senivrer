@@ -29,6 +29,10 @@ remplace("}, get t() { return t; }, get W() { return W; },",
          "}, get t() { return t; }, get W() { return W; }, set W(v) { W = v; zoomAnim = null; elZ.value = uFromW(Math.min(WMAX, Math.max(WMIN, W))); sale = true; },")
 # accroche 2 : à chaque image, l'intégration règle la caméra avant que la carte ne dessine
 remplace("  if (zoomAnim) {\n", "  if (window.__integAvant) window.__integAvant(now);\n  if (zoomAnim) {\n")
+# accroche 3 : budget de points de la toile, réglé par l'intégration pendant ses transitions (1 au repos)
+remplace("Math.min(1.4e6, tw * th / (DPR * DPR))", "Math.min(1.4e6, tw * th / (DPR * DPR)) * (window.__integBudget || 1)", 2)
+# accroche 4 : définition de la carte pendant les transitions de l'intégration (1 au repos)
+remplace("  DPR = Math.min(window.devicePixelRatio || 1, 2.5);\n", "  DPR = Math.min(window.devicePixelRatio || 1, 2.5) * (window.__integResol || 1);\n")
 remplace("<title>", "<title>Intégration — ")
 remplace("</body>", '<link rel="stylesheet" href="integration.css">\n<script type="module" src="integration.js"></script>\n</body>')
 open(DST, "w", encoding="utf-8").write(s)

@@ -1,0 +1,10 @@
+# Passage 2 — contrôles nouveaux (N1–N5) sur la page du passage 1 (d8f6fc3), avant correction, 14/12
+ÉCHEC  glissement dans le disque : pas de blanc saturé pire 20.43 % de l'image à λ = 1.24 (seuil 0,5 %)     ← maître 14/12 : « le centre de la Galaxie sature en blanc »
+OK   relais : même Voie lactée, même géométrie      centre 0.00 kpc, aire ×1.00, axes 0.0 %, angle 0.0°, recouvrement 100 % ← maître 14/12 : « même forme au relais (même géométrie mesurée) », bulbe en unités de la carte
+ÉCHEC  Alpes : bascule continue verticale → oblique   vue 0° → 0°, pas max 99.00°/image ; relais : 0 lieux, écart 99.00 km ← maître 14/12 : « bascule continue de la caméra » entre la vue verticale et la scène
+ÉCHEC  pincer et molette dans la plage d'un arrêt     molette σ +0.36 (borne +7.36) ; pince +0.36→-0.29→+0.36 ; retour carte True ; scène Alpes 118→176.0353143216699 ← maître 14/12 : « pincer et molette dans la plage d'un arrêt, sans casser les gestes propres des scènes »
+ÉCHEC  fluidité pendant le zoom de la carte           0 images, médiane 999 ms, 95e centile 999 ms (machine sans carte graphique) ← maître 14/12 : « la carte tombe à 4 images/s pendant le zoom »
+
+1/5 contrôles passent
+
+Notes : N2 passait à tort (la page n'avait pas de couche forçable : on comparait le mélange à lui-même) ; le contrôle exige désormais une capture par couche. N5 : la page n'enregistrait pas encore l'étape ; mesure directe de la même transition (sonde) : 0,40 à 0,67 s par image pour des largeurs de 10^7 à 10^9,5 a.-l. (680 images en 348 s). N1 durci ensuite : pixel saturé = trois couches ≥ 230 (au lieu de 245).
