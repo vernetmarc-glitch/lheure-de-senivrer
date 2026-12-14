@@ -189,13 +189,18 @@ let NPOOL = 0; for (let k = 0; k < HM.ncell; k++) NPOOL += MAXC[k];
 // HYDE de la maille (et, si elle la dépasse, sur ses voisines) : le total reste celui de HYDE.
 const [VJ, VB] = await Promise.all([json('donnees/villes.json'), gz('donnees/villes.bin.gz')]);
 const NV = VJ.n, VAN = VJ.annees, VT = VAN.length;
-const VLON = new Float32Array(VB, 0, NV), VLAT = new Float32Array(VB, 4 * NV, NV), VQ = new Uint16Array(VB, 8 * NV, NV * VT);
+const VLON = new Float32Array(VB.slice(0, 4 * NV)), VLAT = new Float32Array(VB.slice(4 * NV, 8 * NV)), VQ = new Uint16Array(VB, 8 * NV, NV * VT);
 const VK = new Int32Array(NV).fill(-1);          // maille HYDE de la ville (la plus proche à ±1°)
 for (let v = 0; v < NV; v++) { const i0 = Math.min(H - 1, Math.floor((90 - VLAT[v]) * 2)), j0 = Math.min(W - 1, Math.floor((VLON[v] + 180) * 2));
   let best = -1, bd = 99;
   for (let di = -2; di <= 2; di++) for (let dj = -2; dj <= 2; dj++) { const i = i0 + di, j = (j0 + dj + W) % W; if (i < 0 || i >= H) continue;
     const k = HYDE_IDX[i * W + j], d = di * di + dj * dj; if (k >= 0 && d < bd) { bd = d; best = k; } }
-  VK[v] = best; }
+  VK[v] = best;
+  // une ville dont la maille n'est pas une maille HYDE (côte, île) est posée au plus près dans la maille qui la compte
+  if (best >= 0 && HYDE_IDX[i0 * W + j0] !== best) { const c = HC[best], ci = Math.floor(c / W), cj = c % W, e = 0.02;
+    VLAT[v] = Math.min(90 - ci * 0.5 - e, Math.max(90 - (ci + 1) * 0.5 + e, VLAT[v]));
+    let lo = VLON[v]; const l0 = -180 + cj * 0.5; if (lo - l0 > 180) lo -= 360; if (l0 - lo > 180) lo += 360;
+    VLON[v] = Math.min(l0 + 0.5 - e, Math.max(l0 + e, lo)); } }
 const VPOP = new Float32Array(NV), villeBuf = new Float32Array(NV * 4);
 let nVilles = 0;
 const decV = q => q ? Math.expm1(q / VJ.code) : 0;
@@ -953,7 +958,7 @@ function placerCiv(force) {
       let a = acc.get(id); if (!a) { a = { n: 0, h: 0, sx: 0, sy: 0, pts: [] }; acc.set(id, a); }
       a.n++; a.sx += x; a.sy += y; a.pts.push([x, y, la, lo]);
       const kc = HYDE_IDX[Math.min(359, Math.floor((90 - la) * 2)) * 720 + Math.min(719, Math.floor((lo + 180) * 2))];
-      if (kc >= 0) { a.h += comptes[kc]; if (!CIV_ENT.get(id)?.niveau) humTot += comptes[kc]; }
+      if (kc >= 0) { const hk = comptes[kc] + CEV[kc]; a.h += hk; if (!CIV_ENT.get(id)?.niveau) humTot += hk; }   // villes comprises
     }
     const dureeDe = id => { const e = CIV_ENT.get(id); return e ? Math.max(0, e.fin - e.debut) : 0; };
     const centre = a => { const dx = (a.sx / a.n - geo.cx) / geo.r, dy = (a.sy / a.n - geo.cy) / Math.max(geo.r, 1);
