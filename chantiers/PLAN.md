@@ -130,6 +130,15 @@ Pistes : lumière continue calibrée sur Black Marble ; villes de Reba et al. 20
 Nommage : **toute population est nommée**, avec le même traitement typographique et la même règle des 12 étiquettes que les civilisations. Ordre : État ou civilisation (Cliopatria) ; sinon culture archéologique établie (Natoufien, Jōmon, Rubané, Lapita, Clovis…) ; sinon groupe ethnolinguistique (familles de langues, Glottolog) ; sinon mode de vie, terme de l'anthropologie (« chasseurs-cueilleurs », « pasteurs nomades », « agriculteurs villageois »). Jamais « tribu », « sauvage », « primitif », « barbare ».
 Contrôles supplémentaires : aucune cellule peuplée sans entité nommée, à toute époque ; liste de mots interdits dans les étiquettes ; même style pour toutes les étiquettes ; fond jamais noir là où la population est non nulle ; luminosité monotone avec la densité.
 
+## S9 — Intégration v1 : zoom continu de l'univers aux Alpes (Marc, 14/12/2026, 11 h 05 et 11 h 08)
+
+Objectif de la semaine : une première version intégrée dans l'application principale, testée sur `labo/integration/` avant de remplacer la page d'accueil. Branche `chantier/integration` (partie de `fond-de-carte`). Les 81 contrôles de la carte restent verts.
+- **Axe de zoom à arrêts** : Univers → Voie lactée → Soleil → Terre → Alpes. L'arrêt Alpes n'existe qu'au-dessus de Terre. La chaîne de cadres emboîtés (page d'essai Échelles) sert d'axe : chaque cadre est un arrêt qu'on touche.
+- **Transitions scriptées**, en un seul mouvement 3D : zoom exponentiel (rapport constant par seconde, départ et arrivée adoucis), couplé au déplacement et à la rotation (trajectoire « zoom arrière pendant le panoramique », van Wijk et Nuij 2003). Vers Alpes : le globe tourne pour centrer les Alpes pendant qu'on plonge, puis passe le relais au relief des Alpes. Vers Soleil : la caméra glisse dans le disque galactique jusqu'à la position du Soleil (bras d'Orion, environ 26 000 al du centre). Vers Terre : centrage sur l'orbite puis sur la Terre. Chemins inverses symétriques. Pincer reste possible dans la plage de chaque arrêt ; on ne plonge plus loin que la Terre qu'au-dessus des Alpes.
+- **Échelles** : frise mère linéaire et frises gigognes, chaîne de zoom, barre d'échelle en unités rondes ; le compteur sort.
+- **Scènes** : reprises des pages labo publiées (soleil, planetes, terre, alpes/glaciers), chargées à la demande.
+- Contrôles nouveaux : continuité de l'échelle physique pendant une transition (aucun saut au-delà de 2 % par image) ; Alpes au centre à l'arrivée (écart inférieur à 20 km) ; chaque arrêt atteint depuis chacun ; frises linéaires ; fluidité mesurée ; pas de chargement d'une scène avant qu'on en approche.
+
 ## S7 — L'orogenèse alpine, vue d'avion (`labo/alpes`)
 - 300 → 45 Ma : vue régionale de l'Europe (PaleoDEM) : chaîne hercynienne usée,
   Téthys alpine ouverte puis refermée (N15).
