@@ -112,6 +112,18 @@
 "C-h-41.png",
 "C-h-42.png"
 ]
+},
+"bords": {
+"sigma_km": 55.0,
+"hurst": 0.6,
+"lambda_km": [
+40.0,
+1000.0
+],
+"graines": [
+101,
+202
+]
 }
 }
 },
@@ -667,5 +679,6 @@
 "Scotese 2016, PALEOMAP Global Plate Model (PaleoAtlas v3), Zenodo 5460860",
 "Merdith et al. 2021, Earth-Science Reviews 214, 103477, Zenodo 13635864 (v1.2.4)",
 "Cao et al. 2024, Geoscience Frontiers 15, 101922, Zenodo 13628813"
-]
+],
+"publie": 1800
 }

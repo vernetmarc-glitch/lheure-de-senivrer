@@ -70,6 +70,9 @@ jobs:
           if [ -f app/public/labo/terre/prepa/meca/mecanique.py ]; then
             python3 app/public/labo/terre/prepa/meca/mecanique.py /tmp/sources /tmp/inter-meca app/public/labo/terre/donnees 2>&1 | tee app/public/labo/terre/prepa/meca/journal-mecanique.txt
             r=${PIPESTATUS[0]}; [ $r -eq 0 ] || exit $r
+            # bords de croûte fractals (C34, 14/12) : sur les points bruts que mecanique.py vient d'écrire
+            python3 app/public/labo/terre/prepa/meca/bords.py app/public/labo/terre/donnees 2>&1 | tee -a app/public/labo/terre/prepa/meca/journal-mecanique.txt
+            r=${PIPESTATUS[0]}; [ $r -eq 0 ] || exit $r
             python3 app/public/labo/terre/prepa/meca/bilan.py app/public/labo/terre/donnees 2>&1 | tee -a app/public/labo/terre/prepa/meca/journal-mecanique.txt
           fi
       - name: Intermédiaires en artefact (développement local)

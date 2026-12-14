@@ -1,11 +1,12 @@
-"""Planche du chantier S3b (08/12, terre-8) : la page servie sur un téléphone (390 × 844) —
-1,6 Ga (Nuna, au jour), 1 Ga (Grenville, Rodinia), 750 Ma, 600 Ma (raccord Cao → PALEOMAP),
-540 Ma, 250 Ma (Pangée), 445 Ma en vue rapprochée (mers peu profondes), aujourd'hui.
+"""Planche du chantier S3b (14/12, terre-9) : la page servie sur un téléphone (390 × 844) —
+1,6 Ga (Nuna), 1,4 Ga, 1,2 Ga, 1 Ga (bords de croûte fractals, C34), 650 Ma en vue rapprochée
+(terres libres de glace du Marinoen, C19), 600 Ma (hautes terres plafonnées, C33), 540 Ma,
+aujourd'hui.
 Usage : python3 planche.py <sortie.png>"""
 import asyncio, sys, io, pathlib
 from PIL import Image, ImageDraw, ImageFont
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from controles import port_libre, servir, URL_PAGE, lieu_peu_profond
+from controles import port_libre, servir, URL_PAGE
 
 
 async def main(sortie):
@@ -40,13 +41,14 @@ async def main(sortie):
             d = ImageDraw.Draw(im); d.rectangle([0, im.height - 44, im.width, im.height], fill=(4, 5, 10))
             d.text((16, im.height - 38), titre, fill=(230, 228, 220), font=police); vues.append(im)
 
-        for t, titre in ((1600, "1,6 Ga, Nuna"), (1000, "1 Ga, Grenville, Rodinia"), (750, "750 Ma, Rodinia se fend"),
-                         (600, "600 Ma, raccord des modèles"), (540, "540 Ma"), (250, "250 Ma, Pangée")):
+        for t, titre in ((1600, "1,6 Ga, Nuna"), (1400, "1,4 Ga, Nuna se défait"), (1200, "1,2 Ga"),
+                         (1000, "1 Ga, Grenville, Rodinia")):
             await pg.evaluate("t => terre.regler({t, auto: true})", float(t)); await prise(titre)
-        lieu = await lieu_peu_profond(pg, 445.0); await pg.evaluate("terre.regler({t: 445})"); await zoom(lieu)
-        await prise(f"445 Ma, mer peu profonde, {6371 / (await pg.evaluate('terre.disque().r')):.1f} km/point")
-        await dezoom()
-        await pg.evaluate("terre.regler({t: 0, auto: true})"); await prise("aujourd'hui")
+        r = await pg.evaluate("o => terre.vueRapprochee(o)", {"t": 650.0, "kmParPx": 2.0, "rang": 2})
+        await prise(f"650 Ma, terre hors des glaces, 2 km/point ({r['lat']:.0f}°)")
+        await pg.evaluate("terre.vueRapprochee(null)")
+        for t, titre in ((600, "600 Ma, raccord des modèles"), (540, "540 Ma"), (0, "aujourd'hui")):
+            await pg.evaluate("t => terre.regler({t, auto: true})", float(t)); await prise(titre)
         await b.close()
     srv.shutdown()
     W, H = vues[0].size
