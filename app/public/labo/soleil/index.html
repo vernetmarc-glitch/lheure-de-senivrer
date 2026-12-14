@@ -55,7 +55,7 @@ h1 { font-family: var(--f-titre); font-weight: 600; font-size: 16px; letter-spac
 </div>
 <div id="echelle"><div id="barre"></div><span id="barreTxt"></span></div>
 <div id="source">Simulations : effondrement (Phantom) ; disque à planètes (FARGO3D), d'après Dipierro et al. 2015.
-  Luminosité : Baraffe et al. 2015. Chauffage par l'étoile, raccord et stade des simulations, épaisseur du disque, dissipation : hypothèses.</div>
+  Luminosité : Baraffe et al. 2015. Chauffage par l'étoile, raccord des simulations, sillons du calcul (80 000 ans) étalés de 0,3 à 1 Ma, épaisseur du disque, dissipation : hypothèses.</div>
 <div id="bas">
   <div id="ligne">
     <button id="lecture" aria-label="lecture">▶</button>
@@ -337,7 +337,15 @@ const vaoVide = gl.createVertexArray();
 // vers un million d'années, en fondu depuis le disque de l'effondrement (hypothèse signalée).
 // cadre du stade disque : demi-largeur 125 UA, le disque (≤ 120 UA) remplit la largeur du téléphone comme
 // le disque de HL Tauri remplit l'image d'ALMA (cadrage, pas de mesure : les contrôles comptent en UA)
-const AGE_D0 = 3.0e5, AGE_D1 = 7.0e5, AGE_DISQUE = 1.0e6, R_DISQUE = 125;
+// Le calcul d'effondrement se vide au centre dès ≈ 70 000 ans (viscosité numérique, puits de 10 UA :
+// artefact de résolution) ; le disque à planètes prend le relais avant, de 20 000 à 100 000 ans.
+const AGE_D0 = 2.0e4, AGE_D1 = 1.0e5, AGE_DISQUE = 1.0e6, R_DISQUE = 125;
+// creusement des sillons : le calcul (planètes posées d'un coup, à leur masse finale) creuse en
+// ≈ 80 000 ans ce que des planètes qui grossissent creusent en quelques centaines de milliers
+// d'années ; on étale les instants du calcul de 0,3 à 1 Ma, linéairement en âge
+// (hypothèse signalée). Fondu croisé entre instants voisins : les points sont tirés à neuf à
+// chaque instant, ils ne se suivent pas ; la densité montrée est l'interpolation des deux.
+const AGE_C0 = 3.0e5, AGE_C1 = 1.0e6;
 const K_POUSSIERE = 30;   // la poussière brille pour la masse du gaz qu'elle trace (1/rapport poussière/gaz) : loi fixe
 const K_GAZ_DISQUE = 0.25;
 // points nets du disque : éclat de la masse réelle de chaque particule (sans le facteur de la poussière), atténué
@@ -352,17 +360,34 @@ const DOSSIER_DISQUE = "disque-c/donnees/";
 const T_STADE_DISQUE = 8.0e4;
 async function chargeDisque() { try {
   const dm = await (await fetch(DOSSIER_DISQUE + "disque.json")).json();
-  const ins = dm.instants.reduce((a, b) =>
-    Math.abs(b.t - T_STADE_DISQUE) < Math.abs(a.t - T_STADE_DISQUE) ? b : a);
-  const buf = await (await fetch(DOSSIER_DISQUE + ins.fichier)).arrayBuffer();
-  const Nd = dm.n_poussiere, Ng = dm.n_gaz;
+  // les instants du calcul, de l'insertion des planètes jusqu'au stade retenu (le plus proche de
+  // T_STADE_DISQUE), dans l'ordre du temps ; le dernier est l'état montré à 1 Ma et au-delà
+  const tous = [...dm.instants].sort((a, b) => a.t - b.t);
+  let kFin = 0; tous.forEach((x, k) => { if (Math.abs(x.t - T_STADE_DISQUE) < Math.abs(tous[kFin].t - T_STADE_DISQUE)) kFin = k; });
+  const liste = tous.slice(0, kFin + 1);
+  const Nd = dm.n_poussiere, Ng = dm.n_gaz, pas = 7 * (Nd + Ng);
   const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
-  gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(buf, ins.octet, 7 * (Nd + Ng)), gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, pas * liste.length, gl.STATIC_DRAW);
+  const fich = {};
+  for (const f of [...new Set(liste.map(x => x.fichier))])
+    fich[f] = fetch(DOSSIER_DISQUE + f).then(r => { if (!r.ok) throw new Error(f + " " + r.status); return r.arrayBuffer(); });
+  for (const [k, x] of liste.entries()) {
+    const buf = await fich[x.fichier];
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferSubData(gl.ARRAY_BUFFER, k * pas, new Uint8Array(buf, x.octet, pas));
+  }
   const zero = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, zero); gl.bufferData(gl.ARRAY_BUFFER, Math.max(Nd, Ng), gl.STATIC_DRAW);
-  DQ = { meta: dm, ins, Nd, Ng, vb, zero, vao: gl.createVertexArray() };
-  S.disque = { t_sim: ins.t, n_instants: dm.instants.length };
+  DQ = { meta: dm, liste, tFin: liste[liste.length - 1].t, pas, Nd, Ng, vb, zero, vao: gl.createVertexArray() };
+  S.disque = { t_sim_fin: DQ.tFin, n_instants: liste.length, n_publies: dm.instants.length, tauDeAge: tauDisque };
   sale = true;
-} catch (e) { DQ = null; } }
+} catch (e) { DQ = null; S.erreurs.push("disque : " + e); } }
+// temps du calcul du disque (ans depuis l'insertion des planètes) montré à l'âge `age` de l'étoile
+function tauDisque(age) {
+  if (!DQ || !(age > AGE_C0)) return 0;
+  // linéaire en âge : sur le curseur (logarithmique), le début du calcul, où les sillons s'ouvrent
+  // vite, reçoit ainsi autant de place que la suite, où ils s'approfondissent lentement
+  const x = Math.min(1, (age - AGE_C0) / (AGE_C1 - AGE_C0));
+  return x * DQ.tFin;
+}
 function poidsDisque(age) {
   if (!DQ || !(age > AGE_D0)) return 0;
   const x = Math.min(1, (Math.log10(age) - Math.log10(AGE_D0)) / (Math.log10(AGE_D1) - Math.log10(AGE_D0)));
@@ -447,8 +472,9 @@ const textes = [
   [-3.0e3, "Au centre, le gaz se serre et s'échauffe ; il tourne de plus en plus vite."],
   [0, "Une étoile naît. Elle ne brille encore que de ce qu'elle avale."],
   [3.0e3, "Ce qui tourne trop vite pour tomber s'aplatit en disque : la matière des futures planètes."],
-  [3.0e5, "Le jeune Soleil se contracte. Il brille plus qu'aujourd'hui, de la seule chaleur de sa chute ; le deutérium s'y consume, brièvement."],
-  [AGE_D1, "Un million d'années. Dans le disque, des planètes encore enfouies creusent leurs sillons ; la poussière se range en anneaux, comme autour de la jeune étoile HL Tauri."],
+  [1.0e5, "Le jeune Soleil se contracte. Il brille plus qu'aujourd'hui, de la seule chaleur de sa chute ; le deutérium s'y consume, brièvement."],
+  [AGE_C0 * 1.1, "Dans le disque, des planètes encore enfouies grossissent et creusent leurs sillons ; la poussière se range en anneaux."],
+  [AGE_C1 * 0.95, "Un million d'années. Les anneaux sont tracés, comme autour de la jeune étoile HL Tauri, du même âge."],
   [2.0e6, "En quelques millions d'années, le gaz du disque se dissipe."],
   [1.2e7, "Le Soleil se contracte encore, lentement ; son cœur approche des dix millions de degrés."],
   [AGE_H, "L'hydrogène s'allume au cœur. La contraction cesse : le Soleil a trouvé l'équilibre qu'il gardera dix milliards d'années."],
@@ -562,7 +588,6 @@ function dessineDisque(e, age, w) {
   gl.useProgram(pPts); gl.bindVertexArray(DQ.vao);
   gl.bindBuffer(gl.ARRAY_BUFFER, vboR); gl.enableVertexAttribArray(LOC.rang); gl.vertexAttribPointer(LOC.rang, 1, gl.FLOAT, false, 0, 0);
   for (const n of ["q0", "q1", "T0", "T1", "h0", "h1"]) gl.enableVertexAttribArray(LOC[n]);
-  gl.uniform1f(U.L0, DQ.ins.L); gl.uniform1f(U.L1, DQ.ins.L);
   gl.uniform1f(U.f, 0); gl.uniform1f(U.dtKep, 0); gl.uniform1f(U.apres, Math.max(age, 1)); gl.uniform1f(U.Msink, 1.0);
   gl.uniform3f(U.c0, 0, 0, 0); gl.uniform3f(U.c1, 0, 0, 0); gl.uniform3f(U.cam, 0, 0, 0);
   gl.uniformMatrix3fv(U.rot, false, new Float32Array(matrice()));
@@ -572,8 +597,17 @@ function dessineDisque(e, age, w) {
   gl.uniform1f(U.part, part); gl.uniform1f(U.lEtoile, Lc > 0 ? Math.log10(Lc) : -9);
   gl.uniform1f(U.lmin, meta.codage_T.log_min); gl.uniform1f(U.lmax, meta.codage_T.log_max);
   const sig0 = SIGMA0 * R_EXPO / e.dl;
-  const passes = [[0, DQ.Nd, dm.m_poussiere * K_POUSSIERE], [7 * DQ.Nd, DQ.Ng, dm.m_gaz_particule / dm.fraction_gaz_publiee * K_GAZ_DISQUE]];
+  // fondu croisé entre les deux instants du calcul qui encadrent τ
+  const tau = tauDisque(age), L = DQ.liste;
+  let k = 0; while (k < L.length - 2 && L[k + 1].t <= tau) k++;
+  const fk = L.length < 2 ? 0 : Math.min(1, Math.max(0, (tau - L[k].t) / (L[k + 1].t - L[k].t)));
+  S.disque.t_sim = tau;
+  const etats = [[k, 1 - fk], [Math.min(k + 1, L.length - 1), fk]].filter(([, p]) => p > 1e-3);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+  for (const [ki, pk] of etats) {
+  gl.uniform1f(U.L0, L[ki].L); gl.uniform1f(U.L1, L[ki].L);
+  const base = ki * DQ.pas, wk = w * pk;
+  const passes = [[base, DQ.Nd, dm.m_poussiere * K_POUSSIERE], [base + 7 * DQ.Nd, DQ.Ng, dm.m_gaz_particule / dm.fraction_gaz_publiee * K_GAZ_DISQUE]];
   for (const [o, n, m] of passes) {
     gl.bindBuffer(gl.ARRAY_BUFFER, DQ.vb);
     gl.vertexAttribPointer(LOC.q0, 3, gl.UNSIGNED_SHORT, true, 0, o);
@@ -585,12 +619,13 @@ function dessineDisque(e, age, w) {
     gl.vertexAttribPointer(LOC.T1, 1, gl.UNSIGNED_BYTE, true, 0, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.uniform1f(U.point, 0); gl.uniform1f(U.sigma, 0.85 * dpr);
-    gl.uniform1f(U.poids, m / (uaParPx * uaParPx) / sig0 * w);
+    gl.uniform1f(U.poids, m / (uaParPx * uaParPx) / sig0 * wk);
     gl.drawArrays(gl.POINTS, 0, n);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fboP);
     gl.uniform1f(U.point, 1); gl.uniform1f(U.sigma, 0.55 * dpr);
-    gl.uniform1f(U.mSurSig, m / K_PT_DISQUE / SIGMA_PT); gl.uniform1f(U.poidsPoint, A_PT * w * F_PT_DISQUE);
+    gl.uniform1f(U.mSurSig, m / K_PT_DISQUE / SIGMA_PT); gl.uniform1f(U.poidsPoint, A_PT * wk * F_PT_DISQUE);
     gl.drawArrays(gl.POINTS, 0, n);
+  }
   }
   gl.disable(gl.BLEND);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
