@@ -49,3 +49,8 @@ body.integ-sous #bande { display: block; }
   color: #c9ccd8; text-shadow: 0 0 6px #000; pointer-events: none; opacity: 0; transition: opacity .6s; }
 body.integ-sous #legendeInt.vue { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { #scenes iframe, #chaine, #chaine .etq { transition: none; } }
+/* tant que la carte mène, l'axe reste en gris : la carte garde seule ses couleurs mesurées */
+body:not(.integ-sous) #chaine svg rect.sous { fill: #c9ccd8; opacity: .6; }
+body:not(.integ-sous) #chaine button.actif svg rect.cadre { stroke: #e8e6df; }
+body:not(.integ-sous) #chaine .etq em { color: #c9ccd8; }
+#chaine[hidden] { display: none !important; }

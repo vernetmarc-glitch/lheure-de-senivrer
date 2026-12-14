@@ -172,6 +172,7 @@ function camera(sig) {
 const sigmaDeW = W => -Math.log(largeurDeW(W) / largeurArret(0)) / RHO;   // sur la partie « carte » (zoom pur, centré sur nous)
 
 // ---------- état ----------
+let parMoi = false;                                 // vrai quand l'axe mène (transition, ou arrêt sous la carte)
 let sigma = 0, but = null, vit = 0, vitesse = 1, journal = null, arretCle = "univers", pret = false, cam = null;
 let aCarte = 1, sceneActive = {}, onglet = {}, demandees = new Set();
 const ALPHA_A = W => lisse(1e-4 * 0.985, 6.8e-5, W);                    // part de la couche des scènes (relais de la carte)
@@ -563,7 +564,7 @@ function aller(cle) {
   if (k === 4 && !(cam.lam >= 2.5 || arretCle === "terre")) return;      // Alpes n'existe qu'au-dessus de Terre
   if (window.HDS && HDS.etat && HDS.etat.scen) HDS.demarrerLibre();
   if (cam.lam <= 1.001) sigma = sigmaDeW(HDS.W);
-  but = { k, s: SIG[k] }; arretCle = null;
+  but = { k, s: SIG[k] }; arretCle = null; parMoi = true;
   for (let i = Math.min(k, Math.round(cam.lam)); i <= k; i++) approche(i);
   for (let i = k; i <= Math.round(cam.lam); i++) approche(i);
   approche(k);
@@ -583,7 +584,7 @@ function image(now) {
     for (let i = 0; i < 30 && Math.abs(Math.log(camera(sigma + pas).w / w0)) > SAUT * vitesse; i++) pas *= 0.7;
     sigma += pas;
     if (Math.abs(but.s - sigma) < 1e-6) { sigma = but.s; arretCle = ARRETS[but.k].cle; but = null; vit = 0; arrivee(); }
-  } else if (sigma <= SIG[1] + 1e-9 && window.HDS) {
+  } else if (!parMoi && window.HDS) {
     sigma = sigmaDeW(HDS.W);                                    // la carte (curseur, pincement, récits) mène
     const k = sigma < (SIG[0] + SIG[1]) / 2 ? 0 : 1, ecart = Math.abs(Math.log(largeurDeW(HDS.W) / largeurArret(k)));
     arretCle = ecart < 0.05 ? ARRETS[k].cle : (sigma < SIG[1] ? null : arretCle);
@@ -591,10 +592,8 @@ function image(now) {
   cam = camera(sigma);
   // relais carte → scènes
   const Wc = WdeLargeur(cam.w), surCarte = cam.hop === 0 || (cam.hop === 1 && Wc >= 6.8e-5);
-  if (but !== null || sigma > SIG[1] + 1e-9) {
-    if (surCarte && Math.abs(HDS.W - Wc) > 1e-12 * Wc) HDS.W = Wc;
-  }
-  aCarte = surCarte ? 1 - ALPHA_A(Wc) : 0;
+  if (parMoi && surCarte && Math.abs(HDS.W - Wc) > 1e-12 * Wc) HDS.W = Wc;
+  aCarte = !parMoi ? 1 : surCarte ? 1 - ALPHA_A(Wc) : 0;           // quand la carte mène, elle seule est visible
   const aInt = 1 - aCarte;
   document.body.classList.toggle("integ-sous", aCarte <= 0.001);
   if (aInt > 0.001) {
@@ -610,6 +609,9 @@ function image(now) {
   const nt = fv ? ageScene(fv) : null;
   if (nt !== friseT) { friseT = nt; }
   frises(false); chaine(); onglets();
+  // l'axe n'apparaît qu'en exploration libre (les récits et la prise en main gardent leur écran)
+  const libre = document.body.dataset.mode === "libre" && !(window.HDS && HDS.etat && HDS.etat.scen);
+  $("chaine").hidden = !(parMoi || libre);
   const lg = $("legendeInt"), kk = Math.round(cam.lam), txt = fv ? "" : (cam.hop >= 1 && aInt > 0.5 ? (LEGENDES[ARRETS[Math.min(3, Math.max(1, kk))].cle] || "") : "");
   if (lg.textContent !== txt) lg.textContent = txt; lg.classList.toggle("vue", !!txt);
   if (journal) {
@@ -622,6 +624,7 @@ function image(now) {
   }
 }
 function arrivee() {
+  if (but === null && sigma <= SIG[1] + 1e-9) { HDS.W = WdeLargeur(camera(sigma).w); parMoi = false; }
   if (sigma <= SIG[1] + 1e-9) HDS.W = WdeLargeur(camera(sigma).w);      // la carte reçoit l'échelle exacte de l'arrêt
   const A = ARRETS.find(a => a.cle === arretCle);
   if (A.scenes) setTimeout(() => { if (arretCle === A.cle && but === null) ouvreScene(onglet[A.cle] || A.scenes[0][0]); }, 250);
@@ -641,9 +644,10 @@ window.INT = {
       largeurArret: arretCle ? largeurArret(ARRETS.findIndex(a => a.cle === arretCle)) : null, sol: c.sol || null, incl: c.incl, carte: aCarte };
   },
   placer(lam) {                                  // développement et planches : poser la caméra sur l'axe
-    const h = Math.min(3, Math.floor(lam)); but = null; vit = 0; sigma = SIG[h] + (lam - h) * HOPS[h].S; arretCle = null;
+    const h = Math.min(3, Math.floor(lam)); but = null; vit = 0; parMoi = true; sigma = SIG[h] + (lam - h) * HOPS[h].S; arretCle = null;
     for (let i = 0; i <= Math.ceil(lam); i++) approche(i);
     if (sigma <= SIG[1] + 1e-9) HDS.W = WdeLargeur(camera(sigma).w);
+    if (lam <= 1) parMoi = false;
     fermeScenes(null);
     if (Number.isInteger(lam)) { arretCle = ARRETS[lam].cle; arrivee(); }
   },

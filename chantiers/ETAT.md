@@ -83,6 +83,38 @@ sur la page servie non refaite. Prochaine étape : batterie complète, planche o
 ## S8 — Glaciers
 Étape : données Seguinot 2018 préparées, contrôles écrits (0/8 sur page vide) ; relancé le 23/11.
 
+## S9 — Intégration v1 (`chantier/integration`, `labo/integration`)
+Étape (14/12, passage 1) : colonne vertébrale livrée, la descente complète Univers → Alpes fonctionne.
+- Page : `app/public/labo/integration/index.html`, construite par `prepa/construire.py` à partir de
+  la carte publiée (`app/public/carte/index.html` de `main`, plus récente que `maquette/lumiere.src.html`
+  de `fond-de-carte`) ; la page d'accueil n'est pas touchée. Deux accroches seulement dans la copie
+  (réglage de `HDS.W`, appel `__integAvant` avant le dessin) ; tout le reste dans `integration.js/.css`.
+- Axe à arrêts : chaîne de cadres emboîtés à gauche (Univers, Voie lactée, Soleil, Terre ; Alpes
+  au-dessus de Terre), un toucher = une transition. Transitions : chemin de van Wijk et Nuij
+  (ρ = 1,42), vitesse constante en unités de chemin, départ et arrivée adoucis, pas d'image limité
+  à 1,95 % d'échelle (un appareil lent ralentit, ne saute pas). Univers ↔ Voie lactée : la carte
+  elle-même (W piloté) ; relais vers une couche WebGL à la même échelle (0,00 % d'écart) ; disque
+  qui bascule de 62° à 90° (on regarde vers le centre depuis le Soleil, 26 700 al), étoiles voisines
+  réelles (HYG, 109 400 étoiles, workflow `chantier-integration.yml`), plan des planètes (JPL,
+  positions du 14/12/2026), centrage orbite puis Terre, globe (Blue Marble) qui tourne pendant la
+  plongée vers Grenoble (mosaïque de la scène des Alpes). Chemins inverses symétriques.
+- Échelles : barre en unités rondes (haut droite), frise mère linéaire + gigognes par scène (bas),
+  chaîne de zoom avec facteurs ; le compteur sort (masqué dans les scènes).
+- Scènes : soleil, planetes, terre, alpes, glaciers chargées en iframe à l'arrivée seulement,
+  onglets quand un arrêt en a deux (Soleil : naissance / planètes ; Alpes : orogenèse / glaciers).
+- Contrôles S9 (`controles.py`) : 0/1 au départ (page absente), puis 18/19, puis 19/19 attendu après
+  correction du contrôle de barre (lecture de l'unité affichée) — voir « Contrôles » ci-dessous.
+  Durée ≈ 25 min ici : sans carte graphique la carte ne dessine que ≈ 4 images/s quand W bouge.
+- Planche : `chantiers/planches/integration-1.png`.
+- Manque : relais visuel Voie lactée TNG50 → modèle (fondu bref, formes différentes) ; vue nadir →
+  vue oblique de la scène Alpes (fondu) ; pincer dans la plage des arrêts sous la carte (les scènes
+  gardent leurs propres gestes) ; curseur des frises lu sur le texte des scènes ; hypothèses
+  (modèle de galaxie) à mieux signaler dans la page.
+- Prochaine étape : relais visuels (galaxie TNG50 → étoiles, nadir → oblique), pincement par arrêt,
+  remplacement de la page d'accueil quand le maître l'aura décidé.
+- Question au maître : aucune bloquante. Recommandation : publier `labo/integration` sur `main`
+  (fusion des seuls chemins `app/public/labo/integration/` et du workflow) ; la carte n'est pas modifiée.
+
 ## Questions au maître
 (aucune)
 

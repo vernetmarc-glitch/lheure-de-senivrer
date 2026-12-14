@@ -213,8 +213,12 @@ async def main(url):
                 const r = b.querySelector('div').getBoundingClientRect(); return [ +b.dataset.m, r.width, INT.etat().echelle, b.textContent ]; })()""")
             if bar:
                 m, w, ech, txt = bar
-                mant = m / 10 ** math.floor(math.log10(m) + 1e-9)
-                barres.append((c, txt.strip(), abs(w * ech / m - 1), any(abs(mant - k) < 1e-6 for k in (1, 2, 5))))
+                # l'unité ronde se lit dans l'unité affichée (km, UA, a.-l.) : « 2 UA », « 5 000 km »
+                import re
+                mt = re.match(r"\s*([\d\s\u202f\u00a0]+(?:,\d+)?)\s*(milliards?|millions?)?\s*(m|km|UA|a\.-l\.)\s*$", txt)
+                x = float(re.sub(r"[\s\u202f\u00a0]", "", mt.group(1)).replace(",", ".")) if mt else 0
+                mant = x / 10 ** math.floor(math.log10(x) + 1e-9) if x > 0 else 0
+                barres.append((c, txt.strip(), abs(w * ech / m - 1), bool(mt) and any(abs(mant - k) < 1e-6 for k in (1, 2, 5))))
             else:
                 barres.append((c, "absente", 9, False))
         note("frises linéaires (mère et gigognes)", all(x[3] for x in lin),
