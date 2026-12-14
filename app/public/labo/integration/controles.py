@@ -28,7 +28,120 @@ def km(a, b):
     return 2 * 6371.0 * math.asin(math.sqrt(h))
 
 
-async def main(url):
+# ---------------------------------------------------------------- passage 2 (retours du maître, 14/12)
+KPC = 3.0857e19
+SAT = 230                                    # un pixel « saturé », blanc ou crème : ses trois couches ≥ 230
+
+
+async def capture(pg):
+    from PIL import Image
+    import io, numpy as np
+    return np.asarray(Image.open(io.BytesIO(await pg.screenshot())).convert("RGB")).astype(np.int16)
+
+
+def geometrie(a, ech, y0=90, y1=600):
+    """isophote chaude de la galaxie (palette de la carte) : centre, aire, rapport d'axes, angle — en kpc"""
+    import numpy as np
+    z = a[y0:y1]
+    m = (z[..., 0] >= 150) & (z[..., 0] - z[..., 2] >= 60)
+    if m.sum() < 30:
+        return None
+    ys, xs = np.nonzero(m); ys = ys + y0
+    k = ech / KPC                            # kpc par pixel
+    cx, cy = xs.mean(), ys.mean()
+    cxx, cyy, cxy = ((xs - cx) ** 2).mean(), ((ys - cy) ** 2).mean(), ((xs - cx) * (ys - cy)).mean()
+    l1 = (cxx + cyy) / 2 + math.sqrt(((cxx - cyy) / 2) ** 2 + cxy ** 2); l2 = (cxx + cyy) / 2 - math.sqrt(((cxx - cyy) / 2) ** 2 + cxy ** 2)
+    return {"cx": cx * k, "cy": cy * k, "aire": m.sum() * k * k, "q": math.sqrt(max(l2, 0) / l1), "pa": math.degrees(0.5 * math.atan2(2 * cxy, cxx - cyy)), "m": m}
+
+
+async def nouveaux(pg, toucher, attendre, etat, desc=None):
+    import numpy as np
+    # N1. glissement dans le disque : aucune zone saturée en blanc
+    sat = []
+    for lam in [1.02, 1.05, 1.08, 1.12, 1.16, 1.20, 1.24]:
+        await pg.evaluate(f"INT.placer({lam})"); await pg.wait_for_timeout(1500)
+        a = await capture(pg)
+        sat.append((lam, float(((a.min(axis=2)) >= SAT).mean())))
+    pire = max(sat, key=lambda x: x[1])
+    note("glissement dans le disque : pas de blanc saturé", pire[1] < 0.005,
+         f"pire {100 * pire[1]:.2f} % de l'image à λ = {pire[0]} (trois couches ≥ 230 ; seuil 0,5 %)", "maître 14/12 : « le centre de la Galaxie sature en blanc »")
+
+    # N2. relais carte → descente : même galaxie (TNG50), même géométrie, mêmes unités (étoiles par kpc², bornes fixes)
+    await pg.evaluate("INT.placer(1.004); document.getElementById('chaine').style.visibility = 'hidden'"); await pg.wait_for_timeout(2500)
+    ech = (await etat())["echelle"]
+    await pg.evaluate("INT.couche = 'carte'"); await pg.wait_for_timeout(2500); gc = geometrie(await capture(pg), ech); kc = (await etat())["carte"]
+    await pg.evaluate("INT.couche = 'integ'"); await pg.wait_for_timeout(2500); ai = await capture(pg); gi = geometrie(ai, ech); ki = (await etat())["carte"]
+    if not (kc > 0.999 and ki < 0.001):          # chaque capture ne montre qu'une couche : sinon on mesurerait le mélange contre lui-même
+        gc = gi = None
+    await pg.evaluate("INT.couche = null; document.getElementById('chaine').style.visibility = ''")
+    if gc and gi:
+        dc = math.hypot(gc["cx"] - gi["cx"], gc["cy"] - gi["cy"]); ra = gi["aire"] / gc["aire"]
+        dq = abs(gi["q"] / gc["q"] - 1); dpa = abs((gi["pa"] - gc["pa"] + 90) % 180 - 90)
+        recouvre = (gc["m"] & gi["m"]).sum() / (gc["m"] | gi["m"]).sum()
+        ok = dc < 0.5 and abs(ra - 1) < 0.10 and dq < 0.05 and dpa < 3 and recouvre > 0.8
+        mes = f"centre {dc:.2f} kpc, aire ×{ra:.2f}, axes {100 * dq:.1f} %, angle {dpa:.1f}°, recouvrement {100 * recouvre:.0f} %"
+    else:
+        ok, mes = False, f"isophote absente (carte {bool(gc)}, descente {bool(gi)})"
+    note("relais : même Voie lactée, même géométrie", ok, mes, "maître 14/12 : « même forme au relais (même géométrie mesurée) », bulbe en unités de la carte")
+
+    # N3. Alpes : la vue verticale bascule continûment vers la vue oblique de la scène
+    await pg.evaluate("INT.vitesse = 8"); await toucher("terre"); await attendre("terre")
+    await pg.evaluate("INT.journal(true)"); await toucher("alpes"); await attendre("alpes")
+    try:
+        await pg.wait_for_function("INT.etat().bascule === 'finie'", timeout=60000)
+    except Exception:
+        pass
+    j = await pg.evaluate("INT.journal(false)"); await pg.evaluate("INT.vitesse = 1")
+    h = [f["vue"] for f in j if f.get("vue") is not None]
+    pas = max((abs(b2 - a2) for a2, b2 in zip(h, h[1:])), default=99)
+    rel = await pg.evaluate("INT.relaisAlpes || null")
+    ok = len(h) > 20 and h[0] > 85 and abs(h[-1] - 37) < 1.5 and pas < 2.5 and rel and rel["ecartKm"] < 1.0 and rel["lieux"] >= 3
+    note("Alpes : bascule continue verticale → oblique", ok,
+         f"vue {h[0] if h else 0:.0f}° → {h[-1] if h else 0:.0f}°, pas max {pas:.2f}°/image ; relais : {rel['lieux'] if rel else 0} lieux, écart {rel['ecartKm'] if rel else 99:.2f} km",
+         "maître 14/12 : « bascule continue de la caméra » entre la vue verticale et la scène")
+
+    # N4. pincer et molette dans la plage d'un arrêt ; les scènes gardent leurs gestes
+    sc = await pg.evaluate("(() => { const f = document.querySelector('#scenes iframe.visible'); return f && f.contentWindow.ALPES ? f.contentWindow.ALPES.camera().distance : null; })()")
+    s0 = (await etat())["sigma"]
+    await pg.mouse.move(195, 300); await pg.mouse.wheel(0, 400); await pg.wait_for_timeout(600)
+    sc2 = await pg.evaluate("(() => { const f = document.querySelector('#scenes iframe.visible'); return f && f.contentWindow.ALPES ? f.contentWindow.ALPES.camera().distance : null; })()")
+    scene_ok = sc is not None and sc2 is not None and sc2 > sc * 1.05 and abs((await etat())["sigma"] - s0) < 1e-9
+    await pg.evaluate("INT.vitesse = 8"); await toucher("galaxie"); await attendre("galaxie"); await pg.evaluate("INT.vitesse = 1")
+    ch = await pg.evaluate("INT.chemins()")
+    hi = (ch[1] + ch[2]) / 2
+    for _ in range(40):
+        await pg.mouse.move(195, 330); await pg.mouse.wheel(0, -300); await pg.wait_for_timeout(60)
+    await pg.wait_for_timeout(500); e_in = await etat()
+    molette_ok = ch[1] + 0.5 < e_in["sigma"] <= hi + 1e-6
+    # pincement (deux doigts qui s'écartent puis se rapprochent), au centre de l'écran
+    pince = """(f) => { const el = document.elementFromPoint(195, 330); const ev = (t, id, x, y) => el.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: x, clientY: y, bubbles: true, pointerType: 'touch', isPrimary: id === 1 }));
+        ev('pointerdown', 1, 195, 330 - 20); ev('pointerdown', 2, 195, 330 + 20);
+        for (let k = 1; k <= 10; k++) { const d = 20 * Math.pow(f, k / 10); ev('pointermove', 1, 195, 330 - d); ev('pointermove', 2, 195, 330 + d); }
+        ev('pointerup', 1, 195, 330 - 20 * f); ev('pointerup', 2, 195, 330 + 20 * f); }"""
+    s1 = (await etat())["sigma"]
+    await pg.evaluate(pince, 0.4); await pg.wait_for_timeout(400); s2 = (await etat())["sigma"]
+    await pg.evaluate(pince, 8); await pg.wait_for_timeout(400); s3 = (await etat())["sigma"]
+    pince_ok = s2 < s1 - 0.2 and s3 > s2 and s3 <= hi + 1e-6
+    for _ in range(60):
+        await pg.mouse.move(195, 330); await pg.mouse.wheel(0, 400); await pg.wait_for_timeout(40)
+    await pg.wait_for_timeout(800); e_out = await etat()
+    retour_ok = e_out["carte"] > 0.999 and e_out["sigma"] < ch[1] + 1e-6
+    note("pincer et molette dans la plage d'un arrêt", molette_ok and pince_ok and retour_ok and scene_ok,
+         f"molette σ {e_in['sigma'] - ch[1]:+.2f} (borne {hi - ch[1]:+.2f}) ; pince {s1 - ch[1]:+.2f}→{s2 - ch[1]:+.2f}→{s3 - ch[1]:+.2f} ; retour carte {retour_ok} ; scène Alpes {sc}→{sc2}",
+         "maître 14/12 : « pincer et molette dans la plage d'un arrêt, sans casser les gestes propres des scènes »")
+
+    # N5. fluidité pendant le zoom de la carte (Univers → Voie lactée)
+    if desc is None:
+        await pg.evaluate("INT.vitesse = 8"); await toucher("univers"); await attendre("univers"); await pg.evaluate("INT.vitesse = 1")
+        await pg.evaluate("INT.journal(true)"); await toucher("galaxie"); await attendre("galaxie")
+        desc = await pg.evaluate("INT.journal(false)")
+    dts = sorted(b2["t"] - a2["t"] for a2, b2 in zip(desc, desc[1:]) if b2.get("hop") == 0 and a2.get("hop") == 0)
+    med = dts[len(dts) // 2] if dts else 999; p95 = dts[int(len(dts) * 0.95)] if dts else 999
+    note("fluidité pendant le zoom de la carte", med <= 125 and p95 <= 300,
+         f"{len(dts)} images, médiane {med:.0f} ms, 95e centile {p95:.0f} ms (machine sans carte graphique)", "maître 14/12 : « la carte tombe à 4 images/s pendant le zoom »")
+
+
+async def main(url, seuls_nouveaux=False):
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1)
@@ -63,6 +176,10 @@ async def main(url):
 
         def scenes_chargees():
             return sorted({s for s in SCENES for u in req if f"/labo/{s}/" in u})
+
+        if seuls_nouveaux:
+            await nouveaux(pg, toucher, attendre, etat); await b.close()
+            print(f"\n{sum(RES)}/{len(RES)} contrôles passent"); return 0 if all(RES) else 1
 
         # 1. chargement à la demande : rien des scènes au départ (univers)
         await pg.wait_for_timeout(1500)
@@ -240,7 +357,10 @@ async def main(url):
         note("fluidité pendant la plongée", med <= 34 and p95 <= 60,
              f"{len(dts)} images, médiane {med:.1f} ms, 95e centile {p95:.1f} ms", "S9 : « fluidité mesurée » (machine sans carte graphique)")
 
-        # 15. aucune erreur JS (page et scènes)
+        # 15–19. passage 2 : saturation, relais TNG50, bascule des Alpes, gestes, fluidité de la carte
+        await nouveaux(pg, toucher, attendre, etat, desc)
+
+        # 20. aucune erreur JS (page et scènes)
         note("aucune erreur JS", not err, f"{len(err)} erreur(s) {err[:1]}", "règle : la page ne casse pas")
         await b.close()
     print(f"\n{sum(RES)}/{len(RES)} contrôles passent")
@@ -248,4 +368,5 @@ async def main(url):
 
 
 if __name__ == "__main__":
-    sys.exit(asyncio.run(main(sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8790/labo/integration/index.html")))
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    sys.exit(asyncio.run(main(args[0] if args else "http://localhost:8790/labo/integration/index.html", "--nouveaux" in sys.argv)))

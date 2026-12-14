@@ -466,7 +466,7 @@ function tailleZoom() {
 }
 function taille() {
   US = Math.min(Math.max(Math.min(innerWidth, innerHeight) / 420, 1), 1.6);
-  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5) * (window.__integResol || 1);
   Wpx = Math.round(cv.clientWidth * DPR); Hpx = Math.round(cv.clientHeight * DPR);
   cv.width = Wpx; cv.height = Hpx; matiere.taille(Wpx, Hpx); sale = true;
 }
@@ -750,7 +750,7 @@ const matiere = (() => {
     gl.uniform1f(U2("smin"), sminPx); gl.uniform1f(U2("smax"), smaxPx ?? 14 * DPR);
     gl.uniform2f(U2("centre"), cx, cy); gl.uniform2f(U2("res"), w, h);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    const par = Math.min(n, Math.floor(Math.min(1.4e6, tw * th / (DPR * DPR)) / decs.length));
+    const par = Math.min(n, Math.floor(Math.min(1.4e6, tw * th / (DPR * DPR)) * (window.__integBudget || 1) / decs.length));
     gl.uniform1f(U2("wk"), wk * n / par); gl.uniform1f(U2("doux"), Math.sqrt(rehausse(a)) * Math.sqrt(n / par));
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, V.ordre);
     for (const [dx, dy] of decs) {
@@ -782,7 +782,7 @@ const matiere = (() => {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     // budget de points par image : les particules sont dans un ordre aléatoire,
     // en garder une partie revient à sous-échantillonner (compensé par le poids)
-    const par = Math.min(N, Math.floor(Math.min(1.4e6, tw * th / (DPR * DPR)) / decs.length));
+    const par = Math.min(N, Math.floor(Math.min(1.4e6, tw * th / (DPR * DPR)) * (window.__integBudget || 1) / decs.length));
     gl.uniform1f(U("wk"), wk * N / par);
     // sous-échantillonné, chaque point représente plus de matière : noyau élargi d'autant (√(N/par))
     gl.uniform1f(U("doux"), Math.sqrt(rehausse(a)) * Math.sqrt(N / par));
