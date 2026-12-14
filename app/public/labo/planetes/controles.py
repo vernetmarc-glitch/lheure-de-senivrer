@@ -764,7 +764,7 @@ def controles_page():
                               f"{aff // 60} h {aff % 60:02d}")
             note("S2-P16", "N5", not pb and n_lus >= 5,
                  f"{n_lus} instants où le récit compte les planètes, {n_jour} durée(s) du jour dite(s) ; "
-                 + ("aucun écart" if not pb else " ; ".join(pb[:3])))
+                 + ("aucun écart" if not pb else " ; ".join(pb[:2] + [q for q in pb[2:] if q.startswith("récit")][:2])))
         except Exception as e:  # noqa: BLE001
             note("S2-P16", "N5", False, f"exception : {e}")
 
