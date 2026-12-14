@@ -159,6 +159,25 @@ pas un aperçu. Chaque mesure passe par le même shader que le globe : l'état d
       d'aujourd'hui (même mesure sur la page à aujourd'hui), à 1600, 1400, 1200 et 1000 Ma ; 540 et
       250 Ma affichés pour mémoire (bords des plates-formes du PaleoDEM, lisses à grande échelle)
 
+  Avant 1,8 Ga (passage 9, 14/12, maître de secours) : hypothèses publiées, montrées en échec sur 6c73418
+  (controles/echec-s3b-1412b-avant.txt) :
+  C17 (renforcé) : la mesure est prise à l'instant demandé (la page ne s'arrête pas à une borne plus jeune)
+  C35 réunions hypothétiques sur le globe : les cratons de chaque réunion (repérés par leur position
+      actuelle, à 250 km près de leur centre) sont dans un même bloc de croûte (> -1 500 m, d'un seul
+      tenant) à un instant de sa fenêtre — Vaalbara (Kaapvaal, Pilbara) 3 600–2 800 Ma ; Ur (Kaapvaal,
+      Pilbara, Dharwar, Singhbhum) 3 200–2 800 Ma ; Kenorland (Wyoming, Carélie, Atlantique Nord, Rae
+      oriental ; le Supérieur et les Esclaves manquent au modèle de 1,8 Ga tel que rendu, voir ÉTAT)
+      2 700–2 100 Ma — et pas avant (Vaalbara 3 900, Ur 3 500, Kenorland 2 900 Ma : un craton absent ou
+      dans un autre bloc) ; Vaalbara et Kenorland défaits après (Kaapvaal et Pilbara à plus de 1 500 km
+      à 2 200 Ma, Wyoming et Carélie à 1 900 Ma)
+  C36 raccord de 1,8 Ga sans saut : de 1 812 à 1 788 Ma par pas de 0,5 Ma, surface émergée et surface de
+      croûte (> -1 500 m) sans saut de plus de 1 % ; la croûte sous chaque point glisse de moins de 50 km
+      par pas (médiane, 10 cm/an)
+  C37 hypothèse signalée : sur la frise, la bande avant 1,8 Ga est hachurée et dite « hypothèse », à sa
+      proportion ((T_PUB - 1800)/4540 à 1 % près) ; tous les 25 Ma avant 1,8 Ga, le texte (date et récit)
+      dit « hypothèse »
+  C15 (étendu) : aucune terre verte aussi à 3 500, 2 700 et 2 000 Ma ; C4 (étendu) : 1 795,5, 2 505 et 3 005 Ma
+
 Usage : python3 app/public/labo/terre/controles.py   (code de sortie 0 si tout passe)
 """
 import asyncio, base64, functools, http.server, json, math, socket, sys, threading, pathlib
@@ -768,7 +787,7 @@ async def main():
         except Exception as e:
             note("C1", False, f"page non chargée : {e}".splitlines()[0])
             for c in ("C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15", "C16", "C17",
-                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29", "C30", "C31", "C32", "C33", "C34"):
+                      "C18", "C19", "C20", "C21", "C22", "C23", "C24", "C25", "C26", "C27", "C28", "C29", "C30", "C31", "C32", "C33", "C34", "C35", "C36", "C37"):
                 note(c, False, "page non chargée")
             await nav.close(); srv.shutdown(); return 1
 
@@ -821,7 +840,7 @@ async def main():
             for passe in range(5):
                 pire = (0, None)
                 for t in [x for x in (2.5, 52.5, 252.5, 302.5, 537.5, 541.0, 545.0, 552.0, 575.0, 755.0, 995.0,
-                                      1205.0, 1505.0, TPUB - 0.5) if dans(x + 0.5)]:
+                                      1205.0, 1505.0, 1795.5, 2505.0, 3005.0, TPUB - 0.5) if dans(x + 0.5)]:
                     ims = []
                     for tt in (t - 0.5, t, t + 0.5):
                         await pg.evaluate("t => terre.regler({t})", tt)
@@ -1083,7 +1102,7 @@ async def main():
         # ---- C15 couleur de la vie
         if veut("C15"):
             verts = {}
-            for t in [x for x in (540, 500, 470, 420, 380, 340, 300) if dans(x)]:
+            for t in [x for x in (3500, 2700, 2000, 540, 500, 470, 420, 380, 340, 300) if dans(x)]:
                 await pg.evaluate("t => terre.regler({t, auto: true})", float(t))
                 verts[t] = await part_verte(pg)
             nus = [t for t in verts if t >= 470]
@@ -1134,6 +1153,9 @@ async def main():
             det17, ok17 = [], True
             for t in [x for x in (3500, 3000, 2700) if dans(x)]:
                 e = await etat(pg, float(t)); ww = poids_aire(*e.shape)
+                tv = float((await pg.evaluate("terre.etat()"))["t"])
+                if abs(tv - t) > 1e-6:
+                    ok17 = False; det17.append(f"{t} Ma non atteint (la page montre {tv:g} Ma)"); continue
                 f_ = (ww * (e > 0)).sum() / ww.sum(); ok17 &= f_ < 0.15; det17.append(f"{t} Ma {f_*100:.1f} %")
             note("C17", ok17, ("terres émergées : " + ", ".join(det17) + " (seuil 15 %)") if det17 else "hors de la plage affichée")
 
@@ -1434,6 +1456,114 @@ async def main():
                     f_, _ = segments_droits(await etat(pg, float(t))); det34.append(f"pour mémoire {t} Ma {f_*100:.1f} %")
                 note("C34", ok34, "bords de croûte (-1 000 m) en segments droits de 500 km ou plus : " + ", ".join(det34)
                      + " (seuil : 2 fois aujourd'hui)")
+
+
+        # ---- C35 réunions hypothétiques sur le globe (avant 1,8 Ga)
+        # centres actuels des cratons (Hasterok et al. 2022). Le Supérieur, les Esclaves et le Rae occidental
+        # ne sont pas dans le modèle de Cao avant 1,07 Ga tel que la page le rend (voir ÉTAT) : Kenorland est
+        # mesurée sur ses cratons présents à 1,8 Ga (Wyoming, Carélie, Atlantique Nord, Rae oriental)
+        CRATONS = {"Kaapvaal": (-26.8, 26.7), "Pilbara": (-21.8, 118.1), "Dharwar": (16.5, 76.0), "Singhbhum": (21.8, 85.7),
+                   "Wyoming": (44.6, -107.7), "Carélie": (64.2, 31.8), "Atlantique Nord": (64.0, -44.0), "Rae oriental": (79.3, -35.9)}
+
+        async def blocs_cratons(t, noms):
+            """Bloc de croûte (> -1 500 m) de chaque craton à t : étiquette majoritaire de ses points, centre (lat, lon)."""
+            e = await etat(pg, float(t)); tv = float((await pg.evaluate("terre.etat()"))["t"])
+            if abs(tv - t) > 1e-6: return None
+            act = await actuel(pg); m = e > -1500; lab, _ = composantes(m)
+            H_, W_ = e.shape; la = 90 - (np.arange(H_) + .5) * 180 / H_; lo = -180 + (np.arange(W_) + .5) * 360 / W_
+            LA, LO = np.meshgrid(la, lo, indexing="ij"); out = {}
+            for n_ in noms:
+                c = m & (dist_km(act, *CRATONS[n_]) < 250)
+                if c.sum() < 20: out[n_] = None; continue
+                ids, nb = np.unique(lab[c], return_counts=True)
+                v = np.stack([np.cos(np.radians(LA[c])) * np.cos(np.radians(LO[c])), np.cos(np.radians(LA[c])) * np.sin(np.radians(LO[c])),
+                              np.sin(np.radians(LA[c]))], -1).mean(0)
+                out[n_] = (int(ids[np.argmax(nb)]), float(np.degrees(np.arcsin(v[2] / np.linalg.norm(v)))), float(np.degrees(np.arctan2(v[1], v[0]))))
+            return out
+
+        def ensemble(b):
+            return b is not None and all(b[n_] is not None for n_ in b) and len({b[n_][0] for n_ in b}) == 1
+
+        def ecart_km(b, x, y):
+            if b is None: return float("nan")                        # instant non atteint : échec
+            if b[x] is None or b[y] is None: return float("inf")      # un craton absent : séparés
+            return float(km_entre(b[x][1], b[x][2], b[y][1], b[y][2]))
+
+        if veut("C35"):
+            det35, ok35 = [], True
+            REU = (("Vaalbara", ("Kaapvaal", "Pilbara"), 3600, 2800, 3900, (2200, "Kaapvaal", "Pilbara")),
+                   ("Ur", ("Kaapvaal", "Pilbara", "Dharwar", "Singhbhum"), 3200, 2800, 3500, None),
+                   ("Kenorland", ("Wyoming", "Carélie", "Atlantique Nord", "Rae oriental"), 2700, 2100, 2900, (1900, "Wyoming", "Carélie")))
+            for nom, noms, a_, b_, avant, apres in REU:
+                if not dans(a_):
+                    ok35 = False; det35.append(f"{nom} : fenêtre {a_}–{b_} Ma hors de la plage affichée ✗"); continue
+                vus = []
+                for t in np.arange(a_, b_ - 1, -50.0):
+                    if ensemble(await blocs_cratons(t, noms)): vus.append(int(t))
+                ok = bool(vus); ok35 &= ok
+                d_ = f"{nom} réunie à " + (f"{vus[0]}–{vus[-1]} Ma ({len(vus)} instants)" if vus else "aucun instant ✗")
+                if dans(avant):
+                    b0 = await blocs_cratons(avant, noms); pas_avant = b0 is not None and not ensemble(b0); ok35 &= pas_avant
+                    d_ += f", pas à {avant} Ma" + ("" if pas_avant else " ✗")
+                if apres:
+                    ta, x, y = apres; ec = ecart_km(await blocs_cratons(ta, (x, y)), x, y); ok = ec > 1500; ok35 &= ok
+                    d_ += f", {x}–{y} à {ec:.0f} km à {ta} Ma" + ("" if ok else " ✗")
+                det35.append(d_)
+            note("C35", ok35, " ; ".join(det35))
+
+        # ---- C36 raccord de 1,8 Ga sans saut
+        if veut("C36"):
+            if not dans(1812):
+                note("C36", False, "raccord de 1,8 Ga hors de la plage affichée ✗")
+            else:
+                prec, pires = None, {"terres": (0, 0), "croute": (0, 0), "glisse": (0, 0)}; atteint = True
+                for t in np.arange(1812.0, 1787.9, -0.5):
+                    e = await etat(pg, float(t)); tv = float((await pg.evaluate("terre.etat()"))["t"])
+                    atteint &= abs(tv - t) < 1e-6
+                    act = await actuel(pg); ww = poids_aire(*e.shape)
+                    cur = ((ww * (e > 0)).sum(), (ww * (e > -1500)).sum(), e > -1500, act)
+                    if prec is not None:
+                        for k, i in (("terres", 0), ("croute", 1)):
+                            j_ = abs(cur[i] - prec[i]) / max(cur[i], prec[i], 1e-9)
+                            if j_ > pires[k][0]: pires[k] = (j_, t)
+                        both = cur[2] & prec[2]
+                        if both.sum() > 100:
+                            la1, lo1 = prec[3][..., 0][both], prec[3][..., 1][both]
+                            g = float(np.median(dist_km(np.stack([la1, lo1], -1), cur[3][..., 0][both], cur[3][..., 1][both])))
+                            if g > pires["glisse"][0]: pires["glisse"] = (g, t)
+                    prec = cur
+                ok36 = atteint and pires["terres"][0] < 0.01 and pires["croute"][0] < 0.01 and pires["glisse"][0] < 50
+                note("C36", ok36, ("" if atteint else "instants non atteints ✗ ; ") +
+                     f"plus grand saut de 1 812 à 1 788 Ma : terres émergées {pires['terres'][0]*100:.2f} % (vers {pires['terres'][1]:g} Ma), "
+                     f"croûte {pires['croute'][0]*100:.2f} % (vers {pires['croute'][1]:g} Ma) (seuil 1 %) ; glissement médian de la croûte "
+                     f"{pires['glisse'][0]:.1f} km par 0,5 Ma (vers {pires['glisse'][1]:g} Ma ; seuil 50 km)")
+
+        # ---- C37 hypothèse signalée (frise et texte) avant 1,8 Ga
+        if veut("C37"):
+            if not dans(1805):
+                note("C37", False, "avant 1,8 Ga hors de la plage affichée ✗")
+            else:
+                r37 = await pg.evaluate("""async T => {
+                    const f = document.querySelector('#frise'), h = document.querySelector('#frise .publie-hypothese');
+                    const R = f.getBoundingClientRect(); const out = {W: R.width, bande: null, textes: []};
+                    if (h) { const r = h.getBoundingClientRect();
+                      out.bande = [r.width, (h.textContent + ' ' + (h.title || '')).toLowerCase(), getComputedStyle(h).backgroundImage]; }
+                    for (let t = T; t >= 1805; t -= 25) { await terre.regler({t});
+                      out.textes.push([t, (document.querySelector('#quand').textContent + ' ' + document.querySelector('#recit').textContent)]); }
+                    return out; }""", TPUB)
+                ok37, det37 = True, []
+                att = (min(TPUB, 4540) - 1800) / 4540
+                if not r37["bande"]:
+                    ok37 = False; det37.append("bande « hypothèse » absente de la frise ✗")
+                else:
+                    w_, txt, fond = r37["bande"]; rw = w_ / r37["W"]
+                    ok = abs(rw - att) <= 0.01 * att and "hypoth" in txt and "gradient" in fond; ok37 &= ok
+                    det37.append(f"bande hachurée avant 1,8 Ga = {rw*100:.2f} % de la frise (attendu {att*100:.2f} %)" + ("" if ok else " ✗"))
+                manque = [t for t, x in r37["textes"] if "hypoth" not in x.lower()]
+                ok37 &= not manque
+                det37.append(f"texte « hypothèse » à {len(r37['textes']) - len(manque)}/{len(r37['textes'])} instants" +
+                             (f" (absent à {', '.join(f'{t:g}' for t in manque[:6])} Ma ✗)" if manque else ""))
+                note("C37", ok37, " ; ".join(det37))
 
         # ---- C1 (en dernier : couvre toute la session)
         gl2 = await pg.evaluate("!!document.createElement('canvas').getContext('webgl2')")

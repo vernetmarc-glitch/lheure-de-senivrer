@@ -29,7 +29,10 @@
        background-image:repeating-linear-gradient(135deg, rgba(232,230,223,.28) 0 1.5px, transparent 1.5px 6px);
        border:1px solid rgba(232,230,223,.22); border-right:none; font-size:10px; letter-spacing:.12em;
        color:var(--doux); display:flex; align-items:center; justify-content:center; text-transform:uppercase; }
-  #frise .publie { flex:0 0 calc(100% * 540 / 4540); height:100%; background:rgba(207,230,255,.55); }
+  #frise .publie { flex:0 0 calc(100% * 540 / 4540); height:100%; background:rgba(207,230,255,.55); position:relative; }
+  #frise .publie-hypothese { position:absolute; left:0; top:0; bottom:0; width:0; display:none; font-size:10px; letter-spacing:.12em;
+       text-transform:uppercase; color:#1b2230; align-items:center; justify-content:center; overflow:hidden; white-space:nowrap;
+       background-image:repeating-linear-gradient(135deg, rgba(4,5,10,.30) 0 1.5px, transparent 1.5px 6px); }
   .reunions { position:relative; height:30px; font-size:9.5px; color:#cfd2d8; letter-spacing:.02em; }
   .reunions span { position:absolute; bottom:0; transform:translateX(-50%); white-space:nowrap; line-height:1;
        padding-bottom:4px; border-bottom:1px solid rgba(232,230,223,.0); }
@@ -86,7 +89,7 @@
     <div class="au-dessus"><span id="rep-pangee"></span></div>
     <div id="frise" aria-label="Les 4,54 milliards d'années de la Terre">
       <div class="avenir" title="4 milliards d'années encore à reconstituer">à venir</div>
-      <div class="publie" title="540 millions d'années reconstitués d'après les roches"></div>
+      <div class="publie" title="540 millions d'années reconstitués d'après les roches"><div class="publie-hypothese" title="Avant 1,8 milliard d'années : hypothèse (réunions débattues, continents surtout immergés)">hypothèse</div></div>
       <div class="pangee"></div>
       <div class="curseur"></div>
     </div>
@@ -120,6 +123,16 @@ const T_TERRE = 4540,             // plage publiée : 540 Ma -> aujourd'hui
 const OBLIQUITE = 23.44, LON_SOLEIL = -10;            // solstice de juin : Soleil au zénith du tropique du Cancer
 const HMIN = -11000, HMAX = 9000;                      // codage 16 bits de la texture d'état
 const RECITS = [
+  [4500, "Un océan de magma. La Terre vient d'avaler le choc qui a fait la Lune ; rien n'y est encore solide (hypothèse)."],
+  [4380, "La croûte se fige, la vapeur retombe en pluie : un océan sans rivage couvre le globe (hypothèse)."],
+  [3900, "Un monde d'eau. De ses premières croûtes, il ne reste que des grains de zircon (hypothèse)."],
+  [3760, "Les premières roches que l'on connaisse : quelques îlots de granite, presque noyés (hypothèse)."],
+  [3450, "Vaalbara : deux noyaux de continent, futurs Afrique du Sud et Australie, voguent ensemble (hypothèse)."],
+  [3100, "Ur, le premier continent peut-être : quelques boucliers soudés, à fleur d'eau (hypothèse)."],
+  [2780, "Les cratons se cherchent. Les continents restent sous la mer ; seules des chaînes en émergent (hypothèse)."],
+  [2600, "Kenorland : les boucliers du nord se rassemblent, des montagnes surgissent des mers (hypothèse)."],
+  [2250, "Kenorland se fend. L'oxygène envahit l'air pour la première fois (hypothèse)."],
+  [2050, "Les morceaux dérivent et grandissent ; les continents montent hors de l'eau (hypothèse)."],
   [1800, "Il y a 1,8 milliard d'années. Les continents se cherchent ; à leurs coutures, des montagnes."],
   [1600, "Nuna, le premier grand continent que l'on sache reconstituer."],
   [1350, "Nuna se défait lentement ; ses morceaux dérivent des centaines de millions d'années."],
@@ -225,6 +238,10 @@ uniform sampler2D m1, m2; uniform sampler2D rot;
 uniform int rotCols, rotLarg; uniform float seg0, t; uniform vec2 taille; uniform float tailleMax, pasDebut, dLon;
 uniform vec2 codeT, codeM, eff;
 uniform sampler2D mecaA, mecaB; uniform int chA, chB; uniform float wMeca, avecMeca, rotPas;
+// avant 1,8 Ga (hypothèse, prepa/archeen/archeen.py) : rotations de 1 800 à 4 500 Ma (rotA, pas de
+// 10 Ma, colonne 0 = rotation de Cao à 1,8 Ga), âge de naissance des morceaux présents à 1,8 Ga
+// (canal G des points : 1 800 + 12 G Ma ; cratons de Hasterok et al. 2022)
+uniform sampler2D rotA; uniform int rotColsA; uniform float seg0A, pasA, pasNaiss;
 // plafond doux des hautes terres de la mécanique (14/12, C33 ; hypothèse) : la couche mince borne
 // la croûte à 70 km (5 175 m par isostasie) et en couvre trop (4–7 % des terres au-dessus de
 // 4 500 m à 600 Ma, Terre actuelle ≈ 1,5 %). Au-delà de ≈ 60 km, la croûte inférieure chaude
@@ -240,7 +257,11 @@ uniform sampler2D detail; uniform float kDetail;
 flat out float vh; flat out vec2 vpd; flat out vec3 vc; flat out float vfond; flat out float vw;
 float canal(vec4 c, int k){ return k == 0 ? c.r : k == 1 ? c.g : c.b; }
 vec4 Qf(int row, int c){ int k = row * rotCols + c; return texelFetch(rot, ivec2(k % rotLarg, k / rotLarg), 0); }
+vec4 QfA(int row, int c){ int k = row * rotColsA + c; return texelFetch(rotA, ivec2(k % rotLarg, k / rotLarg), 0); }
 vec4 Q(int row, float tt){
+  if (rotColsA > 0 && tt > seg0A) {
+    float v = clamp((tt - seg0A) / pasA, 0., float(rotColsA - 1)); int d0 = int(floor(v)); float g = v - float(d0);
+    vec4 a = QfA(row, d0), b = QfA(row, min(d0 + 1, rotColsA - 1)); if (dot(a, b) < 0.) b = -b; return normalize(mix(a, b, g)); }
   float u = clamp((tt - seg0) / rotPas, 0., float(rotCols - 1)); int c0 = int(floor(u)); float f = u - float(c0);
   int c1 = min(c0 + 1, rotCols - 1);
   vec4 a = Qf(row, c0), b = Qf(row, c1); if (dot(a, b) < 0.) b = -b; return normalize(mix(a, b, f)); }
@@ -264,7 +285,9 @@ void main(){
   float a = smoothstep(0., 1., clamp((t - eff.x - (eff.y - eff.x - lw) * dl) / lw, 0., 1.));
   // la croûte de Merdith apparaît (en remontant le temps : disparaît) à sa date de début ;
   // on l'étale sur ± 20 Ma (une croûte se forme en dizaines de Ma) au lieu d'un saut
-  float vie = croute ? smoothstep(0., 1., clamp((a2.b * 255. * pasDebut - t) / 40. + .5, 0., 1.)) : 0.;
+  float naiss = a2.b * 255. * pasDebut;
+  if (pasNaiss > 0. && a2.b > 254.5 / 255. && a1.g > .5 / 255.) naiss = seg0A + floor(a1.g * 255. + .5) * pasNaiss;
+  float vie = croute ? smoothstep(0., 1., clamp((naiss - t) / 40. + .5, 0., 1.)) : 0.;
   // relief : celui de la mécanique des roches (S3b), interpolé entre deux instants clés pour
   // CE morceau de croûte ; à défaut, le relief générique de l'ancien segment
   float hgen = avecMeca > .5 ? mix(dec(canal(texelFetch(mecaA, ivec2(i, j), 0), chA)),
@@ -476,7 +499,7 @@ void main(){
   o = vec4(c, 0., 0., 1.); }`;
 // Passe globe : vue lointaine (quasi orthographique), relief éclairé, mer teintée, atmosphère.
 const FS_GLOBE = COMMUN + `
-uniform sampler2D etat, actuel, surface, solNu, solVert, atlas, indir, grainFin, couvTex; uniform float vegetation, photoPoids, glaceLat, glaceLatN, finesse, fineW, atlasPret, lodGrain, lodSol; uniform vec2 taille, ecran; uniform float rayon, decal; uniform mat3 vue; uniform vec3 soleil;
+uniform sampler2D etat, actuel, surface, solNu, solVert, atlas, indir, grainFin, couvTex; uniform float vegetation, photoPoids, glaceLat, glaceLatN, finesse, fineW, atlasPret, lodGrain, lodSol, magma; uniform vec2 taille, ecran; uniform float rayon, decal; uniform mat3 vue; uniform vec3 soleil;
 in vec2 uv; out vec4 o;
 float h(vec2 ll){   // ll = (lat, lon) degrés -> élévation (m), bilinéaire
   float x = (ll.y + 180.) / 360. * taille.x - .5, y = (ll.x + 90.) / 180. * taille.y - .5;
@@ -748,6 +771,19 @@ void main(){
       colM = alb * (max(mu, 0.) * 1.1 * jour + .012) + vec3(.9, .85, .7) * spec;
     }
     col = mix(colM, colT, lf);
+    // océan de magma (hypothèse : ≈ 4,5–4,4 Ga, après l'impact qui forme la Lune ; Elkins-Tanton 2012) :
+    // une peau de basalte sombre, fendue de veines incandescentes qui luisent aussi dans la nuit. Le
+    // motif est fixe sur le globe et seule son intensité décroît (pas de scintillement, C4) ; à mesure
+    // qu'il refroidit, l'océan d'eau apparaît dessous (premières eaux liquides ≈ 4,4 Ga, zircons de Jack Hills)
+    if (magma > 0.) {
+      vec3 Pm = P * 4.2;
+      float f1 = fbm(Pm + 2.3), f2 = fbm(P * 17. + 7.1), f3 = fbm(P * 61. + 3.7);
+      float veine = 1. - smoothstep(.015, .09 + .05 * magma, abs(f1 + .30 * f2 + .08 * f3));
+      float plaque = smoothstep(-.35, .45, f2 + .4 * f3);
+      vec3 peau = lin(vec3(.13, .11, .10)) * (.75 + .5 * plaque) * (max(dot(N, S), 0.) * 1.1 * jour + .02);
+      vec3 lueur = lin(vec3(1., .36, .06)) * (2.6 * veine + .22 * (1. - plaque)) * magma
+                 + lin(vec3(1., .75, .35)) * 1.4 * veine * veine * magma * magma;
+      col = mix(col, peau + lueur, smoothstep(0., .35, magma)); }
     // voile bleu vers le limbe, côté jour
     float limbe = pow(1. - n0.z, 2.2);
     col = mix(col, lin(vec3(.36,.56,.92)) * (jour * .9 + .02), clamp(limbe * .85, 0., .85) * (.25 + .75 * jour));
@@ -818,6 +854,9 @@ function dLon(t) {
   const f = Math.min(Math.max(t / DLON.pas, 0), DLON.d.length - 1), k = Math.min(Math.floor(f), DLON.d.length - 2);
   return DLON.d[k] + (DLON.d[k + 1] - DLON.d[k]) * (f - k);
 }
+function magma(t) {          // océan de magma : entier jusqu'à 4,48 Ga, figé vers 4,38 Ga (hypothèse)
+  const u = Math.min(Math.max((t - 4380) / 100, 0), 1); return u * u * (3 - 2 * u);
+}
 function vegetation(t) {
   const s = (a, b, x) => { const u = Math.min(Math.max((x - a) / (b - a), 0), 1); return u * u * (3 - 2 * u); };
   if (t >= 470) return 0;
@@ -854,7 +893,7 @@ async function chargerSurface() {
   return tex;
 }
 async function texRot(seg) {
-  const s = man.segments[seg];
+  const s = seg === "A" ? Object.assign({ rangees: man.segments[SEGM].rangees }, man.segments[SEGM].archeen) : man.segments[seg];
   const buf = await (await fetch(s.rot)).arrayBuffer();
   const i16 = new Int16Array(buf); const n = s.rangees * s.cols;
   const larg = 4096, haut = Math.ceil(n / larg);
@@ -867,10 +906,9 @@ async function texRot(seg) {
 }
 // relief de la mécanique des roches : 3 instants clés par image (R, G, B), chargés à la demande
 const mecaTex = {};
-function texMeca(k) {
-  const S = man.segments[SEGM];
+function texMeca(k) {          // k : nom du fichier
   if (!mecaTex[k]) mecaTex[k] = (async () => {
-    const bm = await createImageBitmap(await (await fetch("donnees/" + S.meca.fichiers[k])).blob(),
+    const bm = await createImageBitmap(await (await fetch("donnees/" + k)).blob(),
                                        { premultiplyAlpha: "none", colorSpaceConversion: "none" });
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bm); bm.close && bm.close();
@@ -880,9 +918,10 @@ function texMeca(k) {
 }
 const mecaPret = {};
 function clesMeca(t, S) {
-  const f = Math.min(Math.max((t - S.meca.t0) / S.meca.pas, 0), S.meca.n - 1);
-  const k0 = Math.min(Math.floor(f), S.meca.n - 1), k1 = Math.min(k0 + 1, S.meca.n - 1);
-  return { f, k0, k1, a: Math.floor(k0 / 3), b: Math.floor(k1 / 3) };
+  const M = S.archeen && t > S.archeen.t0 ? S.archeen.meca : S.meca;
+  const f = Math.min(Math.max((t - M.t0) / M.pas, 0), M.n - 1);
+  const k0 = Math.min(Math.floor(f), M.n - 1), k1 = Math.min(k0 + 1, M.n - 1);
+  return { f, k0, k1, a: M.fichiers[Math.floor(k0 / 3)], b: M.fichiers[Math.floor(k1 / 3)] };
 }
 async function mecaPour(t) {      // à attendre AVANT toute commande GL du calcul d'état
   const S = man.segments[SEGM]; if (!S.meca) return;
@@ -896,6 +935,10 @@ function uniformsMeca(u, t, S) {
   gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, ta); gl.uniform1i(u.mecaA, 5);
   gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, tb); gl.uniform1i(u.mecaB, 6);
   gl.uniform1i(u.chA, k0 % 3); gl.uniform1i(u.chB, k1 % 3); gl.uniform1f(u.wMeca, f - k0); gl.uniform1f(u.avecMeca, 1);
+  const A = S.archeen, RA = rotTex.A;
+  gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, RA ? RA.tex : R.tex); gl.uniform1i(u.rotA, 8);
+  gl.uniform1i(u.rotColsA, A && RA ? RA.cols : 0); gl.uniform1f(u.seg0A, A ? A.t0 : 1e9);
+  gl.uniform1f(u.pasA, A ? A.pasRot : 1); gl.uniform1f(u.pasNaiss, A ? A.pasNaissance : 0);
 }
 
 async function blob(c) {
@@ -1248,7 +1291,7 @@ function dessinerGlobe() {
   gl.uniform1f(u.lodSol, Math.max(0, Math.log2(kmParPoint() / g.dpr / 27.8) + LOD_SOL));   // texels de 0,25°   // texels de 0,5 km : niveau 0 jusqu'à 1 km par point
   { const tg = tCalcule ?? etat.t; gl.uniform1f(u.glaceLat, glaces(tg)); gl.uniform1f(u.glaceLatN, glacesNord(tg)); gl.uniform1f(u.finesse, Math.min(Math.max((ZOOM - 3) / 10, 0), 1)); }
   { const tv = tCalcule ?? etat.t;   // photographie d'aujourd'hui : s'efface en ~10 Ma (dérive)
-    gl.uniform1f(u.vegetation, vegetation(tv)); gl.uniform1f(u.photoPoids, Math.exp(-tv / 10)); }
+    gl.uniform1f(u.vegetation, vegetation(tv)); gl.uniform1f(u.photoPoids, Math.exp(-tv / 10)); gl.uniform1f(u.magma, magma(tv)); }
   gl.uniform2f(u.taille, man.W, man.H); gl.uniform2f(u.ecran, canvas.width, canvas.height);
   gl.uniform1f(u.rayon, g.r * g.dpr); gl.uniform1f(u.decal, g.oy * g.dpr); gl.uniformMatrix3fv(u.vue, false, matVue());
   gl.uniform3fv(u.soleil, soleilXYZ());
@@ -1459,9 +1502,19 @@ function reglerPlage() {
   const r = $("#rep-pub"); r.style.left = `calc(100% * ${T_TERRE - T_PUB} / ${T_TERRE})`;
   r.textContent = T_PUB >= 1000 ? (T_PUB / 1000).toLocaleString("fr-FR") + " Ga" : T_PUB + " Ma";
   r.style.display = T_PUB / T_TERRE < 0.2 ? "none" : "";   // trop près de « aujourd'hui » : la borne le dit déjà
-  $("#borne-pub").textContent = "il y a " + (T_PUB >= 1000 ? (T_PUB / 1000).toLocaleString("fr-FR") + " milliard d'années"
+  const S_ = man.segments[SEGM], A_ = S_ && S_.archeen, hy = $("#frise .publie-hypothese");
+  if (A_ && T_PUB > A_.t0) {        // avant 1,8 Ga : hypothèse, hachurée sur la frise ; le repère passe à 1,8 Ga
+    hy.style.display = "flex"; hy.style.width = `calc(100% * ${T_PUB - A_.t0} / ${T_PUB})`;
+    r.style.left = `calc(100% * ${T_TERRE - A_.t0} / ${T_TERRE})`; r.textContent = (A_.t0 / 1000).toLocaleString("fr-FR") + " Ga";
+    r.style.display = ""; $("#frise .avenir").textContent = ""; $("#frise .avenir").title = "Avant 4,5 milliards d'années : la naissance de la Terre et de la Lune (à venir)";
+    $("#frise .avenir").setAttribute("aria-label", "à venir"); $("#frise .avenir").append(Object.assign(document.createElement("span"), { textContent: "à venir", style: "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" }));
+  }
+  $("#borne-pub").textContent = "il y a " + (T_PUB >= 1000 ? (T_PUB / 1000).toLocaleString("fr-FR") + (T_PUB >= 2000 ? " milliards d'années" : " milliard d'années")
                                                            : T_PUB + " millions d'années");
-  if (SEGM === "C" && T_PUB > 540) $("#sources").innerHTML = "Plaques : Cao et al. 2024 (1,8 Ga → 540 Ma), PALEOMAP, Scotese 2016 " +
+  if (SEGM === "C" && T_PUB > 540) $("#sources").innerHTML = (T_PUB > 1800 ? "Avant 1,8 Ga, hypothèse : océan de magma, " +
+    "cratons de Hasterok et al. 2022 et âges de leurs noyaux, Vaalbara (de Kock et al. 2009), Ur (Rogers 1996), Kenorland " +
+    "(Williams et al. 1991), continents surtout immergés (Flament et al. 2008). " : "") +
+    "Plaques : Cao et al. 2024 (1,8 Ga → 540 Ma), PALEOMAP, Scotese 2016 " +
     "(540 Ma → aujourd'hui). Relief : avant 540 Ma, mécanique des roches (couche mince visqueuse, isostasie, érosion " +
     "FastScape ; modèle grossier, épaisseurs initiales en hypothèse) ; ensuite PaleoDEM, Scotese &amp; Wright 2018. " +
     "Vie : Paleobiology Database. Surface : NASA Blue Marble NG, juin 2004 (500 m en vue rapprochée) ; dans le passé, " +
@@ -1507,11 +1560,19 @@ function majBouton() { $("#lecture").textContent = etat.lecture ? "❚❚" : "�
   $("#lecture").setAttribute("aria-label", etat.lecture ? "Pause" : "Lecture"); }
 
 const VITESSE = 15;            // Ma par seconde : les 540 Ma publiés en 36 s
+// avant 1,8 Ga (hypothèse, peu de changements à l'œil) : 45 Ma par seconde ; les 4,5 Ga en 3 min
+const VITESSE_PROFOND = 45, T_PROFOND = 1800;
+function vitesse(t) { return t > T_PROFOND ? VITESSE_PROFOND : VITESSE; }
+function avancer(t0, s) {      // instant atteint après s secondes de lecture depuis t0
+  if (t0 > T_PROFOND) { const s1 = (t0 - T_PROFOND) / VITESSE_PROFOND;
+    if (s <= s1) return t0 - VITESSE_PROFOND * s; t0 = T_PROFOND; s -= s1; }
+  return Math.max(0, t0 - VITESSE * s);
+}
 // La lecture est réglée sur l'horloge réelle : le curseur avance à vitesse exacte, même si
 // une image tarde ; le globe montre le dernier instant calculé.
 const lect = { t0: T_PUB, debut: 0 };
 function tCourant(now = performance.now()) {
-  return etat.lecture ? Math.max(0, lect.t0 - VITESSE * (now - lect.debut) / 1000) : etat.t;
+  return etat.lecture ? avancer(lect.t0, (now - lect.debut) / 1000) : etat.t;
 }
 function lancer(oui) {
   if (oui) { if (etat.t <= 0) etat.t = T_PUB; lect.t0 = etat.t; lect.debut = performance.now(); }
@@ -1523,7 +1584,7 @@ function majCompteur(now) {
   if (!compteur) return;
   histoire.push([now, etat.t]);
   while (histoire.length > 2 && now - histoire[1][0] > 500) histoire.shift();
-  if (etat.lecture) { compteur.vitesse(VITESSE * 1e6, 1); return; }
+  if (etat.lecture) { compteur.vitesse(vitesse(etat.t) * 1e6, 1); return; }
   const [n0, t0] = histoire[0], dts = (now - n0) / 1000;
   const v = dts > 0.05 ? Math.abs(t0 - etat.t) * 1e6 / dts : 0;
   compteur.vitesse(v > 1 ? v : 0, v > 1 ? (etat.t > t0 ? -1 : 1) : 0);
@@ -1644,7 +1705,8 @@ async function demarrer() {
   texGrain = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, texGrain);       // neutre jusqu'au premier zoom
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  await Promise.all([texRot("P"), texRot(SEGM)]);
+  if (man.segments[SEGM].archeen) man.segments[SEGM].archeen.rot = "donnees/" + man.segments[SEGM].archeen.rot;
+  await Promise.all([texRot("P"), texRot(SEGM)].concat(man.segments[SEGM].archeen ? [texRot("A")] : []));
   texM = await Promise.all(man.segments[SEGM].points.map(async f => {
     const bm = await createImageBitmap(await (await fetch("donnees/" + f)).blob(), { premultiplyAlpha: "none", colorSpaceConversion: "none" });
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);

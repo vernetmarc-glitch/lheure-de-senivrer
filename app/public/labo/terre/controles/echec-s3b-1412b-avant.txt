@@ -1,0 +1,11 @@
+plage publiée : 4500 Ma -> aujourd'hui
+ÉCHEC C6  4500 Ma→0 = 39.65 % (attendu 99.12 %) ; avant 4500 Ma hachuré = 60.35 % (attendu 0.88 %), « à venir » ; borne : t demandé 4540 -> 1800 Ma, glissière [0, 1800] ; Pangée+hercynien = 4.51 % (attendu 4.52 %)
+OK    C15  terres éclairées vertes : 3500 Ma 0.0 %, 2700 Ma 0.0 %, 2000 Ma 0.0 %, 540 Ma 0.3 %, 500 Ma 0.5 %, 470 Ma 0.5 %, 420 Ma 0.5 %, 380 Ma 0.8 %, 340 Ma 11.5 %, 300 Ma 17.7 % (≤ 1 % jusqu'à 470 Ma ; +15 points de 420 à 300 Ma)
+OK    C16  7 réunions à leur âge, statuts signalés ; ruban : 198 étages, genres à 545 Ma 161, à 520 Ma 833
+ÉCHEC C17  terres émergées : 3500 Ma non atteint (la page montre 1800 Ma), 3000 Ma non atteint (la page montre 1800 Ma), 2700 Ma non atteint (la page montre 1800 Ma) (seuil 15 %)
+ÉCHEC C35  Vaalbara réunie à aucun instant ✗, pas à 3900 Ma, Kaapvaal–Pilbara à inf km à 2200 Ma ; Ur réunie à aucun instant ✗, pas à 3500 Ma ; Kenorland réunie à aucun instant ✗, pas à 2900 Ma, Supérieur–Carélie à inf km à 1900 Ma
+ÉCHEC C36  instants non atteints ✗ ; plus grand saut de 1 812 à 1 788 Ma : terres émergées 0.30 % (vers 1790 Ma), croûte 0.05 % (vers 1793.5 Ma) (seuil 1 %) ; glissement médian de la croûte 24.9 km par 0,5 Ma (vers 1789 Ma ; seuil 50 km)
+ÉCHEC C37  bande « hypothèse » absente de la frise ✗ ; texte « hypothèse » à 0/108 instants (absent à 4500, 4475, 4450, 4425, 4400, 4375 Ma ✗)
+OK    C1  WebGL2 True ; 0 erreur(s) 
+
+3/8 contrôles passés

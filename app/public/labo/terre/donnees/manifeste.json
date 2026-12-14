@@ -44,7 +44,7 @@
 "t0": 540,
 "t1": 1800,
 "rot": "rot-C.bin",
-"rangees": 811,
+"rangees": 840,
 "cols": 631,
 "pasRot": 2,
 "couches": 2,
@@ -123,6 +123,59 @@
 "graines": [
 101,
 202
+]
+},
+"archeen": {
+"t0": 1800,
+"t1": 4500,
+"rot": "rot-A.bin",
+"pasRot": 10,
+"cols": 271,
+"rangeesCao": 811,
+"pasNaissance": 12,
+"graine": 3,
+"meca": {
+"t0": 1800,
+"pas": 50,
+"n": 55,
+"fichiers": [
+"A-h-00.png",
+"A-h-01.png",
+"A-h-02.png",
+"A-h-03.png",
+"A-h-04.png",
+"A-h-05.png",
+"A-h-06.png",
+"A-h-07.png",
+"A-h-08.png",
+"A-h-09.png",
+"A-h-10.png",
+"A-h-11.png",
+"A-h-12.png",
+"A-h-13.png",
+"A-h-14.png",
+"A-h-15.png",
+"A-h-16.png",
+"A-h-17.png",
+"A-h-18.png"
+]
+},
+"reunions": [
+[
+"Vaalbara",
+3500,
+2800
+],
+[
+"Ur",
+3150,
+2800
+],
+[
+"Kenorland",
+2650,
+2150
+]
 ]
 }
 }
@@ -678,7 +731,8 @@
 "Scotese & Wright 2018, PALEOMAP PaleoDEMs, Zenodo 5460860",
 "Scotese 2016, PALEOMAP Global Plate Model (PaleoAtlas v3), Zenodo 5460860",
 "Merdith et al. 2021, Earth-Science Reviews 214, 103477, Zenodo 13635864 (v1.2.4)",
-"Cao et al. 2024, Geoscience Frontiers 15, 101922, Zenodo 13628813"
+"Cao et al. 2024, Geoscience Frontiers 15, 101922, Zenodo 13628813",
+"Hasterok et al. 2022, Earth-Science Reviews 231, 104069 (cratons) ; avant 1,8 Ga : hypothèse"
 ],
-"publie": 1800
+"publie": 4500
 }
