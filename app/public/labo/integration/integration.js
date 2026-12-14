@@ -829,7 +829,7 @@ addEventListener("pointerup", leve, true); addEventListener("pointercancel", lev
 // Pendant une transition, si les images tardent, on en dessine un sous-échantillon honnête (ordre aléatoire,
 // poids compensés par la carte elle-même) et à plus faible définition ; au repos, tout revient en pleine qualité.
 const NIVEAUX = [[1, 1], [0.35, 1], [0.35, 0.5], [0.1, 0.5], [0.05, 0.35]];       // [part des points, définition]
-const gouv = { niv: 0, memo: 2, dts: [], t: 0, actif: false, tPrec: 0 };
+const gouv = { niv: 0, memo: 3, dts: [], t: 0, actif: false, tPrec: 0 };
 function niveau(n, now) {
   const r0 = NIVEAUX[gouv.niv][1]; gouv.niv = n; gouv.t = now; gouv.dts = [];
   window.__integBudget = NIVEAUX[n][0];
@@ -840,9 +840,9 @@ function gouverne(now, actif) {
   if (!actif) { if (gouv.actif) gouv.fin = now; gouv.actif = false; if (gouv.niv && now - (gouv.fin || 0) > 300) niveau(0, now); return; }
   if (!gouv.actif) { gouv.actif = true; if (gouv.memo !== gouv.niv) niveau(gouv.memo, now); return; }
   gouv.dts.push(dt); if (gouv.dts.length > 6) gouv.dts.shift();
-  if (gouv.dts.length < 4 || now - gouv.t < 700) return;
+  if (gouv.dts.length < 3 || now - gouv.t < 400) return;
   const med = [...gouv.dts].sort((a, b) => a - b)[gouv.dts.length >> 1];
-  if (med > 40 && gouv.niv < NIVEAUX.length - 1) { niveau(gouv.niv + 1, now); gouv.memo = gouv.niv; }
+  if (med > 40 && gouv.niv < NIVEAUX.length - 1) { niveau(Math.min(NIVEAUX.length - 1, gouv.niv + (med > 120 ? 2 : 1)), now); gouv.memo = gouv.niv; }
   else if (med < 14 && gouv.niv > 0) { niveau(gouv.niv - 1, now); gouv.memo = gouv.niv; }
 }
 
