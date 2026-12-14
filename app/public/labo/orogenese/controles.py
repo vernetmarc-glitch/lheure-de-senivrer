@@ -465,6 +465,35 @@ def controles_paleogeo_donnees(meta, h):
     ok("R27 ria pliocène du Rhône jusqu'à Lyon (Clauzon 1982) : à −5 et −4,5 Ma, le Rhône sous la mer d'Arles à Givors, la mer à moins de 6 km de Lyon, reliée à la Méditerranée",
        not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]) + " | à −5 Ma : " + ", ".join(lu))
 
+    # R29 (ÉTAT du 14/12, passage 12 : « l'avant-pays autour de Lyon reste à ≈ 800 m hors de la vallée, réel 200–500 m »)
+    # Avant-pays du Rhône hors des grandes vallées : plaine de la Bresse, plateau de la Dombes, Lyonnais de l'est,
+    # Bas-Dauphiné (Isle-Crémieu, Bourbre, Bièvre, Chambaran), Valentinois, Tricastin, Comtat. Ce sont des surfaces de
+    # comblement pliocènes et quaternaires (lac bressan pliocène ; cailloutis des plateaux du Bas-Dauphiné et de
+    # Chambaran ; moraines et alluvions de la Dombes) au-dessus d'une ria pliocène au niveau de la mer jusqu'à Lyon
+    # (Clauzon 1982 ; Mandier 1988, « Le relief de la moyenne vallée du Rhône au Tertiaire et au Quaternaire ») :
+    # depuis 5 Ma, l'érosion n'y a enlevé que quelques centaines de mètres au plus (dénudation de l'avant-pays
+    # ≤ 0,06 mm/an). Mesure : altitude de la carte telle que la page la dessine, aux lieux ci-dessous (altitude
+    # d'aujourd'hui : ETOPO1, NOAA, à la minute d'arc) ; de −5 à −0,5 Ma (pas de 0,5 Ma), au plus l'altitude
+    # d'aujourd'hui + 300 m ; aujourd'hui, à ± 250 m de l'altitude d'aujourd'hui (maille de 4 km).
+    avant_pays = {"Louhans": ((5.22, 46.63), 179), "Bourg-en-Bresse": ((5.23, 46.20), 232), "Villars-les-Dombes": ((5.03, 45.99), 278),
+                  "Saint-Priest": ((4.94, 45.70), 205), "Heyrieux": ((5.06, 45.63), 291), "Crémieu": ((5.25, 45.72), 265),
+                  "Bourgoin-Jallieu": ((5.27, 45.59), 278), "La Côte-Saint-André": ((5.26, 45.39), 353), "Roybon": ((5.24, 45.26), 567),
+                  "Beaurepaire": ((5.05, 45.34), 262), "Chabeuil": ((5.02, 44.90), 209), "Valréas": ((4.99, 44.38), 224),
+                  "Carpentras": ((5.05, 44.06), 100)}
+    fautes, lu = [], []
+    for nom, ((lo, la), z0) in avant_pays.items():
+        x, y = km_de(meta, lo, la)
+        for t in np.round(np.arange(-5, -0.499, 0.5), 2):
+            z = float(alt_page(meta, h, t, x, y))
+            if z > z0 + 300:
+                fautes.append(f"{nom} {z:.0f} m à {t:g} Ma (aujourd'hui {z0} m)")
+        z = float(alt_page(meta, h, 0, x, y))
+        if abs(z - z0) > 250:
+            fautes.append(f"{nom} {z:.0f} m aujourd'hui (réel {z0} m)")
+        lu.append(f"{nom} {float(alt_page(meta, h, -2, x, y)):.0f}/{z:.0f} m ({z0})")
+    ok("R29 avant-pays du Rhône hors des grandes vallées (Bresse, Dombes, Lyonnais, Bas-Dauphiné, Valentinois, Tricastin, Comtat ; 13 lieux) : ≤ altitude d'aujourd'hui + 300 m de −5 à −0,5 Ma, à ± 250 m aujourd'hui",
+       not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:4]) + " | à −2 Ma / aujourd'hui (réel) : " + ", ".join(lu))
+
 
 def escalier_carreaux(H, niv, c):
     """Part (%) de points « en escalier » de la courbe de niveau niv, par carreau de 100 km (≥ 40 km de courbe)."""
