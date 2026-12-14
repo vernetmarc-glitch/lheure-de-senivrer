@@ -19,3 +19,5 @@ Règle : après chaque agent, ajouter une ligne avec les « subagent_tokens » d
 | 14/12 21:29 | calibrage : Marc lit 59 % | — | 2 600 000 (= 59 %) |
 | 14/12 | S9 passage 2 (reprise) | 321 000 | 2 921 000 |
 | 14/12 | maître (relecture, publication) | 100 000 | 3 021 000 (≈ 69 %) |
+| 14/12 | S2 passage court | 84 000 | 3 105 000 |
+| 14/12 | maître (relecture, publication, programme) | 80 000 | 3 185 000 (≈ 72 %) |

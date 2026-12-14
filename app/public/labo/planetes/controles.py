@@ -132,6 +132,32 @@ def d01_volume():
          f"{total/1e6:.1f} Mo de données servies (≤ 25 Mo) ; manquants : {manque or 'aucun'}")
 
 
+@garde("S2-D08", "N25")
+def d08_troncature():
+    """Aucune particule de l'impact n'est rabattue sur le bord de la boîte de codage (bord droit) ;
+    avant le choc, Théia est entière dans la boîte (aucune particule hors boîte ni sur une face)."""
+    import numpy as np
+    th = charge("theia/theia.json")
+    mat = np.fromfile(os.path.join(DON, "theia", "theia_mat.bin"), dtype=np.uint8)
+    pire, pire_h, theia_coupee = 0.0, None, []
+    for ins in th["instants"]:
+        q = np.fromfile(os.path.join(DON, "theia", ins["fichier"]), dtype="<u4")
+        dedans = q != 0xFFFFFFFF
+        x, y, z = q & 2047, (q >> 11) & 2047, q >> 22
+        face = dedans & ((x == 0) | (x == 2047) | (y == 0) | (y == 2047) | (z == 0) | (z == 1023))
+        fr = face.sum() / max(1, dedans.sum())
+        if fr > pire:
+            pire, pire_h = fr, ins["h"]
+        if ins["h"] < 0:
+            t = mat >= 2
+            n = int((t & (face | ~dedans)).sum())
+            if n:
+                theia_coupee.append(f"{ins['h']:+.2f} h : {n}")
+    note("S2-D08", "N25", pire <= 1e-4 and not theia_coupee,
+         f"particules rabattues sur le bord de la boîte : au pire {pire*100:.3f} % (à {pire_h} h, ≤ 0,01 %) ; "
+         f"Théia coupée avant le choc : {', '.join(theia_coupee) or 'jamais'}")
+
+
 def etat_final(acc):
     with open(os.path.join(DON, acc["fichier"]), "rb") as f:
         b = f.read()
@@ -836,11 +862,12 @@ def main():
             note(c, x, False, f"données d'accrétion illisibles : {e}")
     if acc is not None:
         d02_terre(acc); d03_accretion(acc); d04_menage(acc)
+    d08_troncature()
     try:
         controles_page()
     except Exception as e:  # noqa: BLE001
         note("S2-P01", "N20", False, f"page non contrôlable : {e}")
-    attendus = ["S2-D01", "S2-D02", "S2-D03", "S2-D04", "S2-D05", "S2-D06", "S2-D07",
+    attendus = ["S2-D01", "S2-D02", "S2-D03", "S2-D04", "S2-D05", "S2-D06", "S2-D07", "S2-D08",
                 "S2-P01", "S2-P02", "S2-P03", "S2-P04", "S2-P05", "S2-P06", "S2-P07", "S2-P08", "S2-P09",
                 "S2-P10", "S2-P11", "S2-P12", "S2-P13", "S2-P14", "S2-P15", "S2-P16", "S2-P17", "S2-P18"]
     vus = {r[0]: r for r in RES}
