@@ -225,6 +225,13 @@ uniform sampler2D m1, m2; uniform sampler2D rot;
 uniform int rotCols, rotLarg; uniform float seg0, t; uniform vec2 taille; uniform float tailleMax, pasDebut, dLon;
 uniform vec2 codeT, codeM, eff;
 uniform sampler2D mecaA, mecaB; uniform int chA, chB; uniform float wMeca, avecMeca, rotPas;
+// plafond doux des hautes terres de la mécanique (14/12, C33 ; hypothèse) : la couche mince borne
+// la croûte à 70 km (5 175 m par isostasie) et en couvre trop (4–7 % des terres au-dessus de
+// 4 500 m à 600 Ma, Terre actuelle ≈ 1,5 %). Au-delà de ≈ 60 km, la croûte inférieure chaude
+// flue latéralement (écoulement en chenal, Clark & Royden 2000) et les plateaux plafonnent vers
+// 4,5–5 km (Tibet ≈ 5 km, Altiplano ≈ 4 km) : au-dessus de 3 000 m, l'élévation tend en douceur
+// vers 4 800 m (5 175 m -> 4 500 m)
+const vec2 PLAF = vec2(3000., 4800.);
 // détail réel du relief d'aujourd'hui (passe-haut < 80 km), lu par CHAQUE point à sa propre position
 // actuelle (cumul flottant seulement ; kDetail reste 0 dans le repli par profondeur, qui l'ajoute
 // après) : lu à la position actuelle moyenne du pixel, il sautait là où deux morceaux se
@@ -262,6 +269,7 @@ void main(){
   // CE morceau de croûte ; à défaut, le relief générique de l'ancien segment
   float hgen = avecMeca > .5 ? mix(dec(canal(texelFetch(mecaA, ivec2(i, j), 0), chA)),
                                    dec(canal(texelFetch(mecaB, ivec2(i, j), 0), chB)), wMeca) : dec(a1.g);
+  hgen = hgen > PLAF.x ? PLAF.x + (PLAF.y - PLAF.x) * tanh((hgen - PLAF.x) / (PLAF.y - PLAF.x)) : hgen;
   float h0 = dec(a1.r);
   // la croûte absente du PaleoDEM de 540 Ma (type b) n'y est pas émergée : elle monte avec a
   // croûte qui n'existe pas encore : s'abaisse en plateau immergé (-200 m) puis s'efface par
@@ -1718,13 +1726,18 @@ window.terre = {
   async vueRapprochee(o) {
     if (!o) { ZOOM = 1; CAM.auto = true; await this.regler({ auto: true }); return null; }
     await this.regler({ t: o.t });
-    const b = this.lirePixels(), S = soleilXYZ(), cand = [];
+    const b = this.lirePixels(), S = soleilXYZ(), cand = [], gS = glaces(o.t ?? etat.t), gN = glacesNord(o.t ?? etat.t);
     for (let j = 8; j < man.H - 8; j += 4) for (let i = 0; i < man.W; i += 4) {
       const k = (j * man.W + i) * 4, h = (b[k] * 256 + b[k + 1]) / 65535 * (HMAX - HMIN) + HMIN;
       const lat = -90 + (j + .5) * 180 / man.H, lon = -180 + (i + .5) * 360 / man.W;
       const la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
       const mu = Math.cos(la) * Math.cos(lo) * S[0] + Math.cos(la) * Math.sin(lo) * S[1] + Math.sin(la) * S[2];
       if (!(h > 50 && mu > 0.5)) continue;
+      // (14/12, réponse du maître sur C19) pendant une glaciation, la vue rapprochée se pose sur
+      // les terres libres de glace (l'inlandsis d'une « boule de neige » est lisse à 2–20 km,
+      // comme l'intérieur de l'Antarctique : c'est un choix de caméra, pas du relief retiré)
+      const gla = lat < 0 ? gS : gN;
+      if (gla < 89 && Math.abs(lat) > gla - 3) continue;
       // une terre entière autour (± 150 km) : la vue rapprochée montre des terres, pas une côte
       let entiere = true;
       for (let dj = -6; dj <= 6 && entiere; dj += 3) for (let di = -6; di <= 6; di += 3) {
