@@ -27,42 +27,38 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : attend S4.
 
 ## S6 — Humanité
-Étape : **passage 10 (S6b, densité humaine) — prêt à relire, non publié** (14/12) — `labo/humanite/`, branche `chantier/humanite`.
-Contrôles : C35–C43 écrits d'abord (`controles-echec-passage10.txt` : 2/9 sur l'ancienne page — maximum à −10 000 en
-Mésoamérique, front absent, 87–98 % des humains sans nom, fond indifférent à la densité, centre de masse vers le
-sud-ouest) ; après : **42/43** — C42 seul rouge (question 1 ci-dessous) (`controles-resultat.txt`). Planche : `chantiers/planches/humanite-8.png`.
+Étape : **passage 11 (S6b, densité humaine et villes) — prêt à relire, non publié** (14/12) — `labo/humanite/`, branche `chantier/humanite`.
+Contrôles : **46/46** sur la page servie (`controles-resultat.txt` : batterie complète, puis les contrôles touchés par le
+dernier correctif relancés). Nouveaux montrés d'abord en échec (`controles-echec-passage11.txt`). Planche :
+`chantiers/planches/humanite-9.png` (−3000, −2500, −1000, 100, 1000, 1900 ; textes de la page visibles, rien superposé).
 
-Passage 10 (retours de Marc du 14/12) :
-- répartition par époque (`prepa/s6b/densite.py`, `donnees/densite.bin.gz`, 2,2 Mo au lieu de 5,1) : de −10 000 à
-  −3000, tous les 250 ans, modèle (HYPOTHÈSE, signalée sur la page) = habitabilité de sapiens × foyers sédentaires
-  (Natoufien, PPNA, Zagros, Jōmon, Sahara vert…, `foyers_sedentaires.csv`) puis front agricole par chemin sur la
-  grille (Pinhasi et al. 2005 : 0,84 km/an depuis −8700 ; pause anatolienne puis Égée −6800 ; Zagros, Nil, Indus,
-  Chine, Bantous… `foyers_agricoles.csv`), capacité ∝ √(HYDE an 0 lissée), croissance × e / 2 500 ans ; modulation
-  locale par la densité de dates p3k14c (Bird et al. 2022, 161 348 dates, dépôt GitHub people3k/p3k14c f61462b ;
-  rapport à la moyenne au même lieu → le biais de fouille entre régions s'annule) ; totaux = HYDE ; glissement vers
-  HYDE de −3000 à −1000 ; ensuite HYDE ;
-- entre deux tranches, chaque maille suit son passage du front (même rampe que le modèle) : le front avance
-  continûment ; avant 1700 les points se posent dans la maille sur les terres basses, plus sur la répartition de 2017 ;
-- fond bivarié : teinte = entité, lumière = densité (nappe adoucie sur ≈ 2°, log de 0,001 à 100 hab./km²,
-  plancher non nul), pas de liseré autour des zones floues ; points inchangés par-dessus ;
-- toute population nommée (`prepa/s6b/nommer.py`, `populations.csv`) : État (Cliopatria), sinon culture
-  archéologique (33), sinon groupe de langues (Glottolog, 34), sinon « Chasseurs-cueilleurs », « Agriculteurs
-  villageois », « Pasteurs nomades » ; un seul style d'étiquette (plus d'italique), noms d'États prioritaires ;
-- C18 adapté : les zones d'hypothèse ne comblent que les vides des sources (≤ 1 % de recouvrement, vérifié).
+Passage 11 :
+- C42 selon D-54 : ≥ 25 km sur toute fenêtre glissante de 1 000 ans (pas de 250 ans) : minimum 58 km (−7500 → −6500) ;
+- C44 (planche humanite-8) : aucune étiquette à moins de 6 px de la date, du titre, du récit, des boutons, du curseur, du
+  cadran ni d'une autre ; 3 écrans × 7 dates × 6 vues dont zoomées au bord du globe, posées par le geste. En échec :
+  7 noms collés au cadran en vue zoomée ; correction : 8 px d'air autour de l'en-tête, du cadran et du panneau, et pas de
+  nom plutôt qu'un nom sur un autre. (Sur humanite-8, la date était dessinée par-dessus une capture sans en-tête.) ;
+- villes (`prepa/s6b/villes.py`, `donnees/villes.*`, 2 Mo) : **Stadestér 1.0** (Confoederatio/Stadester, licence **MIT**,
+  doi 10.5281/zenodo.17172244) : jusqu'à l'an 1000 ses tables de Reba et al. 2016 (Modelski prioritaire, Chandler), car sa
+  table fusionnée met Uruk, Ur, Lagash, Nippur… aux coordonnées de Babylone ; ensuite sa base fusionnée ; 20 415 villes
+  (≥ 10 000 hab.), interpolation log, apparition 100 ans, extinction 200 ans (hypothèse). Perles à la couleur de
+  l'entité, cœur blanc-chaud, taille ∝ population^0,3 ; la ville est prise sur la population HYDE de sa maille (puis des
+  voisines) : totaux HYDE inchangés (C43), densité du fond comprise. C45 : Eridu, Larak, Uruk… les 10 premières
+  villes, Uruk la plus grande à −3000 ; C46 : la plus grande ville = celle de la base à 13 dates (Uruk, Lagash, Memphis,
+  Thèbes, Rome, Istanbul ex aequo, Bagdad, Pékin, Pékin, Londres, New York, São Paulo, Chongqing) ;
+- workflow : p3k14c (commit figé) et Stadestér clonés ; densite.py, civilisations.py, **nommer.py après**, villes.py.
+  Premier passage : Cliopatria 0.2.2 (24/11) avait remplacé la 0.2.1 et cassé 6 contrôles de noms → version figée
+  (commit 5f43337) et libellés Wikidata figés (`prepa/intermediaires/wikidata_fr.json`, Wikidata répond 429) : le
+  workflow redonne maintenant à l'identique les cartes validées (0 maille différente).
+- revue d'usage (lecture, glisser, molette, zoom au bord) : lisible ; bouton lecture désormais à jour après un réglage.
 
-Manque : villes de Reba et al. 2016 (voir question) ; ombrage rasant (facultatif) ; `densite.py` et `nommer.py`
-ne sont pas encore dans le workflow : si `civilisations.py` est relancé par le workflow, relancer `nommer.py` après.
-Prochaine étape : villes (Reba) dès l'accès, puis jonction avec le globe de S3.
+Limites : la base fusionnée de Stadestér compte Chongqing comme municipalité (31 M en 2020) et São Paulo devant Tokyo
+en 2000 (correction métropolitaine de la base) ; « 1001 av. J.-C. » affiché pour −1000 (convention de la page, à revoir).
+Manque : ombrage rasant (facultatif). Prochaine étape : jonction avec le globe de S3.
 
-### Question au maître (S6b, 14/12)
-1. **C42 (centre de masse) reste rouge** : de −7500 à −7000 le centre de masse Europe–Proche-Orient ne bouge que
-   de 16 km — c'est la pause anatolienne des données (Brami 2015 ; Knossos −7000, Thessalie −6700), le total
-   −8000 → −4000 fait 725 km vers l'ouest-nord-ouest. Mon seuil « ≥ 25 km par pas de 500 ans » (fixé par moi ce
-   matin) contredit cette pause. Recommandation : seuil ≥ 10 km par pas de 500 ans, total ≥ 300 km inchangé. Un
-   contrôle de sécurité automatique a refusé que j'abaisse ce seuil moi-même : c'est à toi de trancher.
-2. **Villes de Reba, Reitsma et Seto 2016** : seule source, NASA SEDAC, qui exige un compte Earthdata (aucune
-   copie sur GitHub). Recommandation : un compte Earthdata (gratuit) de Marc, ou un dépôt manuel du fichier dans une
-   release GitHub du dépôt ; le workflow le prendra.
+### Questions au maître (S6b) — réglées
+1. C42 : tranché par Marc (D-54), appliqué.
+2. Villes de Reba et al. 2016 : remplacées par Stadestér 1.0 (MIT, sur GitHub), qui contient les tables de Reba.
 
 ### Passage 9 (rappel)
 Étape : **passage 9 terminé** (30/11) — `labo/humanite/`, branche `chantier/humanite`.

@@ -1,13 +1,14 @@
+# passage 11 (14/12) : batterie complète, puis C4 C5 C7 C18 C20 C24 C25 C30 C32 C34 C37 C39–C41 C43–C46 relancés après le dernier correctif (villes posées dans leur maille, poids des noms)
 PASSE  C1  38 tranches HYDE, 7.41 milliards aujourd'hui ; 85 sites
 PASSE  C2  85/85 sites et refuges conformes
 PASSE  C3  seul sapiens après 30 000 ans
 PASSE  C4  K = 2000 humains par point ; 7000000:10 1000000:150 120000:118 20000:500 5000:22495 200:540951
-PASSE  C5  r(log) = 0.992 sur 11285 mailles de 1° (seuil 0,8) ; densité de points seule : r = 0.740
+PASSE  C5  r(log) = 0.982 sur 11256 mailles de 1° (seuil 0,8) ; densité de points seule : r = 0.738
 PASSE  C6  1→-135.0° 37→-92.7° 10000→-27.0° 3.2e+06→40.6° 1e+09→108.0° 1e+10→135.0° 0→-146.0° -5000→-35.2°
 PASSE  C8  textes, légende, fenêtres, image
 PASSE  C9  200 points ; inchangés après 5 ans : 81% (≥ 70 %), après 60 ans : 0% (≤ 30 %)
 PASSE  C10  Béringie et Sonde émergées à 20 000 ans, submergées aujourd'hui
-PASSE  C11  JS médian 2.4 ms par image ; 4.52 Mo avant la première image
+PASSE  C11  JS médian 1.8 ms par image ; 6.26 Mo avant la première image
 PASSE  C12  mêmes 239 points avec / sans fond : crête -6.0%, éclat absolu +0.0% ; éclat 156 / 145 / sans fond 167, aire 6 / 5 / 6 px
 PASSE  C13  sapiens 50000 ans : R = 1.00, près des sites × 2.4 (200 points) ; erectus 1000000 ans : R = 0.94, près des sites × 3.4 (150 points) ; neandertal 60000 ans : R = 1.45, près des sites × 3.0 (26 points) (R ≥ 0,5 ; × ≥ 1,5)
 PASSE  C14  9/16 instants de contact (≥ 6) ; mailles de 5° partagées : 60:1 58:1 56:0 54:2 52:5 50:6 48:5 46:5 44:4 42:4 40:0 38:0 36:0 34:0 32:0 30:0
@@ -18,11 +19,11 @@ PASSE  C18  -9000 : 100.0% ; -5000 : 100.0% ; -2500 : 100.0% ; -500 : 100.0% ; 1
 PASSE  C19  -9000 : 100.0% ; -5000 : 100.0% ; -2500 : 100.0% ; -500 : 100.0% ; 100 : 100.0% ; 800 : 100.0% ; 1279 : 100.0% ; 1500 : 100.0% ; 1900 : 100.0% ; 2024 : 100.0%
 PASSE  C20  aucun chevauchement aux 10 dates, fondus
 PASSE  C21  98.2% de la surface des pays à leur entité ; 3/131 grands pays partagés ou sans entité
-PASSE  C22  744 an/s avant −3000, 38 an/s après (× 20 plus lent) ; bouton conforme
+PASSE  C22  752 an/s avant −3000, 38 an/s après (× 20 plus lent) ; bouton conforme
 PASSE  C23  115 noms affichés, tous en français
 PASSE  C24  aujourd'hui ΔE 5 avec Black Marble ; 1950 : 100.0% à la couleur de l'entité
 PASSE  C25  ≤ 12 noms, loin des bords, entiers, les 3 plus visibles à l'écran nommés
-PASSE  C26  1000000 ans : + 9.7/255 au plus, 12% du cadre teinté ; 46000 ans : + 31.0/255 au plus, 15% du cadre teinté ; 1923 ans : + 13.7/255 au plus, 5% du cadre teinté ; superposition sapiens/Néandertaliens : part néandertalienne 46% (10481 px)
+PASSE  C26  1000000 ans : + 9.7/255 au plus, 12% du cadre teinté ; 46000 ans : + 31.0/255 au plus, 16% du cadre teinté ; 1923 ans : + 14.0/255 au plus, 5% du cadre teinté ; superposition sapiens/Néandertaliens : part néandertalienne 46% (10481 px)
 PASSE  C27  sapiens 55000 ans : front/bord immobile × 3.0, débord 54%, découpe 1.34 ; neandertal 250000 ans : front/bord immobile × 2.1, débord 37%, découpe 1.24 ; sapiens 20000 ans : front/bord immobile × 4.0, débord 33%, découpe 1.51
 PASSE  C28  -2500 : ΔE médian 0 ; 100 : ΔE médian 0 ; 1500 : ΔE médian 0
 PASSE  C29  1000000 ans erectus : ΔE 8.0 ; 100000 ans neandertal : ΔE 9.5 ; 100000 ans denisova : ΔE 9.0 ; 100000 ans sapiens : ΔE 8.3 ; 46000 ans neandertal : ΔE 13.9 ; 46000 ans sapiens : ΔE 8.9
@@ -30,15 +31,19 @@ PASSE  C30  zoomé sur Royaume-Uni, France, Italie, Japon, Allemagne, Espagne, R
 PASSE  C31  noms replacés 0.00 s après le geste, « Japon » nommé ; zoom × 2,5 : le point sous le doigt bouge de 14 px
 PASSE  C32  40 étiquettes, chacune sur son objet
 PASSE  C33  50 entités de référence au bon nom ; aucun libellé brut ni anglais avant 1800
-PASSE  C34  −2500 : Égypte, Sumer, Indus nommés ; sous la légende zoomée : 9.4/255
+PASSE  C34  −2500 : Égypte, Sumer, Indus nommés ; sous la légende zoomée : 8.9/255
 PASSE  C35  −10 000, densité régionale (hab./km²) : Proche-Orient 0.385 ; Europe centrale et orientale 0.078 ; Europe de l'Ouest 0.074 ; Afrique de l'Est 0.053 ; Afrique australe 0.043 ; Europe du Nord 0.015
 PASSE  C36  16/18 régions au rendez-vous du front (≥ 85 %) ; Knossos (Crète) (-7000) : pas de saut de densité avant +600 ans [3.7e-04 → 2.8e-04 → 0.0e+00] ; Mehrgarh (Baloutchistan) (-7000) : saut plus de 1 000 ans trop tôt [3.7e-04 → 8.3e-04 → 1.7e-03]
-PASSE  C37  toute maille peuplée porte une entité nommée (mailles : -10000 : 2033, -8000 : 3087, -6000 : 3263, -4000 : 7692, -2500 : 11288, -1000 : 14954, 0 : 17838, 800 : 22057, 1500 : 26887, 1900 : 32592, 2023 : 37360)
+PASSE  C37  toute maille peuplée porte une entité nommée (mailles : -10000 : 2033, -8000 : 3087, -6000 : 3263, -4000 : 7692, -2500 : 11266, -1000 : 14953, 0 : 17742, 800 : 21951, 1500 : 26773, 1900 : 32162, 2023 : 37131)
 PASSE  C38  aucun mot interdit dans 1693 noms ni dans les étiquettes affichées
-PASSE  C39  un seul style, ≤ 12 noms (-10000@35° : 7, -10000@120° : 7, -7000@20° : 11, -4000@-80° : 10, -1500@80° : 12, 500@20° : 12)
-PASSE  C40  -10000 : 0.4% noir ; -6000 : 0.4% noir ; -3000 : 0.2% noir ; 0 : 0.1% noir ; 1000 : 0.2% noir ; 1800 : 0.2% noir
-PASSE  C41  -6000 : ρ = 0.94, médianes 6.82 < 7.10 < 7.39 < 7.74 < 8.11 < 8.42 ; -2000 : ρ = 0.93, médianes 6.81 < 7.22 < 7.60 < 8.03 < 8.37 < 8.80 ; 1000 : ρ = 0.90, médianes 6.91 < 7.30 < 7.62 < 8.14 < 8.84 < 9.61
-ÉCHEC  C42  −8000 → −4000 : 725 km, cap 290°, pas de 500 ans (km) 495 16 71 146 311 404 273 34 → un pas de 500 ans presque immobile (16 km)
+PASSE  C39  un seul style, ≤ 12 noms (-10000@35° : 7, -10000@120° : 7, -7000@20° : 11, -4000@-80° : 9, -1500@80° : 12, 500@20° : 12)
+PASSE  C40  -10000 : 0.4% noir ; -6000 : 0.4% noir ; -3000 : 0.2% noir ; 0 : 0.1% noir ; 1000 : 0.2% noir ; 1800 : 0.1% noir
+PASSE  C41  -6000 : ρ = 0.94, médianes 6.82 < 7.10 < 7.39 < 7.74 < 8.11 < 8.42 ; -2000 : ρ = 0.92, médianes 6.84 < 7.20 < 7.58 < 8.03 < 8.37 < 8.80 ; 1000 : ρ = 0.89, médianes 6.94 < 7.29 < 7.61 < 8.14 < 8.86 < 9.61
+PASSE  C42  −8000 → −4000 : 725 km, cap 290°, fenêtres glissantes de 1 000 ans (km) 510 106 58 157 217 332 456 594 714 737 676 519 305 (min 58 à -7500)
 PASSE  C43  écart à HYDE : -10000 -0.0%, -8000 -0.0%, -6000 -0.0%, -4000 -0.0%, -2000 -0.0%, 0 -0.0%, 1000 -0.0%, 1500 -0.0%, 1800 -0.0%, 1900 -0.0%, 1950 -0.0%, 2000 -0.0%
+PASSE  C44  126 vues, 961 étiquettes, aucune à moins de 6 px de la date, des boutons ni d'une autre
+PASSE  C45  premières : Eridu (-3700), Larak (-3500), Uruk (-3500), Anshan (-3300), Nagar (-3000), Nippur (-3000), Adab (-2800), Kish (-2800), Larsa (-2800), Mari (-2800) ; −3000 : Uruk 40004 hab., sa maille en compte 40004
+PASSE  C46  -3000 Uruk 40 k ; -2500 Lagash 60 k ; -2000 Memphis 60 k ; -1000 Thebes 120 k ; 100 Rome 1000 k ; 500 Istanbul 500 k ; 1000 Baghdad 1500 k ; 1500 Beijing 681 k ; 1800 Beijing 1090 k ; 1900 London 5837 k ; 1950 New York 9335 k ; 2000 São Paulo 15540 k ; 2020 Chongqing 30977 k
 PASSE  C7  aucune erreur
-42/43 contrôles passés
+
+46/46 contrôles passés
