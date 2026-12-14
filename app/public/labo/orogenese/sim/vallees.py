@@ -68,12 +68,29 @@ def smin(a, b, s=SMIN):
     return m - s * np.log1p(np.exp(-np.abs(a - b) / s))
 
 
+# grands affluents alpins (reseau.py : chemin de moindre altitude sur ETOPO1 entre des lieux connus de chaque vallée),
+# pour le relief fin seulement (grille de 2 km : relief_fin.py) — à la maille de 4 km de la carte, une vallée de 1 à 3 km
+# de fond ne se dessine pas sans facettes (R4)
+W0_AFF, G_AFF = 1.0, 300.0
+
+
+def fleuves(affluents=False):
+    import json, os
+    F = dict(FLEUVES)
+    f_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reel", "reseau.json")
+    if affluents and os.path.exists(f_):
+        for nom, v in json.load(open(f_)).items():
+            F[nom] = dict(w0=W0_AFF, G=G_AFF, ria=False, trace=[tuple(p) for p in v["trace"]])
+    return F
+
+
 class Vallees:
-    def __init__(self, X, Y, o, reel):
+    def __init__(self, X, Y, o, reel, affluents=False):
+        from scipy.spatial import cKDTree
         lat, lon, z = reel["lat"], reel["lon"], reel["z"].astype(float)
         kx = KM_LON * np.cos(np.radians(o[1]))
         self.riv = []
-        for nom, f in FLEUVES.items():
+        for nom, f in fleuves(affluents).items():
             p = np.array(f["trace"], float)
             px, py = (p[:, 0] - o[0]) * kx, (p[:, 1] - o[1]) * KM_LAT
             L = np.r_[0, np.cumsum(np.hypot(np.diff(px), np.diff(py)))]
@@ -90,9 +107,8 @@ class Vallees:
             zf = np.convolve(np.pad(zf, 3, mode="edge"), np.ones(7) / 7, "valid")       # ± 1,5 km le long de l'axe
             zf = np.maximum(zf, 2.0)
             # nœud de la carte → point d'axe le plus proche
-            d2 = (X[..., None] - ax) ** 2 + (Y[..., None] - ay) ** 2
-            q = np.argmin(d2, axis=-1)
-            d = np.sqrt(np.take_along_axis(d2, q[..., None], -1)[..., 0])
+            d, q = cKDTree(np.c_[ax, ay]).query(np.c_[X.ravel(), Y.ravel()])
+            d, q = d.reshape(X.shape), q.reshape(X.shape)
             # au-delà du bout amont, la vallée se ferme (pente de 500 m/km le long de l'axe) : pas de cuvette
             # circulaire autour de sa tête
             ux, uy = ax[1] - ax[0], ay[1] - ay[0]

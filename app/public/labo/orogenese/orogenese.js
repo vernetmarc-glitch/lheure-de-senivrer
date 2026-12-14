@@ -70,12 +70,13 @@ function hauteurs(t) {
 }
 let omb, fr_, fg_, fb_;
 // relief fin (sim/relief_fin.py) : vallées et crêtes de 2 à 20 km, grille de 2 km calée sur les nœuds de la carte,
-// chargé après la première image ; il ne sert qu'à l'ombrage (altitudes, rivages, sondes : la carte)
+// chargé après la première image ; il fait la teinte et l'ombrage (rivages, sondes : la carte), vallées alpines comprises
 const fin = { D: null, nx: 0, ny: 0, pas: 0, pasM: 0, z: null, omb: null };
 async function chargerFin() {
   const rf = meta.relief_fin; if (!rf) return;
   const b = await gz("donnees/" + rf.fichier);
-  Object.assign(fin, { D: new Int8Array(b.buffer, 0, rf.nx * rf.ny * T.length), nx: rf.nx, ny: rf.ny, pas: rf.pas_km, pasM: rf.pas_m,
+  const Typ = rf.type === "int16" ? Int16Array : Int8Array;
+  Object.assign(fin, { D: new Typ(b.buffer, b.byteOffset, rf.nx * rf.ny * T.length), nx: rf.nx, ny: rf.ny, pas: rf.pas_km, pasM: rf.pas_m,
     z: new Float32Array(rf.nx * rf.ny), omb: new Float32Array(rf.nx * rf.ny) });
 }
 // altitude fine (carte bilinéaire aux nœuds de 2 km + relief fin interpolé dans le temps) et son ombrage

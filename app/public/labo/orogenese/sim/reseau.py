@@ -1,6 +1,6 @@
 """Tracés des grands affluents alpins, lus sur le relief publié (ETOPO1, NOAA) : entre des lieux connus de chaque
 vallée (villes, confluents), le chemin de moindre altitude (coût (z + 100 m)², skimage.graph) — le fond de la vallée,
-lacs compris —, lissé sur 5 nœuds (sans escalier de la grille).
+lacs compris —, lissé sur 3 nœuds (sans escalier de la grille, sans couper les coudes des confluents).
 
 Sortie : reel/reseau.json — {nom: {"trace": [[lon, lat], ...] de l'amont vers l'aval}}. Calcul déterministe, fait
 une fois ; vallees.py le lit.
@@ -46,7 +46,7 @@ def main():
         p = np.array([[lon[j], lat[i]] for i, j in chemin], float)
         if len(p) > 6:
             q = p.copy()
-            q[2:-2] = np.array([np.convolve(p[:, k], np.ones(5) / 5, "valid") for k in (0, 1)]).T
+            q[1:-1] = np.array([np.convolve(p[:, k], np.ones(3) / 3, "valid") for k in (0, 1)]).T
             p = q
         zf = [z[i, j] for i, j in chemin]
         out[nom] = dict(trace=[[round(float(a_), 4), round(float(b_), 4)] for a_, b_ in p])
