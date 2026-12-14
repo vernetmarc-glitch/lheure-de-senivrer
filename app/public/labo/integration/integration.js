@@ -164,6 +164,9 @@ function camera(sig) {
     c.sol = { lat: Math.asin(Math.max(-1, Math.min(1, p[2]))) / rad, lon: Math.atan2(p[1], p[0]) / rad };
     c.ang = Math.acos(Math.max(-1, Math.min(1, dot(p, surSphere(GRE.lat, GRE.lon)))));
   }
+  // au relais, le centre de vue est celui de la carte ((largeur − 44 px)/2, 0,44 × hauteur) ; il rejoint le centre de l'écran en glissant
+  const kc = h <= 1 ? 1 - lisse(0.05, 0.6, Math.max(0, Math.log10(largeurArret(1) / w))) : 0;
+  c.ox = -22 * kc; c.oy = (0.44 - 0.5) * ih * kc;
   c.tanx = Math.tan(c.fov * rad / 2); c.tany = c.tanx * ih / iw;
   c.D = w / (2 * c.tanx);                          // distance caméra → point visé (m)
   c.pos = add(c.focus, mul(c.b, c.D));             // position de la caméra (m, héliocentrique galactique)
@@ -192,9 +195,9 @@ function prog(vs, fs) {
   gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   const U = {}; return { p, U: n => U[n] ?? (U[n] = gl.getUniformLocation(p, n)) };
 }
-const PROJ = `uniform vec3 cam, rr, uu, bb; uniform vec2 tn;
+const PROJ = `uniform vec3 cam, rr, uu, bb; uniform vec2 tn, dec;
 vec4 projette(vec3 q, out float z, out float dist) { vec3 v = q - cam; z = -dot(v, bb); dist = length(v);
-  return vec4(dot(v, rr) / tn.x, dot(v, uu) / tn.y, 0.0, z); }`;
+  return vec4(dot(v, rr) / tn.x + dec.x * z, dot(v, uu) / tn.y + dec.y * z, 0.0, z); }`;
 const PPTS = prog(`${PROJ}
 in vec3 ap; in vec4 ac; uniform float mode, px, mlim, dfoc, unite, taille, al, mcomp; out vec3 col; out float a;
 void main() {
@@ -464,7 +467,7 @@ function regleCam(P, c, origine, unite) {     // caméra exprimée dans le repè
   gl.useProgram(P.p);
   const q = mul(sub(c.pos, origine), 1 / unite);
   gl.uniform3fv(P.U("cam"), q); gl.uniform3fv(P.U("rr"), c.r); gl.uniform3fv(P.U("uu"), c.u); gl.uniform3fv(P.U("bb"), c.b);
-  gl.uniform2f(P.U("tn"), c.tanx, c.tany);
+  gl.uniform2f(P.U("tn"), c.tanx, c.tany); gl.uniform2f(P.U("dec"), 2 * c.ox / iw, -2 * c.oy / ih);
 }
 function dessinePoints(N, c, origine, unite, mode, al, o = {}) {
   if (!N || al <= 0.002) return;
@@ -479,7 +482,7 @@ function dessinePoints(N, c, origine, unite, mode, al, o = {}) {
 }
 function projette(c, p) {                       // point (m, héliocentrique galactique) → pixels CSS
   const v = sub(p, c.pos), z = -dot(v, c.b); if (z <= 0) return null;
-  return [iw / 2 + dot(v, c.r) / (z * c.tanx) * iw / 2, ih / 2 - dot(v, c.u) / (z * c.tany) * ih / 2, z];
+  return [iw / 2 + c.ox + dot(v, c.r) / (z * c.tanx) * iw / 2, ih / 2 + c.oy - dot(v, c.u) / (z * c.tany) * ih / 2, z];
 }
 
 function rendu(c, alpha) {
@@ -731,7 +734,7 @@ function camNadir(f) {
 }
 function alpesBascule(now, dt) {
   const f = sceneActive.alpes, A = f && f.dataset.charge ? alpesW(f) : null;
-  if (!A || !A.camera) { if (!f) { basc.etat = "aucune"; basc.defaut = null; } return; }
+  if (!A || !A.camera || !A.pret) { if (!f) { basc.etat = "aucune"; basc.defaut = null; } return; }      // la scène n'est maniable qu'entière
   if (basc.etat === "aucune") {
     basc.defaut = basc.defaut || A.camera(); A.aller(0); A.pause();
     basc.nadir = camNadir(f); basc.cam = { ...basc.nadir }; A.regarder(basc.cam); basc.etat = "nadir"; basc.t0 = now; basc.s = 0; return;
@@ -839,7 +842,9 @@ function gouverne(now, actif) {
 
 // ---------- la boucle (appelée par la carte, avant son dessin) ----------
 let tPrec = 0, couche = null;
+let nIm = 0;
 function image(now) {
+  nIm++;
   const dt = Math.min(0.05, tPrec ? (now - tPrec) / 1000 : 0.016); tPrec = now;
   if (!HOPS.length) construireChemins();
   if (but !== null && basc.etat !== "retour") {
@@ -872,7 +877,7 @@ function image(now) {
   // la scène riche de l'arrêt : visible quand elle est chargée et a eu le temps de dessiner
   alpesBascule(now, dt);
   for (const f of Object.values(sceneActive)) {
-    const prete = f.dataset.cle === "alpes" ? basc.etat === "nadir" && (alpesW(f).pret || now - basc.t0 > 12000) : now - f.dataset.charge > 1500;
+    const prete = f.dataset.cle === "alpes" ? basc.etat === "nadir" : now - f.dataset.charge > 1500;
     if (but === null && f.dataset.charge && prete && !f.classList.contains("visible") && f.dataset.cle === sceneVisee()) {
       if (f.dataset.cle === "alpes") { const A = alpesW(f); A.aller(0); A.pause(); A.regarder(basc.cam); mesureRelaisAlpes(f); }
       f.classList.add("visible"); f.dataset.vu = now;
@@ -890,7 +895,7 @@ function image(now) {
   if (journal) {
     const f = { t: now, sigma, lam: cam.lam, largeur: cam.w, echelle: surCarte && aCarte > 0.999 ? largeurDeW(HDS.W) / iw : cam.echelle };
     if (surCarte && aCarte > 0 && aCarte < 1) f.echelleCarte = largeurDeW(HDS.W) / iw;
-    if (cam.hop === 1) { f.versSoleil = true; f.incl = cam.incl; f.rGal = R_SOLEIL_KPC * 1000 * PC / AL; const s = projette(cam, [0, 0, 0]); f.decentre = s ? Math.hypot(s[0] - iw / 2, s[1] - ih / 2) / iw : 1; }
+    if (cam.hop === 1) { f.versSoleil = true; f.incl = cam.incl; f.rGal = R_SOLEIL_KPC * 1000 * PC / AL; const s = projette(cam, [0, 0, 0]); f.decentre = s ? Math.hypot(s[0] - iw / 2 - cam.ox, s[1] - ih / 2 - cam.oy) / iw : 1; }   // au centre de vue
     if (cam.hop === 2) { f.versTerre = true; f.dTerre = norm(sub(cam.focus, CIBLE_TERRE_M)); }
     if (cam.hop === 3) { f.versAlpes = true; f.ang = cam.ang; }
     f.hop = cam.hop; f.gouv = gouv.niv;
@@ -909,7 +914,8 @@ function arrivee() {
 
 addEventListener("resize", taille);
 taille();
-window.__integAvant = image;
+// une erreur ici ne doit jamais arrêter la boucle de la carte : elle est signalée à part, et la boucle continue
+window.__integAvant = now => { try { image(now); } catch (e) { setTimeout(() => { throw e; }); } };
 window.INT = {
   get pret() { return pret; }, arrets: ARRETS.map(a => a.cle), aller,
   set vitesse(v) { vitesse = v; }, get vitesse() { return vitesse; },
@@ -928,6 +934,6 @@ window.INT = {
     if (Number.isInteger(lam)) { arretCle = ARRETS[lam].cle; arrivee(); }
   },
   charges: () => [...demandees], camera: s => camera(s ?? sigma), chemins: () => SIG.slice(),
-  set couche(v) { couche = v; }, get couche() { return couche; }, get relaisAlpes() { return relaisAlpes; }, plage: k => plage(k)
+  set couche(v) { couche = v; }, get couche() { return couche; }, get nIm() { return nIm; }, get relaisAlpes() { return relaisAlpes; }, plage: k => plage(k)
 };
 pret = true;
