@@ -1,0 +1,4 @@
+ÉCHEC  la page expose INT (axe à arrêts)              Page.evaluate: ReferenceError: HDS is not defined
+   ← S9 : une première version intégrée
+
+0/1 contrôles passent
