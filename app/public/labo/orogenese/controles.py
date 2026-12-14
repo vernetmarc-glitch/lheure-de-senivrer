@@ -302,6 +302,37 @@ def alt_page(meta, h, t, x, y):
     return (H[i, j] * (1 - a) + H[i, j + 1] * a) * (1 - b) + (H[i + 1, j] * (1 - a) + H[i + 1, j + 1] * a) * b
 
 
+def relief_fin_paquet(meta):
+    """Relief fin publié (int8 ou int16 × pas_m, grille de 2 km calée sur les nœuds de la carte), ou None."""
+    rf = meta.get("relief_fin")
+    if not rf:
+        return None
+    b = gzip.decompress(open(os.path.join(ICI, "donnees", rf["fichier"]), "rb").read())
+    nt = len(meta["temps_ma"])
+    D = np.frombuffer(b, "<i2" if rf.get("type") == "int16" else np.int8)[: nt * rf["ny"] * rf["nx"]].reshape(nt, rf["ny"], rf["nx"])
+    return rf, D.astype(np.float32) * rf["pas_m"]
+
+
+def alt_affichee(meta, h, rf, t, x, y):
+    """Altitude que la page dessine (teinte, ombrage) : carte bilinéaire aux nœuds du relief fin + relief fin, linéaires
+    dans le temps (orogenese.js, ombrageFin), puis bilinéaire entre les nœuds du relief fin. Sans relief fin : la carte."""
+    if rf is None:
+        return alt_page(meta, h, t, x, y)
+    rf, D = rf
+    c = meta["carte"]; f = int(round(c["pas_km"] / rf["pas_km"]))
+    k, w = _instant(meta, t)
+    H = champ_page(meta, h, t)
+    I, J = np.arange(rf["ny"]), np.arange(rf["nx"])
+    i = np.minimum(c["ny"] - 2, I // f); b = I / f - i
+    j = np.minimum(c["nx"] - 2, J // f); a = J / f - j
+    hc = ((H[i][:, j] * (1 - a) + H[i][:, j + 1] * a) * (1 - b)[:, None]
+          + (H[i + 1][:, j] * (1 - a) + H[i + 1][:, j + 1] * a) * b[:, None])
+    Z = hc + D[k] * (1 - w) + D[k + 1] * w
+    fj = min(max((x - c["x0_km"]) / rf["pas_km"], 0), rf["nx"] - 1.0001); fi = min(max((y - c["y0_km"]) / rf["pas_km"], 0), rf["ny"] - 1.0001)
+    jj, ii = int(fj), int(fi); a_, b_ = fj - jj, fi - ii
+    return (Z[ii, jj] * (1 - a_) + Z[ii, jj + 1] * a_) * (1 - b_) + (Z[ii + 1, jj] * (1 - a_) + Z[ii + 1, jj + 1] * a_) * b_
+
+
 def cadre_temps(meta, t):
     """Cadre de la page à l'instant t, sans geste du visiteur (orogenese.js, cadre) : largeur, hauteur, centre (km)."""
     c = meta["carte"]; NX, NY, P = c["nx"], c["ny"], c["pas_km"]
@@ -498,22 +529,26 @@ def controles_paleogeo_donnees(meta, h):
     # Chambéry sont des plateaux de 2 500 à 4 500 m à −2 Ma — Saint-Jean-de-Maurienne 4 391 m, Bourg-d'Oisans 3 912 m —
     # et le grand sillon de l'Isère n'a aucun affluent) : le réseau des vallées alpines est en place avant les glaciations
     # (vallées fluviales du Pliocène, creusées jusqu'au canyon messinien en aval : Clauzon 1982 ; Kuhlemann et al. 2002 ;
-    # surcreusement glaciaire ensuite). Mesure de R26 (villes de fond de vallée, altitude de la page ≤ altitude
-    # d'aujourd'hui + 500 m) sur les grands affluents, de −3 Ma à aujourd'hui (pas de 0,5 Ma). Altitudes d'aujourd'hui :
-    # IGN et offices fédéraux (centre des villes).
+    # surcreusement glaciaire ensuite). Mesure de R26 (villes de fond de vallée, altitude ≤ altitude d'aujourd'hui
+    # + 500 m) sur les grands affluents, de −3 Ma à aujourd'hui (pas de 0,5 Ma), sur le relief que la page dessine
+    # (teinte et ombrage) : carte bilinéaire aux nœuds du relief fin (2 km) + relief fin, linéaires dans le temps, puis
+    # bilinéaire entre les nœuds de 2 km (orogenese.js, ombrageFin). Une vallée de 1 à 3 km de fond n'est pas
+    # représentable à la maille de 4 km de la carte sans facettes (R4) : le relief réel lui-même, vu à cette maille,
+    # met ces villes 300 à 900 m au-dessus de leur altitude. Altitudes d'aujourd'hui : IGN et offices fédéraux.
     fond_vallee = {"Chambéry": ((5.917, 45.566), 270), "Albertville": ((6.392, 45.676), 344), "Moûtiers": ((6.531, 45.485), 479),
                    "Saint-Jean-de-Maurienne": ((6.353, 45.277), 556), "Vizille": ((5.771, 45.078), 290),
                    "Le Bourg-d'Oisans": ((6.031, 45.055), 720), "Die": ((5.370, 44.754), 415), "Annecy": ((6.129, 45.899), 448),
                    "Genève": ((6.143, 46.204), 375), "Sisteron": ((5.944, 44.195), 490), "Briançon": ((6.643, 44.897), 1326),
                    "Aoste": ((7.320, 45.737), 583), "Martigny": ((7.070, 46.100), 471)}
     fautes, lu = [], []
+    rf = relief_fin_paquet(meta)
     for nom, ((lo, la), z0) in fond_vallee.items():
         x, y = km_de(meta, lo, la)
-        pire_ = max((float(alt_page(meta, h, t, x, y)), t) for t in np.round(np.arange(-3, 0.001, 0.5), 2))
+        pire_ = max((float(alt_affichee(meta, h, rf, t, x, y)), t) for t in np.round(np.arange(-3, 0.001, 0.5), 2))
         if pire_[0] > z0 + 500:
             fautes.append(f"{nom} {pire_[0]:.0f} m à {pire_[1]:g} Ma (aujourd'hui {z0} m)")
-        lu.append(f"{nom} {float(alt_page(meta, h, -2, x, y)):.0f} m")
-    ok("R30 vallées alpines ramifiées : villes de fond de vallée des affluents (13, de Chambéry à Martigny) ≤ altitude d'aujourd'hui + 500 m, de −3 Ma à aujourd'hui",
+        lu.append(f"{nom} {float(alt_affichee(meta, h, rf, -2, x, y)):.0f} m")
+    ok("R30 vallées alpines ramifiées : villes de fond de vallée des affluents (13, de Chambéry à Martigny), sur le relief dessiné (carte + relief fin), ≤ altitude d'aujourd'hui + 500 m, de −3 Ma à aujourd'hui",
        not fautes, f"{len(fautes)} fautes ; " + "; ".join(fautes[:5]) + " | à −2 Ma : " + ", ".join(lu))
 
 
