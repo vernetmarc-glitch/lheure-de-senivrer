@@ -1,0 +1,83 @@
+OK   toile : vides noirs                    noir 82%                           ← « ni champ uniforme »
+OK   toile : structures brillantes          brillant 0.5%                      ← « myriade de points brillants »
+OK   matière agrégée visible à 3,3 Ga       6.57% > 60                         ← « ne passe jamais par … matière agrégée »
+OK   pas de dallage (cases empilées)        rapport 1.32 sur 11 cases          ← « dallage plus que toile »
+OK   grain de matière aux très grandes échelles 4 Gal 9.7% ; 15 Gal 21.6% ; 50 Gal 9.7% ← « au-delà de la toile cosmique, continuer à voir des structures, pas un fond noir »
+OK   toile en points, sans fondu d'images (P1) 0.3 Gal : points 1.00, tuiles 0.00 ; 0.8 Gal : points 1.00, tuiles 0.00 ← « galaxies fantômes, mouvements non fluides »
+OK   époques jeunes : la toile visible, les vides sombres 0.15 Gal 0.6 Ga : 13.5% colorés, 71% sombres ; 0.15 Gal 1.2 Ga : 15.4% colorés, 68% sombres ; 0.15 Gal 2.2 Ga : 17.2% colorés, 68% sombres ; 1.5 Gal 0.6 Ga : 8.3% colorés, 85% sombres ; 1.5 Gal 1.2 Ga : 10.1% colorés, 85% sombres ; 1.5 Gal 2.2 Ga : 10.0% colorés, 86% sombres ← « éviter le noir aux époques jeunes de l'univers »
+OK   pas de traits droits aux époques jeunes bord/voisins max 2.38 (10 bords)   ← image du 17/11 : traits brillants aux bords des boîtes
+OK   pas de treillis aux époques jeunes     2.0 ; 2.0 ; 1.6                    ← image du 18/11 : quadrillage régulier à 1,83 milliard d'années
+OK   voisinage : pas de carré blanc (GPU)   0.01%→0.01% ; 0.53%→0.53%          ← image du 18/11 : grand carré blanc scintillant
+OK   pas de dallage à l'échelle de l'univers observable 46 Gal : rapport 0.67 ; 90 Gal : rapport 1.29 ← « un dallage régulier qui fait un peu moche »
+OK   sphères lisibles au grand champ        luminance moyenne 21.7             ← lisibilité > beauté
+OK   Voie lactée visible au zoom max        22.6% > 60                         ← « on ne peut pas zoomer jusqu'à la Voie lactée »
+OK   Voie lactée non saturée                0.00% blanc                        ← centre saturé (planche TNG)
+OK   Voie lactée en tons Millennium         2.0% hors palette                  ← « rester dans les tons Millenium »
+OK   Voie lactée vue de biais               largeur/hauteur 2.09               ← « un peu sur sa tranche »
+OK   danse continue (pas de saut)           max/médiane 1.18                   ← « danse des particules »
+OK   structure visible à 20 Mal             brillant 3.9%                      ← « plus aucun aspect filamenteux »
+OK   structure visible à 15 Mal, il y a 6 Ga brillant 2.8%                      ← « plus de structure sous les superamas »
+OK   palette non monochrome rouge           bleu/rouge 1.87                    ← « pourquoi cette couleur rouge ? »
+OK   fluidité à 1 Mal (vs toile)            455 ms contre 867 ms               ← « ça rame énormément »
+OK   netteté à 1 Mal                        laplacien relatif 0.49             ← « grosses taches floues »
+OK   pas de matière dans le futur lointain  0.00% colorés                      ← « toile à 100 milliards d'années, peu crédible »
+OK   Hubble : explication puis départ       fenêtre True, attente el = 0.0 s, puis 3.8 s ← « une modale qui explique ce qui se passe et ce qu'on voit »
+OK   Hubble : temps figé                    t = 13.78 Ga après 12 s            ← « une photographie à l'instant t »
+OK   second appui : retour à l'exploration  scénario None, 0 lumière(s), t 0.0 → 0.0 Ga ← « je ne sais pas revenir à la vue par défaut »
+OK   bouton « aujourd'hui »                 t = 13.78 Ga                       ← « appuyer sur aujourd'hui pour explorer »
+OK   Promenade : le temps attend la fin du zoom t pendant le recul : [13.78, 13.78, 13.77] ← « ne remonte pas le temps pendant le dézoom final »
+OK   Promenade : plongée et recul d'un seul mouvement champ 6.92e-05 → 6.00e-05 → 6.48e-05 Gal (à ±0,9 s du fond) ← « pas de pause entre le zoom et le dézoom »
+OK   Promenade : plongée, puis on remonte le temps champ 6.0e-05 Gal ; vitesses 0.95 → naine 0.22 → 0.94 → arrivée 0.23 Ga/s, durée 17.2 s ; champ en remontant 1.0e-04 (écart ×1.000) ; galaxie sur 78% de la largeur ; arrêt à 1.80 Ga ← « se délite petit à petit » ; 18/11 18 h 49 : « accélération, décélération très temporaire quand une naine se fait absorber, puis décélération finale ; deux fois plus courte »
+OK   Promenade : départ à l'échelle de la toile cosmique champ de départ 1.20 Gal           ← « commencer à la toile cosmique, pas aux superamas »
+OK   curseurs qui bougent : pulsation       zoom True, temps True              ← « repérer ceux qui bougent »
+OK   fin de la remontée : rien d'interminable, l'embryon visible 4.7 s de récit entre 3 milliards d'années et le départ du retour ; à l'arrêt, 1.9% de l'écran éclairé ← « on reste au moins 10 s sur « elle naissait », il ne se passe rien »
+OK   Promenade : retour fluide au présent, grand recul fin t = 13.78 Ga, champ 52.0 Gal, plus grand pas 2.38 Ga par seconde de récit, scénario None, bouton actif False ← « revenir de manière fluide au présent, désactiver Promenade » ; 17/11 15 h 54 : fin sur le grand recul (D1), remplace la fin aux superamas
+OK   Observable : explication puis départ   attente à 380000 ans, puis 0.001 Ga ← « un message, puis un bouton c'est parti »
+OK   Observable : tapis roulant annoncé, 46 Gal à la fin fourmis True, fin « Rien de plus ancien ne peut nous parvenir : ce cercle, à 46 milliards d'années-lumière, bo » ← « fourmis sur un tapis roulant » ; « 46 milliards à la fin »
+OK   L'année cosmique : du 1er janvier à minuit 10 arrêts ; dates fausses [] ; dates vues : ['23 h 59', 'décembre', 'février', 'janvier', 'mai', 'septembre'] ← 19/11 : « des choses difficilement appréhendables en échelle de temps » (récit R2)
+OK   Regarder loin : le passé, le cône de lumière 6 arrêts ; écart au cône 0.0% ; champ maximal 7.3 Gal à 4.1 Ga ; fin 0.053 Gal à 0.38 Ma ← 19/11 : récit R1 — « regarder loin, c'est voir le passé ; au fond diffus, tout le ciel tenait dans 42 millions d'années-lumière »
+OK   Le tour du Soleil : un tour, puis dix-sept et demi 4 arrêts ; depuis 4.56 Ga ; 17.4 tours ; écart final à « nous » 0.000 rad ← 19/11 : récit R3 — « le Soleil fait le tour de la galaxie : un seul tour depuis les dinosaures »
+OK   La grande solitude : les amas passent l'horizon un à un 5 arrêts ; amas à portée 233 → 2 (décroissant True) ; fin à 100 Ga ← 19/11 : récit R4 — « dans 100 milliards d'années, il ne restera presque plus rien dans le ciel »
+OK   récits : le texte arrive avec le bouton « Suite » observable : 7 arrêts, 0 textes pendant le mouvement, fin True ; hubble : 3 arrêts, 0 textes pendant le mouvement, fin True ; evenements : 6 arrêts, 0 textes pendant le mouvement, fin True ; annee : 10 arrêts, 0 textes pendant le mouvement, fin True ; passe : 6 arrêts, 0 textes pendant le mouvement, fin True ; soleil : 4 arrêts, 0 textes pendant le mouvement, fin True ; solitude : 5 arrêts, 0 textes pendant le mouvement, fin True ; observable : transparence True, 41 millions True, fin en pages True, carreaux +100 de luminance, dit True ; horizon : carreaux +92, dit True ← « le texte en même temps que le bouton suite » ; « pourquoi 380 000 ans : l'univers devient transparent ; d'où part la lumière : 41 millions »
+OK   Voie lactée : basse résolution en mouvement résolution ≤ 0.50, remplissage ≤ 3.0 écrans par image ← « ça rame quand la Voie lactée apparaît »
+OK   Voie lactée : pleine résolution à l'arrêt pleine True, écart au rendu direct 0.00/255 ← « la haute résolution s'affiche dès qu'elle est disponible »
+OK   pas de gel au chargement de la galaxie plus longue image 147 ms           ← « ça rame énormément »
+OK   Horizon : une explication par acte     acte 1 : fenêtre True, t 13.78 → 16.0 Ga ; acte 2 : acte 2, fenêtre True, t 13.78 → 20.2 Ga ← « une modale pour l'acte 1 et une autre pour l'acte 2 »
+OK   Horizon, acte 2 : au-delà, puis en deçà, puis l'horizon, un à la fois arrêts [('dehors', "Partie de 18 milliards d'années-lumière, au-delà d"), ('dedans', "Partie de 15,5, en deçà de l'horizon, cette lueur "), ('horizon', "Partie de l'horizon, elle demeure, blanche, à 17,5")] ← « commencer par les photons partis derrière l'horizon ; ne laisser que ceux dont on parle jusqu'à Suite »
+OK   futur seulement pendant l'horizon      max libre 850, horizon 1000, après 850, t 13.78 ← « le curseur libre s'arrête à aujourd'hui »
+OK   axes nommés, sans « z = »              « ⏳ 13,8 milliards d'années · aujourd'hui » ; « 🔍espace » ← « le z ne parle à personne »
+OK   zones prêtes visibles, tout chargé     disponibilité [1, 1, 1, 1, 1, 1]   ← « rendre visibles les zones accessibles »
+OK   ouverture : le noir, puis la toile (A1) luminance à 0,7 s 0.0, toile 13.8% à 6 s, commandes ['partir'], 1 mots ← « effet waouh dès l'ouverture, un seul bouton »
+OK   ouverture : Baudelaire, Hubert Reeves, la galaxie déjà en chargement « En 1986, face à la menace nucléaire, Hubert Reeves reprit ces mots de Baudelaire : treize  » ; « doigts » False ; Voie lactée chargée à 100% ← « expliciter la référence à Hubert Reeves et Baudelaire » ; « supprimer au bout des doigts » ; « charger les images en arrière-plan »
+OK   ouverture : la formule des poussières d'étoiles « Nous sommes des poussières d'étoiles qui ont appris à s'émerveiller. A » ; référence encore affichée False ← « Nous sommes des poussières d'étoiles qui ont appris à s'émerveiller… »
+OK   Promenade plein écran, légende d'une ligne (B1) commandes ['passer'] ; hauteurs de légende [2.0, 2.0, 2.0, 2.0] lignes ← « trop de choses à lire »
+OK   silence pendant la plongée (B2)        légende à 8 s : «  »               ← « le mot arrive quand l'image se pose »
+OK   repère « nous sommes ici » sur le Soleil repère dessiné True                ← « qu'on comprenne bien ce qu'on voit »
+OK   grand recul : les trois frontières une à une (D1) cercles allumés dans l'ordre ['p', 'ph', 'phe', 'peh'], champ final 52 Gal ← « le dernier moment waouh dévoile les trois frontières »
+OK   les frontières nommées, leur rayon, puis une invitation légendes ["L'univers observable : 46 milliards d'années-lumière.", "La sphère de Hubble : 14,5 milliards d'années-lumière.", "L'horizon des événements : 16,7 milliards d'années-lumière.", 'Pour percer leur secret, ouvrez « Récits ».'] ; étiquettes ["horizon des événements · 16,7 milliards d'années-lumière", "sphère de Hubble · 14,5 milliards d'années-lumière", "univers observable · 46 milliards d'années-lumière"] ← « nommer, donner le rayon ; pour comprendre, Récits ou les curseurs ; sinon on décroche »
+OK   passer la main, un geste après l'autre (C1) ['zoom'] → ['zoom', 'temps'] → ['apropos', 'zoom', 'recits', 'lecture', 'temps', 'repAuj', 'Univers120 m', 'Voie lactée2', 'Soleil12 UA ', 'Terre32\u202f000 '] ← « découverte graduelle »
+OK   la Promenade s'appelle « Formation de la Voie lactée » « Formation de la Voie lactée »    ← « le bouton promenade pourrait être renommé formation de la Voie lactée »
+OK   récits derrière un bouton (E1)         panneau ['observable', 'hubble', 'evenements', 'promenade', 'annee', 'passe', 'soleil', 'solitude'], lancé hubble, panneau refermé True ← « moins de choses à la fois »
+OK   un seul repère sur le curseur du zoom (E1) 1 repère(s) visibles               ← « hiérarchie »
+OK   légende qui s'efface, rappelée au toucher (E1) opacité après 7 s 0.00, après un toucher 1.00 ← « moins de texte à la fois »
+OK   récits en étapes, toucher pour continuer (F1) arrêt à 3.8 s (puis 3.8), reprise 5.2 s, 4 étapes ← « récits en étapes »
+OK   le « i » garde le texte complet        5 paragraphes                      ← « tout le texte disponible »
+OK   25 mots à l'écran au plus              ouverture 1 ; promenade 1.5 s 11 ; promenade 8 s 1 ; promenade 16.5 s 10 ; promenade 21 s 4 ; main : zoom 5 ; libre 14 ; récit : introduction 24 ; récit : étape 2 ← « minimiser la quantité de texte à la fois »
+OK   visiteur qui revient : tout de suite libre commandes ['apropos', 'zoom', 'recits', 'lecture', 'temps', 'repAuj', 'Univers120 m', 'Voie lactée2', 'Soleil12 UA ', 'Terre32\u202f000 '] ← découverte faite une fois
+OK   bouton d'ouverture : « Découvrir »     « Découvrir »                      ← « le bouton partir n'est pas clair »
+OK   identité : l'icône de l'application, pas de logo dans la page favicon coupe True, icône d'écran d'accueil coupe True, logos dans la page 0 ← « prévu comme icône de l'application » ; « enlever le logo qui apparaît avant le texte » ; « pas un écran radar : onirique » ; « la coupe avec la toile cosmique à l'intérieur »
+OK   « Récits » : l'action principale, bien visible fond rgb(207, 230, 255), 362×54 px (100% de la barre), police 18 px, bas 180 px ← « une fois la présentation faite, l'action principale devient récit : beaucoup plus gros »
+OK   bas de l'écran centré, sur toute la largeur « Récits » décalé de 0 px, 93% de l'écran ; zone du bas jusqu'à 100% ; frise 72%, finit à 40 px du bord ← « problème de centrage en bas : le bouton et la barre ne prennent pas l'ensemble de l'écran »
+OK   curseur du temps loin des bords        centre du curseur à 76 px du bord gauche (Big Bang), 48 px du bord droit (aujourd'hui) ← « le curseur commence du bord de l'écran : on fait le geste pour changer d'appli »
+OK   boutons à la taille du doigt (≥ 40 px) 12 + 17 boutons mesurés            ← « tout est aussi petit »
+OK   panneau des récits : le titre seul, gros boutons refermable True ; 0 sous-titres visibles ; boutons [(1, 54, 17), (1, 54, 17), (1, 54, 17), (1, 54, 17), (1, 54, 17), (1, 54, 17), (1, 54, 17), (1, 54, 17)] ← « les récits peuvent n'avoir que le texte du bouton »
+OK   récits : les trois frontières d'abord  ['observable', 'hubble', 'evenements', 'promenade', 'annee', 'passe', 'soleil', 'solitude'] ← « l'univers observable en premier, puis Hubble, l'horizon, la Voie lactée » ; 18/11 23 h 38 : plus de récit « toile »
+OK   récit annoncé, puis raconté au même endroit (en bas) en défaut [] ; annonce en haut de l'écran à [0.61, 0.61, 0.63, 0.67, 0.61, 0.61, 0.63, 0.61] ; fin d'observable à 0.58 ; mots [('observable', 25), ('hubble', 24), ('evenements', 25), ('promenade', 24), ('annee', 24), ('passe', 25), ('soleil', 24), ('solitude', 25)] ← « une idée de ce qu'on va voir » ; « un seul espace de récit, soit en haut soit en bas »
+OK   photons : rouges s'ils s'éloignent, blancs immobiles, bleus s'ils approchent 0.05 Ga : v 9.73 c, [255, 64, 52], image 132 ; 1.0 Ga : v 1.7 c, [255, 64, 52], image 135 ; 6.0 Ga : v -0.34 c, [122, 108, 255], image -126 ; 12.5 Ga : v -0.91 c, [118, 104, 255], image -102 ← « rouge s'ils s'éloignent, blanc statiques, bleu ou violet s'ils se rapprochent »
+OK   curseurs au doigt : longueur et réponse zoom 488 px, champ ×1/524.1 ; temps 336 px, 13.78 → 2.04 Ga ← « le curseur de navigation dans l'espace ne fonctionne plus »
+OK   découverte sans erreur JavaScript      0 erreur(s) []                     ← —
+OK   tuile manquante : la Promenade avance  2.1 s de scénario après 16 s ; 3 essais sur la tuile coupée, 2 sur la passagère ← « la promenade ne se lance pas, écran figé à 95 % »
+OK   échec passager : la tuile est rechargée 2 requêtes                         ← « figé à 95 % »
+OK   aucune erreur JavaScript               0 erreur(s)                        ← —
+
+81 contrôles passés, 0 en échec
