@@ -1653,7 +1653,12 @@ def c22_temps(page):
 #  C40 jamais noir : le fond n'est jamais noir là où vivent des humains (écran, avec/sans fond)
 #  C41 monotone : la luminosité du fond croît avec la densité (ρ de Spearman ≥ 0,8, médianes croissantes)
 #  C42 centre de masse : Europe et Proche-Orient, −8000 → −4000 : ≥ 300 km vers l'ouest ou le
-#      nord-ouest, chaque pas de 500 ans ≥ 25 km
+#      nord-ouest, ≥ 25 km sur toute fenêtre glissante de 1 000 ans (D-54, Marc, 14/12)
+#  — passage 11 (planche humanite-8 ; règle 0 bis) —
+#  C44 étiquettes libres : aucune étiquette (entités et lignées) ne chevauche le titre, la date, le
+#      récit, les boutons, le curseur, le cadran ni une autre étiquette ; 3 écrans (téléphone debout,
+#      couché, ordinateur) × 7 dates × 6 vues, dont des
+#      vues zoomées où le bord du globe passe dans l'écran, posées par le geste (sans forçage)
 #  C43 totaux : population dessinée = HYDE 3.2.1 à 2 % près
 
 S6B = os.path.join(PREPA, 's6b')
@@ -1895,21 +1900,83 @@ def dist_km(a, b):
 
 
 def c42_centre_masse(page):
+    # D-54 (Marc, 14/12) : ≥ 25 km sur toute fenêtre glissante de 1 000 ans (glissée par pas de
+    # 250 ans, le pas des tranches du modèle) ; la pause anatolienne (Brami 2015) tient dans 1 000 ans.
     boite = (-12, 50, 28, 62)          # Europe et Proche-Orient
-    annees = list(range(-8000, -3999, 500))
-    cm = [centre_masse(comptage(page, a), boite) for a in annees]
-    pas = [dist_km(a, b) for a, b in zip(cm[:-1], cm[1:])]
-    total = dist_km(cm[0], cm[-1])
-    cap = (math.degrees(math.atan2((cm[-1][1] - cm[0][1]) * math.cos(math.radians(cm[0][0])), cm[-1][0] - cm[0][0])) + 360) % 360
+    annees = list(range(-8000, -3999, 250))
+    cm = {a: centre_masse(comptage(page, a), boite) for a in annees}
+    fen = [(a, dist_km(cm[a], cm[a + 1000])) for a in annees if a + 1000 in cm]
+    total = dist_km(cm[-8000], cm[-4000])
+    cap = (math.degrees(math.atan2((cm[-4000][1] - cm[-8000][1]) * math.cos(math.radians(cm[-8000][0])), cm[-4000][0] - cm[-8000][0])) + 360) % 360
     fautes = []
     if total < 300:
         fautes.append(f'{total:.0f} km seulement (≥ 300)')
     if not (225 <= cap <= 360):
         fautes.append(f'cap {cap:.0f}° (attendu : ouest à nord)')
-    if min(pas) < 25:
-        fautes.append(f'un pas de 500 ans presque immobile ({min(pas):.0f} km)')
-    verdict('C42', not fautes, f'−8000 → −4000 : {total:.0f} km, cap {cap:.0f}°, pas de 500 ans (km) ' + ' '.join(f'{p:.0f}' for p in pas)
+    a_min, d_min = min(fen, key=lambda x: x[1])
+    if d_min < 25:
+        fautes.append(f'fenêtre {a_min} → {a_min + 1000} presque immobile ({d_min:.0f} km < 25)')
+    verdict('C42', not fautes, f'−8000 → −4000 : {total:.0f} km, cap {cap:.0f}°, fenêtres glissantes de 1 000 ans (km) '
+            + ' '.join(f'{d:.0f}' for _, d in fen) + f' (min {d_min:.0f} à {a_min})'
             + ('' if not fautes else ' → ' + ' ; '.join(fautes)))
+
+
+VUES_C44 = [(-40, 50, 1.0), (20, 45, 1.0), (-75, 62, 2.2), (-100, 35, 1.7), (35, 30, 3.0), (115, 40, 2.4)]
+DATES_C44 = [-8000, -6500, -4500, -2500, -1000, 1279, 1900]
+
+
+def rects_interface(page):
+    return page.evaluate("""() => {
+      const r = (n, el) => { if (!el) return null; const b = el.getBoundingClientRect();
+        return b.width > 0 && b.height > 0 ? { texte: n, x: b.x, y: b.y, w: b.width, h: b.height } : null; };
+      const texte = (n, el) => { if (!el || !el.textContent.trim()) return null; const g = document.createRange(); g.selectNodeContents(el);
+        const b = g.getBoundingClientRect(); return b.width > 0 ? { texte: n, x: b.x, y: b.y, w: b.width, h: b.height } : null; };
+      const o = [texte('titre', document.getElementById('titre')), texte('date', document.getElementById('date')),
+        texte('récit', document.getElementById('recit')), r('lecture', document.getElementById('lecture')),
+        r('curseur', document.getElementById('curseur'))];
+      for (const b of document.querySelectorAll('#fenetres button')) o.push(r('bouton ' + b.textContent, b));
+      const g = window.__hum.geometrie(); o.push(Object.assign({ texte: 'cadran' }, g.compteur));
+      return o.filter(Boolean); }""")
+
+
+def chevauche(a, b, marge=0.5):
+    """Vrai si les boîtes se touchent à moins de `marge` px (marge négative : recouvrement toléré)."""
+    return not (a['x'] + a['w'] + marge <= b['x'] or b['x'] + b['w'] + marge <= a['x'] or
+                a['y'] + a['h'] + marge <= b['y'] or b['y'] + b['h'] + marge <= a['y'])
+
+
+AIR_C44 = 6      # px d'écran : le halo des lettres (text-shadow 8 px) ne doit pas mordre sur la date ni les boutons
+
+
+def c44_etiquettes_libres(page):
+    fautes, n_vues, n_et = [], 0, 0
+    taille0 = page.viewport_size
+    for (lx, ly) in [(390, 844), (844, 390), (1280, 800)]:
+      page.set_viewport_size({'width': lx, 'height': ly})
+      page.wait_for_timeout(300)
+      for an in DATES_C44:
+          page.evaluate('a => window.__hum.regler(a)', age_de(an))
+          for lon, lat, z in VUES_C44:
+              page.evaluate('([lo, la, z]) => { window.__hum.zoom(z); window.__hum.vue(lo + 25, la - 10); }', [lon, lat, z])
+              page.wait_for_timeout(250)
+              page.evaluate('([lo, la]) => window.__hum.tourner(lo, la)', [lon, lat])     # comme un glissement du doigt
+              page.wait_for_timeout(700)
+              et = [e for e in page.evaluate('() => window.__hum.etiquettesCiv()') if e['visible']]
+              et += [e for e in page.evaluate('() => window.__hum.etiquettes()') if e['visible']]
+              ui = rects_interface(page)
+              n_vues += 1; n_et += len(et)
+              for i, a in enumerate(et):
+                  for u in ui:
+                      if chevauche(a, u, AIR_C44):
+                          fautes.append(f'{lx}×{ly} {an} vue ({lon}, {lat}) × {z} : « {a["texte"]} » sur {u["texte"]}')
+                  for b in et[i + 1:]:
+                      if chevauche(a, b, 1):
+                          fautes.append(f'{lx}×{ly} {an} vue ({lon}, {lat}) × {z} : « {a["texte"]} » sur « {b["texte"]} »')
+    page.set_viewport_size(taille0)
+    page.wait_for_timeout(300)
+    page.evaluate('() => { window.__hum.zoom(1); window.__hum.vue(10, 48); }')
+    verdict('C44', not fautes and n_et > 0, f'{n_vues} vues, {n_et} étiquettes, aucune à moins de {AIR_C44} px de la date, des boutons ni d\'une autre'
+            if not fautes else f'{len(fautes)} chevauchements : ' + ' ; '.join(fautes[:8]))
 
 
 def c43_totaux_hyde(page):
@@ -1949,7 +2016,7 @@ def main():
                 ('C30', c30_zoom_pays), ('C31', c31_geste), ('C32', c32_sans_objet), ('C33', c33_noms_anciens), ('C34', c34_revue),
                 ('C35', c35_proche_orient), ('C36', c36_front), ('C37', c37_tous_nommes), ('C38', c38_mots_interdits),
                 ('C39', c39_meme_style), ('C40', c40_jamais_noir), ('C41', c41_monotone), ('C42', c42_centre_masse),
-                ('C43', c43_totaux_hyde)]
+                ('C43', c43_totaux_hyde), ('C44', c44_etiquettes_libres)]
         for code, f in tous:
             if args.seul and code not in args.seul.split(','):
                 continue

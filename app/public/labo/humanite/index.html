@@ -792,14 +792,16 @@ const bornes = {};
 for (const l of LIGNEES) { const n = (NOEUDS[l] || []); bornes[l] = { debut: l === 'sapiens' ? 315000 : (n.length ? n[0][0] : 0),
   fin: l === 'sapiens' ? 0 : (n.length ? n[n.length - 1][0] : 0) }; }
 let dernierPlacement = 0;
+// air autour de la date, des boutons et du cadran : le halo des lettres (text-shadow 8 px) ne doit pas y mordre (C44)
+const AIR = 8;
+function gonfle(b, m) { return { left: b.left - m, top: b.top - m, right: b.right + m, bottom: b.bottom + m }; }
 function placerEtiquettes(force) {
   const now = performance.now();
   if (!force && now - dernierPlacement < 150) return;
   dernierPlacement = now;
   const age = etat.age, qa = qAge(age), sl = niveauMarin(age), rot = rotation(), RT = rot.RT;
   const haut = document.getElementById('haut').getBoundingClientRect(), bas = document.getElementById('panneau').getBoundingClientRect();
-  const cad = compteur.element.getBoundingClientRect();
-  const pris = [cad];
+  const pris = [gonfle(compteur.element.getBoundingClientRect(), AIR)];
   for (const o of ETIQC.values()) if (o.el.style.display !== 'none' && +o.el.style.opacity > 0.05) {
     const b = o.el.getBoundingClientRect(); pris.push({ left: b.left - 2, top: b.top - 2, right: b.right + 2, bottom: b.bottom + 2 }); }
   const actives = LIGNEES.map(l => [l, effectif(l, age) + (l === 'sapiens' ? effectif('sapiens1', age) : 0)]).filter(x => x[1] > 0)
@@ -834,12 +836,14 @@ function placerEtiquettes(force) {
     let best = null;
     for (const [dx, dy] of [[0, 0], [0, -20], [0, 20], [0, -40], [0, 40], [-60, 0], [60, 0], [0, -60], [0, 60], [-60, -30], [60, 30], [0, -80], [0, 80], [0, -100], [0, 100]]) {
       let x = cx + dx - w / 2, y = cy + dy - h / 2;
-      x = Math.max(4, Math.min(innerWidth - w - 4, x)); y = Math.max(haut.bottom + 4, Math.min(bas.top - h - 2, y));
+      x = Math.max(4, Math.min(innerWidth - w - 4, x)); y = Math.max(haut.bottom + AIR, Math.min(bas.top - h - AIR, y));
       const b = { left: x, top: y, right: x + w, bottom: y + h };
       if (!pris.some(p => !(b.right <= p.left || p.right <= b.left || b.bottom <= p.top || p.bottom <= b.top))) { best = b; break; }
     }
-    if (!best) { const x = Math.max(4, Math.min(innerWidth - w - 4, cx - w / 2)); let y = haut.bottom + 4;
-      while (pris.some(p => !(x + w <= p.left || p.right <= x || y + h <= p.top || p.bottom <= y)) && y < bas.top - h) y += h + 2;
+    if (!best) { const x = Math.max(4, Math.min(innerWidth - w - 4, cx - w / 2)); let y = haut.bottom + AIR;
+      while (pris.some(p => !(x + w <= p.left || p.right <= x || y + h <= p.top || p.bottom <= y)) && y < bas.top - h - AIR) y += h + 2;
+      if (y > bas.top - h - AIR || pris.some(p => !(x + w <= p.left || p.right <= x || y + h <= p.top || p.bottom <= y))) {
+        e.style.opacity = '0'; e.style.display = 'none'; continue; }       // pas de place libre : pas de nom plutôt qu'un nom sur un autre
       best = { left: x, top: y, right: x + w, bottom: y + h }; }
     pris.push(best);
     e.style.transform = `translate(${best.left.toFixed(1)}px, ${best.top.toFixed(1)}px)`;
@@ -884,7 +888,7 @@ function placerCiv(force) {
     // hiérarchie des noms (S6b) : État ou civilisation, puis culture archéologique, groupe de langues, mode de vie
     const RANG = { culture: 1, groupe: 2, 'mode de vie': 3 }, rang = id => RANG[CIV_ENT.get(id)?.niveau] || 0;
     const ordre = [...acc].filter(([, a]) => a.n >= 1).sort((p, q) => rang(p[0]) - rang(q[0]) || poids(q) - poids(p));
-    const MARGE = 12, pris = [compteur.element.getBoundingClientRect(), haut];
+    const MARGE = 12, pris = [gonfle(compteur.element.getBoundingClientRect(), AIR), gonfle(haut, AIR)];
     let n = 0;
     for (const [id, a] of ordre) {
       if (n >= 12) break;
@@ -910,7 +914,7 @@ function placerCiv(force) {
       let bx = null;
       for (const [dx, dy] of [[0, 0], [0, -h], [0, h], [-w / 3, 0], [w / 3, 0], [0, -2 * h], [0, 2 * h]]) {
         const x0 = Math.max(MARGE, Math.min(innerWidth - w - MARGE, best[0] + dx - w / 2));
-        const y0 = Math.max(haut.bottom + 1, Math.min(bas.top - h - 1, best[1] + dy - h / 2));
+        const y0 = Math.max(haut.bottom + AIR, Math.min(bas.top - h - AIR, best[1] + dy - h / 2));
         const c = { left: x0, top: y0, right: x0 + w, bottom: y0 + h };
         const dedans = w < innerWidth - 2 * MARGE;
         if (dedans && !pris.some(p => !(c.right <= p.left || p.right <= c.left || c.bottom <= p.top || p.bottom <= c.top))) { bx = c; break; }
