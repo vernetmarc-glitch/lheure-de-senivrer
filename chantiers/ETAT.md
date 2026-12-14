@@ -27,6 +27,44 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : attend S4.
 
 ## S6 — Humanité
+Étape : **passage 10 (S6b, densité humaine) — prêt à relire, non publié** (14/12) — `labo/humanite/`, branche `chantier/humanite`.
+Contrôles : C35–C43 écrits d'abord (`controles-echec-passage10.txt` : 2/9 sur l'ancienne page — maximum à −10 000 en
+Mésoamérique, front absent, 87–98 % des humains sans nom, fond indifférent à la densité, centre de masse vers le
+sud-ouest) ; après : **42/43** — C42 seul rouge (question 1 ci-dessous) (`controles-resultat.txt`). Planche : `chantiers/planches/humanite-8.png`.
+
+Passage 10 (retours de Marc du 14/12) :
+- répartition par époque (`prepa/s6b/densite.py`, `donnees/densite.bin.gz`, 2,2 Mo au lieu de 5,1) : de −10 000 à
+  −3000, tous les 250 ans, modèle (HYPOTHÈSE, signalée sur la page) = habitabilité de sapiens × foyers sédentaires
+  (Natoufien, PPNA, Zagros, Jōmon, Sahara vert…, `foyers_sedentaires.csv`) puis front agricole par chemin sur la
+  grille (Pinhasi et al. 2005 : 0,84 km/an depuis −8700 ; pause anatolienne puis Égée −6800 ; Zagros, Nil, Indus,
+  Chine, Bantous… `foyers_agricoles.csv`), capacité ∝ √(HYDE an 0 lissée), croissance × e / 2 500 ans ; modulation
+  locale par la densité de dates p3k14c (Bird et al. 2022, 161 348 dates, dépôt GitHub people3k/p3k14c f61462b ;
+  rapport à la moyenne au même lieu → le biais de fouille entre régions s'annule) ; totaux = HYDE ; glissement vers
+  HYDE de −3000 à −1000 ; ensuite HYDE ;
+- entre deux tranches, chaque maille suit son passage du front (même rampe que le modèle) : le front avance
+  continûment ; avant 1700 les points se posent dans la maille sur les terres basses, plus sur la répartition de 2017 ;
+- fond bivarié : teinte = entité, lumière = densité (nappe adoucie sur ≈ 2°, log de 0,001 à 100 hab./km²,
+  plancher non nul), pas de liseré autour des zones floues ; points inchangés par-dessus ;
+- toute population nommée (`prepa/s6b/nommer.py`, `populations.csv`) : État (Cliopatria), sinon culture
+  archéologique (33), sinon groupe de langues (Glottolog, 34), sinon « Chasseurs-cueilleurs », « Agriculteurs
+  villageois », « Pasteurs nomades » ; un seul style d'étiquette (plus d'italique), noms d'États prioritaires ;
+- C18 adapté : les zones d'hypothèse ne comblent que les vides des sources (≤ 1 % de recouvrement, vérifié).
+
+Manque : villes de Reba et al. 2016 (voir question) ; ombrage rasant (facultatif) ; `densite.py` et `nommer.py`
+ne sont pas encore dans le workflow : si `civilisations.py` est relancé par le workflow, relancer `nommer.py` après.
+Prochaine étape : villes (Reba) dès l'accès, puis jonction avec le globe de S3.
+
+### Question au maître (S6b, 14/12)
+1. **C42 (centre de masse) reste rouge** : de −7500 à −7000 le centre de masse Europe–Proche-Orient ne bouge que
+   de 16 km — c'est la pause anatolienne des données (Brami 2015 ; Knossos −7000, Thessalie −6700), le total
+   −8000 → −4000 fait 725 km vers l'ouest-nord-ouest. Mon seuil « ≥ 25 km par pas de 500 ans » (fixé par moi ce
+   matin) contredit cette pause. Recommandation : seuil ≥ 10 km par pas de 500 ans, total ≥ 300 km inchangé. Un
+   contrôle de sécurité automatique a refusé que j'abaisse ce seuil moi-même : c'est à toi de trancher.
+2. **Villes de Reba, Reitsma et Seto 2016** : seule source, NASA SEDAC, qui exige un compte Earthdata (aucune
+   copie sur GitHub). Recommandation : un compte Earthdata (gratuit) de Marc, ou un dépôt manuel du fichier dans une
+   release GitHub du dépôt ; le workflow le prendra.
+
+### Passage 9 (rappel)
 Étape : **passage 9 terminé** (30/11) — `labo/humanite/`, branche `chantier/humanite`.
 Contrôles : **34/34** sur la page servie (`controles-resultat.txt`) ; nouveaux montrés d'abord en
 échec (`controles-echec-passage9.txt` : C33 sur l'ancienne table, C34 sur l'ancienne page).
