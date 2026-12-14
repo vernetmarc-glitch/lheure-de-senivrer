@@ -22,27 +22,31 @@ entre instants 0 → 80 000 ans) ; à 0,3 Ma, transition effondrement → disque
 épars autour d'un vide).
 
 ## S2 — Planètes et Lune
-Étape (08/12, 7 h 10 UTC, agent S2 relancé) : page `labo/planetes` **22/22 contrôles verts sur la page servie**
-(branche `chantier/planetes`, commit de ce passage) ; **prête à publier**. Planche `chantiers/planches/planetes-2.png`.
-- Accrétion retenue : **g64** (ensemble à deux modèles, run 47962387406, étape 1 déposée à 6 h 46 et promue dans
-  `donnees/`) — modèle de l'anneau de Hansen (2009) + ceinture primitive : Terre 0,971 M⊕ à 1,061 UA, 60 → 3 corps,
-  rien au-delà de 2 UA, énergie 7,6e-05 ; Théia 0,157 M⊕ venue de la ceinture (2,3 UA), choc à 4,51 Ga. D02, D03,
-  D04, P08 passent. Limites dites honnêtement par la page (aucun nom donné aux corps hormis Terre et Théia) : le
-  troisième corps (0,35 M⊕ à 0,75 UA) et « Vénus » (0,85 M⊕ à 0,84 UA) ne sont pas les vraies ; pas de Mars ni de
-  Mercure dans ce calcul.
-- Revue d'usage sur téléphone 390 × 844 (ouverture, ménage, Théia, Lune, lecture) → trois contrôles, montrés en
-  échec puis corrigés : **P13** le récit de l'impact ne contredit ni l'horloge (« Quarante minutes avant le choc »
-  à côté de « 12 min avant le choc ») ni la vitesse du calcul SPH (9,0 km/s, désormais calculée) ; **P14** Théia est
-  vue quand le récit la nomme (avant : nommée pendant la plongée, hors du cadre ; maintenant le cadre s'élargit à
-  2,75 UA à 36 Ma, étiquettes « Terre » et « Théia », récit tiré des données : « Plus loin, dans la ceinture… son
-  orbite s'étirera jusqu'à croiser celle de la Terre », puis « Le regard plonge vers la Terre. Il lui manque encore
-  un sixième de sa masse. ») ; **P15** chaque récit se lit pendant la lecture (le récit de Théia restait 0,3 s, celui
-  de 1,4 Ga 1,1 s) : horloge du film qui ralentit sur les récits denses, ≥ max(3 s, mots/4).
-- Étape 2 du run 47962387406 : 7 lots sur 8 finis, le lot a (g37–g40) tourne jusqu'à ≈ 12 h 05 UTC, puis dépôt p2
-  (avec promotion si un calcul passe et se classe mieux : la page est entièrement tirée des données, mais la
-  batterie doit être rejouée après ce dépôt avant toute publication).
-Prochaine étape : le maître revérifie 22/22 et publie ; après le dépôt p2 (≈ 12 h 10 UTC), relancer la batterie
-(le calcul retenu peut changer) ; ensuite, si une Vénus/un Mars plus justes apparaissent dans p2/p3, les nommer.
+Étape (14/12, ≈ 5 h 30 UTC, agent S2, passage 3) : page `labo/planetes` **25/25 contrôles verts sur la page servie**
+(serveur local, branche `chantier/planetes`) ; **prête à publier**, meilleure que la version en ligne (12eb137).
+Planche `chantiers/planches/planetes-3.png`.
+- Données : `donnees/accretion.*` est toujours **g64** (l'étape 3 du run 47962387406 l'a seulement prolongé de 33,9 à
+  36,0 Ma : Terre 0,971 M⊕ à 1,061 UA, mêmes corps, même Théia) ; batterie refaite dessus : 22/22 avant ce passage.
+- Ensemble 37–68 exploité (bilan `sim/ensemble/bilan.txt`) : **aucun autre calcul ne passe** (Terre 0,9–1,1 M⊕ à
+  0,85–1,15 UA, ménage ≥ 80 %) ; les Vénus proches des vraies (g54 : 0,96 M⊕ à 0,74 UA ; g63) viennent de calculs
+  arrêtés à 12–16 Ma avec la ceinture pleine. Donc rien de nouveau à nommer : seuls Terre et Théia sont nommées.
+- Revue d'usage sur téléphone 390 × 844 (film joué, arrêts à 15 Ma, 35 Ma, 4,41 Ga, aujourd'hui) → trois contrôles,
+  montrés en échec (22/25, 9bbd085) puis corrigés : **P16** les nombres du récit sont ceux de la page tant qu'il reste
+  à l'écran (« Il ne reste que sept planètes rocheuses » à côté de « 6 mondes rocheux » ; « dix-huit heures et
+  demie » à côté de « 18 h 41 » → « quelques planètes », « dix-huit heures trois quarts » tiré du modèle) ;
+  **P17** les lectures courtes tiennent sur une ligne (« 31,4 rayons de la / Terre » → « 31 rayons terrestres »,
+  « 1 UA — 150 millions de km ») ; **P18** la Terre et la Lune se voient pendant tout le chapitre de la Lune (Terre
+  presque noire à 4,41 Ga → croûte éclairée, luminance ≥ 0,34).
+- Finition : cadre de l'impact serré au contact (5 R⊕), qui s'ouvre avec le bras (9 R⊕ à 3,5 h).
+- Défaut vu, pas encore corrigé sur la page : le codage SPH publié coupait 1,5 % des particules (99,5e centile) :
+  Théia tronquée à −40 min, bout du bras à bord droit. Assembleur corrigé (boîte jusqu'à 20 R⊕) ; **variante c
+  refaite**, run 49217494526 (≈ 5 h 30, dépôt dans `sim/theia/sorties/c`, sans promotion).
+- **Nouvel ensemble d'accrétion** graines 69–100 (modèle de l'anneau), run 49216465774 (3 × 5 h 20, dépôts dans
+  `sim/ensemble-69-100/`, **sans promotion** dans `donnees/`) : pour une Vénus et un Mars plus proches des vrais.
+Prochaine étape : le maître revérifie 25/25 et publie ; après le run 49217494526, `python3
+app/public/labo/planetes/sim/promouvoir_theia.py c`, rejouer la batterie (P02, P10, P13 dépendent du calcul) et
+regarder qu'aucun bord droit ne reste ; après le run 49216465774 (≈ 21 h UTC), si un calcul passe D02–D04 avec une
+Vénus et un Mars plus justes, le promouvoir à la main, batterie complète, puis nommer Vénus/Mars.
 
 ## S3 — Terre, continents
 Étape : passage 2 (23/11) ; la suite est S3b, même page.

@@ -801,7 +801,8 @@ function etiquettesCorps(V) {
   }
 }
 function kmLisible(km) {
-  if (km >= 1e6) { const m = km / 1e6; return `${m < 10 ? vf(m, 1) : nb(m)} million${m >= 2 ? "s" : ""} de km`; }
+  if (km >= 1e6) { let m = km / 1e6; if (m >= 10) { const p = Math.pow(10, Math.floor(Math.log10(m)) - 1); m = Math.round(m / p) * p; }   // deux chiffres : « 300 millions », pas « 299 »
+    return `${m < 10 ? vf(m, 1) : nb(m)} million${m >= 2 ? "s" : ""} de km`; }
   return `${nb(km)} km`;
 }
 const rayonsT = km => { const r = km / R_T; return `${vf(r, r >= 10 ? 0 : 1)} rayon${r >= 2 ? "s" : ""} terrestre${r >= 2 ? "s" : ""}`; };
