@@ -31,8 +31,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { variante: a, n: '1e5', angle: '45', vitesse: '1.0', eps: '0.16' }
-          - { variante: b, n: '3.16e5', angle: '45', vitesse: '1.0', eps: '0.11' }
+          # 14/12 : seule la variante publiée (c) est refaite, assemblée dans une boîte qui ne coupe plus rien
+          # (a : 45°, b : 3,16e5 particules, déposées le 07/12 dans sim/theia/sorties/)
           - { variante: c, n: '1e5', angle: '52.5', vitesse: '1.0', eps: '0.16' }
     env:
       VARIANTE: ${{ matrix.variante }}

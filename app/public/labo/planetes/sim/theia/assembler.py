@@ -93,7 +93,9 @@ def main():
             c = fe[sel].mean(axis=0)
         rel = pos - c
         r = np.linalg.norm(rel, axis=1)
-        L = float(min(max(np.percentile(np.abs(rel), 99.5), 3 * R_E), 60 * R_E))
+        # boîte de codage : tout ce que le cadre de la page peut montrer (au plus 20 R⊕ du centre de la Terre),
+        # pas un centile (le 99,5e coupait Théia avant le choc et le bout du bras : bords droits à l'écran)
+        L = float(min(max(np.abs(rel).max() * 1.001, 3 * R_E), 20 * R_E))
         q = np.clip(np.round((rel / L + 1) / 2 * np.array([2047, 2047, 1023])), 0, [2047, 2047, 1023]).astype(np.uint32)
         code = q[:, 0] | (q[:, 1] << 11) | (q[:, 2] << 22)
         code[(np.abs(rel) > L).any(axis=1)] = 0xFFFFFFFF
