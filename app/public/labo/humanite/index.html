@@ -1044,7 +1044,7 @@ function lirePlan(w = W, h = H, lum = false) { const px = new Float32Array(w * h
   return r; }
 window.__hum = {
   pret: true, K, lignees: LIGNEES,
-  async regler(age) { etat.jouer = false; etat.vdemo = null; etat.age = Math.max(0, age); agePrec = etat.age; await majCiv(etat.age);
+  async regler(age) { etat.jouer = false; etat.vdemo = null; majBouton(); etat.age = Math.max(0, age); agePrec = etat.age; await majCiv(etat.age);
     placerCurseur(); textes(); rendre(); placerCiv(true); placerEtiquettes(true); return etat.age; },
   fond(on) { APLAT = on ? APLAT_ON : 0.0; etat.sale = true; rendre(); },
   etiquettesVisibles(on) { coucheEtiq.style.visibility = on ? '' : 'hidden'; },
