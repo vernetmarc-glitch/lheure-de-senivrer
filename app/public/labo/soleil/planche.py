@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Planche du chantier S1 : la page servie, capturée à plusieurs instants.
 
-    python3 app/public/labo/soleil/planche.py chantiers/planches/soleil-2.png
+    python3 app/public/labo/soleil/planche.py chantiers/planches/soleil-2.png [âges] [titre]
+
+âges (facultatif) : âges de l'étoile en années séparés par des virgules (« nuage » = avant
+l'effondrement, un âge négatif = avant la naissance) ; par défaut, les instants du récit.
 """
 import functools
 import http.server
@@ -40,6 +43,8 @@ def main():
         m = pg.evaluate("window.__soleil.meta")
         tc, tf = m["t_naissance"], m["instants"][-1]["t"]
         instants = [0.0, tc - 3e4, tc - 3e3, tc - 300, tc + 300, tc + 5e3, tf, tc + 1e6, tc + 4.5e7]
+        if len(sys.argv) > 2:
+            instants = [0.0 if a == "nuage" else tc + float(a) for a in sys.argv[2].split(",")]
         for t in instants:
             pg.evaluate(f"window.__soleil.regle({t})")
             pg.wait_for_timeout(700)
@@ -48,7 +53,7 @@ def main():
         nav.close()
     srv.shutdown()
     w, h = vues[0].size
-    col = 5
+    col = min(len(vues), 6)
     lignes = (len(vues) + col - 1) // col
     planche = Image.new("RGB", (col * w + (col + 1) * 8, lignes * h + (lignes + 1) * 8 + 40), (12, 14, 21))
     d = ImageDraw.Draw(planche)
@@ -56,7 +61,8 @@ def main():
         f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 22)
     except OSError:
         f = ImageFont.load_default()
-    d.text((12, 8), "S1 — Naissance et allumage du Soleil (labo/soleil) : la page servie, 390 × 844", fill=(230, 232, 240), font=f)
+    titre = sys.argv[3] if len(sys.argv) > 3 else "S1 — Naissance et allumage du Soleil (labo/soleil) : la page servie, 390 × 844"
+    d.text((12, 8), titre, fill=(230, 232, 240), font=f)
     for i, v in enumerate(vues):
         x, y = 8 + (i % col) * (w + 8), 48 + (i // col) * (h + 8)
         planche.paste(v, (x, y))

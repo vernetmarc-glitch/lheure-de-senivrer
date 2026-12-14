@@ -1,0 +1,96 @@
+rythme (heure de chaque sortie, une toutes les 5 orbites de la planète extérieure)
+12:35:03 gasdens0.dat
+12:35:03 gasdens1.dat
+12:35:03 gasdens10.dat
+12:35:03 gasdens11.dat
+12:35:03 gasdens12.dat
+12:35:03 gasdens13.dat
+12:35:03 gasdens14.dat
+12:35:04 gasdens15.dat
+12:35:04 gasdens16.dat
+12:35:04 gasdens17.dat
+12:35:04 gasdens18.dat
+12:35:04 gasdens19.dat
+12:35:04 gasdens2.dat
+12:35:04 gasdens20.dat
+12:35:04 gasdens21.dat
+12:35:04 gasdens22.dat
+12:35:04 gasdens23.dat
+12:35:04 gasdens24.dat
+12:35:04 gasdens25.dat
+12:35:04 gasdens26.dat
+12:35:04 gasdens27.dat
+12:35:04 gasdens28.dat
+12:35:04 gasdens29.dat
+12:35:05 gasdens3.dat
+12:35:05 gasdens31.dat
+12:35:05 gasdens30.dat
+12:35:05 gasdens32.dat
+12:35:05 gasdens33.dat
+12:35:05 gasdens34.dat
+12:35:05 gasdens35.dat
+12:35:05 gasdens36.dat
+12:35:05 gasdens37.dat
+12:35:05 gasdens38.dat
+12:35:05 gasdens39.dat
+12:35:05 gasdens4.dat
+12:35:05 gasdens40.dat
+12:35:05 gasdens41.dat
+12:35:05 gasdens42.dat
+12:35:06 gasdens43.dat
+12:35:06 gasdens44.dat
+12:35:06 gasdens45.dat
+12:35:06 gasdens46.dat
+12:35:06 gasdens47.dat
+12:35:06 gasdens48.dat
+12:35:06 gasdens5.dat
+12:35:06 gasdens50.dat
+12:35:06 gasdens49.dat
+12:35:06 gasdens51.dat
+12:35:06 gasdens52.dat
+12:35:06 gasdens6.dat
+12:35:06 gasdens7.dat
+12:35:06 gasdens8.dat
+12:35:06 gasdens9.dat
+12:35:20 gasdens0_2d.dat
+12:35:20 gasdens53.dat
+12:49:19 gasdens54.dat
+13:03:09 gasdens55.dat
+13:17:02 gasdens56.dat
+13:30:52 gasdens57.dat
+13:44:47 gasdens58.dat
+13:58:43 gasdens59.dat
+14:12:37 gasdens60.dat
+journal FARGO3D (fin)
+dernière sortie complète : 60 (fin à 60)
+simulation terminée
+CC ../src/compute_jy.c ==> compute_jy.o
+CC ../src/compute_jz.c ==> compute_jz.o
+CC ../src/mesh.c ==> mesh.o
+CC ../src/ram_advect.c ==> ram_advect.o
+CC ../src/ram_advect_lin.c ==> ram_advect_lin.o
+CC ../src/ram_compute_ustar.c ==> ram_compute_ustar.o
+CC ../src/ram_plm.c ==> ram_plm.o
+CC ymin_bound_0.c ==> ymin_bound_0.o
+CC ymin_bound_1.c ==> ymin_bound_1.o
+CC ymin_bound_2.c ==> ymin_bound_2.o
+CC ymax_bound_0.c ==> ymax_bound_0.o
+CC ymax_bound_1.c ==> ymax_bound_1.o
+CC ymax_bound_2.c ==> ymax_bound_2.o
+
+All objects are OK. Linking stage
+
+          FARGO3D SUMMARY:           
+          ===============            
+
+This built is PARALLEL (MPI). Use "make seq" to change that
+
+
+SETUP:      'hltau'         
+(Use "make SETUP=[valid_setup_string]" to change set up)
+(Use "make list" to see the list of setups implemented)
+(Use "make info" to see the current sticky build options)
+
+rm ymin_bound_2.c ymin_bound_0.c ymax_bound_1.c ymax_bound_2.c ymax_bound_0.c ymin_bound_1.c
+make[1]: Leaving directory '/home/runner/work/lheure-de-senivrer/lheure-de-senivrer/f3d/bin'
+Skipping --
