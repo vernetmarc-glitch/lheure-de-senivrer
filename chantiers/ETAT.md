@@ -1,4 +1,4 @@
-Maître actif : 2026-12-15 04:23 UTC (maître de la semaine ; objectifs 4 S9 passage 3 et 5 S2 calcul)
+Maître actif : 2026-12-15 08:22 UTC (maître de la semaine ; objectif 6 S6b passage 3)
 
 # État des chantiers
 
