@@ -1,0 +1,9 @@
+# passage 12 (15/12) : contrôles de jonction avec le globe de labo/terre, avant correction (page du passage 11)
+# C47 : la page n'avait pas de plan fin des terres ('terre4') ; la mesure porte sur ce qu'elle rend à la place
+ÉCHEC  C47  page → labo/terre : médiane 269.2 km, 95 % à 1252.6 km ; labo/terre → page : médiane 300.3 km, 95 % à 4216.9 km (seuils : médiane ≤ 1 km, 95 % ≤ 10 km)
+ÉCHEC  C48  terre/P0000.png non chargé par la page ; terre/surface-juin.jpg non chargé par la page ; couleur des terres sans lien avec la photographie de labo/terre (r 0.24, b 0.16 < 0,8)
+ÉCHEC  C49  exception : cannot reshape array of size 259200 into shape (360,4,720,4)
+ÉCHEC  C50  projection indisponible (Page.evaluate: TypeError: window.__hum.projeter is not a fun)
+ÉCHEC  C51  Béringie sous la mer à 21 ka
+
+0/5 contrôles passés

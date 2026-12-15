@@ -1,0 +1,13 @@
+{
+ "grille": [
+  1440,
+  720
+ ],
+ "mailles_ajoutees": 6729,
+ "noeuds_bits": 3452,
+ "luminance_mediane_terres_photo": 0.04929607439994626,
+ "sha256": {
+  "P0000.png": "eb83f81ffd08a326cbfdec0f61a4925e533adde173cd3ef135afe1bc1acd67db",
+  "surface-juin.jpg": "3927082c68cbf1ddf05298d1eafe3c2e459e46437d7e7936bac89329c2a47894"
+ }
+}

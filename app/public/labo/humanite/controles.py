@@ -133,6 +133,17 @@ cible flottante relue par readPixels : c'est ce qui est dessiné qui est mesuré
                    ROAD) : la lignée de l'espèce est présente au lieu (± 1 maille) à un
                    instant de [0,9 × âge min ; âge max] pour ≥ 95 % des entrées, et
                    ≥ 90 % par espèce
+  — passage 12 (jonction avec le globe de labo/terre, S3/S3b) —
+  C47 côtes      : aujourd'hui, côtes de la page (plan 0,125°) et de labo/terre (PaleoDEM 0 Ma
+                   de main, sa règle bilinéaire > 0 m) : médiane ≤ 1 km, 95 % ≤ 10 km, dans les
+                   deux sens (hors |lat| ≥ 60°, glace, et hors terres ajoutées sous les humains) ;
+                   terres ajoutées (mailles de 5' habitées que la grille de 0,25° met en mer)
+                   ≤ 0,5 % des terres ; terres de labo/terre absentes ≤ 0,01 %
+  C48 sources    : P0000.png et surface-juin.jpg chargés par la page, identiques (sha256) à ceux
+                   de labo/terre sur main ; chromaticité des terres rendues ~ photographie (r ≥ 0,8)
+  C49 mer        : aucune maille de 0,5° peuplée sans terre dessinée (9 époques, 2023 → 130 ka)
+  C50 caméra     : orthographique, nord en haut, méridien central vertical (≤ 0,5 px), 3 vues
+  C51 ponts fins : Béringie, Sonde, Sahul, Doggerland émergés à 21 ka, submergés aujourd'hui
 
 Usage : python3 app/public/labo/humanite/controles.py [--port 8860] [--seul C4]
 Code de sortie 0 si tout passe.
@@ -298,7 +309,7 @@ def ouvrir(pw, port, largeur=390, hauteur=844):
 def plan(page, age, mode, carte=None):
     import base64
     r = page.evaluate('([a, m, c]) => window.__hum.plan(a, m, c)', [age, mode, carte])
-    a = np.frombuffer(base64.b64decode(r['b64']), dtype=np.float32).astype(np.float64)
+    a = np.frombuffer(base64.b64decode(r['b64']), dtype=np.uint8 if r.get('u8') else np.float32).astype(np.float64)
     return a.reshape(r['h'], r['w'])
 
 
@@ -2132,6 +2143,175 @@ def c43_totaux_hyde(page):
     verdict('C43', not fautes, 'écart à HYDE : ' + ', '.join(det) if not fautes else ' ; '.join(fautes))
 
 
+# ------------------------------------------------------------------ passage 12 : jonction avec le globe de labo/terre
+TERRE_MAIN = 'app/public/labo/terre/donnees/'
+
+
+def fichier_terre_main(f):
+    """Octets du fichier publié de labo/terre sur main (référence indépendante de la copie de la page)."""
+    import subprocess
+    import urllib.request
+    try:
+        return subprocess.run(['git', '-C', os.path.dirname(os.path.abspath(__file__)), 'show', 'origin/main:' + TERRE_MAIN + f],
+                              capture_output=True, check=True).stdout
+    except Exception:
+        u = 'https://raw.githubusercontent.com/vernetmarc-glitch/lheure-de-senivrer/main/' + TERRE_MAIN + f
+        return urllib.request.urlopen(u, timeout=60).read()
+
+
+@functools.lru_cache(None)
+def terres_labo_terre(w=2880, h=1440):
+    """Terres de labo/terre aujourd'hui, selon sa règle : PaleoDEM 0 Ma (clé P0000, codage 8 bits du
+    manifeste), interpolé en bilinéaire sur ses nœuds de 0,25°, > 0 m ; aux centres d'une grille w × h."""
+    from PIL import Image
+    import io
+    from scipy.ndimage import map_coordinates
+    c = np.asarray(Image.open(io.BytesIO(fichier_terre_main('cles/P0000.png'))))[..., 0].astype(np.float64)
+    z = np.where(c >= 128, 10 + 7000 * ((c - 128) / 127) ** 2, -10 - 9000 * (np.clip(127 - c, 0, None) / 127) ** 1.5)
+    H, W = z.shape
+    j, i = np.mgrid[:h, :w]
+    lat, lon = 90 - (j + .5) * 180 / h, -180 + (i + .5) * 360 / w
+    return map_coordinates(z, [np.clip((90 - lat) / (180 / H) - .5, 0, H - 1), np.mod((lon + 180) / (360 / W) - .5, W)],
+                           order=1, mode='grid-wrap') > 0
+
+
+def cotes_xyz(t):
+    """Pixels de côte (terre touchant la mer, 4-voisins) d'un plan équirectangulaire, en km sur la sphère."""
+    from scipy import ndimage
+    c = t & ~ndimage.binary_erosion(t, structure=[[0, 1, 0], [1, 1, 1], [0, 1, 0]], border_value=1)
+    h, w = t.shape
+    j, i = np.nonzero(c)
+    la, lo = np.radians(90 - (j + .5) * 180 / h), np.radians(-180 + (i + .5) * 360 / w)
+    return 6371.0 * np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], 1), la
+
+
+def c47_cotes_communes(page):
+    """Aujourd'hui, les côtes de la page coïncident avec celles de labo/terre : distance de chaque
+    pixel de côte (0,125°) de la page à la côte de labo/terre (et réciproquement), en km."""
+    from scipy.spatial import cKDTree
+    from scipy import ndimage
+    t = plan(page, 0, 'terre4') > 0.5
+    ref = terres_labo_terre(t.shape[1], t.shape[0])
+    h, w = t.shape
+    lat = 90 - (np.arange(h)[:, None] + .5) * 180 / h
+    zone = (np.abs(lat) < 60) & np.ones((1, w), bool)   # Antarctique et Groenland : glace, sans humains, hors mesure
+    poids = np.cos(np.radians(lat)) * np.ones((1, w)) * (6371.0 * math.radians(180 / h)) ** 2   # km² par pixel
+    ajout = t & ~ref & zone                     # terres ajoutées sous les humains (îlots, presqu'îles absents à 0,25°)
+    manque = ref & ~t & zone
+    a_aj, a_ma, a_te = float((poids * ajout).sum()), float((poids * manque).sum()), float((poids * (ref & zone)).sum())
+    pres = ndimage.binary_dilation(ajout, iterations=2)
+    ca, laa = cotes_xyz(t); cb, lab_ = cotes_xyz(ref)
+    def garde(t_, la_):     # pixels de côte hors zone glacée et hors voisinage des terres ajoutées
+        c = t_ & ~ndimage.binary_erosion(t_, structure=[[0, 1, 0], [1, 1, 1], [0, 1, 0]], border_value=1)
+        return ~pres[c] & zone[c]
+    ga, gb = garde(t, laa), garde(ref, lab_)
+    d1 = cKDTree(cb).query(ca[ga])[0]
+    d2 = cKDTree(ca).query(cb[gb])[0]
+    m1, p1 = float(np.median(d1)), float(np.percentile(d1, 95))
+    m2, p2 = float(np.median(d2)), float(np.percentile(d2, 95))
+    ok = m1 <= 1.0 and p1 <= 10.0 and m2 <= 1.0 and p2 <= 10.0 and a_aj <= 0.005 * a_te and a_ma <= 1e-4 * a_te
+    verdict('C47', ok, f'page → labo/terre : médiane {m1:.1f} km, 95 % à {p1:.1f} km ; labo/terre → page : médiane {m2:.1f} km, '
+            f'95 % à {p2:.1f} km (seuils : médiane ≤ 1 km, 95 % ≤ 10 km) ; terres ajoutées sous les humains {a_aj:,.0f} km² '
+            f'({a_aj / a_te:.2%} ≤ 0,5 %), terres de labo/terre absentes {a_ma:,.0f} km² (≤ 0,01 %)')
+
+
+def c48_memes_sources(page):
+    """Même globe : la page charge le relief (PaleoDEM 0 Ma) et la photographie de surface de labo/terre,
+    identiques octet pour octet aux fichiers publiés de labo/terre ; la couleur des terres rendue
+    aujourd'hui suit celle de la photographie (chromaticité, corrélation par pixel)."""
+    import hashlib
+    from PIL import Image
+    import io
+    fautes, det = [], []
+    charges = page.evaluate("() => performance.getEntriesByType('resource').map(e => e.name)")
+    for f_page, f_main in [('terre/P0000.png', 'cles/P0000.png'), ('terre/surface-juin.jpg', 'surface-juin.jpg')]:
+        if not any(n.endswith('donnees/' + f_page) for n in charges):
+            fautes.append(f'{f_page} non chargé par la page'); continue
+        loc = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'donnees', f_page)
+        h1 = hashlib.sha256(open(loc, 'rb').read()).hexdigest() if os.path.exists(loc) else '-'
+        h2 = hashlib.sha256(fichier_terre_main(f_main)).hexdigest()
+        if h1 != h2:
+            fautes.append(f'{f_page} différent de labo/terre')
+        else:
+            det.append(f'{f_page} = labo/terre ({h1[:10]})')
+    try:
+        s = plan(page, 0, 'surface')                       # couleur de la surface rendue, 2W × 6H (r, g, b)
+        n = s.shape[0] // 3
+        r, g, b = s[:n], s[n:2 * n], s[2 * n:]
+        ph = np.asarray(Image.open(io.BytesIO(fichier_terre_main('surface-juin.jpg'))).convert('RGB').resize((r.shape[1], n), Image.BILINEAR), dtype=np.float64) / 255
+        ph = ph ** 2.2
+        terre = terres_labo_terre(r.shape[1], n) & (np.abs(90 - (np.arange(n)[:, None] + .5) * 180 / n) < 60)
+        som, sph = r + g + b, ph.sum(axis=2)
+        sel = terre & (som > 0) & (sph > 0.02)
+        cr = [float(np.corrcoef((x / som)[sel], (ph[..., k] / sph)[sel])[0, 1]) for k, x in [(0, r), (2, b)]]
+        det.append(f'chromaticité rendue/photographie : r {cr[0]:.2f}, b {cr[1]:.2f} ({int(sel.sum())} px)')
+        if min(cr) < 0.8:
+            fautes.append(f'couleur des terres sans lien avec la photographie de labo/terre (r {cr[0]:.2f}, b {cr[1]:.2f} < 0,8)')
+    except Exception as e:
+        fautes.append(f'plan de surface indisponible ({str(e)[:80]})')
+    verdict('C48', not fautes, ' ; '.join(det) if not fautes else ' ; '.join(fautes))
+
+
+def c49_aucune_cellule_en_mer(page):
+    """Aucune maille de 0,5° peuplée (points dessinés) sans terre dessinée (plan fin, 5'), à des
+    époques de mers hautes et basses."""
+    fautes, det = [], []
+    for nom, age in [('2023', 0), ('1950', age_de(1950)), ('1500', age_de(1500)), ('an 1', age_de(1)), ('−3000', age_de(-3000)),
+                     ('12 ka', 1.2e4), ('21 ka', 2.1e4), ('46 ka', 4.6e4), ('130 ka', 1.3e5)]:
+        try:
+            t = plan(page, age, 'terre6') > 0.5        # mailles de 5' : celles où les points se posent
+        except Exception as e:
+            fautes.append(f'plan fin des terres indisponible ({str(e)[:60]})'); break
+        cpt = plan(page, age, 'comptage')
+        terre = t.reshape(360, 6, 720, 6).any(axis=(1, 3))
+        mer = (cpt > 0) & ~terre
+        det.append(f'{nom} : {int(mer.sum())}/{int((cpt > 0).sum())}')
+        if mer.any():
+            fautes.append(f'{nom} : {int(mer.sum())} mailles peuplées en mer ({float(cpt[mer].sum() / max(cpt.sum(), 1)):.2%} des points)')
+    verdict('C49', not fautes, 'mailles peuplées en mer / peuplées : ' + ' ; '.join(det) if not fautes else ' ; '.join(fautes))
+
+
+def c50_camera(page):
+    """Même caméra que labo/terre : projection orthographique, nord en haut, sans inclinaison (le
+    méridien du centre est vertical à l'écran), quelle que soit la vue."""
+    fautes, det = [], []
+    for lo0, la0 in [(20, 10), (-100, 45), (140, -30)]:
+        page.evaluate('([lo, la]) => window.__hum.vue(lo, la)', [lo0, la0])
+        try:
+            g = page.evaluate('() => window.__hum.geometrie()')['globe']
+            pts = page.evaluate('(L) => L.map(([la, lo]) => window.__hum.projeter(la, lo))',
+                                [[la0, lo0]] + [[la0 + d, lo0] for d in (-25, 25)] + [[la0, lo0 + 40]])
+        except Exception as e:
+            fautes.append(f'projection indisponible ({str(e)[:60]})'); break
+        c, s, n, e = pts[0], pts[1], pts[2], pts[3]
+        ex = max(abs(s['x'] - c['x']), abs(n['x'] - c['x']))
+        rs = math.hypot(n['x'] - c['x'], n['y'] - c['y']) / g['r']
+        # orthographique : un point à 25° du centre est à r·sin(25°) du centre
+        if ex > 0.5 or not (n['y'] < c['y'] < s['y']) or abs(rs - math.sin(math.radians(25))) > 0.005 or not (e['x'] > c['x']):
+            fautes.append(f'vue ({lo0}, {la0}) : écart du méridien {ex:.2f} px, rapport {rs:.3f}')
+        det.append(f'({lo0}°, {la0}°) méridien vertical à {ex:.2f} px, ortho {rs:.3f}/{math.sin(math.radians(25)):.3f}')
+    verdict('C50', not fautes, ' ; '.join(det) if not fautes else ' ; '.join(fautes))
+
+
+def c51_ponts_fins(page):
+    """Ponts de terre sur le plan fin (0,125°) : émergés au dernier maximum glaciaire (21 ka),
+    submergés aujourd'hui — Béringie, Sonde, Sahul (mer d'Arafura), Doggerland."""
+    fautes = []
+    lieux = {'Béringie': (65.5, -169.0), 'Sonde': (2.0, 107.0), 'Sahul': (-10.0, 136.0), 'Doggerland': (54.5, 2.5)}
+    try:
+        t21, t0 = plan(page, 2.1e4, 'terre4') > 0.5, plan(page, 0, 'terre4') > 0.5
+    except Exception as e:
+        verdict('C51', False, f'plan fin des terres indisponible ({str(e)[:60]})'); return
+    for nom, (la, lo) in lieux.items():
+        y, x = pixel(la, lo, 2880, 1440)
+        if not t21[y - 2:y + 3, x - 2:x + 3].all():
+            fautes.append(f'{nom} sous la mer à 21 ka')
+        if t0[y - 2:y + 3, x - 2:x + 3].any():
+            fautes.append(f'{nom} émergé aujourd\'hui')
+    verdict('C51', not fautes, 'Béringie, Sonde, Sahul, Doggerland émergés à 21 ka, submergés aujourd\'hui (plan 0,125°)'
+            if not fautes else ' ; '.join(fautes))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--port', type=int, default=8860)
@@ -2155,7 +2335,9 @@ def main():
                 ('C35', c35_proche_orient), ('C36', c36_front), ('C37', c37_tous_nommes), ('C38', c38_mots_interdits),
                 ('C39', c39_meme_style), ('C40', c40_jamais_noir), ('C41', c41_monotone), ('C42', c42_centre_masse),
                 ('C43', c43_totaux_hyde), ('C44', c44_etiquettes_libres),
-                ('C45', c45_premieres_villes), ('C46', c46_plus_grande_ville)]
+                ('C45', c45_premieres_villes), ('C46', c46_plus_grande_ville),
+                ('C47', c47_cotes_communes), ('C48', c48_memes_sources), ('C49', c49_aucune_cellule_en_mer),
+                ('C50', c50_camera), ('C51', c51_ponts_fins)]
         for code, f in tous:
             if args.seul and code not in args.seul.split(','):
                 continue
