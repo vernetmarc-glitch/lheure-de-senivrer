@@ -21,3 +21,6 @@ Règle : après chaque agent, ajouter une ligne avec les « subagent_tokens » d
 | 14/12 | maître (relecture, publication) | 100 000 | 3 021 000 (≈ 69 %) |
 | 14/12 | S2 passage court | 84 000 | 3 105 000 |
 | 14/12 | maître (relecture, publication, programme) | 80 000 | 3 185 000 (≈ 72 %) |
+| 15/12 | S9 passage 3 | 206 000 | 3 391 000 |
+| 15/12 | S2 lancement du calcul 101–132 | 91 000 | 3 482 000 |
+| 15/12 | maître (réveil 04:23, relecture, publication) | 150 000 | 3 632 000 (≈ 83 %) |

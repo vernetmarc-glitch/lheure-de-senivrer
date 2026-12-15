@@ -87,6 +87,7 @@ sur la page servie non refaite. Prochaine étape : batterie complète, planche o
 (aucune)
 
 ## Journal du maître
+- 15/12 ≈ 6 h 30 UTC (maître de la semaine) : **S9 passage 3 publié** (labo/integration, 27/27 + 81/81 revérifiés par le maître sur la page servie ; commit 6ecb314 de chantier/integration) : on sort d'une scène en pinçant (transition inverse, saut d'échelle ≤ 1,93 %/image) ; entre 5 000 et 500 al, plus de brouillard orangé (disque fin de 60 000 étoiles d'après Bland-Hawthorn et Gerhard 2016 + HYG, couches à opacité 1, voile ≤ 0,1 % du ciel hors plan). Reste : voile TNG50 au-dessus de 8 000 al ; poussière du disque. Planche `integration-4.png`. **S2** : ensemble REBOUND 101–132 lancé (run 49463086099 ; modèles anneau-queue, anneau-queue-eejs, anneau-eejs ; 60 Ma en 4 étapes, fin ≈ 16/12 02:30 UTC ; sorties `app/public/labo/planetes/sim/ensemble-mars-101-132/`, branche chantier/planetes) ; promotion le 21/12 si D02–D04 passent avec Vénus et Mars plus justes que g64.
 - 19/11 7 h 40 : vague 1 lancée ; 19/11 ≈ 8 h : tous les agents arrêtés par la limite d'usage hebdomadaire.
 - 23/11 5 h 50 : directives de Marc (références visuelles, styles, vidéo, compteur) ; vague 1 relancée, S0 et S6 lancés.
 - 23/11 ≈ 7 h 30 : limite de 5 h atteinte (remise à 10 h 40). Publiés : compteur et vidéo (S0), puis glaciers (S8, 10/10). 11 h 45 : reprise de S7, S3, S1 ; S6 et S8 au réveil suivant.

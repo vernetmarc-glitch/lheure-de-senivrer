@@ -106,7 +106,7 @@ const ARRETS = [
   { cle: "alpes", nom: "Alpes", largeur: 9.0e4, scenes: [["alpes", "Naissance des Alpes"], ["glaciers", "Glaciers"]] }];
 const FRISES = { soleil: [[13.8e9, 0], [5e9, 4e9], [4.575e9, 4.565e9]], planetes: [[13.8e9, 0], [5e9, 4e9], [4.57e9, 4.45e9]], terre: [[13.8e9, 0], [4.6e9, 0]],
   alpes: [[13.8e9, 0], [4.6e9, 0], [45e6, 0]], glaciers: [[13.8e9, 0], [3e6, 0], [1.2e5, 0]], transit: [[13.8e9, 0]] };
-const LEGENDES = { galaxie: "Hypothèse : la Voie lactée est figurée par sa jumelle simulée (TNG50), celle de la carte ; étoiles voisines du catalogue HYG (Hipparcos, Gliese).",
+const LEGENDES = { galaxie: "Hypothèse : la Voie lactée est figurée par sa jumelle simulée (TNG50), celle de la carte ; étoiles voisines du catalogue HYG (Hipparcos, Gliese) ; à moins de 5 000 a.-l. du Soleil, le disque est figuré par des étoiles tirées d'un modèle publié (Bland-Hawthorn et Gerhard 2016).",
   soleil: "Orbites et positions des planètes au 14 décembre 2026 (éléments JPL).", terre: "Surface : NASA Blue Marble ; Alpes : mosaïque de la scène des Alpes." };
 let iw = innerWidth, ih = innerHeight;
 const mCarte = () => Math.min(iw - 44, ih * 0.8) / 2;              // pixels CSS par unité de W dans la carte
@@ -320,7 +320,7 @@ function positionsTNG(tt) {
   return out.subarray(0, m);
 }
 const PGAL = prog(`${PROJ}
-in vec3 ap; in float aw; in float ah; uniform float ppkK, smin, smax, wk, al; out float vw;
+in vec3 ap; in float aw; in float ah; uniform float ppkK, smin, smax, wk, al, champ; uniform vec3 vois; out float vw;
 void main() {
   float z, d; gl_Position = projette(ap, z, d);
   if (z <= 1e-5) { gl_Position = vec4(2.0, 2.0, 0.0, 1.0); gl_PointSize = 0.0; vw = 0.0; return; }
@@ -328,12 +328,15 @@ void main() {
   gl_PointSize = 6.0 * s;
   float se = max(sv, smin);                        // grain plus large que le point dessiné : sa brillance de surface, pas plus
   vw = al * aw * wk * ppk * ppk / (6.2832 * se * se);
+  // TNG50 hors du voisinage ; étoiles du disque fin dedans. Un grain de TNG50 plus large que le cinquième du champ n'a
+  // plus de forme à l'écran (sa résolution, ≈ 1 kpc, est dépassée) : sa lumière n'est plus dessinée en voile
+  vw *= vois.z > 0.0 ? vois.z : smoothstep(vois.x, vois.y, length(ap)) * (1.0 - smoothstep(0.06, 0.2, sv / champ));
 }`, `in float vw; out vec4 o;
 void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float r2 = 9.0 * dot(q, q); if (r2 > 9.0) discard; o = vec4(vw * exp(-0.5 * r2), 0.0, 0.0, 1.0); }`);
 // le ton de la carte (log des étoiles par kpc², bornes fixes 1 – 10^3,5, même palette), avec une épaule au-dessus
 // de l'orange : le bulbe vu par la tranche reste une lumière dorée, jamais un aplat blanc saturé
 const PTON = prog(`out vec2 uv; void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); uv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }`,
-`in vec2 uv; uniform sampler2D acc; uniform float wk, al; out vec4 o;
+`in vec2 uv; uniform sampler2D acc; uniform float wk, al, ex, seuil; out vec4 o;
 vec3 palette(float t) {
   vec3 c0 = vec3(0.0), c1 = vec3(0.06, 0.04, 0.26), c2 = vec3(0.40, 0.10, 0.52), c3 = vec3(0.90, 0.32, 0.30), c4 = vec3(1.0, 0.70, 0.32), c5 = vec3(1.0, 0.93, 0.70), c6 = vec3(1.0);
   if (t < 0.22) return mix(c0, c1, t / 0.22);
@@ -344,10 +347,10 @@ vec3 palette(float t) {
   return mix(c5, c6, (t - 0.93) / 0.07);
 }
 void main() {
-  float lum = texture(acc, uv).r / wk;
+  float lum = texture(acc, uv).r / wk * ex;
   float t = max(log(lum + 1e-9) / 2.302585 / 3.5, 0.0);
   if (t > 0.82) t = 0.82 + 0.13 * (1.0 - exp(-(t - 0.82) / 0.13));
-  o = vec4(palette(t) * al, 0.0);
+  o = vec4(palette(t) * al * smoothstep(seuil - 0.05, seuil + 0.25, t), 0.0);
 }`);
 const FLOT = !!gl.getExtension("EXT_color_buffer_float");
 let QG = 1;                                          // pleine définition au relais (comme la carte), moitié une fois dans le disque (champ doux)
@@ -388,14 +391,42 @@ function compose(c, aG, tt, aE, oE) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height);
   if (FLOT) { gl.useProgram(PCLIP.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, CS.tex); gl.uniform1i(PCLIP.U("acc"), 0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
 }
+// ---------- le voisinage du Soleil : TNG50 passe la main à un disque plus fin, en points ----------
+// TNG50 n'a pas de détail sous ≈ 1 kpc : vus de l'intérieur, ses grains font un brouillard. Dans une boule fixe autour
+// du Soleil (r < 2,4 kpc, raccord jusqu'à 4 kpc), leur lumière est portée par des étoiles tirées d'un disque
+// double exponentiel publié (Bland-Hawthorn et Gerhard 2016 : mince h_z = 300 pc, épais h_z = 900 pc, 12 % de la
+// densité de surface ; longueur d'échelle 2,6 kpc) : même lumière totale (poids TNG50 retirés de la boule), mêmes unités.
+// La partition est fixe dans l'espace : rien n'apparaît ni ne s'efface en transparence pendant le zoom. Hypothèse signalée.
+const VOIS = { r0: 2.4, r1: 4.0, smin: 0.01, n: 60000, buf: null, poids: 0 };
+// tirage en ln(s) (s : distance au Soleil dans le plan) : autant d'étoiles par octave de distance, chacune pesée par
+// densité / probabilité de tirage — la lumière totale est celle du modèle, et chaque échelle du zoom a ses étoiles
+function tireVoisinage() {
+  let g = 20261215; const u = () => { g = (Math.imul(g ^ (g >>> 15), 0x2c1b3c6d) + 0x6d2b79f5) | 0; let t = Math.imul(g ^ (g >>> 13), 1 | g); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const { r0, r1, smin, n } = VOIS, out = new Float32Array(n * 5), L = Math.log(r1 / smin); let tot = 0;
+  for (let m = 0; m < n * 5;) {
+    const sd = smin * Math.exp(L * u()), ph = 2 * Math.PI * u(), x = sd * Math.cos(ph), y = sd * Math.sin(ph);
+    const h = u() < 0.12 ? 0.9 : 0.3, z = -h * Math.log(1 - u()) * (u() < 0.5 ? -1 : 1), r = Math.hypot(x, y, z);
+    if (r > r1) continue;
+    const wgt = Math.exp(-(Math.hypot(R_SOLEIL_KPC - x, y) - R_SOLEIL_KPC) / 2.6) * (1 - lisse(r0, r1, r)) * sd * sd;
+    out[m++] = x; out[m++] = y; out[m++] = z; out[m++] = wgt; out[m++] = 0.0004; tot += wgt;
+  }
+  for (let m = 3; m < n * 5; m += 5) out[m] /= tot;              // poids relatifs, somme 1
+  VOIS.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, VOIS.buf); gl.bufferData(gl.ARRAY_BUFFER, out, gl.STATIC_DRAW);
+}
+function poidsVoisinage(pos) {                      // la lumière TNG50 retirée de la boule, rendue par les étoiles du disque fin
+  let m = 0; for (let i = 0; i < pos.length; i += 5) m += pos[i + 3] * (1 - lisse(VOIS.r0, VOIS.r1, Math.hypot(pos[i], pos[i + 1], pos[i + 2])));
+  VOIS.poids = m;
+}
+let EXPO = 1, SEUIL = 0, A_G = 1, A_E = 1;
 function dessineGalaxie(c, alpha, tt, viser) {
   if (TNG.etat !== 2 || alpha <= 0.002) return;
   if (TNG.tt === null || Math.abs(TNG.tt - tt) > 2e-4) {              // positions recalculées si le temps de la carte change
-    const pos = positionsTNG(tt); TNG.tt = tt; TNG.n = pos.length / 5;
+    const pos = positionsTNG(tt); TNG.tt = tt; TNG.n = pos.length / 5; poidsVoisinage(pos);
     if (!CG.vbo) CG.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, CG.vbo); gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
   }
   const d = Math.log10(largeurArret(1) / c.w);
-  QG = d < 0.35 ? 1 : 0.5; cibleGal();
+  QG = d < 0.35 || d > 1.2 ? 1 : 0.5; cibleGal();
+  if (!VOIS.buf) tireVoisinage();
   const wk = FLOT ? 0.05 : 0.002, P = PGAL;
   gl.bindFramebuffer(gl.FRAMEBUFFER, CG.fbo); gl.viewport(0, 0, CG.w, CG.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
@@ -407,11 +438,16 @@ function dessineGalaxie(c, alpha, tt, viser) {
   gl.enableVertexAttribArray(L[0]); gl.vertexAttribPointer(L[0], 3, gl.FLOAT, false, 20, 0);
   gl.enableVertexAttribArray(L[1]); gl.vertexAttribPointer(L[1], 1, gl.FLOAT, false, 20, 12);
   gl.enableVertexAttribArray(L[2]); gl.vertexAttribPointer(L[2], 1, gl.FLOAT, false, 20, 16);
+  gl.uniform3f(P.U("vois"), VOIS.r0, VOIS.r1, 0); gl.uniform1f(P.U("champ"), CG.w);
   gl.drawArrays(gl.POINTS, 0, TNG.n);
+  gl.bindBuffer(gl.ARRAY_BUFFER, VOIS.buf);
+  for (const [l, k, o] of [[L[0], 3, 0], [L[1], 1, 12], [L[2], 1, 16]]) gl.vertexAttribPointer(l, k, gl.FLOAT, false, 20, o);
+  gl.uniform3f(P.U("vois"), VOIS.r0, VOIS.r1, Math.max(VOIS.poids, 1e-12));
+  gl.drawArrays(gl.POINTS, 0, VOIS.n);
   for (const l of L) gl.disableVertexAttribArray(l);
   viser(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   gl.useProgram(PTON.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, CG.tex);
-  gl.uniform1i(PTON.U("acc"), 0); gl.uniform1f(PTON.U("wk"), wk); gl.uniform1f(PTON.U("al"), alpha);
+  gl.uniform1i(PTON.U("acc"), 0); gl.uniform1f(PTON.U("wk"), wk); gl.uniform1f(PTON.U("al"), alpha); gl.uniform1f(PTON.U("ex"), EXPO); gl.uniform1f(PTON.U("seuil"), SEUIL);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 const FR = { "Proxima Centauri": "Proxima du Centaure", "Rigil Kentaurus": "Alpha du Centaure", "Toliman": "Alpha du Centaure B", "Barnard's Star": "étoile de Barnard",
@@ -458,7 +494,7 @@ function taille() {
   iw = innerWidth; ih = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
   for (const c of [cv, tx]) { c.width = Math.round(iw * DPR); c.height = Math.round(ih * DPR); }
   const lam = cam ? cam.lam : 0; construireChemins();
-  if (cam) { const h = Math.min(HOPS.length - 1, Math.floor(lam)); sigma = SIG[h] + (lam - h) * HOPS[h].S; if (but !== null) but.s = SIG[but.k]; }
+  if (cam && Number.isFinite(lam)) { const h = Math.max(0, Math.min(HOPS.length - 1, Math.floor(lam))); sigma = SIG[h] + (lam - h) * HOPS[h].S; if (but !== null) but.s = SIG[but.k]; }
   frises(true);
 }
 
@@ -496,8 +532,14 @@ function rendu(c, alpha) {
   const d = Math.log10(largeurArret(1) / c.w);
   const pcm = c.D / PC;
   // la Voie lactée de la carte (TNG50) : s'efface quand les étoiles voisines prennent le relais
-  const aG = 1 - lisse(1.4, 2.6, d);
-  const aE = ETOILES ? lisse(0.9, 2.0, d) : 0;
+  // ni la Voie lactée ni les étoiles ne s'effacent en transparence : sous 3 000 a.-l. de large, l'œil s'adapte (même loi
+  // que l'éclat des étoiles HYG, relatif à la distance du point visé) : le fond lointain s'éteint par l'exposition
+  const ln = Math.log(c.w / (3000 * AL)); EXPO = Math.exp(ln - Math.sqrt(ln * ln + 0.09));   // ≈ (largeur / 3 000 a.-l.)², raccord doux
+  // seuil de l'œil : quand le regard entre dans le disque, la lumière diffuse sous ≈ 10^2 étoiles par kpc² (le voile
+  // de TNG50, épaissi par sa résolution) n'est plus perçue à côté des étoiles proches ; la bande, plus dense, reste
+  SEUIL = 0.6 * lisse(Math.log(14000), Math.log(6000), Math.log(c.w / AL));
+  const aG = EXPO > 3e-4 ? 1 : 0; A_G = aG;
+  const aE = ETOILES ? 1 : 0; A_E = aE;
   if (aG > 0 || aE > 0) compose(c, aG, window.HDS ? HDS.t : 13.8, aE, { mlim: 4.6, dfoc: Math.max(pcm, 1e-9), unitePc: 1, mcomp: 7.5 - 5 * Math.log10(Math.max(2.5 * pcm, 10) / 10) });
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   if (aG > 0.05) etq([R_SOLEIL_KPC * 1000 * PC, 0, 0], "centre de la Voie lactée", aG * (1 - lisse(0.8, 1.6, d)) * 0.9);
@@ -660,7 +702,7 @@ function ouvreScene(cle) {
     f.src = `../${cle}/`; $("scenes").appendChild(f); sceneActive[cle] = f;
     f.addEventListener("load", () => {
       try { const st = f.contentDocument.createElement("style"); st.textContent = ".compteur-temps{display:none!important}"; f.contentDocument.head.appendChild(st);
-        const w = f.contentWindow; w.addEventListener("error", e => console.error("scène " + cle + " : " + e.message)); } catch (e) { /* même origine attendue */ }
+        const w = f.contentWindow; w.addEventListener("error", e => console.error("scène " + cle + " : " + e.message)); sortiePincee(f, cle); } catch (e) { /* même origine attendue */ }
       f.dataset.charge = performance.now();
     });
   }
@@ -680,6 +722,45 @@ document.addEventListener("click", e => {
   const b = e.target.closest("#onglets button[data-scene]"); if (!b) return;
   const A = ARRETS[cibleOuArret()]; onglet[A.cle] = b.dataset.scene; fermeScenes(b.dataset.scene); ouvreScene(b.dataset.scene); onglets(); frises(true);
 });
+
+// ---------- sortir d'une scène en pinçant (Marc, 15/12) ----------
+// La scène garde ses gestes. Quand son propre zoom arrière est à sa borne, les doigts qui continuent de se rapprocher
+// (encore ×0,6 de leur écart) ou la molette qui continue (≈ 500 crans) ramènent à l'arrêt du dessus, par la
+// transition scriptée inverse. Scène dont on ne lit pas le zoom : un pincement franc (écart × 0,4) suffit.
+const BORNES = {
+  alpes: w => w.ALPES && w.ALPES.camera ? w.ALPES.camera().distance >= 330 * 0.995 : null,
+  glaciers: w => { try { return w.eval("cam.dist") >= 190 * 0.995; } catch (e) { return null; } },
+  terre: w => { try { return w.eval("ZOOM") <= 1.0001; } catch (e) { return null; } }
+};
+function auBordScene(cle, w) { const f = BORNES[cle]; if (!f) return null; try { return f(w); } catch (e) { return null; } }
+function sortDeScene(cle) {
+  const f = sceneActive[cle]; if (!f || !f.classList.contains("visible") || but !== null) return false;
+  const k = ARRETS.findIndex(a => a.cle === arretCle); if (k < 1) return false;
+  aller(ARRETS[k - 1].cle); return true;
+}
+function sortiePincee(f, cle) {
+  const w = f.contentWindow, doigts = new Map(), g = { d0: 0, dBord: 0, fini: false, roue: 0, tRoue: 0 };
+  const ecart = () => { const [a, b] = [...doigts.values()]; return Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])); };
+  w.addEventListener("pointerdown", e => { doigts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (doigts.size === 2) { g.d0 = ecart(); g.dBord = 0; g.fini = false; } }, true);
+  w.addEventListener("pointermove", e => {
+    if (!doigts.has(e.pointerId)) return; doigts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (doigts.size !== 2 || g.fini) return;
+    const d = ecart(), bord = auBordScene(cle, w);
+    if (bord === null) { if (d < 0.4 * g.d0) g.fini = sortDeScene(cle); return; }
+    if (!bord) { g.dBord = 0; return; }
+    if (!g.dBord || d > g.dBord) g.dBord = d;                       // la borne est atteinte : on mesure à partir d'ici
+    if (d < 0.6 * g.dBord) g.fini = sortDeScene(cle);
+  }, true);
+  const leve = e => { doigts.delete(e.pointerId); if (doigts.size < 2) g.dBord = 0; };
+  w.addEventListener("pointerup", leve, true); w.addEventListener("pointercancel", leve, true);
+  w.addEventListener("wheel", e => {
+    const now = performance.now(); if (now - g.tRoue > 500 || e.deltaY <= 0) g.roue = 0; g.tRoue = now;
+    if (e.deltaY <= 0) return;
+    const bord = auBordScene(cle, w); if (bord === false) { g.roue = 0; return; }
+    g.roue += e.deltaY; if (g.roue > (bord === null ? 1500 : 500)) { g.roue = 0; sortDeScene(cle); }
+  }, { capture: true, passive: true });
+}
 
 // ---------- l'axe ----------
 function chaine() {
@@ -714,7 +795,7 @@ function aller(cle) {
   approche(k);
   // les Alpes se quittent comme on y est arrivé : la caméra de la scène se redresse à la verticale d'abord
   const fa = sceneActive.alpes, A = fa && fa.classList.contains("visible") ? alpesW(fa) : null;
-  if (A && (basc.etat === "bascule" || basc.etat === "finie")) { basc.defaut = A.camera(); basc.etat = "retour"; fermeScenes("alpes"); }
+  if (A && (basc.etat === "bascule" || basc.etat === "finie")) { basc.defaut = A.camera(); basc.s = 1; basc.etat = "retour"; fermeScenes("alpes"); }
   else fermeScenes(null);
   chaine(); onglets(); frises(true);
 }
@@ -923,16 +1004,16 @@ taille();
 // une erreur ici ne doit jamais arrêter la boucle de la carte : elle est signalée à part, et la boucle continue
 window.__integAvant = now => { try { image(now); } catch (e) { setTimeout(() => { throw e; }); } };
 window.INT = {
-  get pret() { return pret; }, arrets: ARRETS.map(a => a.cle), aller,
+  get pret() { return pret; }, arrets: ARRETS.map(a => a.cle), aller, vois: VOIS, tng: TNG,
   set vitesse(v) { vitesse = v; }, get vitesse() { return vitesse; },
   journal(on) { if (on) { journal = []; return true; } const j = journal; journal = null; return j; },
   etat() {
     const c = cam || camera(sigma);
     return { sigma, lam: c.lam, arret: arretCle, enCours: but !== null, bascule: basc.etat, gouv: gouv.niv, largeur: c.w, echelle: aCarte > 0.999 ? largeurDeW(HDS.W) / iw : c.echelle,
-      largeurArret: arretCle ? largeurArret(ARRETS.findIndex(a => a.cle === arretCle)) : null, sol: c.sol || null, incl: c.incl, carte: aCarte };
+      largeurArret: arretCle ? largeurArret(ARRETS.findIndex(a => a.cle === arretCle)) : null, sol: c.sol || null, incl: c.incl, carte: aCarte, aG: A_G, aE: A_E, expo: EXPO, seuil: SEUIL };
   },
   placer(lam) {                                  // développement et planches : poser la caméra sur l'axe
-    const h = Math.min(3, Math.floor(lam)); but = null; vit = 0; parMoi = true; sigma = SIG[h] + (lam - h) * HOPS[h].S; arretCle = null;
+    const h = Math.max(0, Math.min(3, Math.floor(lam))); but = null; vit = 0; parMoi = true; sigma = SIG[h] + (lam - h) * HOPS[h].S; arretCle = null;
     for (let i = 0; i <= Math.ceil(lam); i++) approche(i);
     if (sigma <= SIG[1] + 1e-9) HDS.W = WdeLargeur(camera(sigma).w);
     if (lam <= 1) parMoi = false;
