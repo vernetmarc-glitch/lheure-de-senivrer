@@ -27,10 +27,32 @@ Départ (19/11/2026, 7 h 40) : `bake.py --check` sur `main` : 399 passés, 15 en
 Étape : attend S4.
 
 ## S6 — Humanité
-Étape : **passage 11 (S6b, densité humaine et villes) — prêt à relire, non publié** (14/12) — `labo/humanite/`, branche `chantier/humanite`.
-Contrôles : **46/46** sur la page servie (`controles-resultat.txt` : batterie complète, puis les contrôles touchés par le
-dernier correctif relancés). Nouveaux montrés d'abord en échec (`controles-echec-passage11.txt`). Planche :
-`chantiers/planches/humanite-9.png` (−3000, −2500, −1000, 100, 1000, 1900 ; textes de la page visibles, rien superposé).
+Étape : **passage 12 (S6b, jonction avec le globe de labo/terre) — prêt à relire, non publié** (15/12) — `labo/humanite/`, branche `chantier/humanite`.
+Contrôles : **51/51** sur la page servie (`controles-resultat.txt` : batterie complète, C6 et C46 relancés seuls, puis les
+contrôles de texte et de mise en page relancés après la ligne des sources). Nouveaux C47–C51 montrés d'abord en échec
+(`controles-echec-passage12.txt`). Planche : `chantiers/planches/humanite-10.png` (2023, 1500, −3000, 12 ka, 21 ka Sonde/Sahul, 21 ka Béringie).
+
+Passage 12 (jonction) :
+- le globe est celui de labo/terre : PaleoDEM 0 Ma (clé `P0000.png`, codage 8 bits du manifeste, bilinéaire sur ses nœuds de
+  0,25°) et Blue Marble de juin (`surface-juin.jpg`), copiés octet pour octet dans `donnees/terre/` (`prepa/jonction.py`) ;
+  vus de nuit (hypothèse de rendu) : chromaticité de la photographie adoucie de moitié, luminance comprimée (puissance 0,25)
+  sur le sol nocturne d'avant — Sahara ocre, forêts sombres, sans toucher l'éclat des points (C12) ni les teintes (C17) ;
+- mers basses : `relief25.u8.gz` sur les mêmes nœuds, signe forcé sur celui du PaleoDEM, profondeur SRTM15+ (2 m) : Béringie,
+  Sonde, Sahul, Doggerland émergent à 21 ka ; fondu de −1 à −12 m de niveau marin (aujourd'hui : PaleoDEM seul) ;
+- terres ajoutées sous les humains : la grille de 0,25° met en mer 153 M d'habitants (2 %, villes côtières, îles) ; mailles de
+  5' de ≥ 1 000 hab. (HYDE 2017), la plus peuplée de chaque maille de 0,5°, et la maille de chaque ville : 0,45 % des terres ;
+- caméra : déjà orthographique, nord en haut, sans inclinaison (C50) ;
+- C47 côtes : médiane 0,0 km, 95 % à 0,0 km dans les deux sens ; C48 mêmes fichiers (sha256 = main) et chromaticité r 0,99 ;
+  C49 aucune maille peuplée en mer (9 époques) ; C51 ponts de terre au 0,125°.
+- environnement des contrôles : C18/C19 exigent Cliopatria 0.2.1 (commit 5f43337) dans le clone de référence, C46 le dépôt
+  Stadestér (`/home/claude/confoederatio/stadester`) ; C6 (aiguille à −5 000 an/s) échoue parfois quand il suit C1–C5 dans
+  swiftshader, aussi sur la page du passage 11 ; seul, il passe.
+- revue d'usage (390 × 844, dpr 2) : JS 3,5 ms par image, 7,45 Mo avant la première image (+ 1,2 Mo) ; terres lisibles sous les
+  points, noms et teintes des entités inchangés.
+
+Limites : la côte suit la grille de 0,25° de labo/terre (≈ 28 km) : en vue zoomée, côtes plus grossières qu'avant ; le
+contrôle de C46 a un repli cassé (ligne de commentaire en tête de `villes_reference.csv`).
+Prochaine étape : relecture du maître, puis publication ; côtes plus fines si labo/terre en publie (le globe suivra ses fichiers).
 
 Passage 11 :
 - C42 selon D-54 : ≥ 25 km sur toute fenêtre glissante de 1 000 ans (pas de 250 ans) : minimum 58 km (−7500 → −6500) ;
