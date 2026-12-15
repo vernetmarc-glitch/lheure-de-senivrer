@@ -1,15 +1,15 @@
-Accrétion, ensemble REBOUND, étape 1 — Tue Dec 15 08:49:08 UTC 2026
-runs/g101.log : t = 39,143,500 ans, 3 corps, 59 événements, 10013 s
+Accrétion, ensemble REBOUND, étape 2 — Tue Dec 15 08:52:08 UTC 2026
+runs/g101.log : t = 40,183,500 ans, 3 corps, 59 événements, 121 s
 runs/g102.log : t = 59,065,000 ans, 4 corps, 58 événements, 15584 s
-runs/g103.log : t = 34,266,500 ans, 3 corps, 59 événements, 10251 s
-runs/g104.log : t = 6,507,500 ans, 3 corps, 59 événements, 3852 s
-runs/g105.log : t = 31,310,000 ans, 3 corps, 59 événements, 6743 s
-runs/g106.log : t = 46,834,500 ans, 3 corps, 59 événements, 8075 s
-runs/g107.log : t = 23,550,500 ans, 3 corps, 59 événements, 6019 s
+runs/g103.log : t = 35,730,000 ans, 3 corps, 59 événements, 121 s
+runs/g104.log : t = 7,547,000 ans, 3 corps, 59 événements, 120 s
+runs/g105.log : t = 32,250,500 ans, 3 corps, 59 événements, 121 s
+runs/g106.log : t = 48,141,500 ans, 3 corps, 59 événements, 122 s
+runs/g107.log : t = 24,489,000 ans, 3 corps, 59 événements, 121 s
 runs/g108.log : t = 58,725,500 ans, 4 corps, 58 événements, 9403 s
-runs/g109.log : t = 24,003,000 ans, 3 corps, 59 événements, 5538 s
+runs/g109.log : t = 25,499,000 ans, 3 corps, 59 événements, 121 s
 runs/g110.log : t = 59,625,000 ans, 4 corps, 58 événements, 8563 s
-runs/g111.log : t = 38,646,500 ans, 3 corps, 59 événements, 8921 s
+runs/g111.log : t = 40,145,500 ans, 3 corps, 59 événements, 121 s
 runs/g112.log : t = 59,648,500 ans, 4 corps, 58 événements, 9291 s
 runs/g113.log : t = 59,909,000 ans, 7 corps, 55 événements, 12076 s
 runs/g114.log : t = 59,183,000 ans, 4 corps, 58 événements, 8211 s
@@ -25,15 +25,15 @@ runs/g123.log : t = 59,972,000 ans, 4 corps, 58 événements, 12316 s
 runs/g124.log : t = 59,346,500 ans, 4 corps, 58 événements, 10868 s
 runs/g125.log : t = 59,655,000 ans, 5 corps, 51 événements, 9524 s
 runs/g126.log : t = 59,789,000 ans, 4 corps, 52 événements, 7835 s
-runs/g127.log : t = 10,217,500 ans, 3 corps, 53 événements, 2645 s
-runs/g128.log : t = 9,398,000 ans, 3 corps, 53 événements, 2645 s
-runs/g129.log : t = 15,655,000 ans, 3 corps, 53 événements, 2403 s
-runs/g130.log : t = 6,116,000 ans, 3 corps, 53 événements, 1322 s
+runs/g127.log : t = 11,751,000 ans, 3 corps, 53 événements, 120 s
+runs/g128.log : t = 10,873,000 ans, 3 corps, 53 événements, 120 s
+runs/g129.log : t = 16,850,000 ans, 2 corps, 54 événements, 121 s
+runs/g130.log : t = 7,045,500 ans, 3 corps, 53 événements, 120 s
 runs/g131.log : t = 58,605,500 ans, 4 corps, 52 événements, 5657 s
-runs/g132.log : t = 30,890,000 ans, 3 corps, 53 événements, 4088 s
+runs/g132.log : t = 32,172,000 ans, 3 corps, 53 événements, 121 s
 runs/g124: Terre 1.023 M⊕ à 0.976 UA, 4 corps, reste au-delà de 2 UA 0 %, écart 0.33, énergie 2.2e-04, Vénus 0.975298285484314 M⊕ à 0.7449609041213989 UA, Mars 0.05000000074505806 M⊕ à 1.553597331047058 UA, t 60,000,000 ans, retenu possible
 runs/g112: Terre 1.002 M⊕ à 0.953 UA, 4 corps, reste au-delà de 2 UA 12 %, écart 0.55, énergie 1.0e-06, Vénus 0.8500000238418579 M⊕ à 0.7542514204978943 UA, Mars 0.2971397042274475 M⊕ à 1.6227611303329468 UA, t 60,000,000 ans, retenu possible
-runs/g109: Terre 0.925 M⊕ à 0.920 UA, 3 corps, reste au-delà de 2 UA 0 %, écart 0.98, énergie 2.5e-06, Vénus 0.9128416776657104 M⊕ à 0.7253180146217346 UA, Mars 0.37297603487968445 M⊕ à 1.8737695217132568 UA, t 24,003,000 ans, retenu possible
+runs/g109: Terre 0.925 M⊕ à 0.920 UA, 3 corps, reste au-delà de 2 UA 0 %, écart 0.98, énergie 2.5e-06, Vénus 0.9128416776657104 M⊕ à 0.7253112196922302 UA, Mars 0.37297603487968445 M⊕ à 1.8741014003753662 UA, t 25,499,000 ans, retenu possible
 runs/g108: Terre 1.010 M⊕ à 0.858 UA, 4 corps, reste au-delà de 2 UA 0 %, écart 1.81, énergie 1.6e-05, Vénus 0.36409619450569153 M⊕ à 0.7208921313285828 UA, Mars 0.5249999761581421 M⊕ à 0.9997388124465942 UA, t 60,000,000 ans, retenu possible
 runs/g116: Terre 1.046 M⊕ à 0.959 UA, 5 corps, reste au-delà de 2 UA 46 %, écart 0.20, énergie 3.2e-06, Vénus 0.9122055172920227 M⊕ à 0.769521176815033 UA, Mars 0.112086720764637 M⊕ à 1.5714229345321655 UA, t 60,000,000 ans, non
 runs/g117: Terre 0.926 M⊕ à 0.932 UA, 4 corps, reste au-delà de 2 UA 37 %, écart 0.30, énergie 4.1e-04, Vénus 0.9274320602416992 M⊕ à 0.7368113398551941 UA, Mars 0.13824273645877838 M⊕ à 1.4153279066085815 UA, t 60,000,000 ans, non
@@ -45,22 +45,22 @@ runs/g126: Terre 0.852 M⊕ à 0.929 UA, 4 corps, reste au-delà de 2 UA 0 %, é
 runs/g114: Terre 0.725 M⊕ à 0.968 UA, 4 corps, reste au-delà de 2 UA 21 %, écart 0.73, énergie 4.7e-05, Vénus 1.1296961307525635 M⊕ à 0.7738691568374634 UA, Mars 0.21265044808387756 M⊕ à 1.6751636266708374 UA, t 60,000,000 ans, non
 runs/g110: Terre 1.000 M⊕ à 0.968 UA, 4 corps, reste au-delà de 2 UA 22 %, écart 0.78, énergie 5.5e-06, Vénus 0.8999999761581421 M⊕ à 0.7449685335159302 UA, Mars 0.23567000031471252 M⊕ à 1.9437222480773926 UA, t 60,000,000 ans, non
 runs/g131: Terre 1.451 M⊕ à 0.918 UA, 4 corps, reste au-delà de 2 UA 6 %, écart 1.05, énergie 4.7e-04, Vénus 0.4000000059604645 M⊕ à 0.6986919641494751 UA, Mars 0.0239939633756876 M⊕ à 1.9668376445770264 UA, t 60,000,000 ans, non
-runs/g111: Terre 1.200 M⊕ à 0.906 UA, 3 corps, reste au-delà de 2 UA 0 %, écart 1.05, énergie 7.4e-06, Vénus 0.616035521030426 M⊕ à 0.7294527888298035 UA, Mars 0.38002967834472656 M⊕ à 1.8235496282577515 UA, t 38,646,500 ans, non
-runs/g104: Terre 0.714 M⊕ à 0.938 UA, 3 corps, reste au-delà de 2 UA 0 %, écart 1.11, énergie 2.5e-05, Vénus 0.9620867371559143 M⊕ à 0.7609045505523682 UA, Mars 0.5238927602767944 M⊕ à 1.43634831905365 UA, t 6,507,500 ans, non
-runs/g105: Terre 1.300 M⊕ à 0.890 UA, 3 corps, reste au-delà de 2 UA 0 %, écart 1.21, énergie 8.1e-06, Vénus 0.5 M⊕ à 0.7203551530838013 UA, Mars 0.4110787808895111 M⊕ à 1.81235933303833 UA, t 31,310,000 ans, non
+runs/g111: Terre 1.200 M⊕ à 0.906 UA, 3 corps, reste au-delà de 2 UA 0 %, écart 1.05, énergie 7.4e-06, Vénus 0.616035521030426 M⊕ à 0.7294827699661255 UA, Mars 0.38002967834472656 M⊕ à 1.8234978914260864 UA, t 40,145,500 ans, non
+runs/g104: Terre 0.714 M⊕ à 0.938 UA, 3 corps, reste au-delà de 2 UA 0 %, écart 1.11, énergie 2.5e-05, Vénus 0.9620867371559143 M⊕ à 0.7609214782714844 UA, Mars 0.5238927602767944 M⊕ à 1.4364356994628906 UA, t 7,547,000 ans, non
+runs/g105: Terre 1.300 M⊕ à 0.890 UA, 3 corps, reste au-delà de 2 UA 0 %, écart 1.21, énergie 8.1e-06, Vénus 0.5 M⊕ à 0.7203647494316101 UA, Mars 0.4110787808895111 M⊕ à 1.8126169443130493 UA, t 32,250,500 ans, non
 runs/g113: Terre 0.900 M⊕ à 0.874 UA, 7 corps, reste au-delà de 2 UA 26 %, écart 1.22, énergie 7.7e-04, Vénus 0.6000000238418579 M⊕ à 0.7489333152770996 UA, Mars 0.35133275389671326 M⊕ à 1.0362963676452637 UA, t 60,000,000 ans, non
-runs/g132: Terre 1.306 M⊕ à 0.942 UA, 3 corps, reste au-delà de 2 UA 20 %, écart 1.23, énergie 4.6e-06, Vénus 0.6126471757888794 M⊕ à 0.7485630512237549 UA, Mars None M⊕ à None UA, t 30,890,000 ans, non
-runs/g128: Terre 1.277 M⊕ à 0.957 UA, 3 corps, reste au-delà de 2 UA 14 %, écart 1.23, énergie 5.7e-04, Vénus 0.6000000238418579 M⊕ à 0.7363499402999878 UA, Mars None M⊕ à None UA, t 9,398,000 ans, non
-runs/g127: Terre 0.750 M⊕ à 0.984 UA, 3 corps, reste au-delà de 2 UA 9 %, écart 1.33, énergie 1.9e-04, Vénus 1.0766922235488892 M⊕ à 0.791195273399353 UA, Mars None M⊕ à None UA, t 10,217,500 ans, non
+runs/g132: Terre 1.306 M⊕ à 0.942 UA, 3 corps, reste au-delà de 2 UA 20 %, écart 1.23, énergie 4.5e-06, Vénus 0.6126471757888794 M⊕ à 0.7486234307289124 UA, Mars None M⊕ à None UA, t 32,172,000 ans, non
+runs/g128: Terre 1.277 M⊕ à 0.957 UA, 3 corps, reste au-delà de 2 UA 14 %, écart 1.23, énergie 5.7e-04, Vénus 0.6000000238418579 M⊕ à 0.7362956404685974 UA, Mars None M⊕ à None UA, t 10,873,000 ans, non
+runs/g127: Terre 0.750 M⊕ à 0.984 UA, 3 corps, reste au-delà de 2 UA 9 %, écart 1.33, énergie 1.9e-04, Vénus 1.0766922235488892 M⊕ à 0.79123455286026 UA, Mars None M⊕ à None UA, t 11,751,000 ans, non
 runs/g125: Terre 1.267 M⊕ à 0.860 UA, 5 corps, reste au-delà de 2 UA 6 %, écart 1.60, énergie 1.9e-04, Vénus 0.25 M⊕ à 0.7069251537322998 UA, Mars 0.37608441710472107 M⊕ à 1.0464282035827637 UA, t 60,000,000 ans, non
-runs/g129: Terre 0.535 M⊕ à 1.042 UA, 3 corps, reste au-delà de 2 UA 29 %, écart 1.63, énergie 1.1e-04, Vénus 1.375496745109558 M⊕ à 0.7937307953834534 UA, Mars None M⊕ à None UA, t 15,655,000 ans, non
-runs/g107: Terre 0.750 M⊕ à 0.883 UA, 3 corps, reste au-delà de 2 UA 0 %, écart 1.76, énergie 1.4e-05, Vénus 0.6655189990997314 M⊕ à 0.7489199638366699 UA, Mars 0.7492308616638184 M⊕ à 1.2270488739013672 UA, t 23,550,500 ans, non
+runs/g129: Terre 0.535 M⊕ à 1.040 UA, 2 corps, reste au-delà de 2 UA 0 %, écart 1.63, énergie 6.1e-04, Vénus 1.375496745109558 M⊕ à 0.7928529977798462 UA, Mars None M⊕ à None UA, t 16,850,000 ans, non
+runs/g107: Terre 0.750 M⊕ à 0.883 UA, 3 corps, reste au-delà de 2 UA 0 %, écart 1.76, énergie 1.4e-05, Vénus 0.6655189990997314 M⊕ à 0.7489238977432251 UA, Mars 0.7492308616638184 M⊕ à 1.2270698547363281 UA, t 24,489,000 ans, non
 runs/g119: Terre 0.715 M⊕ à 0.860 UA, 5 corps, reste au-delà de 2 UA 11 %, écart 1.99, énergie 2.3e-04, Vénus 0.5119072198867798 M⊕ à 0.7451339960098267 UA, Mars 0.6882427334785461 M⊕ à 1.02334463596344 UA, t 60,000,000 ans, non
 runs/g102: Terre 0.800 M⊕ à 0.824 UA, 4 corps, reste au-delà de 2 UA 0 %, écart 2.28, énergie 7.6e-05, Vénus 0.25 M⊕ à 0.7114778161048889 UA, Mars 0.675000011920929 M⊕ à 0.9591177105903625 UA, t 60,000,000 ans, non
-runs/g106: Terre 1.750 M⊕ à 0.829 UA, 3 corps, reste au-delà de 2 UA 6 %, écart 2.52, énergie 3.1e-05, Vénus None M⊕ à None UA, Mars 0.3414784073829651 M⊕ à 1.5750601291656494 UA, t 46,834,500 ans, non
-runs/g130: Terre 1.825 M⊕ à 0.812 UA, 3 corps, reste au-delà de 2 UA 53 %, écart 2.60, énergie 2.0e-04, Vénus None M⊕ à None UA, Mars 0.0119072450324893 M⊕ à 1.930976390838623 UA, t 6,116,000 ans, non
+runs/g106: Terre 1.750 M⊕ à 0.829 UA, 3 corps, reste au-delà de 2 UA 6 %, écart 2.52, énergie 3.1e-05, Vénus None M⊕ à None UA, Mars 0.3414784073829651 M⊕ à 1.5747718811035156 UA, t 48,141,500 ans, non
+runs/g130: Terre 1.825 M⊕ à 0.812 UA, 3 corps, reste au-delà de 2 UA 53 %, écart 2.61, énergie 2.0e-04, Vénus None M⊕ à None UA, Mars 0.0119072450324893 M⊕ à 1.944109320640564 UA, t 7,045,500 ans, non
 runs/g118: Terre 1.000 M⊕ à 0.805 UA, 5 corps, reste au-delà de 2 UA 6 %, écart 2.93, énergie 3.3e-05, Vénus 0.05000000074505806 M⊕ à 0.6913139820098877 UA, Mars 0.949685275554657 M⊕ à 1.079405665397644 UA, t 60,000,000 ans, non
-runs/g103: Terre 1.525 M⊕ à 0.815 UA, 3 corps, reste au-delà de 2 UA 64 %, écart 3.03, énergie 7.0e-05, Vénus None M⊕ à None UA, Mars 0.4493565261363983 M⊕ à 1.1767014265060425 UA, t 34,266,500 ans, non
-runs/g101: Terre 1.400 M⊕ à 0.805 UA, 3 corps, reste au-delà de 2 UA 57 %, écart 3.33, énergie 3.4e-05, Vénus None M⊕ à None UA, Mars 0.5622698068618774 M⊕ à 1.1041513681411743 UA, t 39,143,500 ans, non
+runs/g103: Terre 1.525 M⊕ à 0.815 UA, 3 corps, reste au-delà de 2 UA 64 %, écart 3.03, énergie 7.0e-05, Vénus None M⊕ à None UA, Mars 0.4493565261363983 M⊕ à 1.1767053604125977 UA, t 35,730,000 ans, non
+runs/g101: Terre 1.400 M⊕ à 0.805 UA, 3 corps, reste au-delà de 2 UA 57 %, écart 3.33, énergie 3.4e-05, Vénus None M⊕ à None UA, Mars 0.5622698068618774 M⊕ à 1.1042033433914185 UA, t 40,183,500 ans, non
 runs/g115: Terre 1.029 M⊕ à 0.802 UA, 5 corps, reste au-delà de 2 UA 10 %, écart 4.24, énergie 1.6e-04, Vénus None M⊕ à None UA, Mars 0.9582585096359253 M⊕ à 0.9899733662605286 UA, t 60,000,000 ans, non
 runs/g124 : Terre 1.0232 M⊕ à 0.9757 UA ; Théia 0.163 M⊕ à τ = 489,288 ans ; p = 1.138 ; 380 instants ; 4 corps
