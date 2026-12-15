@@ -1,25 +1,29 @@
 OK   chargement à la demande : rien au départ       scènes demandées : aucune                            ← S9 : « pas de chargement d'une scène avant qu'on en approche »
 OK   axe : Univers, Voie lactée, Soleil, Terre      univers > galaxie > soleil > terre ; cible min 44 px ← S9 : « chaque cadre est un arrêt qu'on touche » ; Alpes seulement au-dessus de Terre
-OK   descente Univers → Alpes : échelle continue    2918 images, 20.5 décades, pire saut 1.93 %          ← S9 : « aucun saut au-delà de 2 % par image »
-OK   relais carte ↔ scènes à la même échelle        24 images à deux couches, écart max 0.00 %           ← S9 : un seul mouvement, sans changement d'échelle au relais
+OK   descente Univers → Alpes : échelle continue    2958 images, 20.5 décades, pire saut 1.93 %          ← S9 : « aucun saut au-delà de 2 % par image »
+OK   relais carte ↔ scènes à la même échelle        25 images à deux couches, écart max 0.00 %           ← S9 : un seul mouvement, sans changement d'échelle au relais
 OK   chargement à la demande : en approchant        à la Voie lactée : aucune ; au Soleil : ['soleil']   ← S9 : « chargées à la demande »
 OK   axe : Alpes apparaît au-dessus de Terre        univers > galaxie > soleil > terre > alpes           ← S9 : « l'arrêt Alpes n'existe qu'au-dessus de Terre »
 OK   Alpes centrées à l'arrivée (depuis Terre)      écart 0.00 km, largeur 90 km                         ← S9 : « Alpes au centre à l'arrivée (écart inférieur à 20 km) »
-OK   vers Alpes : rotation pendant la plongée       de 29° à 0.0 km ; à mi-plongée 0.20–0.71 de l'écart  ← S9 : « le globe tourne pour centrer les Alpes pendant qu'on plonge »
+OK   vers Alpes : rotation pendant la plongée       de 29° à 0.0 km ; à mi-plongée 0.20–0.70 de l'écart  ← S9 : « le globe tourne pour centrer les Alpes pendant qu'on plonge »
 OK   vers Soleil : glissement dans le disque        inclinaison 62° → 90°, Soleil à 26745 al du centre   ← S9 : « la caméra glisse dans le disque galactique jusqu'au Soleil (≈ 26 000 al du centre) »
 OK   vers Terre : orbite puis Terre                 centre → Terre : 0.98 UA → 0 m, décroissant : True   ← S9 : « vers Terre : centrage sur l'orbite puis sur la Terre »
-OK   remontée Alpes → Univers : échelle continue    2968 images, pire saut 1.93 %                        ← S9 : « chemins inverses symétriques »
-OK   chemin de retour symétrique                    207 points comparés, écart max 0.012 (unités de chemin) ← S9 : « chemins inverses symétriques »
+OK   remontée Alpes → Univers : échelle continue    3026 images, pire saut 1.93 %                        ← S9 : « chemins inverses symétriques »
+OK   chemin de retour symétrique                    211 points comparés, écart max 0.013 (unités de chemin) ← S9 : « chemins inverses symétriques »
 OK   chaque arrêt atteint depuis chacun             20/20                                                ← S9 : « chaque arrêt atteint depuis chacun »
 OK   Alpes centrées à l'arrivée (depuis l'univers)  écart 0.00 km                                        ← S9 : « écart inférieur à 20 km »
 OK   frises linéaires (mère et gigognes)            alpes 3 frises, écart 0.00 px ; terre 2 frises, écart 0.00 px ; soleil 3 frises, écart 0.00 px ← S9 : « frise mère linéaire et frises gigognes »
 OK   barre d'échelle en unités rondes, juste        alpes 20 km (0.0 %) ; terre 5 000 km (0.0 %) ; soleil 2 UA (0.0 %) ← S9 : « barre d'échelle en unités rondes »
 OK   le compteur sort                               0 compteur(s) visible(s)                             ← S9 : « le compteur sort »
-OK   fluidité pendant la plongée                    368 images, médiane 16.7 ms, 95e centile 33.3 ms     ← S9 : « fluidité mesurée » (machine sans carte graphique)
+OK   fluidité pendant la plongée                    354 images, médiane 16.7 ms, 95e centile 33.4 ms     ← S9 : « fluidité mesurée » (machine sans carte graphique)
 OK   glissement dans le disque : pas de blanc saturé pire 0.00 % de l'image à λ = 1.24 (trois couches ≥ 230 ; seuil 0,5 %) ← maître 14/12 : « le centre de la Galaxie sature en blanc »
-OK   relais : même Voie lactée, même géométrie      centre 0.10 kpc, aire ×1.00, axes 1.0 %, angle 0.5°, recouvrement 88 % ← maître 14/12 : « même forme au relais (même géométrie mesurée) », bulbe en unités de la carte
+OK   relais : même Voie lactée, même géométrie      centre 0.08 kpc, aire ×0.98, axes 0.4 %, angle 0.4°, recouvrement 87 % ← maître 14/12 : « même forme au relais (même géométrie mesurée) », bulbe en unités de la carte
 OK   Alpes : bascule continue verticale → oblique   vue 90° → 37°, pas max 1.22°/image ; relais : 7 lieux, écart 0.18 km ← maître 14/12 : « bascule continue de la caméra » entre la vue verticale et la scène
 OK   pincer et molette dans la plage d'un arrêt     molette σ +7.36 (borne +7.36) ; pince +7.36→+6.71→+7.36 ; retour carte True ; scène Alpes 118→176.0353143216699 ← maître 14/12 : « pincer et molette dans la plage d'un arrêt, sans casser les gestes propres des scènes »
-OK   fluidité pendant le zoom de la carte           642 images, médiane 67 ms, 95e centile 200 ms (machine sans carte graphique) ← maître 14/12 : « la carte tombe à 4 images/s pendant le zoom »
+OK   fluidité pendant le zoom de la carte           646 images, médiane 83 ms, 95e centile 233 ms (machine sans carte graphique) ← maître 14/12 : « la carte tombe à 4 images/s pendant le zoom »
+OK   sortir d'une scène en pinçant                  Terre→Soleil : scène terre, pince ×0,8 reste True, ×0,25 sort True, 689 images, pire saut 1.93 % ; Alpes→Terre : pince ×0,6 zoome la scène (118→197 km) et reste True, ×0,12 sort True, 442 images, pire saut 1.93 % ← Marc 15/12 : « un pincement d'écartement inverse dans une scène ramène à l'arrêt du dessus, par la transition inverse »
+OK   5 000 → 500 a.-l. : pas de brouillard orangé   5000 a.-l. : voile 0.1 %, orangé 0.0 %, 3713 étoiles ; 3500 a.-l. : voile 0.0 %, orangé 0.0 %, 3812 étoiles ; 2500 a.-l. : voile 0.0 %, orangé 0.0 %, 3520 étoiles ; 1700 a.-l. : voile 0.1 %, orangé 0.0 %, 2430 étoiles ; 1200 a.-l. : voile 0.0 %, orangé 0.0 %, 1605 étoiles ; 800 a.-l. : voile 0.0 %, orangé 0.0 %, 815 étoiles ; 500 a.-l. : voile 0.0 %, orangé 0.0 %, 887 étoiles (hors du plan, |b| ≥ 10° : voile diffus ≤ 5 % du ciel ; ≥ 40 étoiles sous 2 500 a.-l.) ← Marc 15/12 : « brouillard orangé entre 5 000 et 500 années-lumière »
+OK   5 000 → 500 a.-l. : aucune couche en fondu     5000 : TNG50 1, HYG 1 ; 3500 : TNG50 1, HYG 1 ; 2500 : TNG50 1, HYG 1 ; 1700 : TNG50 1, HYG 1 ; 1200 : TNG50 1, HYG 1 ; 800 : TNG50 1, HYG 1 ; 500 : TNG50 1, HYG 1 (opacité des couches, 1 attendu) ← Marc 15/12 : « sans fondu de formes (aucune forme qui apparaît ou disparaît en transparence) »
 OK   aucune erreur JS                               0 erreur(s) []                                       ← règle : la page ne casse pas
-24/24 contrôles passent
+
+27/27 contrôles passent

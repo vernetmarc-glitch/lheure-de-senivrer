@@ -494,7 +494,7 @@ function taille() {
   iw = innerWidth; ih = innerHeight; DPR = Math.min(2, devicePixelRatio || 1);
   for (const c of [cv, tx]) { c.width = Math.round(iw * DPR); c.height = Math.round(ih * DPR); }
   const lam = cam ? cam.lam : 0; construireChemins();
-  if (cam) { const h = Math.min(HOPS.length - 1, Math.floor(lam)); sigma = SIG[h] + (lam - h) * HOPS[h].S; if (but !== null) but.s = SIG[but.k]; }
+  if (cam && Number.isFinite(lam)) { const h = Math.max(0, Math.min(HOPS.length - 1, Math.floor(lam))); sigma = SIG[h] + (lam - h) * HOPS[h].S; if (but !== null) but.s = SIG[but.k]; }
   frises(true);
 }
 
@@ -1013,7 +1013,7 @@ window.INT = {
       largeurArret: arretCle ? largeurArret(ARRETS.findIndex(a => a.cle === arretCle)) : null, sol: c.sol || null, incl: c.incl, carte: aCarte, aG: A_G, aE: A_E, expo: EXPO, seuil: SEUIL };
   },
   placer(lam) {                                  // développement et planches : poser la caméra sur l'axe
-    const h = Math.min(3, Math.floor(lam)); but = null; vit = 0; parMoi = true; sigma = SIG[h] + (lam - h) * HOPS[h].S; arretCle = null;
+    const h = Math.max(0, Math.min(3, Math.floor(lam))); but = null; vit = 0; parMoi = true; sigma = SIG[h] + (lam - h) * HOPS[h].S; arretCle = null;
     for (let i = 0; i <= Math.ceil(lam); i++) approche(i);
     if (sigma <= SIG[1] + 1e-9) HDS.W = WdeLargeur(camera(sigma).w);
     if (lam <= 1) parMoi = false;

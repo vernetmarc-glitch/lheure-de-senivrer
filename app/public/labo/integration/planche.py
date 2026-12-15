@@ -5,8 +5,8 @@ from playwright.async_api import async_playwright
 from PIL import Image, ImageDraw, ImageFont
 
 ETAPES = [(0, "Univers", 4000, None), (1, "Voie lactée (carte, TNG50)", 9000, None), (1.004, "relais : même galaxie en 3D", 3000, None),
-          (1.1, "glissement dans le disque", 2500, None), (1.1823, "5 000 a.-l. : le disque fin prend la main", 2500, None),
-          (1.2154, "2 500 a.-l. : étoiles, bande fine", 2500, None), (1.2506, "1 200 a.-l. : plus de brouillard", 2500, None),
+          (1.1, "glissement dans le disque", 2500, None), (1.1823, "5 000 a.-l. : disque fin", 2500, None),
+          (1.2154, "2 500 a.-l. : bande fine", 2500, None), (1.2506, "1 200 a.-l. : étoiles", 2500, None),
           (1.2925, "500 a.-l. : étoiles HYG", 2500, None), (2, "Soleil : scène « naissance »", 14000, None), (3, "Terre : scène", 16000, None),
           (4, "Alpes : relais à la verticale", 1500, "nadir"), (4, "Alpes : après la bascule", 1500, "finie")]
 

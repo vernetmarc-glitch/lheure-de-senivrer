@@ -84,34 +84,32 @@ sur la page servie non refaite. Prochaine étape : batterie complète, planche o
 Étape : données Seguinot 2018 préparées, contrôles écrits (0/8 sur page vide) ; relancé le 23/11.
 
 ## S9 — Intégration v1 (`chantier/integration`, `labo/integration`)
-Étape (14/12, passage 2) : les quatre retours du maître sont faits, chacun d'abord en contrôle montré en échec
-(`controles-passage2-echec.txt`), puis corrigé. **S9 24/24** et **carte 81/81** sur `labo/integration` servie
-(`controles-resultat.txt`, `controles-carte.txt` ; première batterie complète à 23/24, `controles-passage2-batterie1.txt`).
-- Voie lactée : la descente dessine **la galaxie de la carte** (TNG50, jumelle 537941, 50 000 étoiles + 12 000 grains de
-  gaz, mêmes positions à l'instant affiché, mêmes poids, même ton « étoiles par kpc² » à bornes fixes), en 3D. Au relais :
-  même centre de vue que la carte ((largeur − 44)/2, 0,44 × hauteur), champ de 2° (quasi orthographique) → mêmes
-  centre (0,10 kpc), aire (×1,00), axes (1 %), angle (0,5°), recouvrement de l'isophote 88 %. Le modèle Reid et al. est retiré.
-- Blanc saturé : grains plus larges que leur point gardent leur brillance de surface (pas d'éclat qui explose de près) ;
-  palette de la carte avec épaule au-dessus de l'orange ; galaxie et étoiles composées en flottants puis une seule épaule
-  fixe ; étoiles HYG limitées à l'échantillon complet jusqu'à 2,5× la distance regardée (V ≈ 7,5) : la « boule » blanche
-  était un effet de sélection du catalogue. 0,00 % de pixels presque blancs (trois couches ≥ 230) de λ 1,02 à 1,24.
-- Alpes : la scène est posée, entière (`ALPES.pret`), au présent, sous la même caméra que la descente (verticale, nord en
-  haut, 90 km, Grenoble au même point : écart médian 0,18 km sur 7 lieux), apparaît, puis sa caméra s'incline jusqu'à 37°
-  (≤ 1,8° par image ; s'arrête si le visiteur la prend en main) ; au départ, elle se redresse avant de quitter.
-- Gestes : molette et pincement dans la plage de l'arrêt d'où l'on vient (jusqu'à mi-chemin des voisins ; pas plus loin
-  que la Terre) ; relâché tout près, on s'y pose ; côté carte, la carte reprend la main ; les scènes gardent leurs gestes.
-- Fluidité : la toile de la carte coûtait 0,4–0,7 s par image ici (sans carte graphique). Pendant une transition, un
-  gouverneur réduit la part de points (sous-échantillon aléatoire, poids compensés par la carte) et la définition, puis
-  rend la pleine qualité au repos : médiane 67 ms, 95e centile 200 ms. Deux accroches de plus dans la copie
-  (`construire.py`) ; la carte en production n'est pas touchée. Une erreur de l'intégration n'arrête plus la boucle de la carte.
-- Planches : `chantiers/planches/integration-3.png` (12 vues, du relais TNG50 à la bascule des Alpes).
-- Revue d'usage : descente et remontée lisibles, plus de saut de forme ; entre 5 000 et 500 a.-l. la galaxie est un
-  brouillard orangé (résolution de TNG50, grains ≈ 1 kpc) — limite des données, signalée par la légende d'hypothèse ;
-  ici la bascule des Alpes dure ≈ 30 s (la scène dessine 2 images/s sans carte graphique), ≈ 3 s sur un téléphone.
-- Manque : curseur des frises lu sur le texte des scènes ; pincer *sur* une scène pour en sortir (aux bornes de ses
-  gestes) ; poussière du disque (le centre vu du Soleil devrait être éteint par la poussière).
-- Prochaine étape : remplacement de la page d'accueil quand le maître l'aura décidé ; sortie des scènes par le pincement.
-- Question au maître : aucune bloquante. Recommandation : publier `labo/integration` (24/24 + 81/81) sur `main`.
+Étape (15/12, passage 3) : les deux retours de Marc sont faits, chacun d'abord en contrôle montré en échec
+(`controles-passage3-echec.txt` : 1/4), puis corrigé. **S9 27/27** et **carte 81/81** sur `labo/integration` servie
+(`controles-resultat.txt`, `controles-carte.txt` ; une première batterie complète à 26/27 : erreur JS « HOPS[-1] » au
+redimensionnement, corrigée en bornant l'indice de saut).
+- **Sortir d'une scène en pinçant** : la scène garde ses gestes ; quand son zoom arrière est à sa borne (Alpes 330 km,
+  Glaciers 190, Terre ZOOM 1), les doigts qui continuent de se rapprocher (×0,6 de leur écart) ou la molette (≈ 500 crans)
+  ramènent à l'arrêt du dessus par la transition scriptée inverse (pire saut 1,93 % par image). Scènes au zoom illisible
+  (Soleil, Planètes : modules) : pincement franc ×0,4. Mesuré avec de vrais évènements tactiles (CDP) : Terre→Soleil,
+  Alpes→Terre (pince ×0,6 zoome la scène 118→197 km sans sortir, ×0,12 sort). Retour des Alpes : repart de la caméra
+  actuelle (la bascule interrompue ne saute plus).
+- **Plus de brouillard entre 5 000 et 500 a.-l.** : dans une boule fixe autour du Soleil (r < 2,4 kpc, raccord à 4 kpc),
+  la lumière de TNG50 passe à 60 000 étoiles tirées d'un disque double exponentiel publié (Bland-Hawthorn et Gerhard 2016 :
+  h_z 300/900 pc, R_d 2,6 kpc ; tirage par octave de distance, poids = densité/probabilité, même lumière totale que les
+  grains retirés, mêmes unités) ; partition fixe dans l'espace, donc rien ne s'efface en transparence pendant le zoom.
+  Le voile de TNG50 vu de l'intérieur (disque épaissi par sa résolution) passe sous un **seuil de l'œil** (≈ 10² étoiles
+  par kpc², monté entre 14 000 et 6 000 a.-l.) ; sous 3 000 a.-l., l'**exposition** suit la loi des étoiles HYG (∝ largeur²).
+  Opacité des couches TNG50 et HYG = 1 sur toute la plage (plus de fondu). Mesure : hors du plan (|b| ≥ 10° vu de la
+  caméra), voile diffus ≤ 0,1 % du ciel de 5 000 à 500 a.-l. (avant : 42–60 % orangé), 800 à 3 800 étoiles dans le champ.
+  Légende d'hypothèse complétée.
+- Planche : `chantiers/planches/integration-4.png` (12 vues, dont 5 000 / 2 500 / 1 200 / 500 a.-l.).
+- Limites : au-dessus de 8 000 a.-l. (hors de la plage demandée), TNG50 vu de près reste un voile (planche, vue à
+  28 000 a.-l.) ; le seuil de l'œil monte entre 14 000 et 6 000 a.-l. ; entre 500 et 10 a.-l., la bande lointaine s'éteint par l'exposition (pas un fondu de couche).
+- Manque : curseur des frises lu sur le texte des scènes ; poussière du disque (centre éteint vu du Soleil).
+- Prochaine étape : remplacement de la page d'accueil quand le maître l'aura décidé ; poussière du disque (extinction le
+  long du plan) pour une bande plus juste vue du Soleil.
+- Question au maître : aucune bloquante. Recommandation : publier `labo/integration` passage 3 sur `main`.
 
 ## Questions au maître
 (aucune)

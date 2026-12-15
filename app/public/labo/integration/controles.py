@@ -284,7 +284,7 @@ async def main(url, seuls_nouveaux=False, seul_p3=False):
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1)
         err, req = [], []
-        pg.on("pageerror", lambda e: err.append(str(e)))
+        pg.on("pageerror", lambda e: err.append(str(e) + " @ " + " ".join((getattr(e, "stack", "") or "").split("\n")[1:3]).strip()))
         pg.on("request", lambda r: req.append(r.url))
         await pg.goto(url); await pg.wait_for_timeout(5000)
         try:
