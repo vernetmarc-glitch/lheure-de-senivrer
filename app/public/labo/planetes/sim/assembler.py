@@ -146,14 +146,20 @@ def assemble(run, sortie, choix=None):
         "menage": info["menage"],
         "choix": choix,
         "hypotheses": ["rayons des corps grossis (collisions plus rapides), calendrier recalé sur les âges publiés",
-                       ("anneau de 2 M⊕ de corps égaux entre 0,7 et 1,0 UA (Hansen 2009), disque tronqué par le "
-                        "grand virement de bord de Jupiter (Walsh et al. 2011) ; ceinture primitive 2–3 UA, "
+                       (("anneau de 2 M⊕ de corps égaux entre 0,7 et 1,0 UA (Hansen 2009), " if ev.get("modele") == "anneau" else "")
+                        + "disque tronqué par le grand virement de bord de Jupiter (Walsh et al. 2011) ; ceinture primitive 2–3 UA, "
                         f"Σ = {str(ev.get('sigma', 7.1)).replace('.', ',')} g/cm² (r/1 UA)^-1,5 appauvrie ×4"
-                        if ev.get("modele") == "anneau" else
+                        if str(ev.get("modele", "")).startswith("anneau") else
                         f"Σ solides = {str(ev.get('sigma', 10.0)).replace('.', ',')} g/cm² (r/1 UA)^-1,5"
                         + (" (nébuleuse de masse minimale, Hayashi 1981)" if abs(ev.get("sigma", 10.0) - 7.1) < 0.01 else "")
                         + ", appauvrie ×4 au-delà de 1,2 UA (Walsh et al. 2011 ; Hansen 2009)"),
-                       "fusion parfaite à chaque collision", "Jupiter et Saturne sur leurs orbites actuelles"],
+                       "fusion parfaite à chaque collision",
+                       ("Jupiter et Saturne excentriques, e = 0,1 (« EEJS », Raymond et al. 2009)"
+                        if str(ev.get("modele", "")).endswith("eejs") else "Jupiter et Saturne sur leurs orbites actuelles")]
+                      + (["anneau de 1,8 M⊕ (36 corps égaux) entre 0,7 et 1,0 UA (Hansen 2009)"]
+                         if str(ev.get("modele", "")).startswith("anneau-") else [])
+                      + (["région de Mars appauvrie : 0,15 M⊕ en 6 embryons entre 1,15 et 1,75 UA (Izidoro et al. 2014)"]
+                         if "queue" in str(ev.get("modele", "")) else []),
     }
     with open(os.path.join(sortie, "accretion.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, separators=(",", ":"))

@@ -9,10 +9,21 @@ avec Jupiter et Saturne sur leurs orbites actuelles. Calcul à N corps réel (RE
 intégrateur hybride MERCURIUS : WHFast loin des rencontres, IAS15 pendant les rencontres
 proches), collisions détectées et fusionnées (masse et quantité de mouvement conservées).
 
-Deux modèles (--modele) :
+Modèles (--modele) :
   « mmsn »   : disque de la nébuleuse de masse minimale, 0,5–3 UA, appauvri au-delà de 1,2 UA ;
   « anneau » : anneau étroit de 2 M⊕ entre 0,7 et 1,0 UA (Hansen 2009 ; Walsh et al. 2011),
                plus la ceinture primitive 2–3 UA.
+  Ensemble « mars » (15/12/2026), visé contre les deux échecs de l'ensemble 69–100 (Mars
+  absent dans 26 calculs sur 32 faute de matière au-delà de 1 UA ; ceinture 2–3 UA mal
+  nettoyée, 50–100 % restants en 60 Ma ; Terre souvent trop lourde) :
+  « anneau-queue »      : anneau de 1,8 M⊕ (36 × 0,05 M⊕) entre 0,7 et 1,0 UA, plus une
+                          région de Mars appauvrie, 6 embryons de 0,025 M⊕ entre 1,15 et
+                          1,75 UA (Izidoro et al. 2014 ; queue du disque tronqué, Walsh et al.
+                          2011), plus la ceinture primitive ;
+  « anneau-eejs »       : anneau de 1,8 M⊕ et ceinture, Jupiter et Saturne excentriques
+                          (e = 0,1 chacun, « EEJS », Raymond et al. 2009 : Mars petit,
+                          ceinture vidée) ;
+  « anneau-queue-eejs » : les deux.
 
 Hypothèses, signalées sur la page :
   - densité de surface des solides Σ = 7,1 g/cm² (r/1 UA)^-1,5 (nébuleuse de masse minimale,
@@ -71,10 +82,31 @@ n_noms = [0]
 
 
 def conditions_initiales(sim, rng, f, sigma1, modele="mmsn"):
+    eejs = modele.endswith("eejs")   # Raymond et al. 2009 : Jupiter 5,25 UA, Saturne 9,54 UA, e = 0,1
     sim.add(m=1.0, r=0.00465, name="0")
-    sim.add(m=9.5479e-4, a=5.2026, e=0.0484, inc=0.0228, Omega=1.753, omega=4.78, M=0.3, r=4.67e-4, name="1")
-    sim.add(m=2.8588e-4, a=9.5549, e=0.0555, inc=0.0434, Omega=1.984, omega=5.92, M=5.5, r=3.89e-4, name="2")
+    if eejs:
+        sim.add(m=9.5479e-4, a=5.25, e=0.1, inc=0.0228, Omega=1.753, omega=4.78, M=0.3, r=4.67e-4, name="1")
+        sim.add(m=2.8588e-4, a=9.54, e=0.1, inc=0.0434, Omega=1.984, omega=5.92, M=5.5, r=3.89e-4, name="2")
+    else:
+        sim.add(m=9.5479e-4, a=5.2026, e=0.0484, inc=0.0228, Omega=1.753, omega=4.78, M=0.3, r=4.67e-4, name="1")
+        sim.add(m=2.8588e-4, a=9.5549, e=0.0555, inc=0.0434, Omega=1.984, omega=5.92, M=5.5, r=3.89e-4, name="2")
     n_noms[0] = 0
+    if modele.startswith("anneau-"):
+        for k in range(36):   # anneau de 1,8 M⊕ (V + T réelles : 1,82 M⊕)
+            m = 0.05 * M_TERRE
+            sim.add(m=m, a=rng.uniform(0.7, 1.0), e=rng.uniform(0, 0.01), inc=rng.uniform(0, 0.005),
+                    Omega=rng.uniform(0, 2 * math.pi), omega=rng.uniform(0, 2 * math.pi),
+                    M=rng.uniform(0, 2 * math.pi), r=rayon(m, f), name=str(10 + n_noms[0]))
+            n_noms[0] += 1
+        if "queue" in modele:   # région de Mars appauvrie : 0,15 M⊕ en 6 embryons, 1,15–1,75 UA
+            for k in range(6):
+                m = 0.025 * M_TERRE
+                sim.add(m=m, a=1.15 + 0.1 * k + rng.uniform(0, 0.1), e=rng.uniform(0, 0.02), inc=rng.uniform(0, 0.01),
+                        Omega=rng.uniform(0, 2 * math.pi), omega=rng.uniform(0, 2 * math.pi),
+                        M=rng.uniform(0, 2 * math.pi), r=rayon(m, f), name=str(10 + n_noms[0]))
+                n_noms[0] += 1
+        anneau_embryons(sim, rng, f, sigma1, 2.0, 3.0, 0.0, 0.25)
+        return n_noms[0]
     if modele == "anneau":
         # Hansen 2009 : 2 M⊕ en corps égaux entre 0,7 et 1,0 UA (disque tronqué par le grand
         # virement de bord de Jupiter, Walsh et al. 2011) ; 40 embryons de 0,05 M⊕ (Hansen : 400
@@ -97,7 +129,7 @@ def main():
     ap.add_argument("--graine", type=int, default=1)
     ap.add_argument("--grossi", type=float, default=10.0)
     ap.add_argument("--sigma", type=float, default=7.1)       # g/cm² à 1 UA (Hayashi 1981)
-    ap.add_argument("--modele", default="mmsn", choices=["mmsn", "anneau"])
+    ap.add_argument("--modele", default="mmsn", choices=["mmsn", "anneau", "anneau-queue", "anneau-eejs", "anneau-queue-eejs"])
     ap.add_argument("--duree", type=float, default=3e6)       # années simulées au plus
     ap.add_argument("--mur", type=float, default=3600)        # secondes de calcul au plus
     ap.add_argument("--pas_sortie", type=float, default=500)  # années entre deux sorties
