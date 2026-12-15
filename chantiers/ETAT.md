@@ -1,4 +1,4 @@
-Maître actif : 2026-12-15 08:22 UTC (maître de la semaine ; objectif 6 S6b passage 3)
+Maître actif : 2026-12-15 09:45 UTC (maître de la semaine ; objectif 6 publié ; semaine au PLAFOND)
 
 # État des chantiers
 
@@ -58,6 +58,7 @@ Prochaine étape : finir la batterie (34 + nouveaux), planche terre-10 ; puis co
 Étape : attend S4.
 
 ## S6 — Humanité
+**Passage 12 (S6b passage 3) publié le 15/12 ≈ 9 h 40 UTC : 51/51** (46 anciens + C47–C51, montrés en échec d'abord, `controles-echec-passage12.txt`), batterie complète relancée d'un seul tenant par le maître sur la page servie (commit 3f1da67 de chantier/humanite). Jonction faite : PaleoDEM 0 Ma et Blue Marble de labo/terre (sha256 vérifiés), ponts de terre (Béringie, Sonde, Sahul, Doggerland à 21 ka), terres ajoutées sous les humains 0,45 %. Réponse du maître à la question de l'agent : référence Cliopatria de C18 figée sur v0.2.1 (correctif d'environnement, ni seuil ni mesure). Reste : côte à la grille de labo/terre (~28 km) ; `prepa/jonction.py` hors workflow (C48 signale tout changement de labo/terre) ; repli de C46 (`villes_reference.csv`) à réparer ; C6 parfois instable sous swiftshader. Planche `humanite-10.png`.
 Passage 9 publié (34/34, noms d'avant 1800 francisés ; dossier identique sur `main` et la branche, constaté le
 07/12). Question ouverte de l'agent : HYDE 3.3 inaccessible (page anti-robots d'Utrecht) ; HYDE 3.2.1 gardé,
 rien ne bloque. Prochaine étape : jonction avec le globe de S3.
@@ -87,6 +88,7 @@ sur la page servie non refaite. Prochaine étape : batterie complète, planche o
 (aucune)
 
 ## Journal du maître
+- 15/12 ≈ 9 h 45 UTC (maître de la semaine) : **S6b passage 3 publié** (labo/humanite, 51/51 d'un seul tenant, jonction avec le globe de labo/terre). Registre à 3 967 000 (≈ 90 %) : **statut PLAFOND**, point d'avancement écrit dans PROGRAMME.md et envoyé à Marc.
 - 15/12 ≈ 6 h 30 UTC (maître de la semaine) : **S9 passage 3 publié** (labo/integration, 27/27 + 81/81 revérifiés par le maître sur la page servie ; commit 6ecb314 de chantier/integration) : on sort d'une scène en pinçant (transition inverse, saut d'échelle ≤ 1,93 %/image) ; entre 5 000 et 500 al, plus de brouillard orangé (disque fin de 60 000 étoiles d'après Bland-Hawthorn et Gerhard 2016 + HYG, couches à opacité 1, voile ≤ 0,1 % du ciel hors plan). Reste : voile TNG50 au-dessus de 8 000 al ; poussière du disque. Planche `integration-4.png`. **S2** : ensemble REBOUND 101–132 lancé (run 49463086099 ; modèles anneau-queue, anneau-queue-eejs, anneau-eejs ; 60 Ma en 4 étapes, fin ≈ 16/12 02:30 UTC ; sorties `app/public/labo/planetes/sim/ensemble-mars-101-132/`, branche chantier/planetes) ; promotion le 21/12 si D02–D04 passent avec Vénus et Mars plus justes que g64.
 - 19/11 7 h 40 : vague 1 lancée ; 19/11 ≈ 8 h : tous les agents arrêtés par la limite d'usage hebdomadaire.
 - 23/11 5 h 50 : directives de Marc (références visuelles, styles, vidéo, compteur) ; vague 1 relancée, S0 et S6 lancés.

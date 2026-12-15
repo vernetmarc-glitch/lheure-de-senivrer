@@ -53,7 +53,7 @@
   <div id="fenetres">
     <button data-a="7000000">7 Ma</button><button data-a="300000">300 000 ans</button><button data-a="10000">10 000 ans</button><button id="histoire" data-a="5023">Époque historique</button>
   </div>
-  <div id="sources">Sources : sites datés (ROAD, Timmermann et al. 2022) · HYDE 3.2.1 (Klein Goldewijk 2017) · p3k14c (Bird et al. 2022) · Pinhasi et al. 2005 · villes : Stadestér 1.0 (Confoederatio, licence MIT ; Reba et al. 2016, Chandler, Modelski) · Cliopatria (Bennett et al. 2025) · Black Marble 2016 · niveau marin : Spratt &amp; Lisiecki 2016, Bintanja &amp; van de Wal 2008 · relief SRTM15+.</div>
+  <div id="sources">Sources : sites datés (ROAD, Timmermann et al. 2022) · HYDE 3.2.1 (Klein Goldewijk 2017) · p3k14c (Bird et al. 2022) · Pinhasi et al. 2005 · villes : Stadestér 1.0 (Confoederatio, licence MIT ; Reba et al. 2016, Chandler, Modelski) · Cliopatria (Bennett et al. 2025) · Black Marble 2016 · niveau marin : Spratt &amp; Lisiecki 2016, Bintanja &amp; van de Wal 2008 · globe de labo/terre : PaleoDEM 0 Ma (Scotese &amp; Wright 2018), Blue Marble (NASA), vus de nuit ; plates-formes des mers basses : SRTM15+.</div>
 </div>
 <script type="module">
 import { creeCompteur } from '../../commun/compteur.js';
@@ -86,6 +86,12 @@ const [META, SITES, POP, RELIEF, LIG, NIVEAU, SEUIL, HYDEB] = await Promise.all(
   gz('donnees/niveau_marin.f32.gz').then(b => new Float32Array(b)), gz('donnees/seuil_0p5.i16.gz').then(b => new Int16Array(b)),
   gz('donnees/densite.bin.gz')]);
 const POIDS = new Uint8Array(await gz('donnees/poids.u8.gz'));
+// globe de labo/terre (S3/S3b) : PaleoDEM 0 Ma et photographie de surface, copiés octet pour octet
+// (prepa/jonction.py) ; relief des époques passées sur ses nœuds de 0,25° ; terres habitées ajoutées
+async function imageBrute(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status);
+  return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', imageOrientation: 'none' }); }
+const [IMG_P0, IMG_SURF, REL25, HAB25] = await Promise.all([imageBrute('donnees/terre/P0000.png'), imageBrute('donnees/terre/surface-juin.jpg'),
+  gz('donnees/relief25.u8.gz').then(b => new Uint8Array(b)), gz('donnees/habite25.u16.gz').then(b => new Uint16Array(b))]);
 const CIV = await json('donnees/civ/civ_meta.json');
 const NOMS_FR = await json('donnees/civ/noms_fr.json');      // table relue : prepa/noms_fr.csv
 for (const e of CIV.entites) { const n = NOMS_FR[e.nom_en];
@@ -201,6 +207,12 @@ for (let v = 0; v < NV; v++) { const i0 = Math.min(H - 1, Math.floor((90 - VLAT[
     VLAT[v] = Math.min(90 - ci * 0.5 - e, Math.max(90 - (ci + 1) * 0.5 + e, VLAT[v]));
     let lo = VLON[v]; const l0 = -180 + cj * 0.5; if (lo - l0 > 180) lo -= 360; if (l0 - lo > 180) lo += 360;
     VLON[v] = Math.min(l0 + 0.5 - e, Math.max(l0 + e, lo)); } }
+// la maille de 5' où chaque ville est posée est terre sur le globe (jonction avec labo/terre : sa grille
+// de 0,25° met en mer des villes côtières et des îles habitées)
+for (let v = 0; v < NV; v++) { const y = (90 - VLAT[v]) / 0.25, x = (((VLON[v] + 180) % 360) + 360) % 360 / 0.25;
+  const ny = Math.min(719, Math.floor(y)), nx = Math.min(1439, Math.floor(x));
+  const by = Math.min(2, Math.floor((y - ny) * 3)), bx = Math.min(2, Math.floor((x - nx) * 3));
+  HAB25[ny * 1440 + nx] |= 1 << (by * 3 + bx); }
 const VPOP = new Float32Array(NV), villeBuf = new Float32Array(NV * 4);
 let nVilles = 0;
 const decV = q => q ? Math.expm1(q / VJ.code) : 0;
@@ -374,6 +386,14 @@ function texture(w, h, ifmt, fmt, type, data, filtre, layers) {
   return t; }
 
 const texRelief = texture(1800, 900, gl.R8, gl.RED, gl.UNSIGNED_BYTE, RELIEF, true);
+const texRel25 = texture(1440, 720, gl.R8, gl.RED, gl.UNSIGNED_BYTE, REL25, true);
+const texHab = texture(1440, 720, gl.R16UI, gl.RED_INTEGER, gl.UNSIGNED_SHORT, HAB25, false);
+function textureImage(img, filtre) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  const f = filtre ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+const texP0 = textureImage(IMG_P0, false), texSurf = textureImage(IMG_SURF, true);
 const texLig = texture(W, H, gl.RG16UI, gl.RG_INTEGER, gl.UNSIGNED_SHORT, LIG, false, CARTES.length);
 const texSeuil = texture(W, H, gl.R32F, gl.RED, gl.FLOAT, Float32Array.from(SEUIL), false);
 const LCW = 1024, LCH = Math.ceil(HM.ncell / LCW);
@@ -412,12 +432,31 @@ precision highp float; precision highp int; precision highp usampler2DArray; pre
 uniform float u_qa, u_sl;
 uniform highp usampler2DArray u_lig;
 uniform sampler2D u_relief, u_seuil;
+uniform sampler2D u_p0, u_rel25, u_surf; uniform highp usampler2D u_hab; uniform float u_wsl;
 float elevation(float c) {
   c *= 255.0;
   if (c <= 39.5) return c / 39.0 * 10800.0 - 11000.0;
   if (c <= 165.5) return (c - 40.0) * 2.0 - 200.0;
   return 50.0 + 50.0 * (exp((c - 166.0) / 89.0 * log(1.0 + 8800.0 / 50.0)) - 1.0);
 }
+// --- globe de labo/terre : relief aujourd'hui = PaleoDEM 0 Ma (clé P0000, codage 8 bits du
+// manifeste de labo/terre : terre 7 000 m ; mer 9 000 m, 1,5), bilinéaire sur ses nœuds de 0,25°,
+// comme labo/terre ; mers plus basses (u_wsl → 1) : relief25 (même signe aux nœuds, profondeur SRTM15+)
+float decP(float r) { float c = floor(r * 255.0 + 0.5);
+  return c >= 128.0 ? 10.0 + 7000.0 * pow((c - 128.0) / 127.0, 2.0) : -10.0 - 9000.0 * pow((127.0 - c) / 127.0, 1.5); }
+float zTerre(vec2 uv) {
+  vec2 f = uv * vec2(1440.0, 720.0) - 0.5; vec2 b = floor(f); vec2 t = f - b;
+  int x0 = (int(b.x) % 1440 + 1440) % 1440, x1 = (x0 + 1) % 1440, y0 = clamp(int(b.y), 0, 719), y1 = clamp(int(b.y) + 1, 0, 719);
+  float zp = mix(mix(decP(texelFetch(u_p0, ivec2(x0, y0), 0).r), decP(texelFetch(u_p0, ivec2(x1, y0), 0).r), t.x),
+                 mix(decP(texelFetch(u_p0, ivec2(x0, y1), 0).r), decP(texelFetch(u_p0, ivec2(x1, y1), 0).r), t.x), t.y);
+  if (u_wsl <= 0.0) return zp;
+  return mix(zp, elevation(texture(u_rel25, uv).r), u_wsl); }
+bool habite(vec2 uv) {            // mailles de 5' habitées que la grille de 0,25° laisse en mer
+  vec2 f = uv * vec2(1440.0, 720.0); ivec2 n = ivec2(clamp(floor(f), vec2(0.0), vec2(1439.0, 719.0)));
+  uint b = texelFetch(u_hab, n, 0).r; if (b == 0u) return false;
+  ivec2 s = ivec2(clamp(floor((f - vec2(n)) * 3.0), vec2(0.0), vec2(2.0)));
+  return ((b >> uint(s.y * 3 + s.x)) & 1u) == 1u; }
+bool terreEn(vec2 uv) { return zTerre(uv) > u_sl || habite(uv); }
 bool present(int m, ivec2 p) {
   uvec2 v = texelFetch(u_lig, ivec3(p, m), 0).rg;
   float a = float(v.r), d = float(v.g);
@@ -457,9 +496,11 @@ void main() {
   vec2 px = (v * 0.5 + 0.5) * u_res;
   vec2 p = (px - u_centre) / u_r;
   float r2 = dot(p, p);
-  if (u_eq == 1) {   // plan de contrôle : seule la teinte des territoires, en équirectangulaire
+  if (u_eq >= 1) {   // plan de contrôle : seule la teinte des territoires, en équirectangulaire
     float lo = (v.x * 0.5 + 0.5) * 2.0 * PI - PI, la = (v.y * 0.5) * PI;
     vec2 uv = vec2(lo / (2.0 * PI) + 0.5, 0.5 - la / PI);
+    if (u_eq == 2) { vec3 ph = pow(texture(u_surf, uv).rgb, vec3(2.2)); float Y = max(dot(ph, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+      o = vec4(terreEn(uv) ? vec3(0.0060, 0.0072, 0.0100) * pow(Y / 0.049, 0.25) * mix(vec3(1.0), ph / Y, 0.5) : vec3(0.0), 1.0); o2 = vec4(0.0); return; }
     o = vec4(teinte(uv, lo, la) * u_terr, 1.0); o2 = vec4(0.0); return;
   }
   if (r2 > 1.0) {
@@ -469,17 +510,25 @@ void main() {
   vec3 q = u_rot * vec3(p.x, p.y, sqrt(1.0 - r2));
   float lat = asin(clamp(q.y, -1.0, 1.0)), lon = atan(q.x, q.z);
   vec2 uv = vec2(lon / (2.0 * PI) + 0.5, 0.5 - lat / PI);
-  float z = elevation(texture(u_relief, uv).r);
-  float zx = elevation(texture(u_relief, uv + vec2(1.0 / 1800.0, 0.0)).r), zy = elevation(texture(u_relief, uv - vec2(0.0, 1.0 / 900.0)).r);
-  bool terre = z > u_sl;
+  float z = zTerre(uv);
+  float zx = zTerre(uv + vec2(1.0 / 1440.0, 0.0)), zy = zTerre(uv - vec2(0.0, 1.0 / 720.0));
+  bool terre = z > u_sl || habite(uv);
+  vec3 photo = pow(texture(u_surf, uv).rgb, vec3(2.2));    // Blue Marble (juin) de labo/terre
   vec3 c;
   float latd = degrees(lat), lond = degrees(lon);
   bool glace = latd < -62.0 || (latd > 60.0 && lond > -73.0 && lond < -12.0);
   if (terre) {
     vec3 n = normalize(vec3(-(zx - z) / 2200.0, -(zy - z) / 2200.0, 1.0));
     float ombre = clamp(dot(n, normalize(vec3(-0.6, 0.7, 0.55))), 0.0, 1.0);
-    c = vec3(0.0060, 0.0072, 0.0100) * (0.45 + 1.1 * ombre) + vec3(0.0025, 0.0024, 0.0018) * clamp(z / 3000.0, 0.0, 1.0);
-    if (glace) c = vec3(0.016, 0.019, 0.025) * (0.7 + 0.5 * ombre);
+    // la surface de labo/terre, de nuit (hypothèse de rendu) : la photographie de labo/terre sous un
+    // éclairage nocturne fixe — sa couleur (chromaticité, adoucie de moitié) et sa luminance comprimée
+    // (puissance 0,25, rapportée à la médiane des terres, 0,049) sur le sol nocturne d'avant : les
+    // points et les teintes des entités gardent leur éclat et leur contraste (C12, C17)
+    float Y = max(dot(photo, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+    c = vec3(0.0060, 0.0072, 0.0100) * (0.45 + 1.1 * ombre) * pow(Y / 0.049, 0.25) * mix(vec3(1.0), photo / Y, 0.5);
+    if (glace) c = min(c, vec3(0.016, 0.019, 0.025) * (0.7 + 0.5 * ombre));
+  } else if (latd < -60.0 && dot(photo, vec3(0.3333)) > 0.35) {   // plates-formes de glace (photographie)
+    c = vec3(0.016, 0.019, 0.025) * 0.9;
   } else {
     float prof = clamp((u_sl - z) / 4000.0, 0.0, 1.0);
     c = mix(vec3(0.0035, 0.0060, 0.0110), vec3(0.0008, 0.0015, 0.0035), sqrt(prof));
@@ -502,7 +551,7 @@ void main() {
 vec3 teinte(vec2 uv, float lon, float lat) {
   // Fond très léger sous les points (retour de Marc, 24/11) : zone d'habitation teintée, frontière
   // diffuse découpée en lichen, plus vive sur le front qui avance ; après −10 000 : teinte de l'entité.
-  if (elevation(texture(u_relief, uv).r) <= u_sl) return vec3(0.0);
+  if (!terreEn(uv)) return vec3(0.0);
   vec2 g = vec2(uv.x * 720.0, uv.y * 360.0);
   vec2 st = vec2(lon * cos(lat), lat) * 9.0;      // coordonnées à peu près isotropes
   float fb = 0.5 * texture(u_bruit, st * 0.11).r + 0.3 * texture(u_bruit, st * 0.29 + 0.37).r + 0.2 * texture(u_bruit, st * 0.83 + 0.71).r;
@@ -610,7 +659,9 @@ out vec4 o; uniform int u_quoi;
 void main() {
   ivec2 p = ivec2(gl_FragCoord.xy); p.y = 359 - p.y;
   vec2 uv = (vec2(p) + 0.5) / vec2(720.0, 360.0);
-  if (u_quoi == 1) { o = vec4(elevation(texture(u_relief, uv).r) > u_sl ? 1.0 : 0.0); return; }
+  if (u_quoi >= 1) {   // terres dessinées : 0,5° (1) ou 0,125° (2)
+    float k = u_quoi == 3 ? 6.0 : u_quoi == 2 ? 4.0 : 1.0; vec2 q = gl_FragCoord.xy; q.y = 360.0 * k - q.y;
+    o = vec4(terreEn(q / vec2(720.0 * k, 360.0 * k)) ? 1.0 : 0.0); return; }
   float land = texelFetch(u_seuil, p, 0).r > u_sl ? 1.0 : 0.0;
   float bits = 0.0;
   for (int m = 0; m < 7; m++) if (present(m, p)) bits += exp2(float(m));
@@ -670,6 +721,7 @@ function cible(w, h) { const t = texture(w, h, flottant ? gl.RGBA32F : gl.RGBA8,
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); return { t, f, w, h }; }
 let hdr = null;
 const plan = flottant ? cible(W, H) : null;
+const plan4 = {};
 const plan2 = flottant ? cible(2 * W, 2 * H) : null;
 
 // ------------------------------------------------------------------ état
@@ -705,6 +757,11 @@ function uniformsCommuns(pr, age) {
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, texLig); gl.uniform1i(pr.u.u_lig, 0);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texRelief); gl.uniform1i(pr.u.u_relief, 1);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, texSeuil); gl.uniform1i(pr.u.u_seuil, 2);
+  if (pr.u.u_p0) { const sl = niveauMarin(age), w = Math.min(1, Math.max(0, (-1 - sl) / 11)); gl.uniform1f(pr.u.u_wsl, w * w * (3 - 2 * w));
+    gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, texP0); gl.uniform1i(pr.u.u_p0, 9);
+    gl.activeTexture(gl.TEXTURE10); gl.bindTexture(gl.TEXTURE_2D, texRel25); gl.uniform1i(pr.u.u_rel25, 10);
+    gl.activeTexture(gl.TEXTURE11); gl.bindTexture(gl.TEXTURE_2D, texHab); gl.uniform1i(pr.u.u_hab, 11);
+    gl.activeTexture(gl.TEXTURE12); gl.bindTexture(gl.TEXTURE_2D, texSurf); gl.uniform1i(pr.u.u_surf, 12); }
   if (pr.u.u_dens) { gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, texDens); gl.uniform1i(pr.u.u_dens, 8); }
   if (pr.u.u_mod) gl.uniform1f(pr.u.u_mod, partModerne(age));
 }
@@ -1091,6 +1148,11 @@ window.__hum = {
     const m = /rotate\(([-\d.]+)/.exec(g.getAttribute('transform'));
     const f = e.querySelector('.fleche-sens');
     return { angle: m ? +m[1] : NaN, retour: !!f && f.style.opacity === '1', texte: e.querySelector('.lecture').textContent }; },
+  projeter(lat, lon) {   // écran (px CSS) d'un lieu : même calcul que le globe (vue = Rᵀ · monde)
+    const { R } = rotation(), a = lat * Math.PI / 180, o = lon * Math.PI / 180;
+    const w = [Math.cos(a) * Math.sin(o), Math.sin(a), Math.cos(a) * Math.cos(o)];
+    const d = k => R[3 * k] * w[0] + R[3 * k + 1] * w[1] + R[3 * k + 2] * w[2];
+    return { x: geo.cx + d(0) * geo.r, y: geo.cy - d(1) * geo.r, visible: d(2) > 0 }; },
   geometrie() { const r = compteur.element.getBoundingClientRect(); const rect = (n, el) => { const b = el.getBoundingClientRect(); return { nom: n, x: b.x, y: b.y, w: b.width, h: b.height }; };
     return { vw: innerWidth, vh: innerHeight, compteur: { x: r.x, y: r.y, w: r.width, h: r.height }, globe: { cx: geo.cx, cy: geo.cy, r: geo.r },
       textes: [rect('titre', document.getElementById('titre')), rect('date', elDate), rect('récit', elRecit), rect('panneau', document.getElementById('panneau'))] }; },
@@ -1120,18 +1182,31 @@ window.__hum = {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); periode = perio; ageCalcule = -1; etat.age = sauve; etat.sale = true;
       return { w: 2 * W, h: 6 * H, b64: b64(out) };
     }
-    if (mode === 'teinte' || mode === 'teinte3') {
+    if (mode === 'terre4' || mode === 'terre6') {     // terres dessinées sur une grille de 0,125° ou 5' (octets)
+      const K = mode === 'terre4' ? 4 : 6;
+      if (!plan4[K]) { const t = texture(K * W, K * H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, null, false); const f = gl.createFramebuffer();
+        gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); plan4[K] = { t, f }; }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, plan4[K].f); gl.viewport(0, 0, K * W, K * H); gl.disable(gl.BLEND);
+      gl.useProgram(progPlan.p); uniformsCommuns(progPlan, age); gl.uniform1i(progPlan.u.u_quoi, K === 4 ? 2 : 3);
+      gl.bindVertexArray(vaoPlan); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
+      const px = new Uint8Array(K * K * W * H * 4); gl.readPixels(0, 0, K * W, K * H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      const out = new Uint8Array(K * K * W * H);
+      for (let y = 0; y < K * H; y++) for (let x = 0; x < K * W; x++) out[(K * H - 1 - y) * K * W + x] = px[(y * K * W + x) * 4] > 127 ? 1 : 0;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); periode = perio; ageCalcule = -1; etat.age = sauve; etat.sale = true;
+      return { w: K * W, h: K * H, u8: true, b64: b64(out) };
+    }
+    if (mode === 'teinte' || mode === 'teinte3' || mode === 'surface') {
       preparerPoints(age);
       gl.bindFramebuffer(gl.FRAMEBUFFER, plan2.f); gl.viewport(0, 0, 2 * W, 2 * H); gl.disable(gl.BLEND);
       const pg = progGlobe; gl.useProgram(pg.p); uniformsCommuns(pg, age);
       gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, bruitTex); gl.uniform1i(pg.u.u_bruit, 5);
       gl.uniform2f(pg.u.u_res, 2 * W, 2 * H); gl.uniform3fv(pg.u.u_coul, COUL); gl.uniform1f(pg.u.u_age, age);
-      gl.uniform1f(pg.u.u_tau, Math.max(150, 0.05 * age)); gl.uniform1i(pg.u.u_eq, 1); gl.uniform1f(pg.u.u_terr, APLAT);
+      gl.uniform1f(pg.u.u_tau, Math.max(150, 0.05 * age)); gl.uniform1i(pg.u.u_eq, mode === 'surface' ? 2 : 1); gl.uniform1f(pg.u.u_terr, APLAT);
       gl.uniform1i(pg.u.u_civ, civActif ? 1 : 0); gl.uniform1i(pg.u.u_isole, isole);
       gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, texCiv); gl.uniform1i(pg.u.u_civmap, 6);
       gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, texPal); gl.uniform1i(pg.u.u_pal, 7);
       gl.bindVertexArray(vaoGlobe); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.bindVertexArray(null);
-      if (mode === 'teinte3') {
+      if (mode === 'teinte3' || mode === 'surface') {
         const px = new Float32Array(4 * W * H * 4); gl.readPixels(0, 0, 2 * W, 2 * H, gl.RGBA, gl.FLOAT, px);
         const out = new Float32Array(3 * 4 * W * H), n = 4 * W * H;
         for (let y = 0; y < 2 * H; y++) for (let x = 0; x < 2 * W; x++) { const o = (y * 2 * W + x) * 4, d = (2 * H - 1 - y) * 2 * W + x;
