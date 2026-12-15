@@ -35,8 +35,20 @@ entre instants 0 → 80 000 ans) ; à 0,3 Ma, transition effondrement → disque
   0,72 UA). Les Mars proches (g73, g74 : 0,4 M⊕ à 1,0 UA) viennent de calculs qui échouent D02. `donnees/accretion.*`
   reste g64 ; seules Terre et Théia sont nommées.
 - Disque du bac à sable plein (/ à 100 %) : ce passage a travaillé dans `/dev/shm`.
-Prochaine étape : le maître revérifie 26/26 et publie. Pour Vénus/Mars : un ensemble ciblé (anneau plus étroit
-vers 1,5 UA, Hansen 2009) prolongé jusqu'à 60 Ma, puis promotion si D02–D04 passent avec un Mars.
+- **Ensemble « mars », graines 101–132 (15/12, passage calcul) : run 49463086099 lancé le 15/12 à 04:26 UTC**
+  (commit bb2103f), 8 lots × 4 graines, en cours. Visé contre les échecs de 69–100 (Mars absent dans 26/32 faute
+  de matière au-delà de 1 UA ; « Mars » trouvés trop lourds 0,2–0,7 M⊕ et trop près 0,97–1,25 UA ; ceinture 2–3 UA
+  restante 50–100 % ; Terre 1,2–2,2 M⊕ dans 20 calculs) : anneau ramené à 1,8 M⊕, et trois modèles publiés
+  (`accretion.py`) — 101–112 `anneau-queue` (région de Mars appauvrie, 6 × 0,025 M⊕ entre 1,15 et 1,75 UA,
+  Izidoro et al. 2014), 113–124 `anneau-queue-eejs` (idem + Jupiter et Saturne à e = 0,1, Raymond et al. 2009),
+  125–132 `anneau-eejs`. 60 Ma en **quatre étapes de 5 h 20** reprenables ; bilan après chaque étape dans
+  `app/public/labo/planetes/sim/ensemble-mars-101-132/` (`bilan.txt`, meilleur calcul), sans promotion.
+  **Fin estimée : 16/12 vers 02:30 UTC** (plus tôt si toutes les graines finissent avant l'étape 4).
+- **Critère de promotion** (au lundi suivant, 21/12) : un calcul qui passe D02–D04 sur la page servie **avec
+  une Vénus et un Mars plus justes** que g64 (écart de l'assembleur plus petit, Mars présent entre la Terre et
+  2 UA), puis 26/26 ; alors `donnees/accretion.*` ← ce calcul, Vénus et Mars nommées.
+Prochaine étape : le maître revérifie 26/26 et publie. Lundi 21/12 : relever `ensemble-mars-101-132/bilan.txt`,
+promouvoir selon le critère ci-dessus.
 
 ## S3 — Terre, continents
 Étape : passage 2 (23/11) ; la suite est S3b, même page.
