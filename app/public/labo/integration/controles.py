@@ -141,7 +141,145 @@ async def nouveaux(pg, toucher, attendre, etat, desc=None):
          f"{len(dts)} images, médiane {med:.0f} ms, 95e centile {p95:.0f} ms (machine sans carte graphique)", "maître 14/12 : « la carte tombe à 4 images/s pendant le zoom »")
 
 
-async def main(url, seuls_nouveaux=False):
+# ---------------------------------------------------------------- passage 3 (retours de Marc, 15/12)
+AL = 9.4607e15
+
+
+async def largeur_vers_lam(pg, wl):
+    """λ de l'axe où la vue mesure wl années-lumière de large (descente Voie lactée → Soleil)"""
+    return await pg.evaluate("""(wl) => { const S = INT.chemins(); let a = S[1], b = S[2];
+        for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (INT.camera(m).w / 9.4607e15 > wl) a = m; else b = m; }
+        return 1 + (a - S[1]) / (S[2] - S[1]); }""", wl)
+
+
+def champ(a):
+    """la zone de ciel sans interface (bandeau du haut, axe à gauche, légende et frises en bas exclus)"""
+    return a[70:620, 44:390]
+
+
+def diffus_et_points(a):
+    """lumière diffuse (médiane 9 px, où un point d'étoile disparaît) et points (maxima locaux nettement au-dessus)"""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    z = champ(a).astype(np.uint8)
+    med = np.asarray(Image.fromarray(z).filter(ImageFilter.MedianFilter(9))).astype(np.int16)
+    lum = z.max(axis=2).astype(np.int16); lm = med.max(axis=2)
+    from PIL import Image as I2
+    mx = np.asarray(I2.fromarray(lum.astype(np.uint8)).filter(ImageFilter.MaxFilter(5))).astype(np.int16)
+    pts = int(((lum == mx) & (lum - lm >= 45) & (lum >= 90)).sum())
+    chaud = (med[..., 0] >= 110) & (med[..., 0] - med[..., 2] >= 40)          # orangé, diffus (seuils absolus 0–255)
+    voile = lm >= 70                                                          # tout voile diffus lumineux, quelle que soit sa teinte
+    return chaud, pts, voile
+
+
+async def latitudes(pg):
+    """latitude galactique (degrés) de la direction vue par chaque pixel du champ, depuis la caméra de la page"""
+    import numpy as np
+    c = await pg.evaluate("(() => { const c = INT.camera(); return { r: c.r, u: c.u, b: c.b, tx: c.tanx, ty: c.tany, ox: c.ox, oy: c.oy, iw: innerWidth, ih: innerHeight }; })()")
+    ys, xs = np.mgrid[70:620, 44:390].astype(float)
+    px = (xs + 0.5 - c["iw"] / 2 - c["ox"]) / (c["iw"] / 2) * c["tx"]; py = -(ys + 0.5 - c["ih"] / 2 - c["oy"]) / (c["ih"] / 2) * c["ty"]
+    d = [-c["b"][k] + c["r"][k] * px + c["u"][k] * py for k in range(3)]
+    return np.degrees(np.arcsin(d[2] / np.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2)))
+
+
+async def toucher_ecran(pg, cdp, pts, typ):
+    await cdp.send("Input.dispatchTouchEvent", {"type": typ, "touchPoints": [{"x": x, "y": y, "id": i, "radiusX": 4, "radiusY": 4, "force": 1} for i, (x, y) in enumerate(pts)]})
+
+
+async def pincer(pg, cdp, f, cx=200, cy=420, d0=130, n=18):
+    """deux doigts réels (évènements tactiles du navigateur) qui se rapprochent d'un facteur f (f < 1 : zoom arrière)"""
+    await toucher_ecran(pg, cdp, [(cx, cy - d0), (cx, cy + d0)], "touchStart"); await pg.wait_for_timeout(30)
+    for k in range(1, n + 1):
+        d = d0 * f ** (k / n)
+        await toucher_ecran(pg, cdp, [(cx, cy - d), (cx, cy + d)], "touchMove"); await pg.wait_for_timeout(30)
+    await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
+def continuite(j):
+    e = [f["echelle"] for f in j if f.get("echelle")]
+    sauts = [abs(math.log(b / a)) for a, b in zip(e, e[1:]) if a > 0 and b > 0]
+    return (max(sauts) if sauts else 9), len(e)
+
+
+async def passage3(pg, toucher, attendre, etat):
+    import numpy as np
+    # P1. sortir d'une scène en pinçant : un zoom arrière aux bornes de la scène ramène à l'arrêt du dessus,
+    #     par la transition scriptée inverse (continuité ≤ 2 % par image)
+    cdp = await pg.context.new_cdp_session(pg)
+    await cdp.send("Emulation.setTouchEmulationEnabled", {"enabled": True, "maxTouchPoints": 5})
+    vis = "(() => { const f = document.querySelector('#scenes iframe.visible'); return f ? f.dataset.cle : null; })()"
+    res = {}
+    await pg.evaluate("INT.vitesse = 8"); await toucher("terre"); await attendre("terre"); await pg.evaluate("INT.vitesse = 1")
+    try:
+        await pg.wait_for_function(vis.replace("f.dataset.cle : null", "f.dataset.cle === 'terre' : false"), timeout=60000); await pg.wait_for_timeout(1500)
+    except Exception:
+        pass
+    sc0 = await pg.evaluate(vis)
+    await pincer(pg, cdp, 0.8); await pg.wait_for_timeout(700)
+    e1 = await etat(); reste = e1["arret"] == "terre" and not e1["enCours"]
+    await pg.evaluate("INT.journal(true)"); await pincer(pg, cdp, 0.25); await pg.wait_for_timeout(300)
+    e2 = await etat(); part = e2["enCours"]
+    ok = True
+    try:
+        await attendre("soleil", 240000)
+    except Exception:
+        ok = False
+    j = await pg.evaluate("INT.journal(false)") or []
+    saut, nj = continuite(j)
+    sig = [f["sigma"] for f in j]
+    mono = all(b <= a + 1e-9 for a, b in zip(sig, sig[1:]))
+    res["terre"] = (sc0 == "terre" and reste and part and ok and saut <= SAUT + 1e-9 and mono and nj > 20, f"Terre→Soleil : scène {sc0}, pince ×0,8 reste {reste}, ×0,25 sort {part and ok}, {nj} images, pire saut {100 * (math.exp(saut) - 1):.2f} %")
+    # depuis les Alpes (après la bascule vers la vue d'avion)
+    await pg.evaluate("INT.vitesse = 8"); await toucher("terre"); await attendre("terre"); await toucher("alpes"); await attendre("alpes"); await pg.evaluate("INT.vitesse = 1")
+    try:
+        await pg.wait_for_function("INT.etat().bascule === 'finie'", timeout=240000)
+    except Exception:
+        pass
+    dist = "(() => { const f = document.querySelector('#scenes iframe.visible'); return f && f.contentWindow.ALPES ? f.contentWindow.ALPES.camera().distance : null; })()"
+    d0 = await pg.evaluate(dist)
+    await pincer(pg, cdp, 0.6); await pg.wait_for_timeout(700)
+    d1 = await pg.evaluate(dist); e1 = await etat(); reste = e1["arret"] == "alpes" and not e1["enCours"]
+    await pg.evaluate("INT.journal(true)"); await pincer(pg, cdp, 0.12); await pg.wait_for_timeout(300)
+    part = (await etat())["enCours"]
+    ok = True
+    try:
+        await attendre("terre", 300000)
+    except Exception:
+        ok = False
+    j = await pg.evaluate("INT.journal(false)") or []
+    saut, nj = continuite(j)
+    geste = d0 is not None and d1 is not None and d1 > d0 * 1.3
+    res["alpes"] = (geste and reste and part and ok and saut <= SAUT + 1e-9 and nj > 20,
+                    f"Alpes→Terre : pince ×0,6 zoome la scène ({d0 or 0:.0f}→{d1 or 0:.0f} km) et reste {reste}, ×0,12 sort {part and ok}, {nj} images, pire saut {100 * (math.exp(saut) - 1):.2f} %")
+    await cdp.send("Emulation.setTouchEmulationEnabled", {"enabled": False})
+    note("sortir d'une scène en pinçant", all(r[0] for r in res.values()), " ; ".join(r[1] for r in res.values()),
+         "Marc 15/12 : « un pincement d'écartement inverse dans une scène ramène à l'arrêt du dessus, par la transition inverse »")
+
+    # P2. entre 5 000 et 500 années-lumière : pas de brouillard orangé ; les étoiles (points) et un disque plus fin
+    #     prennent la main, sans couche en fondu (aucune forme qui apparaît ou disparaît en transparence)
+    mes, fond = [], []
+    for wl in [5000, 3500, 2500, 1700, 1200, 800, 500]:
+        lam = await largeur_vers_lam(pg, wl)
+        await pg.evaluate(f"INT.placer({lam}); document.getElementById('chaine').style.visibility = 'hidden'"); await pg.wait_for_timeout(1800)
+        e = await etat(); a = await capture(pg)
+        fr, n, vo = diffus_et_points(a)
+        hp = np.abs(await latitudes(pg)) >= 10                # hors du plan galactique (|b| ≥ 10°), vu de la caméra
+        mes.append((wl, float(vo[hp].mean()) if hp.any() else 1.0, n, float(fr[hp].mean()) if hp.any() else 1.0))
+        fond.append((wl, e.get("aG"), e.get("aE")))
+    await pg.evaluate("document.getElementById('chaine').style.visibility = ''")
+    brouillard = max(max(m[1], m[3]) for m in mes)
+    points_ok = all(m[2] >= 40 for m in mes if m[0] <= 2500)
+    sans_fondu = all(g == 1 and s == 1 for _, g, s in fond)
+    note("5 000 → 500 a.-l. : pas de brouillard orangé", brouillard <= 0.05 and points_ok,
+         " ; ".join(f"{w} a.-l. : voile {100 * v:.1f} %, orangé {100 * o:.1f} %, {n} étoiles" for w, v, n, o in mes)
+         + " (hors du plan, |b| ≥ 10° : voile diffus ≤ 5 % du ciel ; ≥ 40 étoiles sous 2 500 a.-l.)",
+         "Marc 15/12 : « brouillard orangé entre 5 000 et 500 années-lumière »")
+    note("5 000 → 500 a.-l. : aucune couche en fondu", sans_fondu,
+         " ; ".join(f"{w} : TNG50 {g}, HYG {s}" for w, g, s in fond) + " (opacité des couches, 1 attendu)",
+         "Marc 15/12 : « sans fondu de formes (aucune forme qui apparaît ou disparaît en transparence) »")
+
+
+async def main(url, seuls_nouveaux=False, seul_p3=False):
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         pg = await b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1)
@@ -177,6 +315,10 @@ async def main(url, seuls_nouveaux=False):
         def scenes_chargees():
             return sorted({s for s in SCENES for u in req if f"/labo/{s}/" in u})
 
+        if seul_p3:
+            await passage3(pg, toucher, attendre, etat)
+            note("aucune erreur JS", not err, f"{len(err)} erreur(s) {err[:1]}", "règle : la page ne casse pas"); await b.close()
+            print(f"\n{sum(RES)}/{len(RES)} contrôles passent"); return 0 if all(RES) else 1
         if seuls_nouveaux:
             await nouveaux(pg, toucher, attendre, etat); await b.close()
             print(f"\n{sum(RES)}/{len(RES)} contrôles passent"); return 0 if all(RES) else 1
@@ -360,6 +502,9 @@ async def main(url, seuls_nouveaux=False):
         # 15–19. passage 2 : saturation, relais TNG50, bascule des Alpes, gestes, fluidité de la carte
         await nouveaux(pg, toucher, attendre, etat, desc)
 
+        # 21–23. passage 3 : sortir d'une scène en pinçant ; plus de brouillard entre 5 000 et 500 a.-l.
+        await passage3(pg, toucher, attendre, etat)
+
         # 20. aucune erreur JS (page et scènes)
         note("aucune erreur JS", not err, f"{len(err)} erreur(s) {err[:1]}", "règle : la page ne casse pas")
         await b.close()
@@ -369,4 +514,4 @@ async def main(url, seuls_nouveaux=False):
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    sys.exit(asyncio.run(main(args[0] if args else "http://localhost:8790/labo/integration/index.html", "--nouveaux" in sys.argv)))
+    sys.exit(asyncio.run(main(args[0] if args else "http://localhost:8790/labo/integration/index.html", "--nouveaux" in sys.argv, "--p3" in sys.argv)))
