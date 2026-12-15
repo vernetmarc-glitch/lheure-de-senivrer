@@ -1192,7 +1192,8 @@ def cliopatria():
         zp = '/home/claude/seshat-global-history-databank/cliopatria/cliopatria.geojson.zip'
         if not os.path.exists(zp):
             import subprocess
-            subprocess.run(['git', 'clone', '-q', '--depth', '1', 'https://github.com/Seshat-Global-History-Databank/cliopatria',
+            subprocess.run(['git', 'clone', '-q', '--depth', '1', '--branch', 'v0.2.1',  # référence figée sur la version des données (0.2.1, 5f43337)
+                            'https://github.com/Seshat-Global-History-Databank/cliopatria',
                             os.path.dirname(zp)], check=True, env=dict(os.environ, GIT_LFS_SKIP_SMUDGE='1'))
         with zipfile.ZipFile(zp) as z:
             gj = json.loads(z.read([n for n in z.namelist() if n.endswith('.geojson')][0]))
